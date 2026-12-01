@@ -1,0 +1,673 @@
+[
+  {
+    "evidence": "final_t1_v2/on_T1",
+    "renderer": {
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        640,
+        360
+      ],
+      "msaa": 0,
+      "antialias": false,
+      "profile": {
+        "id": "T1",
+        "source": "qaProfile",
+        "reason": "permitted diagnostic override"
+      }
+    },
+    "sourceProtocol": {
+      "seed": 314159,
+      "freezeDt": false,
+      "exhaustive": true,
+      "width": 640,
+      "height": 360,
+      "clockMs": 1793934000000,
+      "baseOverlay": false
+    },
+    "pass": false,
+    "criteria": {
+      "pageerrors": true,
+      "consoleErrors": true,
+      "resources": false,
+      "assets": true,
+      "environment": true,
+      "firstCompile": true,
+      "ownedLate": true,
+      "identity": true
+    },
+    "failedCriteria": [
+      "resources"
+    ],
+    "brokenResources": [
+      {
+        "url": "/assets_lite/npc4_P2_l0_f0.glb",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "failedLastGlb": [],
+    "budget": {
+      "targetFps": 60,
+      "cpuFrameMs": 12,
+      "cpuRenderMs": 5,
+      "gpuMs": 13,
+      "callsTotal": 180,
+      "callsMain": 140,
+      "trisTotal": 1000000,
+      "gpuMemMiB": 300,
+      "maxRenderMP": 0.9,
+      "dynresRange": [
+        0.5,
+        1
+      ],
+      "gfx2TexMiB": 48,
+      "programsOverBase": 6,
+      "kitLodRadiusM": [
+        25,
+        250
+      ],
+      "tilingTexRes": 512,
+      "heroTexRes": null,
+      "fallback30": "battery-only",
+      "frameMs": 16.666666666666668
+    },
+    "drive": [
+      {
+        "view": "pano_001_h270",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_014_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "pano_062_h090",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "pano_092_h000",
+        "hour": 5.75,
+        "state": "fog"
+      },
+      {
+        "view": "pano_150_h090",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_071_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "cam_high_lake",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "game_3",
+        "hour": 5.75,
+        "state": "fog"
+      }
+    ],
+    "environmentStable": true,
+    "pageerrors": [],
+    "programsStart": 92,
+    "programsEnd": 98,
+    "ownedLate": 0,
+    "counts": [
+      {
+        "id": "h10-pano_001_h270",
+        "hour": 10,
+        "weather": "clear",
+        "callsMain": 334,
+        "callsShadow": 0,
+        "callsTotal": 336,
+        "trisMain": 1107165,
+        "trisShadow": 0,
+        "trisTotal": 1107167,
+        "programs": 98
+      },
+      {
+        "id": "h21-pano_085_h180",
+        "hour": 21,
+        "weather": "clear",
+        "callsMain": 255,
+        "callsShadow": 0,
+        "callsTotal": 257,
+        "trisMain": 1065803,
+        "trisShadow": 0,
+        "trisTotal": 1065805,
+        "programs": 98
+      },
+      {
+        "id": "h21-pano_007_h090",
+        "hour": 21,
+        "weather": "showers",
+        "callsMain": 582,
+        "callsShadow": 0,
+        "callsTotal": 584,
+        "trisMain": 1548836,
+        "trisShadow": 0,
+        "trisTotal": 1548838,
+        "programs": 98
+      }
+    ]
+  },
+  {
+    "evidence": "final_t3/on_T3",
+    "renderer": {
+      "tier": 3,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        1280,
+        720
+      ],
+      "msaa": 0,
+      "antialias": false,
+      "profile": {
+        "id": "T3",
+        "source": "qaProfile",
+        "reason": "permitted diagnostic override"
+      }
+    },
+    "sourceProtocol": {
+      "seed": 314159,
+      "freezeDt": false,
+      "exhaustive": true,
+      "width": 1280,
+      "height": 720,
+      "clockMs": 1793934000000,
+      "baseOverlay": false
+    },
+    "pass": false,
+    "criteria": {
+      "pageerrors": true,
+      "consoleErrors": true,
+      "resources": false,
+      "assets": false,
+      "environment": true,
+      "firstCompile": true,
+      "ownedLate": true,
+      "identity": true
+    },
+    "failedCriteria": [
+      "resources",
+      "assets"
+    ],
+    "brokenResources": [
+      {
+        "url": "/assets/n2s/N1_body_male.glb",
+        "status": 404
+      },
+      {
+        "url": "/assets/n2s/N1_body_male.glb",
+        "error": "net::ERR_ABORTED"
+      },
+      {
+        "url": "/assets_lite/npc4_P2_l0_f0.glb",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "failedLastGlb": [
+      {
+        "url": "assets/n2s/N1_body_male.glb",
+        "started": 1794041016882,
+        "done": 1794041016887,
+        "bytes": 0,
+        "error": "HTTP 404"
+      }
+    ],
+    "budget": {
+      "targetFps": 60,
+      "cpuFrameMs": 9,
+      "cpuRenderMs": 4,
+      "gpuMs": 12,
+      "callsTotal": 650,
+      "callsMain": 380,
+      "trisTotal": 6000000,
+      "gpuMemMiB": 1536,
+      "maxRenderMP": 3.7,
+      "dynresRange": [
+        0.75,
+        1
+      ],
+      "gfx2TexMiB": 384,
+      "programsOverBase": 12,
+      "kitLodRadiusM": [
+        90,
+        450
+      ],
+      "tilingTexRes": 1024,
+      "heroTexRes": 2048,
+      "fallback30": "battery-only",
+      "frameMs": 16.666666666666668
+    },
+    "drive": [
+      {
+        "view": "pano_001_h270",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_014_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "pano_062_h090",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "pano_092_h000",
+        "hour": 5.75,
+        "state": "fog"
+      },
+      {
+        "view": "pano_150_h090",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_071_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "cam_high_lake",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "game_3",
+        "hour": 5.75,
+        "state": "fog"
+      }
+    ],
+    "environmentStable": true,
+    "pageerrors": [],
+    "programsStart": 168,
+    "programsEnd": 174,
+    "ownedLate": 0,
+    "counts": [
+      {
+        "id": "h10-pano_001_h270",
+        "hour": 10,
+        "weather": "clear",
+        "callsMain": 281,
+        "callsShadow": 546,
+        "callsTotal": 847,
+        "trisMain": 2335688,
+        "trisShadow": 79824990,
+        "trisTotal": 82160698,
+        "programs": 174
+      },
+      {
+        "id": "h21-pano_085_h180",
+        "hour": 21,
+        "weather": "clear",
+        "callsMain": 236,
+        "callsShadow": 8,
+        "callsTotal": 264,
+        "trisMain": 2185911,
+        "trisShadow": 83704,
+        "trisTotal": 2269635,
+        "programs": 174
+      },
+      {
+        "id": "h21-pano_007_h090",
+        "hour": 21,
+        "weather": "showers",
+        "callsMain": 488,
+        "callsShadow": 8,
+        "callsTotal": 516,
+        "trisMain": 2979623,
+        "trisShadow": 83520,
+        "trisTotal": 3063163,
+        "programs": 174
+      }
+    ]
+  },
+  {
+    "evidence": "final_t2m/on_T2M",
+    "renderer": {
+      "tier": 2,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        390,
+        540
+      ],
+      "msaa": 0,
+      "antialias": false,
+      "profile": {
+        "id": "T2M",
+        "source": "qaProfile",
+        "reason": "permitted diagnostic override"
+      }
+    },
+    "sourceProtocol": {
+      "seed": 314159,
+      "freezeDt": false,
+      "exhaustive": true,
+      "width": 640,
+      "height": 360,
+      "clockMs": 1793934000000,
+      "baseOverlay": false
+    },
+    "pass": false,
+    "criteria": {
+      "pageerrors": true,
+      "consoleErrors": true,
+      "resources": false,
+      "assets": false,
+      "environment": true,
+      "firstCompile": true,
+      "ownedLate": true,
+      "identity": true
+    },
+    "failedCriteria": [
+      "resources",
+      "assets"
+    ],
+    "brokenResources": [
+      {
+        "url": "/assets/n2s/N1_body_male.glb",
+        "status": 404
+      },
+      {
+        "url": "/assets/n2s/N1_body_male.glb",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "failedLastGlb": [
+      {
+        "url": "assets/n2s/N1_body_male.glb",
+        "started": 1794042931490,
+        "done": 1794042931518,
+        "bytes": 0,
+        "error": "HTTP 404"
+      }
+    ],
+    "budget": {
+      "targetFps": 60,
+      "cpuFrameMs": 10,
+      "cpuRenderMs": 4,
+      "gpuMs": 12,
+      "callsTotal": 260,
+      "callsMain": 180,
+      "trisTotal": 1800000,
+      "gpuMemMiB": 450,
+      "maxRenderMP": 1.6,
+      "dynresRange": [
+        0.5,
+        1
+      ],
+      "gfx2TexMiB": 96,
+      "programsOverBase": 8,
+      "kitLodRadiusM": [
+        40,
+        300
+      ],
+      "tilingTexRes": 512,
+      "heroTexRes": 1024,
+      "fallback30": "battery-only",
+      "frameMs": 16.666666666666668
+    },
+    "drive": [
+      {
+        "view": "pano_001_h270",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_014_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "pano_062_h090",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "pano_092_h000",
+        "hour": 5.75,
+        "state": "fog"
+      },
+      {
+        "view": "pano_150_h090",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_071_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "cam_high_lake",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "game_3",
+        "hour": 5.75,
+        "state": "fog"
+      }
+    ],
+    "environmentStable": true,
+    "pageerrors": [],
+    "programsStart": 131,
+    "programsEnd": 137,
+    "ownedLate": 0,
+    "counts": [
+      {
+        "id": "h10-pano_001_h270",
+        "hour": 10,
+        "weather": "clear",
+        "callsMain": 202,
+        "callsShadow": 85,
+        "callsTotal": 290,
+        "trisMain": 2138234,
+        "trisShadow": 26207904,
+        "trisTotal": 28346141,
+        "programs": 131
+      },
+      {
+        "id": "h21-pano_085_h180",
+        "hour": 21,
+        "weather": "clear",
+        "callsMain": 165,
+        "callsShadow": 0,
+        "callsTotal": 168,
+        "trisMain": 1757000,
+        "trisShadow": 0,
+        "trisTotal": 1757003,
+        "programs": 131
+      },
+      {
+        "id": "h21-pano_007_h090",
+        "hour": 21,
+        "weather": "showers",
+        "callsMain": 353,
+        "callsShadow": 0,
+        "callsTotal": 356,
+        "trisMain": 2587209,
+        "trisShadow": 0,
+        "trisTotal": 2587212,
+        "programs": 137
+      }
+    ]
+  },
+  {
+    "evidence": "final_t2m/off_T2M",
+    "renderer": {
+      "tier": 2,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        390,
+        540
+      ],
+      "msaa": 0,
+      "antialias": false,
+      "profile": null
+    },
+    "sourceProtocol": {
+      "seed": 314159,
+      "freezeDt": false,
+      "exhaustive": true,
+      "width": 640,
+      "height": 360,
+      "clockMs": 1793934000000,
+      "baseOverlay": false
+    },
+    "pass": false,
+    "criteria": {
+      "pageerrors": true,
+      "consoleErrors": true,
+      "resources": false,
+      "assets": false,
+      "environment": true,
+      "firstCompile": true,
+      "ownedLate": true,
+      "identity": true
+    },
+    "failedCriteria": [
+      "resources",
+      "assets"
+    ],
+    "brokenResources": [
+      {
+        "url": "/assets/n2s/N1_body_male.glb",
+        "status": 404
+      },
+      {
+        "url": "/assets/n2s/N1_body_male.glb",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "failedLastGlb": [
+      {
+        "url": "assets/n2s/N1_body_male.glb",
+        "started": 1794044323717,
+        "done": 1794044323731,
+        "bytes": 0,
+        "error": "HTTP 404"
+      }
+    ],
+    "budget": {
+      "targetFps": 60,
+      "cpuFrameMs": 10,
+      "cpuRenderMs": 4.5,
+      "gpuMs": 12,
+      "callsTotal": 500,
+      "callsMain": 320,
+      "trisTotal": 4000000,
+      "gpuMemMiB": 1024,
+      "maxRenderMP": 2.1,
+      "dynresRange": [
+        0.67,
+        1
+      ],
+      "gfx2TexMiB": 256,
+      "programsOverBase": 12,
+      "kitLodRadiusM": [
+        70,
+        400
+      ],
+      "tilingTexRes": 1024,
+      "heroTexRes": 1024,
+      "fallback30": "battery-only",
+      "frameMs": 16.666666666666668
+    },
+    "drive": [
+      {
+        "view": "pano_001_h270",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_014_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "pano_062_h090",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "pano_092_h000",
+        "hour": 5.75,
+        "state": "fog"
+      },
+      {
+        "view": "pano_150_h090",
+        "hour": 10,
+        "state": "clear"
+      },
+      {
+        "view": "pano_071_h180",
+        "hour": 17.333333333333332,
+        "state": "showers"
+      },
+      {
+        "view": "cam_high_lake",
+        "hour": 21,
+        "state": "thunderstorm"
+      },
+      {
+        "view": "game_3",
+        "hour": 5.75,
+        "state": "fog"
+      }
+    ],
+    "environmentStable": true,
+    "pageerrors": [],
+    "programsStart": 133,
+    "programsEnd": 151,
+    "ownedLate": 0,
+    "counts": [
+      {
+        "id": "h10-pano_001_h270",
+        "hour": 10,
+        "weather": "clear",
+        "callsMain": 202,
+        "callsShadow": 87,
+        "callsTotal": 294,
+        "trisMain": 2138774,
+        "trisShadow": 910152,
+        "trisTotal": 3048931,
+        "programs": 151
+      },
+      {
+        "id": "h21-pano_085_h180",
+        "hour": 21,
+        "weather": "clear",
+        "callsMain": 167,
+        "callsShadow": 47,
+        "callsTotal": 232,
+        "trisMain": 1758078,
+        "trisShadow": 449482,
+        "trisTotal": 2207578,
+        "programs": 151
+      },
+      {
+        "id": "h21-pano_007_h090",
+        "hour": 21,
+        "weather": "showers",
+        "callsMain": 356,
+        "callsShadow": 73,
+        "callsTotal": 447,
+        "trisMain": 2588311,
+        "trisShadow": 768525,
+        "trisTotal": 3356854,
+        "programs": 151
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+{
+ "id": "pano_085_h135",
+ "x": 738.6,
+ "z": -89,
+ "near": {
+  "d": 5.98,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.25,
+  "off": 0,
+  "el": 10,
+  "fpAt": 20564,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Shop fronts (PIDU, underwear shop) with signs and mannequins fill the centre band about 6-8 m away.",
+ "usd": 0.000887172
+}

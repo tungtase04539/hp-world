@@ -1,0 +1,359 @@
+{
+  "schema": "hp.gfx.paints/1",
+  "families": {
+    "tube_old": {
+      "p.cream": "#E9DDBF",
+      "p.ochre": "#D9B46A",
+      "p.mint": "#BCD6C4",
+      "p.sky": "#B9D0DC",
+      "p.pink": "#DDB3A8",
+      "p.raw": "#A8A49B",
+      "p.peel": "#C9B98E"
+    },
+    "tube_90s": {
+      "p.tile_cream": "#E6DECF",
+      "p.tile_pink": "#D9B2A4",
+      "p.brick": "#9C5A44",
+      "p.tile_white": "#DCE0E0",
+      "p.salmon": "#E0B080",
+      "p.wash": "#9C9890",
+      "p.granito": "#BCA9A1",
+      "p.cream": "#E9DDBF",
+      "p.ochre": "#D9B46A",
+      "p.mint": "#BCD6C4",
+      "p.mosaic": "#8FB8BC"
+    },
+    "tube_new": {
+      "p.acp_white": "#E4E5E3",
+      "p.acp_champ": "#C2AD86",
+      "p.acp_graph": "#4B4F53",
+      "p.granite": "#8F8F8C",
+      "p.sand": "#CDBB9A",
+      "p.smooth": "#D8D5CE",
+      "p.slats": "#8A6545"
+    },
+    "fr_shop": {
+      "p.fr_yellow": "#E0B85E",
+      "p.fr_yellow_aged": "#C7A458",
+      "p.fr_peel": "#B79A6C",
+      "p.fr_cream": "#E7DAB8",
+      "p.fr_ochre": "#CF8E45",
+      "p.fr_greyblue": "#A9B8BC"
+    },
+    "fr_villa": {
+      "p.v_yellow": "#E2C27A",
+      "p.v_cream": "#E9E1CA",
+      "p.v_pink": "#DDAE9C",
+      "p.v_crepi": "#D9C489",
+      "p.v_crepi_grey": "#A39C8E",
+      "p.fr_yellow_aged": "#C7A458"
+    },
+    "collective_old": {
+      "#D8B66C": "#D8B66C",
+      "#E4D3A6": "#E4D3A6",
+      "#CFC9BC": "#CFC9BC",
+      "#B9CDBE": "#B9CDBE",
+      "#AFC2CB": "#AFC2CB",
+      "#D9A88E": "#D9A88E",
+      "#E6DDCB": "#E6DDCB",
+      "#C8B49A": "#C8B49A"
+    },
+    "highrise_new": {
+      "#F1EDE4": "#F1EDE4",
+      "#E7DCC6": "#E7DCC6",
+      "#D9D6CF": "#D9D6CF",
+      "#C9B79A": "#C9B79A",
+      "#B8C2C6": "#B8C2C6",
+      "#E8D2B8": "#E8D2B8"
+    },
+    "port_warehouse": {
+      "#A9B7BF": "#A9B7BF",
+      "#7FA3B8": "#7FA3B8",
+      "#C9CCC8": "#C9CCC8",
+      "#DCD3BE": "#DCD3BE",
+      "#8FA88E": "#8FA88E",
+      "#B98C6E": "#B98C6E",
+      "#5F7F9F": "#5F7F9F"
+    },
+    "civic": {},
+    "market": {},
+    "temple": {},
+    "f10_suburban": {
+      "#E9D9A0": "#E9D9A0",
+      "#DDBB72": "#DDBB72",
+      "#BFD6DE": "#BFD6DE",
+      "#C7DDC4": "#C7DDC4",
+      "#E8C6C0": "#E8C6C0",
+      "#EEEBE2": "#EEEBE2",
+      "#C9D59A": "#C9D59A",
+      "#EFE3C6": "#EFE3C6",
+      "#D7C6E0": "#D7C6E0"
+    },
+    "f11_estate": {
+      "#F2F0EA": "#F2F0EA",
+      "#EDE3CF": "#EDE3CF",
+      "#D9DAD6": "#D9DAD6",
+      "#DCCBAE": "#DCCBAE",
+      "#EEDFA8": "#EEDFA8",
+      "#5B5F63": "#5B5F63",
+      "#C98466": "#C98466",
+      "#CFDCE3": "#CFDCE3",
+      "#C5CEB7": "#C5CEB7",
+      "#D9B36C": "#D9B36C",
+      "#E6D2C4": "#E6D2C4"
+    },
+    "f12_roadside": {}
+  },
+  "missing": [
+    {
+      "family": "tube_90s",
+      "token": "same",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.ochre",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.ochre_aged",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.cream",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.cream",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.ochre",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.paleblue",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.mint",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.concrete.precast",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.clad.ceramic_white",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.cream",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.clad.terracotta",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.paleblue",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.wall.mint",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "civic",
+      "token": "civ.clad.acp",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "market",
+      "token": "mkt.wall.cream",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "market",
+      "token": "civ.wall.ochre",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "market",
+      "token": "civ.wall.paleblue",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "market",
+      "token": "mkt.wall.brick",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "temple",
+      "token": "tmp.wall.white",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "temple",
+      "token": "tmp.wall.yellow",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "temple",
+      "token": "tmp.wall.brick",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "temple",
+      "token": "tmp.wall.yellow",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "temple",
+      "token": "tmp.wall.white",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "temple",
+      "token": "tmp.wall.brick",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f10_suburban",
+      "token": "f10.limewash",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f10_suburban",
+      "token": "f10.limewash_y",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f10_suburban",
+      "token": "f10.limewash_b",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f10_suburban",
+      "token": "f10.render",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f10_suburban",
+      "token": "f10.ceramic",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f10_suburban",
+      "token": "f10.brick",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint_stipple",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.travertine",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint_stipple",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f11_estate",
+      "token": "f11.paint_aged",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.container_blue",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.container",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.container",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f11.alu_panel + x.glass",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f11.paint tint white",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.ton_patch",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.plywood",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.planks",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.bamboo_mat",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.ton_patch",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    },
+    {
+      "family": "f12_roadside",
+      "token": "f12.plywood",
+      "reason": "No wall albedo hex in attached material tables; XB3 must supply it."
+    }
+  ]
+}

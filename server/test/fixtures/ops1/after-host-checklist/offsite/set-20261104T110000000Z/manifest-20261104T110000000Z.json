@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "set": "20261104T110000000Z",
+  "files": [
+    {
+      "name": "game-20261104T110000000Z.dump.enc",
+      "bytes": 41,
+      "sha256": "69126dfb9c38a97f462ea2217c3c564080f48cfe1cbdc3bd949321a3d47b4c35"
+    },
+    {
+      "name": "auth-20261104T110000000Z.dump.enc",
+      "bytes": 41,
+      "sha256": "69126dfb9c38a97f462ea2217c3c564080f48cfe1cbdc3bd949321a3d47b4c35"
+    },
+    {
+      "name": "storage-20261104T110000000Z/manifest.enc",
+      "bytes": 41,
+      "sha256": "663a126c64f9d07f9433c812e4d7272d5164985f05436f5efc77f9fd70890338"
+    }
+  ]
+}

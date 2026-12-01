@@ -1,0 +1,28 @@
+{
+ "id": "pano_481_h135",
+ "x": 26.2,
+ "z": 879.6,
+ "near": {
+  "d": 3.69,
+  "name": "fab#33729",
+  "kind": "fab",
+  "b": 33729,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 2.01,
+  "off": -20,
+  "el": -3,
+  "fpAt": 33729,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.85,
+ "note": "Shopfront with awning, blue tarp and chairs fills centre band ~4 m away; road only at right edge.",
+ "usd": 0.001126872
+}

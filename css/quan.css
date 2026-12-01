@@ -1,0 +1,9 @@
+.quan-app{color:var(--pc-color-cream,#fff3db);max-width:100%;padding:8px 4px 24px;line-height:1.45}
+.quan-app h2,.quan-app h3{margin:8px 0}
+.quan-app p{margin:8px 0}
+.quan-app .pc-card{padding:12px;margin:10px 0;background:#16484c;border:1px solid #739e9c;border-radius:12px}
+.quan-app .pc-btn{display:block;box-sizing:border-box;min-height:52px;width:100%;margin:8px 0;white-space:normal;text-align:left}
+.quan-app .pc-field{display:block;margin:12px 0}
+.quan-app .pc-input{display:block;width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
+.quan-app [role=status]{padding:8px;background:#16484c;border-left:3px solid #ffd178}
+.quan-cook{padding:10px;background:#092a2e;border-radius:8px}

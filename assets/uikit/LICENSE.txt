@@ -1,0 +1,1 @@
+Original Phố Cảng interaction icons, authored for this project, 2026. No third-party icon paths copied. Project license applies. Be Vietnam Pro: SIL OFL 1.1, see ../fonts/OFL.txt. Generated illustrations: provenance in docs/uikit/provenance.json. Account save uses a generic save glyph, no identity provider logo.

@@ -1,0 +1,28 @@
+{
+ "id": "pano_541_h135",
+ "x": 25.9,
+ "z": 157.3,
+ "near": {
+  "d": 6.14,
+  "name": "fab#4416",
+  "kind": "fab",
+  "b": 4416,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": 4416,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Shop-house facades (motorbike repair, ao dai rental) fill the centre band about 6-8 m away.",
+ "usd": 0.0008925719999999999
+}

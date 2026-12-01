@@ -1,0 +1,28 @@
+{
+ "id": "pano_087_h135",
+ "x": 826,
+ "z": -172.9,
+ "near": {
+  "d": 6.12,
+  "name": "fab#18972",
+  "kind": "fab",
+  "b": 18972,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 0,
+  "el": -3,
+  "fpAt": 18972,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.55,
+ "note": "Paved cafe forecourt with umbrellas and trees; Tonkin shop-house facade with gate ~12 m behind, no close hoarding.",
+ "usd": 0.0026889719999999995
+}

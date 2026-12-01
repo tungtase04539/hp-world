@@ -1,0 +1,28 @@
+{
+ "id": "pano_120_h180",
+ "x": -912.9,
+ "z": 173.2,
+ "near": {
+  "d": 3.94,
+  "name": "fab#4609",
+  "kind": "fab",
+  "b": 4609,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.99,
+  "off": -12,
+  "el": -3,
+  "fpAt": 4609,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.85,
+ "note": "Shop front with striped awning and toy goods fills centre band within ~4 m; street visible only at right edge.",
+ "usd": 0.0011388719999999998
+}

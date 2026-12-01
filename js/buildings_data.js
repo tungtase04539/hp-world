@@ -38,7 +38,8 @@ export const RB_MAGIC = 0x31304252;
 export const RBR_MAGIC = 0x31524252;
 export const RBF_MAGIC = 0x31464252;
 export const FP_FIELDS = ['wallR', 'wallG', 'wallB', 'bgR', 'bgG', 'bgB', 'fgR', 'fgG', 'fgB', 'style', 'balcony', 'windows', 'ground',
-  'size', 'span', 'awning', 'roof', 'age', 'floors', 'conf'];
+  'size', 'span', 'awning', 'roof', 'age', 'floors', 'conf', 'gsub'];
+// W6-C: + 'gsub' (ngành trệt từ ghi chú ảnh — GSUB của tools/gen_facade_fp.mjs) ở CUỐI; tệp cũ thiếu mảng này ⇒ bộ giải mã điền 255
 export const FP_ENUMS = {
   style: ['tube', 'tube_old', 'colonial', 'neoclassical', 'villa', 'apartment', 'glass_office', 'hotel_tower', 'shed', 'civic', 'construction', 'temple', 'market', 'other'],
   balcony: ['none', 'iron', 'concrete', 'glass', 'cage', 'mixed'],
@@ -48,6 +49,28 @@ export const FP_ENUMS = {
   awning: ['none', 'blue_tin', 'red_tin', 'tarp_blue', 'tarp_stripe', 'tarp_red', 'tarp_other', 'concrete'],
   roof: ['flat', 'tile', 'tin', 'unknown'],
   age: ['new', 'mid', 'old', 'very_old'],
+  // W6-C: NGÀNH tầng trệt rút từ ghi chú ảnh (tools/gen_facade_fp.mjs groundSub) — js/citygen.js GSUB_FG khoá theo TÊN
+  gsub: ['none', 'moto', 'phone', 'electro', 'hardware', 'clothes', 'cafe', 'food', 'pharmacy', 'furniture', 'grocery', 'bank', 'showroom', 'gold'],
+};
+// ---- CHỮ DẢI BIỂN TRỆT (chỉ số WORDS của js/facade_atlas.js; shader citygen.js) — dùng chung citygen + tests/wave7_signs.test.mjs ----
+// 0 CÀ PHÊ 1 TẠP HOÁ 2 PHỞ BÒ 3 SỬA XE MÁY 4 NHÀ THUỐC 5 THỜI TRANG 6 ĐIỆN THOẠI 7 BÁNH MÌ 8 VÀNG BẠC 9 NỘI THẤT 10 IN ẤN QUẢNG CÁO
+// 11 KÍNH MẮT 12 CƠM VĂN PHÒNG 13 ĐIỆN NƯỚC 14 BIA HƠI 15 GIÀY DÉP 16 BÁNH ĐA CUA 17 NHÀ NGHỈ 18 HẢI SẢN 19 ĐIỆN MÁY; −2 = dải màu KHÔNG chữ.
+export const SIGN_FOOD_WORDS = [0, 2, 7, 12, 14, 16, 18];
+export const SIGN_LODGE_WORDS = [17];   // nhà nghỉ: CHỈ biển dọc herokit (khách sạn mini), không bao giờ ở dải biển trệt
+// W6-C: chữ theo NGÀNH ảnh (gsub → bộ FG15..FG30); nhiều chữ = chọn theo hạt giống NHÀ
+export const FG_WORD = { 15: [3], 16: [6], 17: [6, 6, 11], 18: [19], 19: [13], 20: [5, 5, 15], 21: [5], 22: [0, 0, 14], 23: [2, 7, 12, 16, 18],
+  24: [4], 25: [9], 26: [1], 27: [-2], 28: [-2], 29: [8], 30: [1] };
+// WP7-B B5 (đợt 7 rest): chữ dải biển theo MÔ-ĐUN TRỆT đang vẽ (mô-đun = hình cửa hàng: quán ăn có bàn ghế/nồi, sửa xe có lốp…) khi
+// không có ngành ảnh — trước: bốc hash 20 chữ ⇒ 'NHÀ NGHỈ'/'PHỞ BÒ' trên cửa cuốn đóng, kệ tạp hoá (pano_092 h315). Chữ ĂN UỐNG chỉ
+// trên mô-đun quán (SIGN_FOOD_MODS); nhà nghỉ không bao giờ. Chọn theo hạt giống NHÀ (bay của dãy gộp = nhà riêng) ⇒ 1 nhà 1 chữ.
+export const SIGN_FOOD_MODS = ['G_SHOP2', 'G_OPEN0', 'G_FOOD'];
+export const SIGN_WORD_BY_MOD = {
+  G_SHOP0: [1, 1, 13, 15, 10], G_SHOP1: [5, 5, 15], G_SHOP2: [0, 2, 7, 12, 14, 16, 18], G_SHOP3: [4, 4, 1],
+  G_SHUT0: [1, 3, 5, 6, 8, 9, 10, 11, 13, 15, 19], G_SHUT1: [1, 3, 5, 6, 8, 9, 10, 11, 13, 15, 19],
+  G_GLASS: [6, 11, 8, 19, 10], G_GATE: [1, 13, 9, 10, 3], G_OLD: [8, 9, 1, 10, 13, 15],
+  G_MOTO: [3], G_ELEC: [6, 19], G_HARD: [13], G_SHOW: [19, 9],
+  G_OPEN0: [0, 0, 2, 7, 12, 14, 16, 18], G_OPEN1: [5, 15], G_OPEN2: [9], G_FOOD: [2, 7, 12, 16, 18, 14],
+  G_STORE0: [5, 19, 11], G_STORE1: [-2], G_STORE2: [6, 11],
 };
 
 export const EDGE = { SIDE: 0, FRONT: 1, BACK: 2, PARTY: 3 };
@@ -179,7 +202,9 @@ export function decodeRB(bytesOrB64) {
     const nF = dv.getUint32(endOff + 4, true); let o = endOff + 8;
     const idx = new Uint32Array(buf, o, nF); o += 4 * nF;
     fp = { n: nF, idx };
-    for (const k of FP_FIELDS) { fp[k] = new Uint8Array(buf, o, nF); o += al(nF); }
+    // tệp sinh trước khi thêm trường đuôi (vd 'gsub' W6-C) hết byte trước → trường đó = 255 (không rõ). CHỈ đúng khi mục RBF
+    // là mục CUỐI của tệp — thêm mục mới sau RBF thì phải đọc số trường theo phiên bản, không theo độ dài bộ đệm
+    for (const k of FP_FIELDS) { if (o + nF <= buf.byteLength) { fp[k] = new Uint8Array(buf, o, nF); o += al(nF); } else fp[k] = new Uint8Array(nF).fill(255); }
     fpE = new Int32Array(nB).fill(-1);
     for (let i = 0; i < nF; i++) if (idx[i] < nB) fpE[idx[i]] = i;
   }

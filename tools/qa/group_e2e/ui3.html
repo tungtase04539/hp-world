@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi" data-theme="day" data-glass="solid">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GROUP · UI3 integration harness</title>
+<link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/tokens.css">
+<link rel="stylesheet" href="/css/ui3/components.css"><link rel="stylesheet" href="/css/phone.css">
+<link rel="stylesheet" href="/css/talent.css">
+<body><p>QA · Giao diện sản phẩm, HTTP thật; di chuyển bằng client giao thức.</p>
+<script type="module">
+import {initPhone,registerPhoneApp,openPhone} from '/js/phone/registry.js';
+import {registerTalentPhone} from '/js/talent/ui/index.js';
+window.setupGroupPhone=({base,token,account})=>{
+ const read=async(route,body)=>{
+  const r=await fetch(base+route,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  return r.json();
+ };
+ const talents={catalog:()=>read('/v1/talents/catalog'),state:()=>read('/v1/talents'),groups:()=>read('/v1/talents/groups'),command:body=>read('/v1/talents/command',body)};
+ const net={online:true,talents,hudIdentity:()=>({playerId:account.id,name:account.displayName}),status:()=>({conn:'live'})};
+ initPhone({game:{net,tier:1}});registerTalentPhone(registerPhoneApp,{talents});openPhone('talents',{tab:'group'});
+};
+</script>
+</html>

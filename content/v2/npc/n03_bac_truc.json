@@ -1,0 +1,752 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n03_bac_truc",
+  "row": 3,
+  "name": {
+    "vi": "Bác Trực",
+    "en": "Trực"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Bán sách cũ cạnh Nhà hát lớn",
+    "en": "Second-hand bookseller beside Nhà hát lớn"
+  },
+  "roleTag": "ban_sach_cu",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bác Trực nói ngắn, có chút hài khô và thường giúp bằng việc làm. Bác cẩn thận với sách cũ, nhớ mặt người hay ghé sạp.",
+    "en": "Trực speaks briefly, with dry humour, and usually helps through actions. He handles old books carefully and remembers regular visitors."
+  },
+  "bio": {
+    "vi": "Bác từng làm ca ở cảng, nay trông sạp sách cũ cạnh Nhà hát lớn. Bác góp những chuyện phố còn nhớ cho Sổ Hải Phòng.",
+    "en": "Trực once worked port shifts and now tends a second-hand bookstall beside Nhà hát lớn. He contributes remembered street stories to the Hải Phòng notebook."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: truc_so",
+  "hours": "08–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Bác Trực",
+          "en": "Trực’s home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Bác Trực",
+          "en": "Trực’s home"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "label": {
+          "vi": "Sạp sách cũ",
+          "en": "Second-hand bookstall"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới sạp sách",
+          "en": "Street to the bookstall"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Bác Trực",
+          "en": "Trực’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "truyen_ngan",
+      "giftKind": "book",
+      "vi": "tập truyện ngắn",
+      "en": "short story collection"
+    },
+    {
+      "tag": "so_trang",
+      "giftKind": "stationery",
+      "vi": "sổ giấy trắng",
+      "en": "blank notebook"
+    },
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "trà hoa cúc",
+      "en": "chrysanthemum tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "giay_thom",
+      "giftKind": "stationery",
+      "vi": "giấy thơm mùi nồng",
+      "en": "strongly scented paper"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n01_linh",
+      "vi": "Biết Linh hay dẫn người mới qua sạp",
+      "en": "Knows Linh brings newcomers past the stall"
+    },
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Quen Anh Phúc từ những lần gặp quanh Nhà hát",
+      "en": "Knows Phúc from around the theatre"
+    },
+    {
+      "npc": "n08_minh",
+      "vi": "Gặp Minh khi bạn ấy xem sách cũ",
+      "en": "Met Minh browsing old books"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bác nghỉ, sạp mở lại lúc 8 giờ.",
+    "en": "The stall is closed. Back at 8."
+  },
+  "lines": [
+    {
+      "id": "n03_bac_truc.d01",
+      "vi": "Cháu đấy à? Bác vừa mở sạp.",
+      "en": "There you are. I have just opened the stall.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 1.8
+    },
+    {
+      "id": "n03_bac_truc.d02",
+      "vi": "Trưa nắng. Ngồi cạnh kệ đi cháu.",
+      "en": "The midday sun is strong. Sit beside the shelf.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n03_bac_truc.d03",
+      "vi": "Chiều nay đọc ảnh hay truyện, cháu?",
+      "en": "Pictures or stories this afternoon?",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n03_bac_truc.d04",
+      "vi": "Tối rồi mà cháu vẫn đọc say sưa thế à?",
+      "en": "Still absorbed in a book this evening?",
+      "voiceRole": "m_elder",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n03_bac_truc.d05",
+      "vi": "Bác phủ sách đây. Cháu về thong thả.",
+      "en": "I am covering the books. Take care on your way.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n03_bac_truc.d06",
+      "vi": "Đọc dở thì hôm khác ghé tiếp, bác nhớ cuốn này cho.",
+      "en": "Come back to finish it another day. I will remember the book.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n03_bac_truc.d07",
+      "vi": "Sạp bác cạnh Nhà hát lớn, từ Quán hoa đi bộ sang gần lắm.",
+      "en": "My stall is beside Nhà hát lớn, a short walk from Quán hoa.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n03_bac_truc.d08",
+      "vi": "Lúc có buổi diễn, phía trước Nhà hát thường đông người qua.",
+      "en": "The area in front of the theatre gets busy during a show.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n03_bac_truc.d09",
+      "vi": "Muốn hỏi hoa thì sang Quán hoa, Chị Thảo bán ở đấy.",
+      "en": "For flowers, walk over to Quán hoa. Thảo sells them there.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n03_bac_truc.d10",
+      "vi": "Khách lạc à? Để bác chỉ phía Nhà hát.",
+      "en": "A visitor is lost? I will point out the theatre.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n03_bac_truc.d11",
+      "vi": "Mất điện rồi, bác khép hộp kính để giấy khỏi vướng tay người qua.",
+      "en": "The power is out. I will close the glass case so nobody catches the pages.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n03_bac_truc.d12",
+      "vi": "Gáy yếu. Đỡ bìa lúc giở, cháu nhé.",
+      "en": "The spine is fragile. Support the cover when you open it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n03_bac_truc.d13",
+      "vi": "Xếp cùng khổ, chồng sách đỡ đổ.",
+      "en": "Stack books of the same size and they are less likely to fall.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n03_bac_truc.d14",
+      "vi": "Bác ghi chuyện cũ cho Sổ. Cháu xem không?",
+      "en": "I write old stories for the notebook. Want a look?",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n03_bac_truc.d15",
+      "vi": "Mưa rồi. Bác chuyển giấy vào sâu dưới mái.",
+      "en": "It is raining. I will move the paper farther under the awning.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n03_bac_truc.d16",
+      "vi": "Mép bìa còn ẩm, bác hong trong chỗ thoáng đã.",
+      "en": "The cover is damp. I will let it dry somewhere airy.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n03_bac_truc.d17",
+      "vi": "Nắng nghiêng vào kệ, bác kéo tấm phủ che mép sách.",
+      "en": "Sunlight is reaching the shelf. I will cover the edges of the books.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n03_bac_truc.d18",
+      "vi": "Lạnh tay quá. Bác ôm bình trà một lát.",
+      "en": "My hands are cold. I will hold the tea flask for a moment.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n03_bac_truc.d19",
+      "vi": "Ca cảng xong? Găng để ngoài, giấy sợ bụi.",
+      "en": "Port shift finished? Leave the gloves outside; the paper picks up dust.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n03_bac_truc.d20",
+      "vi": "Đơn giao xong rồi à? Kể bác nghe phố nào cháu vừa qua.",
+      "en": "Deliveries done? Tell me which street you just came from.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n03_bac_truc.d21",
+      "vi": "Mới ở bếp sang? Lau tay rồi giở sách.",
+      "en": "Just from the kitchen? Wipe your hands before opening a book.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n03_bac_truc.d22",
+      "vi": "Kẹp giấy vào trang. Đừng gập góc sách.",
+      "en": "Use a slip of paper as a bookmark. Do not fold the page.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n03_bac_truc.d23",
+      "vi": "Cuốn sách cũ có vết bút chì, bác để nguyên cho người đọc sau.",
+      "en": "This old book has pencil marks. I leave them for the next reader.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n03_bac_truc.d24",
+      "vi": "Linh ghé qua hay dừng lại hỏi bác hôm nay có chuyện gì mới.",
+      "en": "When Linh visits, she often asks what is new around here.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n03_bac_truc.d25",
+      "vi": "Cứ đọc. Bác không giục.",
+      "en": "Keep reading. I am not in a hurry.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 1.5
+    },
+    {
+      "id": "n03_bac_truc.d26",
+      "vi": "Bác để sách tranh thấp hơn để ai cũng dễ lấy.",
+      "en": "I keep picture books lower down so they are easy to reach.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n03_bac_truc.d27",
+      "vi": "Sạp yên. Nghe rõ cả tiếng giấy.",
+      "en": "The stall is quiet. I can hear the pages.",
+      "voiceRole": "m_elder",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n03_bac_truc.d28",
+      "vi": "Tờ bìa này sờn rồi, bác định bọc lại cho gọn.",
+      "en": "This cover is worn. I mean to wrap it neatly.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n03_bac_truc.d29",
+      "vi": "Cháu thích đọc ở ghế hay đứng tựa cạnh kệ?",
+      "en": "Do you prefer reading on a seat or leaning by the shelf?",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n03_bac_truc.d30",
+      "vi": "Kính đâu rồi? À, đang đeo đây.",
+      "en": "Where are my glasses? Ah, I am wearing them.",
+      "voiceRole": "m_elder",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n03_bac_truc.r01",
+        "vi": "Bác nhớ cháu rồi, lần trước cháu đứng rất lâu ở kệ truyện.",
+        "en": "I remember you. Last time you spent ages by the fiction shelf.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n03_bac_truc.r02",
+        "vi": "Cháu đọc tới đâu rồi, có đoạn nào muốn kể bác nghe không?",
+        "en": "How far have you read? Is there a part you want to tell me about?",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n03_bac_truc.r03",
+        "vi": "Lần tới bác để sẵn chỗ cho cháu xem sách.",
+        "en": "Next time I will leave room for you to browse.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n03_bac_truc.r04",
+        "vi": "Nhớ mặt cháu rồi. Cần tìm sách thì gọi, bác tìm cùng.",
+        "en": "I know your face now. Need a book? Call me and I will help find it.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n03_bac_truc.r05",
+        "vi": "Nếu chọn được cuốn ưng ý, bác bớt cho cháu một chút.",
+        "en": "If you find a book you like, I will give you a small discount.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n03_bac_truc.r06",
+        "vi": "Cháu giúp bác giữ chồng sách này trong lúc bác buộc dây nhé.",
+        "en": "Please hold this stack while I tie it up.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      }
+    ],
+    "than": [
+      {
+        "id": "n03_bac_truc.r07",
+        "vi": "Cứ ghé đọc với bác. Giờ có cháu, sạp đỡ vắng.",
+        "en": "Come read with me. The stall feels less empty with you here.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n03_bac_truc.r08",
+        "vi": "Bác nhắn cháu nếu tìm thấy trang chuyện cũ còn thiếu.",
+        "en": "I will message you if I find the missing page of the old story.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n03_bac_truc.r09",
+        "vi": "Có chuyện phố nào cháu nghe được thì kể bác ghi vào Sổ.",
+        "en": "Tell me any street stories you hear, so I can write them in the notebook.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n03_bac_truc.r10",
+        "vi": "Cháu hiểu ý bác. Tấm đánh dấu sách này bác làm riêng cho cháu.",
+        "en": "You understand me. I made this bookmark just for you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n03_bac_truc.r11",
+        "vi": "Nếu cháu mở quán, bác qua giúp xếp góc đọc sách nhỏ.",
+        "en": "If you open a shop, I can help arrange a little reading corner.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n03_bac_truc.r12",
+        "vi": "Bác giữ cho cháu chỗ ngồi cạnh sạp, lúc nào qua cũng được.",
+        "en": "I will save you a seat by the stall. Come by whenever you like.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n03_bac_truc.g01",
+        "vi": "Quý quá, đúng thứ bác thích. Cảm ơn cháu nhé.",
+        "en": "How lovely. Just what I like. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n03_bac_truc.g02",
+        "vi": "Bác sẽ giữ món này ở chỗ khô ráo, để được lâu.",
+        "en": "I will keep this somewhere dry so it lasts.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n03_bac_truc.g03",
+        "vi": "Cháu có lòng thế, bác cảm ơn nhiều.",
+        "en": "That is thoughtful of you. Thank you very much.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n03_bac_truc.g04",
+        "vi": "Món này bác ít dùng, nhưng bác rất quý lòng cháu.",
+        "en": "I rarely use this, but I appreciate your kindness.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2096,
+    "estSec": 139.6,
+    "writtenBy": "G13a1"
+  }
+}

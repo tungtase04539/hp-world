@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NPC4 re-export evidence</title>
+<style>html,body{margin:0;background:#c4d2de}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { createDayNight } from '/js/daynight.js';
+import { actorMaterial } from '/js/actor_material.js';
+import { installToneMapping } from '/js/post.js';
+import { TIER, GPU_NAME } from '/js/device.js';
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,640/360,.01,1000);
+const renderer=new THREE.WebGLRenderer({antialias:TIER>=2,preserveDrawingBuffer:true});
+renderer.setSize(640,360);renderer.setPixelRatio(1);installToneMapping(renderer);renderer.toneMappingExposure=.92;document.body.append(renderer.domElement);
+const dn=createDayNight(scene,{}),fog=scene.fog,root=new THREE.Group();scene.add(root);
+dn.skyDome.visible=false;scene.fog=null;
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),cache=new Map();
+async function model(url){
+ if(!cache.has(url)){const g=await loader.loadAsync(url);g.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const prepare=m=>{
+  return actorMaterial(m);
+ };o.material=Array.isArray(o.material)?o.material.map(prepare):prepare(o.material);}});cache.set(url,g);}
+ const g=cache.get(url),object=clone(g.scene),mixer=new THREE.AnimationMixer(object),clip=g.animations.find(c=>c.name==='Idle')??g.animations.find(c=>c.name==='Rest');
+ if(clip){mixer.clipAction(clip).play();mixer.setTime(.7);}object.updateMatrixWorld(true);return {object,mixer,animations:g.animations.map(c=>({name:c.name,duration:c.duration}))};
+}
+function clear(){for(const o of [...root.children]){root.remove(o);o.traverse(n=>{if(n.isSkinnedMesh)n.skeleton.dispose();});}}
+function bounds(object){const b=new THREE.Box3();object.traverse(n=>{if(n.isSkinnedMesh){n.computeBoundingBox();b.union(n.boundingBox.clone().applyMatrix4(n.matrixWorld));}});return b;}
+window.captureCase=async c=>{
+ clear();scene.fog=fog;dn.t=c.hour/24;dn.update(0,new THREE.Vector3(),camera);scene.fog=null;scene.background.set(0xc4d2de);
+ const tier=TIER<=1?'assets_lite':'assets',actors=[];
+ if(c.view==='lineup'){
+  for(let i=0;i<16;i++){const base=5+(i%4),face=Math.floor(i/4)%2,m=await model(`/${c.variant}/${tier}/npc4_P${base}_l2_f${face}.glb`);
+   m.object.position.set((i%8-3.5)*.78,0,Math.floor(i/8)*1.1);m.object.rotation.y=Math.floor(i/8)?Math.PI:0;root.add(m.object);actors.push(m);}
+  camera.position.set(0,2.3,9.5);camera.lookAt(0,.85,.4);
+ }else{
+  const url=`/${c.variant}/${tier}/npc4_P${c.base}_l2_f0.glb`,m=await model(url);root.add(m.object);actors.push(m);
+  // Always frame from the unchanged pinned FULL, including lite comparisons.
+  const reference=await model(`/baseline/assets/npc4_P${c.base}_l2_f0.glb`),box=bounds(reference.object),h=box.max.y-box.min.y;
+  const front=c.side==='front'?1:-1;
+  if(c.view==='head'){
+   const target=new THREE.Vector3(0,box.max.y-h*.10,(box.min.z+box.max.z)/2);camera.position.copy(target).add(new THREE.Vector3(h*.025,h*.015,front*h*.59));camera.lookAt(target);
+  }else{camera.position.set(0,h*.52,front*h*1.68);camera.lookAt(0,h*.50,0);}
+  reference.object.traverse(n=>{if(n.isSkinnedMesh)n.skeleton.dispose();});
+ }
+ root.updateMatrixWorld(true);renderer.render(scene,camera);await new Promise(requestAnimationFrame);renderer.render(scene,camera);
+ return {tier:TIER,gpu:GPU_NAME,renderer:renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},hour:c.hour,pose:.7,animations:actors.map(a=>a.animations)};
+};
+// Diagnostic only: isolate whether remaining facets come from the unchanged
+// normal image or the vertex geometry. The acceptance pairs never call this.
+window.normalMapControl=enabled=>{root.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material]){m.normalScale.setScalar(enabled?1:0);m.needsUpdate=true;}});renderer.render(scene,camera);};
+window.studioReady=true;
+</script></body></html>

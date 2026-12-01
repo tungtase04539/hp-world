@@ -1,0 +1,6 @@
+{
+  "diagnosticOnly": true,
+  "repeats": 3,
+  "failures": 5,
+  "pass": false
+}

@@ -1,0 +1,31 @@
+/* css/account.css — D2-4: nút 👤 trong ô chat + bảng "Tài khoản" + dải trình duyệt trong ứng dụng. Nhỏ, không đổi bố cục khác. */
+#chatForm > #accountBtn { min-height: 48px; min-width: 48px; padding: 0 10px; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 12px; background: rgba(8,22,36,.88); color: #fff; font-size: 20px; cursor: pointer; }
+.acct-ov { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.62); padding: 12px; }
+.acct-card { position: relative; width: min(420px, 94vw); max-height: 86vh; overflow: auto; background: #0b1a28;
+  color: #e8f2fb; border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 16px 16px 12px;
+  display: grid; gap: 10px; text-align: left; }
+.acct-card h3 { margin: 0; font-size: 19px; }
+.acct-card h4 { margin: 0; font-size: 15px; }
+.acct-x { position: absolute; top: 4px; right: 6px; width: 48px; height: 48px; background: none; border: none;
+  color: #cfe6f7; font-size: 20px; cursor: pointer; }
+.acct-who { font-size: 14px; color: #9fd0f0; }
+.acct-sec { border-top: 1px solid rgba(255,255,255,.12); padding-top: 8px; display: grid; gap: 8px; }
+.acct-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acct-btn { min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35);
+  background: #12395a; color: #e8f2fb; font: inherit; font-size: 15px; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; }
+.acct-code { font: 600 20px/1.4 ui-monospace, Consolas, monospace; letter-spacing: 1px; background: #06111b;
+  padding: 10px; border-radius: 10px; text-align: center; user-select: all; }
+.acct-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.acct-badge { background: #133a2b; border: 1px solid #2f7a55; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.acct-msg { margin: 0; font-size: 13.5px; line-height: 1.4; color: #ffd9a0; }
+.acct-gsi { min-height: 1px; }
+.acct-inapp { position: relative; margin: 0 auto 12px; padding: 10px 42px 10px 12px; border-radius: 12px;
+  background: rgba(18,57,90,.95); color: #e8f2fb; font-size: 13.5px; text-align: left; }
+.acct-inapp p { margin: 0 0 6px; }
+.acct-inapp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acct-inapp .acct-x { top: 0; right: 0; }
+.acct-hint { font-size: 12.5px; color: #cfe6f7; }
+.acct-inapp-note { font-size: 12.5px; color: #ffd9a0; margin: 4px 0; }

@@ -1,0 +1,28 @@
+{
+ "id": "pano_423_h180",
+ "x": -11.3,
+ "z": -777.4,
+ "near": {
+  "d": 5.92,
+  "name": "thatkhe_phap_-16",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "A 3-storey cream shop-house facade fills the centre band directly across a narrow street.",
+ "usd": 0.000843372
+}

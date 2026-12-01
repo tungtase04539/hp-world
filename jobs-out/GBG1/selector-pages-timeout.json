@@ -1,0 +1,23 @@
+{
+    "reason":  "build_pages module exceeded the host 120s module deadline without returning",
+    "pid":  41544,
+    "parent":  31928,
+    "created":  "2026-11-10T05:49:06.5346370Z",
+    "at":  "2026-11-10T05:54:25.1050570Z",
+    "ownedBy":  24836,
+    "lineage":  [
+                    41544,
+                    31928,
+                    56480,
+                    43204,
+                    22136,
+                    24836,
+                    17056,
+                    52088,
+                    23500,
+                    38588,
+                    2780,
+                    31216,
+                    35348
+                ]
+}

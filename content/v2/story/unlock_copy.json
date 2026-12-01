@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "systems": {
+    "appearance": {
+      "vi": "Xem các lựa chọn diện mạo của bạn.",
+      "en": "Explore your appearance options."
+    },
+    "phone": {
+      "vi": "Tìm các ứng dụng trên điện thoại.",
+      "en": "Explore the apps on your phone."
+    },
+    "job_shift": {
+      "vi": "Tìm ca làm phù hợp với bạn.",
+      "en": "Look for a suitable work shift."
+    },
+    "room": {
+      "vi": "Tìm chỗ ở và sắp xếp phòng trọ.",
+      "en": "Look for a room and arrange your space."
+    },
+    "needs": {
+      "vi": "Theo dõi nhu cầu sinh hoạt của bạn.",
+      "en": "Keep an eye on your daily needs."
+    },
+    "talent_trial": {
+      "vi": "Thử các nhánh tài năng hợp với bạn.",
+      "en": "Try the talent branches that suit you."
+    },
+    "so": {
+      "vi": "Mở Sổ để xem những điều đã ghi lại.",
+      "en": "Open the notebook to revisit your notes."
+    },
+    "map": {
+      "vi": "Xem bản đồ và tìm đường quanh phố.",
+      "en": "Use the map to find your way around the city."
+    },
+    "bench_tea": {
+      "vi": "Tìm ghế nghỉ và quán trà bên đường.",
+      "en": "Look for a bench or a roadside tea stall."
+    },
+    "job_board": {
+      "vi": "Ghé bảng việc để xem ca làm.",
+      "en": "Check the job board for work shifts."
+    },
+    "rent_vehicle": {
+      "vi": "Tìm lựa chọn thuê xe để đi lại.",
+      "en": "Explore vehicle rentals for getting around."
+    },
+    "second_job": {
+      "vi": "Tìm hiểu thêm nghề khác.",
+      "en": "Explore another line of work."
+    },
+    "street_events": {
+      "vi": "Để ý những hoạt động đang diễn ra trong phố.",
+      "en": "Look out for activities around the city."
+    },
+    "goal": {
+      "vi": "Xem mục tiêu để chọn hướng đi tiếp.",
+      "en": "Browse goals for your next steps."
+    },
+    "own_vehicle_in_job": {
+      "vi": "Tìm hiểu cách dùng xe riêng khi làm việc.",
+      "en": "Explore using your own vehicle for work."
+    },
+    "regulars": {
+      "vi": "Gặp lại những người khách quen trong phố.",
+      "en": "Look out for familiar customers around the city."
+    },
+    "night_shift": {
+      "vi": "Xem ca làm buổi tối phù hợp với nghề.",
+      "en": "Look for evening shifts in your line of work."
+    },
+    "personal_stories": {
+      "vi": "Hỏi thăm người quen về câu chuyện của họ.",
+      "en": "Talk to familiar faces about their stories."
+    },
+    "rep_boards": {
+      "vi": "Ghé bảng danh tiếng để xem dấu ấn của bạn.",
+      "en": "Check reputation boards for your place in the city."
+    },
+    "group_jobs": {
+      "vi": "Tìm việc có thể làm cùng mọi người.",
+      "en": "Look for jobs you can do with others."
+    },
+    "port_high_ranks": {
+      "vi": "Tìm hiểu các bậc nghề ở cảng.",
+      "en": "Explore the job ranks at the port."
+    },
+    "rank_chu": {
+      "vi": "Tìm hiểu con đường lên bậc Chủ.",
+      "en": "Explore the path to Owner rank."
+    },
+    "shop_helper": {
+      "vi": "Tìm hiểu người phụ việc cho cửa hàng.",
+      "en": "Explore shop helpers."
+    },
+    "passive_income": {
+      "vi": "Tìm hiểu khoản thu từ việc làm ăn.",
+      "en": "Explore income from your business."
+    },
+    "goal_nguoi_hai_phong": {
+      "vi": "Xem mục tiêu Người Hải Phòng.",
+      "en": "Explore the Người Hải Phòng goal."
+    },
+    "goal_chu_goc_pho": {
+      "vi": "Xem mục tiêu Chủ góc phố.",
+      "en": "Explore the Chủ góc phố goal."
+    }
+  },
+  "zones": {
+    "K1": {
+      "landmark": "opera"
+    },
+    "K2": {},
+    "K3": {
+      "landmark": "market"
+    },
+    "K4": {},
+    "K5": {
+      "landmark": "station"
+    },
+    "K6": {
+      "landmark": "port"
+    },
+    "K7": {
+      "landmark": "dinhhk"
+    },
+    "K8": {}
+  }
+}

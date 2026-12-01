@@ -1,0 +1,29 @@
+{
+  "schema": "nx13-fixture-provenance/1",
+  "attribution": "Hai Phong 3D project: approved E3c1 TASK.md predicates and FACTS.json original source slices; curated for NX13. No third-party code or imagery.",
+  "authoringInput": "NX13-in; authoring provenance only, never a CI mount requirement",
+  "sourceTaskSha256": "0d5ff16f422ed360dd6214055bb796bd0649ca50a5c0d10c8ca3e87b5b67bb4a",
+  "sourceFactsSha256": "fd32a3ab276ecc15e2d7a345ef1a5038327f93347f799ff66a9ae2e3cddc6509",
+  "manifestSha256": "e4e09748c1edc8f51be8fec58c901570c17016efca13a5b3971e35ea4d7bf4c9",
+  "rawInputFiles": [
+    {
+      "name": "SOURCE.md",
+      "bytes": 1505,
+      "sha256": "acfae6cfffa28c814ddd1123b868b9fc7b95af237d0417e8e064f1ecc825c544"
+    },
+    {
+      "name": "contracts.json",
+      "bytes": 2527,
+      "sha256": "71a6971af9c1b7630cf96b90ab33f3b06a57c9b89981fcd8759f2448dbcb9e20"
+    },
+    {
+      "name": "slices.json",
+      "bytes": 11599,
+      "sha256": "c820459bbb68171b5017fc6f7058560e6fa120e0a8d63f1f9a1474ce22a63203"
+    }
+  ],
+  "dispatchBase": "bf2d4084769f0512ba1f4484c1d96751162803c9",
+  "runtimeMode": "regression-only-no-strip-queue",
+  "historicalStatus": "PARTIAL; final runtime/census/collider/visual/perf gates remain unverified",
+  "verification": "Raw input bytes checked at authoring; canonical LF slice hashes and selected BASE slices verified. Whole-file source hashes in slices.json are historical provenance, never current-source pins."
+}

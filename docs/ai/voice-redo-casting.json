@@ -1,0 +1,259 @@
+{
+  "method": "Independent unprompted faster-whisper medium CPU int8; project dialect-normalized WER, not a perceptual age/accent test",
+  "rows": [
+    {
+      "assetId": "redo_cast2_V13_bob_002",
+      "role": "V13",
+      "candidate": "bob",
+      "source": "hp_voice_002",
+      "text": "Chậm thôi!",
+      "transcript": "Chậm thôi!",
+      "wer": 0.0,
+      "duration": 0.992653,
+      "taskId": "7fafcecd-1621-4f9b-9543-89258a6816ea",
+      "voiceId": "elevenlabs_bgEAVlb0lL0mCSoVll8V"
+    },
+    {
+      "assetId": "redo_cast2_V13_bob_048",
+      "role": "V13",
+      "candidate": "bob",
+      "source": "hp_voice_048",
+      "text": "Ghế trống đây, ngồi cho đỡ mỏi.",
+      "transcript": "Gìa chống đây, ngồi cho đỡ mỏi.",
+      "wer": 0.14285714285714285,
+      "duration": 1.933061,
+      "taskId": "753f31b4-9ba5-40fc-b799-cd1fe857a13e",
+      "voiceId": "elevenlabs_bgEAVlb0lL0mCSoVll8V"
+    },
+    {
+      "assetId": "redo_cast2_V13_bob_103",
+      "role": "V13",
+      "candidate": "bob",
+      "source": "hp_voice_103",
+      "text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+      "transcript": "Khôn ngoan đến cửa quản mới biết, ở hiện gặp lại.",
+      "wer": 1.0,
+      "duration": 2.847347,
+      "taskId": "447aa0ce-accb-477f-b6cd-73ac3e3405e9",
+      "voiceId": "elevenlabs_bgEAVlb0lL0mCSoVll8V"
+    },
+    {
+      "assetId": "redo_cast2_V13_minh_dang_002",
+      "role": "V13",
+      "candidate": "minh_dang",
+      "source": "hp_voice_002",
+      "text": "Chậm thôi!",
+      "transcript": "Chậm thôi",
+      "wer": 0.0,
+      "duration": 1.097143,
+      "taskId": "84768b4c-74f9-4f86-9d90-934aa406aec6",
+      "voiceId": "elevenlabs_e71pPu7iHH7VarkDhDNk"
+    },
+    {
+      "assetId": "redo_cast2_V13_minh_dang_048",
+      "role": "V13",
+      "candidate": "minh_dang",
+      "source": "hp_voice_048",
+      "text": "Ghế trống đây, ngồi cho đỡ mỏi.",
+      "transcript": "ghế chống đây, ngồi cho đỡ mỏi",
+      "wer": 0.0,
+      "duration": 2.481633,
+      "taskId": "cdc9570b-1f59-42af-b8f9-cac9cc473d04",
+      "voiceId": "elevenlabs_e71pPu7iHH7VarkDhDNk"
+    },
+    {
+      "assetId": "redo_cast2_V13_minh_dang_103",
+      "role": "V13",
+      "candidate": "minh_dang",
+      "source": "hp_voice_103",
+      "text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+      "transcript": "Giúp tôi một chuyến nhé. Mang gói này tới điểm hẹn.",
+      "wer": 0.0,
+      "duration": 3.317551,
+      "taskId": "3e65d2fb-2ad5-4d1f-9fe1-34071516e1f0",
+      "voiceId": "elevenlabs_e71pPu7iHH7VarkDhDNk"
+    },
+    {
+      "assetId": "redo_cast2_V13_hung_002",
+      "role": "V13",
+      "candidate": "hung",
+      "source": "hp_voice_002",
+      "text": "Chậm thôi!",
+      "transcript": "Chậm thôi",
+      "wer": 0.0,
+      "duration": 0.966531,
+      "taskId": "3f7fb4a2-aef1-4546-ada3-643acbfc3fc2",
+      "voiceId": "elevenlabs_oeKUzII6QxB7vwV6fpNJ"
+    },
+    {
+      "assetId": "redo_cast2_V13_hung_048",
+      "role": "V13",
+      "candidate": "hung",
+      "source": "hp_voice_048",
+      "text": "Ghế trống đây, ngồi cho đỡ mỏi.",
+      "transcript": "ghế chống đây, ngồi cho đỡ mỏi",
+      "wer": 0.0,
+      "duration": 2.638367,
+      "taskId": "5809615c-12d1-4a68-9913-0392b003650e",
+      "voiceId": "elevenlabs_oeKUzII6QxB7vwV6fpNJ"
+    },
+    {
+      "assetId": "redo_cast2_V13_hung_103",
+      "role": "V13",
+      "candidate": "hung",
+      "source": "hp_voice_103",
+      "text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+      "transcript": "Giúp tôi một chuyến nha, mang gói này tới điểm hẹn.",
+      "wer": 0.09090909090909091,
+      "duration": 3.213061,
+      "taskId": "5efe1666-bb5d-4930-b297-c176414949b0",
+      "voiceId": "elevenlabs_oeKUzII6QxB7vwV6fpNJ"
+    },
+    {
+      "assetId": "redo_cast2_V14_an_004",
+      "role": "V14",
+      "candidate": "an",
+      "source": "hp_voice_004",
+      "text": "Người ổn chứ?",
+      "transcript": "Người ổn chứ?",
+      "wer": 0.0,
+      "duration": 1.410612,
+      "taskId": "ba4d918e-ac1a-4b53-8985-a1df316a7e07",
+      "voiceId": "elevenlabs_Q7XJO40lrbzqrkrnlA7V"
+    },
+    {
+      "assetId": "redo_cast2_V14_an_044",
+      "role": "V14",
+      "candidate": "an",
+      "source": "hp_voice_044",
+      "text": "Lâu rồi mới gặp nhể.",
+      "transcript": "Lâu rồi mới gặp nhè.",
+      "wer": 0.2,
+      "duration": 1.828571,
+      "taskId": "708fe60d-6fa9-4465-bf72-a2a32264d2fa",
+      "voiceId": "elevenlabs_Q7XJO40lrbzqrkrnlA7V"
+    },
+    {
+      "assetId": "redo_cast2_V14_an_100",
+      "role": "V14",
+      "candidate": "an",
+      "source": "hp_voice_100",
+      "text": "Tạnh rồi, đường còn ướt đấy.",
+      "transcript": "Tạch rồi, đừng còn ướt đấy!",
+      "wer": 0.3333333333333333,
+      "duration": 2.377143,
+      "taskId": "4d7f5b75-ea2b-4650-a6ac-c9555a310772",
+      "voiceId": "elevenlabs_Q7XJO40lrbzqrkrnlA7V"
+    },
+    {
+      "assetId": "redo_cast2_V14_linh_004",
+      "role": "V14",
+      "candidate": "linh",
+      "source": "hp_voice_004",
+      "text": "Người ổn chứ?",
+      "transcript": "Người ổn chứ?",
+      "wer": 0.0,
+      "duration": 1.38449,
+      "taskId": "a0390fd9-8df5-4281-b884-a537580f7f8d",
+      "voiceId": "elevenlabs_uvbatWHVYbcsrr3H6hIy"
+    },
+    {
+      "assetId": "redo_cast2_V14_linh_044",
+      "role": "V14",
+      "candidate": "linh",
+      "source": "hp_voice_044",
+      "text": "Lâu rồi mới gặp nhể.",
+      "transcript": "Lâu rồi mới gặp nhè",
+      "wer": 0.2,
+      "duration": 1.593469,
+      "taskId": "79043e41-8f4f-4a73-b05b-1350a403690f",
+      "voiceId": "elevenlabs_uvbatWHVYbcsrr3H6hIy"
+    },
+    {
+      "assetId": "redo_cast2_V14_linh_100",
+      "role": "V14",
+      "candidate": "linh",
+      "source": "hp_voice_100",
+      "text": "Tạnh rồi, đường còn ướt đấy.",
+      "transcript": "Tạnh rồi, đường còn ướt đấy!",
+      "wer": 0.0,
+      "duration": 2.037551,
+      "taskId": "8c8d98a8-3919-443a-ae6e-1f28885e0007",
+      "voiceId": "elevenlabs_uvbatWHVYbcsrr3H6hIy"
+    },
+    {
+      "assetId": "redo_cast2_V14_nguyen_nhung_004",
+      "role": "V14",
+      "candidate": "nguyen_nhung",
+      "source": "hp_voice_004",
+      "text": "Người ổn chứ?",
+      "transcript": "Người ổn chứ!",
+      "wer": 0.0,
+      "duration": 1.306122,
+      "taskId": "44cbd7bf-8383-4c1d-a2ea-1ced55d0af04",
+      "voiceId": "elevenlabs_LD1UihCXvSlUL4h8DOmk"
+    },
+    {
+      "assetId": "redo_cast2_V14_nguyen_nhung_044",
+      "role": "V14",
+      "candidate": "nguyen_nhung",
+      "source": "hp_voice_044",
+      "text": "Lâu rồi mới gặp nhể.",
+      "transcript": "Lâu rồi mới gặp nhè.",
+      "wer": 0.2,
+      "duration": 1.697959,
+      "taskId": "478e4fc9-a985-4cd1-ae6a-2d84165e7662",
+      "voiceId": "elevenlabs_LD1UihCXvSlUL4h8DOmk"
+    },
+    {
+      "assetId": "redo_cast2_V14_nguyen_nhung_100",
+      "role": "V14",
+      "candidate": "nguyen_nhung",
+      "source": "hp_voice_100",
+      "text": "Tạnh rồi, đường còn ướt đấy.",
+      "transcript": "Tạnh rồi, đừng còn ướt đây!",
+      "wer": 0.3333333333333333,
+      "duration": 2.168163,
+      "taskId": "d428aa61-d756-405d-a621-47018548a626",
+      "voiceId": "elevenlabs_LD1UihCXvSlUL4h8DOmk"
+    }
+  ],
+  "summary": [
+    {
+      "candidate": "bob",
+      "role": "V13",
+      "meanNormalizedWer": 0.38095238095238093,
+      "totalSeconds": 5.773061
+    },
+    {
+      "candidate": "minh_dang",
+      "role": "V13",
+      "meanNormalizedWer": 0.0,
+      "totalSeconds": 6.896326999999999
+    },
+    {
+      "candidate": "hung",
+      "role": "V13",
+      "meanNormalizedWer": 0.030303030303030304,
+      "totalSeconds": 6.817959
+    },
+    {
+      "candidate": "an",
+      "role": "V14",
+      "meanNormalizedWer": 0.17777777777777778,
+      "totalSeconds": 5.616325999999999
+    },
+    {
+      "candidate": "linh",
+      "role": "V14",
+      "meanNormalizedWer": 0.06666666666666667,
+      "totalSeconds": 5.015510000000001
+    },
+    {
+      "candidate": "nguyen_nhung",
+      "role": "V14",
+      "meanNormalizedWer": 0.17777777777777778,
+      "totalSeconds": 5.172244
+    }
+  ]
+}

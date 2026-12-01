@@ -1,0 +1,28 @@
+{
+ "id": "pano_488_h045",
+ "x": 733.4,
+ "z": 447.4,
+ "near": {
+  "d": 4.66,
+  "name": "fab#5957",
+  "kind": "fab",
+  "b": 5957,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.96,
+  "off": 20,
+  "el": -3,
+  "fpAt": 5957,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Shop front with glass display fills centre band; road and narrow lane sit at left edge.",
+ "usd": 0.000990372
+}

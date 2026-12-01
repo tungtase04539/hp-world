@@ -109,7 +109,7 @@ test('honest: idle 2 Hz, mode switches, mount/dismount jumps, quantisation â€
     if (t < 10) x = SPEED.walk * t;
     else if (t < 20) { x = 30 + SPEED.run * (t - 10); mode = MODE.RUN; }
     else if (t < 40) { x = 100 + 2 + SPEED.moto * (t - 20); mode = MODE.MOTO; }
-    else { x = 102 + 320 + 8; mode = MODE.WALK; }
+    else { x = 102 + SPEED.moto * 20 + 8; mode = MODE.WALK; }   // XE V2: SPEED.moto đổi 16 → 11,11 (trước: hằng 320 = 16 × 20)
     return { x: x - 500, z: 0, mode };
   };
   const r = drive(f, { durS: 50, delay: (k, t, rr) => 30 + rr() * 200, sendIf: (t) => t < 40 || Math.round(t * 15) % 7 === 0 });

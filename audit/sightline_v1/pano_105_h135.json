@@ -1,0 +1,28 @@
+{
+ "id": "pano_105_h135",
+ "x": -377.7,
+ "z": -258.3,
+ "near": {
+  "d": 7.12,
+  "name": "fab#17814",
+  "kind": "fab",
+  "b": 17814,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.83,
+  "off": -20,
+  "el": -3,
+  "fpAt": 17814,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Red corrugated metal hoarding and damaged old building fill the centre; fence is about 7 m away.",
+ "usd": 0.0023523719999999997
+}

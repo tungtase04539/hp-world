@@ -1,0 +1,17 @@
+{
+  "lastSuccessUtc": "2026-11-04T11:00:00Z",
+  "lastError": null,
+  "set": "20261104T110000000Z",
+  "authVerified": true,
+  "manifestSha256": "592d1edfd19ac76f3c90b961b8e9a65dd3a9f3b2e3987d1f173512062aa05ab3",
+  "targets": {
+    "onedrive": {
+      "sets": [
+        {
+          "id": "20261104T110000000Z",
+          "verified": true
+        }
+      ]
+    }
+  }
+}

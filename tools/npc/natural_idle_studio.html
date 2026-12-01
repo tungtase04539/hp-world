@@ -1,0 +1,77 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Dáng đứng nam tự nhiên</title>
+<style>*{box-sizing:border-box}html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#dae5e9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { prepareMaleIdle } from '/js/npc_idle_variant.js';
+import { retargetMaleIdleClip as beforeRetarget } from '/_idle-before.js';
+import { actorMaterial } from '/js/actor_material.js';
+import { TIER, GPU_NAME } from '/js/device.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(1280,720);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+document.body.append(canvas);const ctx=canvas.getContext('2d');
+// Captions below are original review copy, never content JSON or player input.
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),cache=new Map(),actors=[];
+const files=['assets/npc4_P3_l0_f1.glb','assets/n2/nq_hs_male.glb'];
+const camera=new THREE.PerspectiveCamera(30,640/360,.01,50);
+const target=new THREE.Vector3(0,.865,0),distance=1.73/(.70*2*Math.tan(THREE.MathUtils.degToRad(15)));
+const debug=renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+window.studioInfo={tier:TIER,gpu:GPU_NAME,renderer:renderer.getContext().getParameter(debug.UNMASKED_RENDERER_WEBGL),
+  size:[1280,720],cell:[640,360],target:target.toArray(),distance};
+for(const variant of ['M1','M2'])for(const [index,file] of files.entries())for(const before of [false,true]){
+  if(before&&index===1)continue;
+  if(!cache.has(file))cache.set(file,loader.loadAsync('/_idle-assets/'+file));
+  const original=await cache.get(file),g={scene:clone(original.scene),animations:[...original.animations]};
+  if(before){const data=await fetch('/_idle-before/content/npc4/idle_male_'+variant.toLowerCase()+'.json').then(r=>r.json());
+    g.maleIdleClip=beforeRetarget(g,data);
+  }else await prepareMaleIdle(g,variant);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#dae5e9');
+  scene.add(new THREE.HemisphereLight(0xffffff,0x778a95,2.25));
+  const light=new THREE.DirectionalLight(0xfff7ed,2.7);light.position.set(3,5,4);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xd9ecff,1.2);fill.position.set(-3,2,-3);scene.add(fill);
+  const model=g.scene;model.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(model),scale=(index===0?1.73:1.70)/(box.max.y-box.min.y);
+  model.scale.multiplyScalar(scale);if(index===0)model.scale.x*=.93;
+  model.position.set(-(box.min.x+box.max.x)*.5*scale,-box.min.y*scale,-(box.min.z+box.max.z)*.5*scale);
+  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const material=m=>actorMaterial(m.clone());
+    o.material=Array.isArray(o.material)?o.material.map(material):material(o.material);}});
+  scene.add(model);const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshLambertMaterial({color:0xbacbd3}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.007;scene.add(floor);
+  const mixer=new THREE.AnimationMixer(model);mixer.clipAction(g.maleIdleClip).play();
+  actors.push({variant,index,before,scene,model,mixer,clip:g.maleIdleClip,restY:model.position.y});
+}
+function drawCell(a,cell,time,side,label){
+  a.mixer.setTime(time);a.scene.updateMatrixWorld(true);
+  // Grounding is a uniform root translation, shared by baseline and candidate.
+  let sole=Infinity;const point=new THREE.Vector3();
+  a.model.traverse(o=>{if(o.isMesh)for(let i=0;i<o.geometry.attributes.position.count;i++){
+    o.getVertexPosition(i,point).applyMatrix4(o.matrixWorld);sole=Math.min(sole,point.y);
+  }});
+  a.model.position.y-=sole;a.scene.updateMatrixWorld(true);
+  camera.position.copy(side==='side'?new THREE.Vector3(1,.07,0):side==='front'?new THREE.Vector3(0,.07,1):new THREE.Vector3(1.65,.34,3.7));
+  camera.position.normalize().multiplyScalar(distance).add(target);camera.lookAt(target);camera.updateMatrixWorld(true);
+  const x=(cell%2)*640,y=cell<2?360:0;
+  renderer.setViewport(x,y,640,360);renderer.setScissor(x,y,640,360);renderer.render(a.scene,camera);
+  return {label,x,y:720-y-360};
+}
+window.drawFrame=(time=0,{contact=false,variant='M1'}={})=>{
+  renderer.setScissorTest(false);renderer.setClearColor('#dae5e9');renderer.clear();renderer.setScissorTest(true);
+  const captions=[];
+  if(contact)for(let i=0;i<4;i++){
+    const before=i%2===0,side=i<2?'front':'side',a=actors.find(a=>a.variant===variant&&a.index===0&&a.before===before);
+    captions.push(drawCell(a,i,time,side,variant+' · '+(before?'Trước':'Sau')+' · '+(side==='front'?'Chính diện':'Góc bên')));
+  }else for(let i=0;i<4;i++){
+    const a=actors.find(a=>a.variant===(i<2?'M1':'M2')&&a.index===i%2&&!a.before);
+    captions.push(drawCell(a,i,time,'quarter',a.variant+' · '+(a.index===0?'Anh Hiển':'Nam sinh Ngô Quyền')));
+  }
+  ctx.drawImage(renderer.domElement,0,0);ctx.font='bold 21px Arial';ctx.textBaseline='top';
+  for(const c of captions){ctx.fillStyle='rgba(218,229,233,.95)';ctx.fillRect(c.x,c.y,640,36);ctx.fillStyle='#183444';ctx.fillText(c.label,c.x+16,c.y+10);}
+  ctx.strokeStyle='#9db4c0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(640,0);ctx.lineTo(640,720);ctx.moveTo(0,360);ctx.lineTo(1280,360);ctx.stroke();
+};
+window.drawFrame();window.studioReady=true;
+</script></body></html>

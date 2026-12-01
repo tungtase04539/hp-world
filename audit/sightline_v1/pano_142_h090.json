@@ -1,0 +1,28 @@
+{
+ "id": "pano_142_h090",
+ "x": -151.9,
+ "z": 552,
+ "near": {
+  "d": 4.8,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.05,
+  "off": -12,
+  "el": 10,
+  "fpAt": 6202,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.9,
+ "note": "Centre band is filled by shopfronts and signs at about 5 m, with a tree trunk and parked motorcycles.",
+ "usd": 0.0009663720000000001
+}

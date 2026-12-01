@@ -1,0 +1,322 @@
+{
+  "namespace": "NX88",
+  "cases": [
+    {
+      "name": "NX88-01 stale snapshot preserves both real appenders exactly once",
+      "assertions": [
+        "actual exported appendLessons called for self and peer",
+        "peer scheduled after real snapshot or after safe lock release",
+        "both count=1",
+        "both lesson lines exactly once",
+        "byte-identical prefix",
+        "no lock residue"
+      ]
+    },
+    {
+      "name": "NX88-02 legacy three-argument caller preserves CRLF trailing blanks and absent newline",
+      "assertions": [
+        "three-argument default stays unchanged and redirects only into scratch",
+        "integer=1",
+        "byte-identical CRLF/trailing blank/no-newline prefix",
+        "one separated payload"
+      ]
+    },
+    {
+      "name": "NX88-03 explicit API destination has isolation and synchronous count",
+      "assertions": [
+        "explicit fourth argument honored",
+        "unredirected default denied",
+        "integer=1",
+        "payload once",
+        "prefix equality",
+        "lock cleanup"
+      ]
+    },
+    {
+      "name": "NX88-04 normalization eight lessons and 400 character limits remain intact",
+      "assertions": [
+        "whitespace normalization",
+        "drop blanks",
+        "String coercion",
+        "exact eight lessons",
+        "exact 400 character cap",
+        "extra lessons absent",
+        "prefix equality"
+      ]
+    },
+    {
+      "name": "NX88-05 single non-array input uses the original normalization",
+      "assertions": [
+        "scalar normalized",
+        "integer=1",
+        "lesson once"
+      ]
+    },
+    {
+      "name": "NX88-06-array empty input returns zero without modifying bytes",
+      "assertions": [
+        "count=0",
+        "zero destination IO",
+        "full prefix equality",
+        "no locks"
+      ]
+    },
+    {
+      "name": "NX88-06-whitespace empty input returns zero without modifying bytes",
+      "assertions": [
+        "count=0",
+        "zero destination IO",
+        "full prefix equality",
+        "no locks"
+      ]
+    },
+    {
+      "name": "NX88-06-scalar empty input returns zero without modifying bytes",
+      "assertions": [
+        "count=0",
+        "zero destination IO",
+        "full prefix equality",
+        "no locks"
+      ]
+    },
+    {
+      "name": "NX88-07 missing file returns zero and never creates a handbook",
+      "assertions": [
+        "explicit missing file",
+        "count=0",
+        "file absent",
+        "root empty"
+      ]
+    },
+    {
+      "name": "NX88-08 missing inbox heading returns zero and preserves every byte",
+      "assertions": [
+        "count=0",
+        "entire file equality",
+        "no locks"
+      ]
+    },
+    {
+      "name": "NX88-09-LF append never trims or replaces original bytes",
+      "assertions": [
+        "integer=1",
+        "raw prefix equality",
+        "exact separator without rewriting old bytes"
+      ]
+    },
+    {
+      "name": "NX88-09-CRLF append never trims or replaces original bytes",
+      "assertions": [
+        "integer=1",
+        "raw prefix equality",
+        "exact separator without rewriting old bytes"
+      ]
+    },
+    {
+      "name": "NX88-09-no-newline append never trims or replaces original bytes",
+      "assertions": [
+        "integer=1",
+        "raw prefix equality",
+        "exact separator without rewriting old bytes"
+      ]
+    },
+    {
+      "name": "NX88-09-trailing-space append never trims or replaces original bytes",
+      "assertions": [
+        "integer=1",
+        "raw prefix equality",
+        "exact separator without rewriting old bytes"
+      ]
+    },
+    {
+      "name": "NX88-10 independent child writers cross one start barrier with intact invocations",
+      "assertions": [
+        "4 independent ready messages and unique PIDs",
+        "single IPC go barrier",
+        "explicit destination for all children",
+        "all 32 unique lessons exactly once",
+        "each eight-line invocation contiguous once",
+        "prefix equality",
+        "no locks"
+      ]
+    },
+    {
+      "name": "NX88-11 filesystem read errors propagate and release owned resources",
+      "assertions": [
+        "actual EIO injected at consumer read",
+        "throw EIO",
+        "no success count",
+        "full prefix equality",
+        "descriptors and locks released"
+      ]
+    },
+    {
+      "name": "NX88-12 filesystem write errors propagate without returning a count",
+      "assertions": [
+        "actual EIO injected at consumer write",
+        "throw EIO",
+        "no success count",
+        "full prefix equality",
+        "descriptors and locks released"
+      ]
+    },
+    {
+      "name": "NX88-13 short appends retain the complete payload without replaying its prefix",
+      "assertions": [
+        "partial successful writeSync chunks",
+        "complete eight-line payload once",
+        "integer=8",
+        "prefix equality"
+      ]
+    },
+    {
+      "name": "NX88-14 partial write errors are not retried as a duplicate whole payload",
+      "assertions": [
+        "real seven-byte write then EIO",
+        "throw EIO",
+        "no success count",
+        "partial tail remains bounded",
+        "line header once",
+        "prefix equality",
+        "lock and handle cleanup"
+      ]
+    },
+    {
+      "name": "NX88-15 live destination lock is never stolen and contention is bounded",
+      "assertions": [
+        "separate holder ready barrier",
+        "live old-mtime lock bytes unchanged",
+        "waiter throws ETIMEDOUT before 20s",
+        "prefix unchanged",
+        "holder release ACK and descriptor close",
+        "no locks left"
+      ]
+    },
+    {
+      "name": "NX88-16 lessonsFromText keeps the existing parser behavior without file IO",
+      "assertions": [
+        "seven parser positive/negative inputs",
+        "no filesystem IO",
+        "prefix equality"
+      ]
+    },
+    {
+      "name": "NX88-17 isolation negative rejects outside paths and the unredirected default",
+      "assertions": [
+        "real default read denied before IO",
+        "outside read denied before IO",
+        "actual consumer on outside destination denied",
+        "exact three negative attempts",
+        "original prefix unchanged"
+      ]
+    },
+    {
+      "name": "NX88-18-before CLI add removes --file from payload with spaces",
+      "assertions": [
+        "CLI subprocess explicit scratch path with spaces",
+        "option order around payload",
+        "count=1",
+        "correct task/from/lesson",
+        "prefix equality",
+        "no denied IO or handles or locks"
+      ]
+    },
+    {
+      "name": "NX88-19-before CLI inbox honors --file around the JSON payload path",
+      "assertions": [
+        "explicit scratch path with spaces",
+        "option order around input JSON path with spaces",
+        "count=2",
+        "both expected lessons once",
+        "prefix equality",
+        "no denied IO"
+      ]
+    },
+    {
+      "name": "NX88-18-after CLI add removes --file from payload with spaces",
+      "assertions": [
+        "CLI subprocess explicit scratch path with spaces",
+        "option order around payload",
+        "count=1",
+        "correct task/from/lesson",
+        "prefix equality",
+        "no denied IO or handles or locks"
+      ]
+    },
+    {
+      "name": "NX88-19-after CLI inbox honors --file around the JSON payload path",
+      "assertions": [
+        "explicit scratch path with spaces",
+        "option order around input JSON path with spaces",
+        "count=2",
+        "both expected lessons once",
+        "prefix equality",
+        "no denied IO"
+      ]
+    },
+    {
+      "name": "NX88-20 CLI size uses --file and leaves original bytes intact",
+      "assertions": [
+        "size kb/over/inbox exact",
+        "explicit path honored",
+        "byte-identical whole file",
+        "no denied IO"
+      ]
+    },
+    {
+      "name": "NX88-21 CLI filesystem and JSON failures are explicit deterministic errors",
+      "assertions": [
+        "missing file produces ENOENT not default denial",
+        "malformed inbox JSON produces SyntaxError",
+        "both nonzero without timeout or signal",
+        "destination remains absent"
+      ]
+    },
+    {
+      "name": "NX88-22-missing-file-value CLI rejects malformed operands before destination IO",
+      "assertions": [
+        "nonzero deterministic argument diagnostic",
+        "no denied default access",
+        "no destination IO",
+        "byte-identical file",
+        "no signal or timeout"
+      ]
+    },
+    {
+      "name": "NX88-22-missing-payload CLI rejects malformed operands before destination IO",
+      "assertions": [
+        "nonzero deterministic argument diagnostic",
+        "no denied default access",
+        "no destination IO",
+        "byte-identical file",
+        "no signal or timeout"
+      ]
+    },
+    {
+      "name": "NX88-22-unknown-option CLI rejects malformed operands before destination IO",
+      "assertions": [
+        "nonzero deterministic argument diagnostic",
+        "no denied default access",
+        "no destination IO",
+        "byte-identical file",
+        "no signal or timeout"
+      ]
+    },
+    {
+      "name": "NX88-23 CLI add to a missing explicit destination returns zero",
+      "assertions": [
+        "CLI explicit missing destination",
+        "count=0",
+        "file remains absent",
+        "no default access",
+        "no descriptors or locks"
+      ]
+    }
+  ],
+  "mandatoryAllCases": [
+    "fresh process; no retry",
+    "all children <=120s with stdout/stderr exit/signal/lifetime",
+    "owned roots removed",
+    "all child process groups reaped"
+  ]
+}

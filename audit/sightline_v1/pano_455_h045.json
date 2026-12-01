@@ -1,0 +1,28 @@
+{
+ "id": "pano_455_h045",
+ "x": -47.8,
+ "z": 842.8,
+ "near": {
+  "d": 6.49,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.34,
+  "off": -20,
+  "el": 10,
+  "fpAt": 32842,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.62,
+ "note": "Receding shuttered shopfronts with signs (Bich Ngoc, Mikado, Tu Hai) fill the centre band about 7-10 m away.",
+ "usd": 0.002477172
+}

@@ -1,0 +1,729 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n70_cu_thinh",
+  "owner": "n70_cu_thinh",
+  "zone": "K7",
+  "title": {
+    "vi": "Một vòng chậm qua ngõ",
+    "en": "A Slow Walk Through the Lane"
+  },
+  "premise": {
+    "vi": "Cụ Thịnh muốn chỉ lại một lối đi dễ nghỉ chân quanh Dư Hàng cho người cùng tập.",
+    "en": "Thịnh wants to show fellow walkers a route around Dư Hàng with a convenient place to rest."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n70_cu_thinh",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n70_cu_thinh.s1",
+      "title": {
+        "vi": "Chọn ghế nghỉ",
+        "en": "Choosing a Resting Bench"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Chùa Dư Hàng",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 5,
+        "to": 7
+      },
+      "cast": [
+        "n70_cu_thinh",
+        "n69_ba_sen"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l01",
+            "vi": "Cụ đi tập một vòng ngắn rồi thường ngồi nghỉ.",
+            "en": "After a short exercise walk, I usually sit down to rest.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l02",
+            "vi": "Có người mới đi cùng chưa biết chiếc ghế ở đâu.",
+            "en": "Someone new to the walk does not know where the bench is.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l03",
+            "vi": "Cụ muốn chỉ đường dễ nhớ mà không bắt ai đi nhanh.",
+            "en": "I want to give simple directions without making anyone walk fast.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l04",
+            "vi": "Bà Sen đang mở hàng, cụ nhờ bà nhìn lối giúp.",
+            "en": "Sen is setting up her stall, so I asked her to look at the path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l05",
+            "vi": "Ghế ở bên trong lối, không sát xe qua.",
+            "en": "The bench is set back from the path, away from passing vehicles.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l06",
+            "vi": "Cháu chụp chiếc ghế trống cho cụ xem nhé.",
+            "en": "Could you photograph the empty bench for me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Ghế nghỉ gần lối Dư Hàng",
+              "en": "A resting bench beside the Dư Hàng path"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l07",
+            "vi": "Trong ảnh thấy cả lối vào và chỗ đặt chân.",
+            "en": "The photo shows the approach and the space for feet.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l08",
+            "vi": "Cụ không muốn ai phải ngồi sát miệng ngõ.",
+            "en": "I do not want anyone sitting right at the mouth of the lane.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l09",
+            "vi": "Ai mỏi thì nghỉ trước, không phải theo kịp cả nhóm.",
+            "en": "Anyone who is tired can rest first. They do not have to keep up.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l10",
+            "vi": "Phải, đi tập không phải một cuộc đua.",
+            "en": "Exactly. An exercise walk is not a race.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l11",
+            "vi": "Cháu đi cùng cụ một đoạn ngắn nhé.",
+            "en": "Would you walk a short stretch with me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s1.l12",
+            "vi": "Mình qua đường ở nơi an toàn rồi mới tiếp tục.",
+            "en": "We will cross at a safe place before continuing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n70_cu_thinh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n70_cu_thinh.s2",
+      "title": {
+        "vi": "Đi theo nhịp riêng",
+        "en": "Walking at Your Own Pace"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Chùa Dư Hàng",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 5,
+        "to": 7
+      },
+      "cast": [
+        "n70_cu_thinh"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l01",
+            "vi": "Từ đây mình đi tới ghế bên lối trong.",
+            "en": "From here we will walk to the bench along the inside path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l02",
+            "vi": "Bà Sen sẽ giữ quầy, lát cụ kể lại đường đi.",
+            "en": "Sen will stay at her stall. I will tell her about the route later.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l03",
+            "vi": "Trên đường có người thì mình nhường chỗ.",
+            "en": "If people are passing, we will make room.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l04",
+            "vi": "Cụ không cần kể ngày tháng của từng căn nhà.",
+            "en": "I do not need to recite dates for every house.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l05",
+            "vi": "Cụ chỉ nhớ buổi sáng nghe tiếng người dọn hàng.",
+            "en": "I just remember hearing people set up their stalls in the morning.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l06",
+            "vi": "Cháu chụp lối trống phía trước cho cụ nhé.",
+            "en": "Could you photograph the clear path ahead for me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K7",
+            "near": "Chùa Dư Hàng"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối đi buổi sớm gần Chùa Dư Hàng",
+              "en": "An early-morning path near Chùa Dư Hàng"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l07",
+            "vi": "Lối này đủ chỗ để hai người tránh nhau.",
+            "en": "There is enough room on this path for two people to pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l08",
+            "vi": "Cụ sẽ chỉ mốc chiếc ghế, không chỉ khoảng cách bằng bước.",
+            "en": "I will point out the bench rather than describe the distance in steps.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l09",
+            "vi": "Mỗi người bước dài ngắn khác nhau mà.",
+            "en": "Everyone’s stride is different, after all.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l10",
+            "vi": "Đến ghế rồi, mình ngồi một lát cũng được.",
+            "en": "We have reached the bench. We can sit for a while.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l11",
+            "vi": "Bà Sen nói ai mỏi thì không cần giải thích.",
+            "en": "Sen says nobody needs to explain why they are tired.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s2.l12",
+            "vi": "Chiều gặp lại, cụ muốn kể tiếp lời nhắc ấy.",
+            "en": "See you this afternoon. I would like to share that reminder again.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n70_cu_thinh.s3",
+      "title": {
+        "vi": "Kể lại lối quen",
+        "en": "Sharing a Familiar Route"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Chùa Dư Hàng",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 16,
+        "to": 18
+      },
+      "cast": [
+        "n70_cu_thinh"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l01",
+            "vi": "Cháu mở ảnh lối đi cho cụ xem nhé.",
+            "en": "Please open the path photograph for me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l02",
+            "vi": "Cụ sẽ ghi chỗ ghế và chỗ sang đường an toàn.",
+            "en": "I will note the bench and the safe crossing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l03",
+            "vi": "Không cần ghi tên hay thông tin riêng của người tập.",
+            "en": "There is no need to record the walkers’ names or private information.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l04",
+            "vi": "Lối thay đổi thì cụ sẽ đi kiểm tra lại.",
+            "en": "If the path changes, I will check it again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l05",
+            "vi": "Bà Sen có thể nhắc người đến sau về chiếc ghế.",
+            "en": "Sen can tell later arrivals about the bench.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l06",
+            "vi": "Ai cũng được chọn dừng sớm nếu thấy mệt.",
+            "en": "Everyone can choose to stop early if they feel tired.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K7",
+            "near": "Chùa Dư Hàng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l07",
+            "vi": "Từ nay cụ sẽ chỉ ghế trước khi mời đi cùng.",
+            "en": "From now on I will point out the bench before inviting anyone along.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l08",
+            "vi": "Đi chậm vẫn có thể nhìn được nhiều thứ.",
+            "en": "Walking slowly still leaves plenty to see.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l09",
+            "vi": "Cụ giữ tấm ảnh làm lời nhắc kiểm tra lối.",
+            "en": "I will keep the photo as a reminder to check the path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l10",
+            "vi": "Cảm ơn bà Sen đã nhìn giúp chỗ ngồi.",
+            "en": "Thank you, Sen, for looking at the seating.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n70_cu_thinh.s3.l11",
+            "vi": "Và cảm ơn cháu đã đi theo nhịp của cụ.",
+            "en": "And thank you for walking at my pace.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n70_cu_thinh"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n70_cu_thinh",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1482,
+    "estSec": 98.9,
+    "writtenBy": "G13c"
+  }
+}

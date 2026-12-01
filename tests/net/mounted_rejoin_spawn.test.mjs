@@ -179,12 +179,12 @@ async function makeHarness() {
 
   globalThis.document = makeDocument();
   globalThis.localStorage = makeStorage({
-    'hp3d.mp.v1': JSON.stringify({ 'http://test.local': { refreshToken: 'rt-1', account: { displayName: 'Tester' } } }),
+    'hp3d.mp.v1': JSON.stringify({ 'http://test.local': { refreshToken: 'rt-1', account: { displayName: 'Tester', ageBand: '18+' } } }),
   });
   // fetch giả: refresh + join đều thành công → doJoin đưa conn tới 'connecting' rồi nhận WELCOME
   globalThis.fetch = async (url) => {
     const body = String(url).includes('/v1/auth/refresh')
-      ? { accessToken: 'at-test', accessExpiresIn: 900, refreshToken: 'rt-2', account: { displayName: 'Tester' } }
+      ? { accessToken: 'at-test', accessExpiresIn: 900, refreshToken: 'rt-2', account: { displayName: 'Tester', ageBand: '18+' } }
       : { ticket: 'ticket-test', spawnHint: null };
     return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
   };
@@ -196,7 +196,7 @@ async function makeHarness() {
   const { createNet } = await import('../../js/net/net.js');
   const net = createNet({
     cfg: { ws: 'ws://127.0.0.1:1/ws', http: 'http://127.0.0.1:1', origin: 'http://test.local', label: 'localhost', untrusted: false },
-    ui: { toast() {}, banner() {}, isAnyModalOpen: () => false },
+    ui: { toast() {}, notice() {}, isAnyModalOpen: () => false },
     i18n: { t: (k) => k, tf: (k) => k, onLangChange: () => {} },
     input: { input: { forward: 0, right: 0, run: false, isTouch: false }, releaseKeys() {}, onChatKey() {} },
     audioGesture() {},

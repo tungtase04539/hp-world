@@ -1,0 +1,59 @@
+{
+  "seed": 780104,
+  "schedule": "warm shipped read -> acquire descriptors -> read -> close all -> validate again",
+  "entries": {
+    "tests/cityx_traffic_data.test.mjs": [
+      "E5a ships the import-safe generator and the real gzip sidecar",
+      "generator requires an explicit output and keeps scratch files outside the repository",
+      "validator rejects missing schema and required fields before accepting data",
+      "real deck-aware core, Float32 round trip and ordered extension retain upstream semantics",
+      "every independently enumerated in-band port has continuous <=0.5 m coverage through the first shared breakpoint",
+      "tailBeyondSeam accounts for every outer tail and documents OSM 203717132 at 0.607861 m",
+      "unresolved arms and unmatched surface probes are explicit, sourced and counted without invented matches",
+      "cell ownership splits full arclength at each grid/radius boundary, including negative cells",
+      "only OSM signals authorize CITYX plans; crossings keep every evidence row and spatial association",
+      "provenance hashes actual LF sources and original raw cells; release selection excludes the sidecar",
+      "validator rejects missing ports, displaced geometry, forged evidence, corrupt hashes and midpoint-only residency"
+    ],
+    "tests/nx78_cityx_fixture_isolation.test.mjs": [
+      "E5a ships the import-safe generator and the real gzip sidecar",
+      "generator requires an explicit output and keeps scratch files outside the repository",
+      "validator rejects missing schema and required fields before accepting data",
+      "real deck-aware core, Float32 round trip and ordered extension retain upstream semantics",
+      "every independently enumerated in-band port has continuous <=0.5 m coverage through the first shared breakpoint",
+      "tailBeyondSeam accounts for every outer tail and documents OSM 203717132 at 0.607861 m",
+      "unresolved arms and unmatched surface probes are explicit, sourced and counted without invented matches",
+      "cell ownership splits full arclength at each grid/radius boundary, including negative cells",
+      "only OSM signals authorize CITYX plans; crossings keep every evidence row and spatial association",
+      "provenance hashes actual LF sources and original raw cells; release selection excludes the sidecar",
+      "validator rejects missing ports, displaced geometry, forged evidence, corrupt hashes and midpoint-only residency",
+      "NX78 shipped consumer survives descriptor contention, partial initialization and cleanup faults before clean validation"
+    ]
+  },
+  "negativeLabels": [
+    "required port deletion",
+    "required interval deletion",
+    "shift shared breakpoint >0.5 m",
+    "shift ownership breakpoint >0.5 m",
+    "port mismatch >0.5 m",
+    "required tailBeyondSeam row deletion",
+    "tail rows must be sorted deterministically",
+    "required tail measurement deletion",
+    "every eligible outer tail must be counted",
+    "signal source index out of range",
+    "signal renderer edge index out of range",
+    "crossing edge index out of range",
+    "crossing source index out of range",
+    "wrong schema string on otherwise valid data",
+    "NaN in a coordinate array",
+    "forged OSM source",
+    "corrupt source SHA",
+    "midpoint-only cell index",
+    "nonfinite coordinate",
+    "invalid adjacency",
+    "unauthorized signal",
+    "unresolvedArm row deletion",
+    "unmatchedSurfaceProbe row deletion",
+    "invented legacy surface match"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_104_h315",
+ "x": -364.6,
+ "z": -296.3,
+ "near": {
+  "d": 4.82,
+  "name": "fab#1988",
+  "kind": "fab",
+  "b": 1988,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.95,
+  "off": -20,
+  "el": -3,
+  "fpAt": 1988,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.9,
+ "note": "Closed metal shop shutters and concrete facade fill the centre band within about 5 m; street continues at right edge.",
+ "usd": 0.002305872
+}

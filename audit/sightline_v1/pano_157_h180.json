@@ -1,0 +1,28 @@
+{
+ "id": "pano_157_h180",
+ "x": 287.4,
+ "z": -451.9,
+ "near": {
+  "d": 7.51,
+  "name": "v2_vib",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.81,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.88,
+ "note": "VIB bank shop front with glass doors fills the centre band ~7 m away across the paved forecourt.",
+ "usd": 0.000825372
+}

@@ -1,5 +1,10 @@
 # Sổ tay vận hành máy chủ game Hải Phòng 3D
 
+> **Demo Phố Cảng 24/7 (D3, 24/10/2026):** dùng [hướng dẫn D3](D3_VAN_HANH.md) và [sổ tay sự cố một trang](SU_CO_D3.md).
+> D3 thay lịch/sao lưu `.dump` cũ bằng watchdog + backup AES-GCM giữ 14 bản + thử restore mỗi bản.
+> Các mục thử kín/tuổi/mã mời cũ bên dưới chỉ còn dành cho máy chủ thử kín; demo công khai theo quyết định 16+, không trần tài khoản.
+> Không cài lịch Windows, mở tunnel hay bật production tự động trong gói D3.
+
 Dành cho anh (chủ dự án) — không cần biết lập trình. Mỗi việc là vài bước bấm chuột hoặc dán một dòng lệnh.
 Giai đoạn thử nghiệm kín, máy chủ chạy **ngay trên máy tính này**. Người chơi vào qua **Cloudflare Tunnel**:
 một "đường hầm" bảo mật đi từ máy anh ra Internet. Không cần mở cổng modem, và người ngoài không biết địa chỉ IP nhà anh.
@@ -50,6 +55,15 @@ mời) rồi mới đóng.
 
 Trang quản trị: **http://127.0.0.1:9101/admin**. Trang này chỉ mở được trên chính máy này. Mã đăng nhập là dòng
 `ADMIN_TOKEN=` trong file `server\.env`.
+
+> **Trang chơi chuyển sang Cloudflare (mục 17).** Sau khi làm xong mục 17, mọi link
+> `https://tungtase04539.github.io/hp-world/…` trong sổ tay này đổi thành **`https://haiphong3d.legendarytvst-d1d.workers.dev/…`** (giữ nguyên
+> phần phía sau, ví dụ `?server=…` hoặc `netprobe.html?s=…`), và "đưa bản mới lên GitHub Pages" đổi thành lệnh
+> **`node tools/deploy_pages.mjs`**.
+
+**Mới từ Đợt 0 (21–22/10/2026):** nhóm tuổi, giới hạn 60 phút/ngày cho người dưới 18, chat an toàn (câu soạn sẵn),
+hàng chờ **Xoá tài khoản** — hướng dẫn đầy đủ ở **mục 18**. Mã đã gộp nhưng **chưa đưa lên máy chủ thật**; chỉ có hiệu lực
+sau khi lập trình viên cập nhật (trang game trước, máy chủ sau).
 
 ---
 
@@ -121,9 +135,12 @@ Người chơi phải có **mã mời** mới tạo được tài khoản.
 
 ## 6. Báo cáo và khoá chat
 
-Người chơi chat tự do trong bán kính 40 m. Bộ lọc tự chặn: chửi tục, số điện thoại, đường link, tài khoản mạng xã hội,
-lừa nạp thẻ hoặc bán tài khoản. Bộ lọc cũng **đánh dấu** các câu hỏi dò thông tin cá nhân (tuổi, nhà ở đâu, trường nào,
-xin ảnh) để anh xem.
+Người chơi chat trong bán kính 40 m. **Từ Đợt 0, không phải ai cũng gõ chữ tự do:** chỉ tài khoản đủ điều kiện (16 tuổi
+trở lên, tài khoản ≥ 24 giờ, đã chơi ≥ 60 phút, và trong 7 ngày qua không bị khoá chat / ẩn tin / cấm lần nào — trừ lệnh anh đã
+Gỡ) mới gõ chữ; mọi người khác chỉ
+chọn trong **44 câu soạn sẵn** (chi tiết ở **mục 18**). Bộ lọc tự chặn: chửi tục, số điện thoại, đường link, tài khoản
+mạng xã hội, **địa chỉ nhà, tên trường**, lừa nạp thẻ hoặc bán tài khoản. Bộ lọc cũng **đánh dấu** các câu hỏi dò thông tin
+cá nhân (tuổi, nhà ở đâu, trường nào, xin ảnh) để anh xem.
 
 Trên trang quản trị (`http://127.0.0.1:9101/admin`):
 - **Báo cáo**: mỗi báo cáo kèm 20 dòng chat xung quanh, do máy chủ tự ghi nên người báo cáo không sửa được. Các nút:
@@ -133,11 +150,14 @@ Trên trang quản trị (`http://127.0.0.1:9101/admin`):
   - **Cấm**: cấm vào game, có ngày hết hạn.
   - **Bỏ qua**: báo cáo sai.
   - **Nhắc nhở**: người chơi nhận một lời nhắc, không bị khoá.
-- **Tự khoá vì bị báo cáo** (đã siết lại 15/10 để vài tài khoản "hùa nhau" không khoá oan được người khác): cần **3 người
-  khác nhau** báo cáo cùng một người trong 10 phút, VÀ mỗi báo cáo phải có **bằng chứng** (người bị báo cáo đã thật sự nói
-  gì đó gần người báo cáo trong 10 phút qua), VÀ tài khoản báo cáo phải **cũ hơn 1 ngày, đã chơi ít nhất 30 phút**, VÀ đến
-  từ **3 mạng Internet khác nhau**. Đủ thì khoá chat 10 phút; tái phạm 1 giờ, rồi 24 giờ — **báo cáo không bao giờ tự đẩy
-  lên "ẩn tin"**, việc đó chỉ anh hoặc bộ lọc quyết. Báo cáo không đủ điều kiện **vẫn vào hàng chờ** cho anh xem (có nhãn
+- **Tự khoá vì bị báo cáo** (siết 15/10 để vài tài khoản "hùa nhau" không khoá oan được người khác; **Đợt 0 sửa thêm
+  21/10**): cần **3 người khác nhau** báo cáo cùng một người trong 10 phút, mỗi báo cáo phải có **bằng chứng** (người bị báo
+  cáo đã thật sự nói gì đó gần người báo cáo trong 10 phút qua), và đến từ **3 mạng Internet khác nhau**. **Từ Đợt 0, tài
+  khoản báo cáo MỚI (chưa đủ 1 ngày / 30 phút chơi) vẫn được tính nếu có bằng chứng**; nếu trong 3 người đó có **ít nhất một
+  người "tin cậy"** (tài khoản cũ hơn 1 ngày, đã chơi ít nhất 30 phút) thì khoá theo thang 10 phút → 1 giờ → 24 giờ; nếu
+  **không ai tin cậy** (thường là đêm đầu) thì **luôn chỉ khoá chat 10 phút**, không leo thang. **Báo cáo không bao giờ tự
+  đẩy lên "ẩn tin"**, việc đó chỉ anh hoặc bộ lọc quyết. Đủ điều kiện tự khoá thì các báo cáo được đưa **lên đầu hàng chờ**
+  với nhãn đỏ **"⚠ tự khoá"** và Telegram báo anh ngay. Báo cáo không có bằng chứng **vẫn vào hàng chờ** cho anh xem (có nhãn
   "không tính tự khoá"). Bấm **Bỏ qua** một báo cáo thì khoá tự động do nó gây ra cũng được gỡ.
 - Gửi liên tiếp nhiều câu bị chặn cũng bị tự khoá (10 phút → 1 giờ → 24 giờ → ẩn tin 7 ngày).
 - **Tự hại — hai trường hợp khác nhau** (cập nhật 19/10/2026):
@@ -234,7 +254,7 @@ Lưu ý:
 - **Sao lưu ngay**: `sao-luu.ps1`. Nên chạy trước khi cập nhật game hoặc trước khi làm việc gì lớn.
 - **Thêm một bản ở nơi khác** (nên làm): mở `server\.env` và thêm dòng `BACKUP_COPY_DIR=E:\SaoLuuHaiPhong3D` (ổ USB hoặc
   ổ khác của anh). Từ đó mỗi lần sao lưu, script chép thêm một bản sang đó.
-  **Bản sao lưu chứa chat 30 ngày, báo cáo và tài khoản của người chơi — nhiều em còn nhỏ.** Không đặt nó trong thư mục
+  **Bản sao lưu chứa nhật ký chat 14 ngày, báo cáo và tài khoản của người chơi — nhiều em còn nhỏ.** Không đặt nó trong thư mục
   đám mây có chia sẻ (OneDrive/Google Drive dùng chung), không gửi cho ai. Script cảnh báo nếu thư mục chép trông giống
   thư mục đám mây. (Mã khôi phục trong bản sao lưu đã được "muối" bằng khoá trong `.env`, nên riêng bản sao lưu không đủ để
   chiếm tài khoản — nhưng chat thì đọc được.)
@@ -254,9 +274,11 @@ Lưu ý:
   của bản sao lưu cũng mất**: những người đó cần mã mời mới. Việc khôi phục thật không nằm trong nhật ký quản trị —
   anh tự ghi lại ngày giờ đã khôi phục.
 
-**Dữ liệu giữ bao lâu:** nhật ký chat 30 ngày (xoá tự động mỗi 6 giờ). Báo cáo đã xử lý / đã bỏ qua: sau 30 ngày bị xoá
-phần chat chép kèm (chỉ còn ai báo cáo ai, lý do, cách xử lý); báo cáo đã bỏ qua bị xoá hẳn sau 90 ngày. Báo cáo đang chờ
-giữ nguyên tới khi anh xử lý. Lịch sử xử phạt và nhật ký quản trị được giữ (cần để biết ai tái phạm và ai đã làm gì).
+**Dữ liệu giữ bao lâu** (Đợt 0, 21–22/10/2026): nhật ký chat **14 ngày** (trước 30; xoá tự động mỗi 6 giờ). Báo cáo đã xử
+lý / đã bỏ qua: sau **30 ngày** bị xoá phần chat chép kèm (chỉ còn ai báo cáo ai, lý do, cách xử lý); **mọi báo cáo — kể cả
+đang chờ — mất phần chat chép kèm sau 90 ngày**; báo cáo đã bỏ qua bị xoá hẳn sau **90 ngày**; báo cáo đã xử lý bị xoá hẳn
+sau **365 ngày**; giờ chơi theo ngày giữ **30 ngày**. Lịch sử xử phạt và nhật ký quản trị được giữ (cần để biết ai tái phạm
+và ai đã làm gì). Chi tiết + cách đổi: **mục 18**.
 
 ## 9. Windows Update: đặt "giờ hoạt động"
 
@@ -449,6 +471,9 @@ PowerShell trong thư mục dự án (`C:\Users\Admin\hp-world` → thanh địa
    `Máy chủ chạy đúng bản mã trên máy (xxxxxxx)` và `Trang chơi của bạn bè (GitHub Pages) có đủ bản này (xxxxxxx)`.
    Thấy dòng **[CHÚ Ý]** "BẢN CŨ" / "chưa có version.json" / "KHÁC mã trên máy" thì làm đúng việc dòng đó ghi. Trên màn tiêu
    đề của game (trang GitHub Pages), dòng chữ nhỏ dưới cùng ghi `… · bản xxxxxxx` — đó là bản bạn bè đang chơi.
+   **Trên trang Cloudflare (`*.workers.dev`, mục 17) dòng `· bản xxxxxxx` chưa hiện** (màn tiêu đề hiện chỉ đọc bản ở trang
+   GitHub): xem bản bạn bè đang chơi bằng cách mở `https://haiphong3d.legendarytvst-d1d.workers.dev/version.json` (dòng `"sha"`, 7 ký tự đầu) hoặc
+   mục **"Phiên bản"** của `trang-thai.cmd`.
 
 ### 16.2 Khoảng 30 phút trước giờ hẹn: mở máy chủ với đường link tạm
 
@@ -528,8 +553,9 @@ gửi link `netprobe.html` (mục 12).
   - **Báo cáo** (có số đỏ khi có báo cáo mới): mỗi báo cáo kèm các dòng chat xung quanh. Bấm **Khoá chat 10 phút** /
     **1 giờ** / **24 giờ**, **Đuổi khỏi game**, **Cấm vào game**, hoặc **Bỏ qua**. Người bị khoá chat vẫn chơi được nhưng
     nói không ai thấy, và game báo cho họ biết khoá bao lâu. Chi tiết: mục 6.
-    **Tối đầu tiên, báo cáo KHÔNG tự khoá ai**: mọi tài khoản đều mới tạo (chưa đủ 1 ngày, chưa chơi đủ 30 phút), nên
-    báo cáo hiện nhãn "không tính tự khoá" và chỉ nằm chờ anh xem. Hãy để mắt tới tab này suốt buổi.
+    **Từ Đợt 0, báo cáo có bằng chứng từ tài khoản MỚI vẫn được tính:** đủ 3 người báo cáo khác tài khoản và khác mạng
+    trong 10 phút → máy chủ tự khoá chat 10 phút (đêm đầu cũng vậy) và đưa báo cáo lên đầu hàng chờ với nhãn **"⚠ tự khoá"**.
+    Báo cáo KHÔNG có bằng chứng mới hiện "không tính tự khoá" và chỉ nằm chờ anh xem. Hãy để mắt tới tab này suốt buổi.
   - **Thông báo**: gửi một dòng cho mọi người (ví dụ "10 phút nữa anh tắt máy chủ nhé").
   - **Mã mời**: tạo thêm mã nếu có người tới muộn.
 - **Xem tình trạng** bất cứ lúc nào:
@@ -602,3 +628,659 @@ Vì lý do này, trong buổi thử **chỉ ngắt khi thật cần**, và đừ
 4. **Những người đã từng chơi bằng link tạm**: trình duyệt của họ còn nhớ địa chỉ `...trycloudflare.com` cũ, nhưng game
    **bỏ địa chỉ tạm đã nhớ** khi đã có máy chủ mặc định (js/net/config.js) — mở link thường là vào máy chủ mới. Lần đầu trên
    địa chỉ mới họ nhập mã khôi phục một lần (như 16.5).
+
+---
+
+## 17. Chuyển sang Cloudflare (Workers, trang tĩnh) + repo riêng tư
+
+> **TRẠNG THÁI 21/10/2026 — ĐÃ CHUYỂN XONG.** Game chạy ở `https://haiphong3d.legendarytvst-d1d.workers.dev/` (chủ dự án chơi thử:
+> mượt sau khi bật tăng tốc phần cứng của trình duyệt). Repo `tungtase04539/hp-world` đã **riêng tư**; workflow `deploy-pages.yml`
+> đã tắt; `https://tungtase04539.github.io/hp-world/` trả 404; site GitHub trong `tools/pages_manifest.json` = `active: false`.
+> `server\.env` đã có dòng `ALLOWED_ORIGINS=https://haiphong3d.legendarytvst-d1d.workers.dev,http://localhost:*,http://127.0.0.1:*`
+> (có hiệu lực lần mở máy chủ tới). Còn lại: jsDelivr vẫn phát 18/96 GLB cũ đã lưu đệm (`node tools/check_cdn_gone.mjs`) → chủ dự
+> án gửi yêu cầu gỡ cho jsDelivr (bước 6b); tên cửa hàng thật trong `js/world.js` đổi sang từ chung sau khi đợt hình ảnh 6 gộp.
+> Phát hành bản mới: `node tools/deploy_pages.mjs` (từ thư mục repo, nhánh dot3).
+
+**Vì sao.** Kho mã trên GitHub có ảnh Google Street View chỉ dùng để đối chiếu nội bộ (thư mục `audit/`), nên kho phải chuyển
+sang **riêng tư**. Khi kho riêng tư thì trang chơi `https://tungtase04539.github.io/hp-world/` (GitHub Pages miễn phí) **và**
+chỗ tải mô hình 3D mới (raw.githubusercontent, jsDelivr) **ngừng chạy**. Thay bằng **Cloudflare** (miễn phí; Worker chỉ
+phục vụ tệp tĩnh — Cloudflare đã gộp "Pages" vào "Workers"): game và mô hình 3D nằm chung một chỗ,
+**`https://haiphong3d.legendarytvst-d1d.workers.dev/`**. Bản đưa lên chỉ gồm đúng các tệp game cần khi chạy — không
+có ảnh `audit/`, mã máy chủ, tài liệu, khoá bí mật, không có các mô hình đã gỡ vì bản quyền. Bảng biển hiệu tự sinh
+(`js/shopsigns.js`) chỉ còn từ chung theo loại, và **từ 21/10 tối biển vẽ tay trong `js/world.js` cũng chỉ còn từ chung**
+(nhánh `signs` — chờ gộp + đưa lên; bản đang chạy trên mạng vẫn là bản cũ cho tới lần đưa lên sau). Công cụ dựng tự từ chối nếu
+thấy khoá, ảnh nhúng, địa chỉ ảnh Google, hoặc chữ biển hiệu không phải từ chung.
+
+> **Chưa sạch hẳn — anh cần quyết** (phản biện 21/10/2026):
+> - ~~**Tên cửa hàng / tên người THẬT trên biển vẫn còn** trong `js/world.js`~~ **ĐÃ GỠ 21/10 tối** (nhánh `signs`: mọi biển
+>   world.js đổi sang từ chung; cổng dựng còn 26 băm = danh sách CHẶN thương hiệu `js/brands.js`, không vẽ lên biển). Cần GỘP +
+>   ĐƯA LÊN lại thì bản trên mạng mới sạch. (Ghi chép cũ: khoảng 200+ tên đọc từ ảnh pano, vd. biển xe ô tô,
+>   kính mắt, nhà thuốc, quán trà sữa, salon tóc, có cả số nhà) — trái quy tắc 21/10 "biển chỉ từ chung". Có ở **cả** bản
+>   `haiphong3d.legendarytvst-d1d.workers.dev` lẫn trang `github.io` cũ. Tệp `world.js` đang được việc khác sửa nên chưa gỡ được ngay; gỡ xong
+>   lập trình viên chạy `node tools/build_pages.mjs --sign-baseline`. Trong lúc chờ: công cụ dựng in **CẢNH BÁO** số tên còn lại
+>   mỗi lần dựng và **từ chối** mọi tên mới. Anh quyết: chờ gỡ xong rồi mới đưa lên, hay đưa lên trước.
+> - **Còn sót (21/10, vòng sửa 1):** chữ trên biển đã sạch, nhưng **tên mã nội bộ** của vài nhà trong `js/world.js` vẫn mang
+>   tên cửa hàng/người thật (vd. mã khối kiểu `w1_…513`, `v3_…`, `ln_…`; không vẽ lên biển, nhưng vẫn đọc được trong mã phát
+>   hành). Chưa đổi vì `js/cellsink.js` xếp loại nhà theo các mã này — sẽ đổi trong một việc riêng (so kết quả cellsink
+>   trước/sau). Cổng dựng nay quét cả chữ thường/ASCII đưa vào hàm vẽ biển (`…Sign/…Board/…Band(`).
+> - Bản đưa lên **vẫn có dữ liệu dẫn xuất từ ảnh pano** (không có ảnh; chỉ số liệu: mặt tiền, số tầng, màu tường, cây, vỉa
+>   hè, vật thể đường phố, vị trí biển) — **chủ dự án chọn giữ (21/10)** vì đó là sự kiện, không phải ảnh. Công cụ dựng **gỡ
+>   mọi chú thích** khỏi mã phát hành (giữ chú thích giấy phép của thư viện three.js) và **từ chối** nếu tệp phát hành còn chữ
+>   "Street View", "Google", "audit/" hay đường dẫn máy cá nhân — ngoại lệ duy nhất là dòng ghi công giấy phép bộ dữ liệu nhà
+>   "Google Open Buildings" (CC BY 4.0, bắt buộc ghi). Danh sách ngoại lệ: `tools/pages_manifest.json` mục
+>   `provenanceAcknowledged`; không thêm khi chưa được anh duyệt.
+> - Trong lúc **thử kín**, trang báo máy tìm kiếm **không lập chỉ mục** (`robots.txt` chặn hết + header `X-Robots-Tag: noindex,
+>   nofollow`). Khi mở công khai, báo lập trình viên bỏ.
+> - Mô hình **Nhà hát lớn** (`nhahat.glb`) có chân dung MÀU lấy từ pikvip.com, **không rõ giấy phép** (rủi ro trung bình) —
+>   **chủ dự án chọn giữ (21/10)**, chấp nhận rủi ro. (Phương án dự phòng nếu sau này phải đổi: bản trên nhánh assets commit
+>   `7eeb5fc` dùng ảnh 1946 trên Wikimedia Commons.)
+> - Màn chờ ghi: mô hình địa danh "dựng từ ảnh, phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách tác giả và
+>   giấy phép từng ảnh đang được bổ sung". Ghi đúng tên tác giả + giấy phép từng ảnh (điều kiện của CC BY-SA) cần tra lại trang
+>   Commons của từng ảnh gốc (chưa lưu trong tài liệu).
+> - jsDelivr **giữ bản sao** các mô hình game đã tải trước đây (kể cả mô hình đã gỡ vì bản quyền), kể cả sau khi kho riêng tư —
+>   xem bước 6b.
+
+Làm **đúng thứ tự** dưới đây, một lần, khoảng 30 phút. Mở PowerShell trong `C:UsersAdminhp-world` như mục 0 (cách 3).
+
+> **Đã làm (21/10/2026):** `wrangler login` trên máy này **đã xong**, và **lần đưa lên đầu tiên đã xong** — trang chạy ở
+> **`https://haiphong3d.legendarytvst-d1d.workers.dev/`**. Không cần tạo "dự án Pages" nào: wrangler 4.15x tự chuyển lệnh `pages` sang **Worker có tệp tĩnh**
+> tên `haiphong3d`; `node tools/deploy_pages.mjs` giờ dùng thẳng `wrangler deploy`.
+>
+> **Về địa chỉ:** phần `legendarytvst-d1d` là **subdomain workers.dev của tài khoản Cloudflare** (mang tên tài khoản của anh,
+> ai mở link cũng thấy). Muốn đổi: dash.cloudflare.com → **Workers & Pages** → bên phải mục **Subdomain** (subdomain
+> `*.workers.dev` của tài khoản) → **Change**. Hoặc sau này gắn **tên miền riêng**: Workers & Pages → Worker `haiphong3d` →
+> **Settings → Domains & Routes → Add → Custom domain**. Đổi theo cách nào thì cũng: (a) báo lập trình viên sửa `"url"` của site
+> Cloudflare trong `tools/pages_manifest.json`, (b) sửa `ALLOWED_ORIGINS` trong `server.env` (bước 4) sang địa chỉ mới, rồi
+> (c) gửi bạn bè link mới. Lệnh `deploy_pages` in rõ khi địa chỉ thật khác manifest (thoát mã 3).
+
+1. **Đăng nhập Cloudflare** — **đã xong** trên máy này. Chỉ làm lại khi `deploy_pages` báo **"CHƯA ĐĂNG NHẬP Cloudflare"**:
+   dán `npx --yes wrangler@4 login` → trình duyệt mở trang Cloudflare → đăng nhập **tài khoản Cloudflare của anh** → bấm
+   **Allow**. (Lệnh này chỉ anh chạy, trên máy anh; không gửi ai kết quả của nó.)
+2. **Đưa game lên** (lần đầu đã xong; chạy lại mỗi khi có bản mới). Dán:
+   `node tools/deploy_pages.mjs`
+   Mất vài phút (tải khoảng 115 MB lên; tệp không đổi thì không tải lại). Cuối cùng phải thấy:
+   **`XONG: https://haiphong3d.legendarytvst-d1d.workers.dev/ đang chạy bản xxxxxxx.`**
+   - Thấy **"CHƯA ĐĂNG NHẬP Cloudflare"** → làm bước 1.
+   - Thấy **"CHÚ Ý … chưa báo bản"** → đợi 2 phút rồi chạy lại lệnh.
+   - Thấy **"ĐÃ LÊN: https://… NHƯNG tools/pages_manifest.json còn ghi …"** (anh vừa đổi subdomain / thêm tên miền riêng) →
+     **ghi lại đúng địa chỉ in sau chữ "ĐÃ LÊN"**, báo lập trình viên sửa `tools/pages_manifest.json`; ở **mọi** bước sau dùng
+     địa chỉ đó.
+   - Thấy **"KHÔNG đọc được địa chỉ"** → xem địa chỉ trong dash.cloudflare.com → Workers & Pages → Worker `haiphong3d`, báo
+     lập trình viên.
+3. **Kiểm tra trang mới.** Mở `https://haiphong3d.legendarytvst-d1d.workers.dev/` trên máy tính **và** trên điện thoại: màn chờ hiện, bấm **Bắt
+   đầu**, đi lại gần **Nhà hát lớn** thấy mô hình 3D đầy đủ. Bấm nút **LITE** trên màn chờ, thử lại một lần.
+4. **Cho máy chủ game nhận trang mới.** Dùng **đúng địa chỉ dòng "XONG:" ở bước 2 in ra** (thường là
+   `https://haiphong3d.legendarytvst-d1d.workers.dev`; bỏ dấu `/` ở cuối). Mở `server\.env` bằng Notepad, tìm dòng bắt đầu bằng `ALLOWED_ORIGINS=`:
+   - **Có dòng đó** → thêm địa chỉ trên và một dấu phẩy **ngay sau dấu `=`**.
+   - **Không có dòng đó** (thường gặp: `server\.env` tự sinh lần đầu chỉ có các khoá bí mật, máy chủ đang dùng danh sách mặc
+     định trong mã) → xuống **cuối tệp**, thêm **nguyên một dòng mới** như ví dụ dưới (giữ nguyên phần sau địa chỉ của anh).
+   Ví dụ (khi địa chỉ là `https://haiphong3d.legendarytvst-d1d.workers.dev`):
+   `ALLOWED_ORIGINS=https://haiphong3d.legendarytvst-d1d.workers.dev,https://tungtase04539.github.io,http://localhost:*,http://127.0.0.1:*`
+   Chỉ có **một** dòng `ALLOWED_ORIGINS=` trong tệp.
+   Lưu tệp, nhấp đúp `tat-may-chu.cmd`, rồi mở lại máy chủ như mọi khi (`mo-may-chu-tam-thoi.cmd` hoặc `mo-may-chu.ps1`).
+   Kiểm tra: mở `https://haiphong3d.legendarytvst-d1d.workers.dev/?server=<địa chỉ máy chủ>` → vào được chơi chung.
+5. **Đổi link gửi bạn bè.** Từ nay gửi `https://haiphong3d.legendarytvst-d1d.workers.dev/?server=<địa chỉ máy chủ>` (thay cho link `github.io`);
+   trang đo mạng: `https://haiphong3d.legendarytvst-d1d.workers.dev/netprobe.html?s=<địa chỉ máy chủ>`. Với trình duyệt, đây là **trang mới**:
+   lần đầu bạn bè được hỏi lại hộp **"Máy chủ lạ"** và phải nhập **mã khôi phục** một lần (như mục 16.5) — dặn họ giữ mã;
+   lựa chọn chất lượng/ngôn ngữ về mặc định.
+6. **CHỈ SAU KHI bước 2–5 đã xong**, chuyển kho sang riêng tư. Dán:
+   `gh repo edit tungtase04539/hp-world --visibility private --accept-visibility-change-consequences`
+6b. **Kiểm bản sao trên jsDelivr** (ngay sau bước 6, rồi một lần nữa sau 1 tuần). Dán:
+   `node tools/check_cdn_gone.mjs`
+   - **"OK: jsDelivr không còn phát GLB nào"** → xong.
+   - **"CÒN PHÁT: …"** + danh sách địa chỉ → jsDelivr vẫn phát mô hình cũ (gồm mô hình đã gỡ vì bản quyền) dù kho đã riêng tư.
+     Gửi yêu cầu gỡ cho jsDelivr theo kênh liên hệ/gỡ nội dung ghi trên trang chính thức www.jsdelivr.com, dán nguyên danh
+     sách, nói rõ kho đã chuyển riêng tư; sau khi họ trả lời thì chạy lại lệnh.
+   - **"còn CÔNG KHAI — chưa kiểm"** → bước 6 chưa xong. (Lệnh cố ý không hỏi jsDelivr khi kho còn công khai: hỏi lúc đó
+     làm jsDelivr lưu thêm bản sao.)
+7. **Tắt GitHub Pages.** Dán:
+   `gh workflow disable deploy-pages.yml -R tungtase04539/hp-world`
+   rồi nhờ lập trình viên đổi `"active": true` thành `"active": false` ở mục **GitHub Pages (mirror cũ)** trong
+   `tools/pages_manifest.json` (để `trang-thai` thôi so phiên bản với trang cũ đã tắt).
+
+**Từ đó về sau:** mỗi lần có bản game mới, lập trình viên (hoặc anh) chạy `node tools/deploy_pages.mjs` — không còn "đẩy lên
+GitHub Pages". `trang-thai.cmd` và `mo-may-chu` tự so phiên bản với trang Cloudflare: trong lúc còn chạy cả hai trang (giữa
+bước 2 và bước 7), mục **"Phiên bản"** có **3** dòng [OK] (máy chủ + 2 trang chơi); sau bước 7 còn **2** dòng.
+Muốn so với một trang khác: thêm `-PagesUrl https://…` sau lệnh `trang-thai.ps1` / `mo-may-chu.ps1`.
+
+**Làm sai thứ tự thì hỏng gì:**
+
+| Làm sai | Hậu quả |
+|---|---|
+| Chuyển kho riêng tư (bước 6) **trước** khi trang Cloudflare chạy (bước 2–3) | Link `github.io` chết ngay, mô hình 3D không tải được → bạn bè **không vào được** cho tới khi làm xong bước 1–3 |
+| Quên bước 4 (`ALLOWED_ORIGINS`) | Trang Cloudflare chơi một mình được nhưng **không vào được máy chủ** (máy chủ từ chối trang lạ) |
+| Đổi subdomain workers.dev / thêm tên miền riêng mà không sửa `ALLOWED_ORIGINS` + manifest | Trang mới **không vào được máy chủ**; `trang-thai` so phiên bản với địa chỉ cũ — chỉ dùng đúng địa chỉ bước 2 in ra |
+| Để lâu giữa bước 2 và bước 6 | Kho + trang `github.io` vẫn công khai (lịch sử kho còn ảnh `audit/`) — làm bước 6 **trong cùng ngày** |
+| Bỏ qua bước 6b | Mô hình cũ (kể cả mô hình đã gỡ vì bản quyền) có thể vẫn tải được từ jsDelivr |
+| Gửi link mới (bước 5) trước bước 4 | Bạn bè mở link mới bị báo lỗi kết nối máy chủ |
+| Tắt workflow (bước 7) trước bước 6 | Không hỏng, nhưng trang `github.io` đứng ở bản cũ |
+| Quên đổi `"active": false` (bước 7) | `trang-thai` cảnh báo mãi "GitHub Pages … bản cũ" |
+| Chạy `deploy_pages` khi chưa đăng nhập | Không hỏng gì: lệnh dừng và in lại hướng dẫn bước 1 |
+
+> Ghi chú kỹ thuật: `tools/build_pages.mjs` (dựng từ commit git, danh sách cho phép `tools/pages_manifest.json`, tự từ chối nếu
+> có tệp cấm / tệp > 25 MB / > 20.000 tệp), `tools/deploy_pages.mjs`; KNOWLEDGE §9.
+
+---
+
+## 18. An toàn trẻ em (Đợt 0)
+
+Phần này là những gì Đợt 0 (21–22/10/2026) thay đổi. Mã đã gộp nhưng **chưa đưa lên máy chủ thật**: chỉ có hiệu lực sau khi
+lập trình viên cập nhật (trang game trước, máy chủ sau). Khi ấy anh không phải làm gì thêm — máy chủ tự áp dụng.
+
+### 18.1 Nhóm tuổi
+
+- Khi tạo tài khoản, trò chơi hỏi **nhóm tuổi** với 5 nút: **Dưới 12 tuổi**, **12–13 tuổi**, **14–15 tuổi**, **16–17 tuổi**,
+  **Từ 18 tuổi trở lên**. Máy chủ chỉ lưu **NHÓM**, không lưu ngày sinh hay năm sinh.
+- **Dưới 12 không chơi được**: máy chủ từ chối tạo tài khoản (và không tiêu mã mời).
+- Đã khai rồi thì người chơi chỉ được **GIỮ hoặc HẠ** nhóm; muốn **NÂNG** phải anh đặt trên trang quản trị.
+- **Tài khoản cũ chưa khai** (mọi tài khoản tạo trước Đợt 0): lần vào tới trò chơi hỏi một lần. Nếu vẫn chưa khai thì bị coi
+  như **dưới 16** (chỉ dùng câu soạn sẵn) và **dưới 18** (60 phút/ngày).
+- **Anh đặt lại / nâng nhóm tuổi:** tab **Người chơi** → tìm tên → mở người đó → xem dòng **"Nhóm tuổi: …"** → ở ô
+  **"Đặt nhóm tuổi:"** chọn nhóm → bấm nút **"Đặt nhóm tuổi"** → hộp hỏi lại (nói rõ anh được đặt bất kỳ nhóm nào, kể cả
+  **NÂNG**, và thao tác được ghi vào nhật ký) → đồng ý. Mọi lần đổi đều nằm trong tab **Nhật ký**.
+- Chọn **"dưới 12"** thì người đó **bị đưa ra khỏi thành phố ngay** và không vào lại được.
+- Danh sách người chơi hiện **"Nhóm tuổi: …"** (chưa từng khai thì ghi **"chưa khai"**) và **"Hôm nay N phút"**.
+
+### 18.2 Giờ chơi
+
+- Người **dưới 18** (kể cả tài khoản chưa khai) được chơi **60 phút mỗi ngày**, tính theo **giờ Việt Nam**, do **máy chủ**
+  tự đếm (không tin giờ trên máy người chơi). Người từ 18 không bị giới hạn.
+- Cứ **30 phút** mọi người nhận một lời nhắc (kể cả người lớn). Người dưới 18 được báo **"còn 5 phút"** trước khi hết giờ.
+- Hết giờ: hiện thông báo, **3 giây sau được đưa ra** khỏi thành phố. Vị trí được lưu; vào lại được **từ 0 giờ** hôm sau.
+- Con số **"Hôm nay N phút"** trên tab **Người chơi** là số máy chủ đếm được trong ngày.
+- Tắt hẳn giới hạn này (chỉ khi thật cần): khoá `PLAYTIME_ENFORCE=false` trong `server\.env` rồi tắt + mở lại máy chủ.
+
+### 18.3 Chat
+
+- **Ai được gõ chữ tự do:** nhóm **16–17** hoặc **Từ 18 tuổi trở lên**, VÀ tài khoản đã tạo **≥ 24 giờ**, VÀ đã chơi
+  **≥ 60 phút**, VÀ trong **7 ngày** gần nhất không bị khoá chat / ẩn tin / cấm lần nào (kể cả khoá 10 phút đã hết hạn; lệnh
+  anh đã **Gỡ** thì không tính), VÀ công tắc chung
+  đang bật (mục 18.4).
+- **Mọi người khác chỉ dùng 44 câu soạn sẵn** (gồm 6 câu cử chỉ): bấm nút **💬** trong ô chat → bảng **"Câu nói nhanh"**.
+  Câu soạn sẵn vẫn đi qua bộ lọc và giới hạn tốc độ như chữ thường.
+- Tài khoản **chưa khai tuổi** cũng chỉ dùng câu soạn sẵn cho tới khi khai.
+- **Bộ lọc chặn thêm: địa chỉ nhà, tên trường, tên mạng xã hội** (ngoài chửi tục, số điện thoại, đường link như trước). Tin
+  bị chặn vì thông tin cá nhân thì người gửi nhận lời nhắn riêng, không ai khác thấy tin.
+
+### 18.4 TẮT GÕ CHỮ KHẨN CẤP
+
+Có hai cách; **khi khẩn cấp nên làm cả hai**.
+
+1. **Tắt ngay (có hiệu lực tức thì, nhưng mất khi khởi động lại):** trang quản trị → tab **Thông báo** → thẻ
+   **"Gõ chữ tự do: BẬT"** → bấm **"Tắt gõ chữ tự do"** → xác nhận. Mọi người đang chơi chuyển ngay sang chỉ dùng câu soạn
+   sẵn. Thẻ sẽ hiện **"Gõ chữ tự do: TẮT"** kèm **"(đang ghi đè)"** và dòng **"Giá trị trong tệp cấu hình: …"**. Bật lại bằng
+   nút **"Bật gõ chữ tự do"**. **Lưu ý: công tắc này MẤT khi khởi động lại máy chủ** (trang có ghi rõ).
+2. **Tắt lâu dài:** mở `server\.env` bằng Notepad, thêm (hoặc sửa) dòng `CHAT_FREE_TEXT=false`, lưu lại. Rồi chạy
+   `tat-may-chu.cmd` và `mo-may-chu.cmd` để máy chủ đọc lại cấu hình. Kiểm tra lại ở tab **Thông báo**: dòng "Giá trị trong
+   tệp cấu hình" phải là **TẮT**.
+
+### 18.5 Nhãn "⚠ tự khoá" nghĩa là gì
+
+- Khi đủ **3 người báo cáo** cùng một người trong 10 phút, mỗi báo cáo có **bằng chứng**, máy chủ **tự khoá chat**
+  (bậc đầu = **10 phút**; người tái phạm có thể 1 giờ hoặc 24 giờ) và đưa các báo cáo đó **lên đầu hàng chờ**. Dòng báo cáo
+  mang nhãn đỏ **"⚠ tự khoá"** (rê chuột thấy lời giải thích: *"Hệ thống đã tự khoá chat 10 phút khi đủ 3 người báo cáo —
+  hãy xem trước"* — câu này ghi bậc đầu; thời hạn thật xem ở mục **Xử phạt** của người đó).
+- **Anh làm gì:** mở tab **Báo cáo**, xem các dòng này **trước tiên**. Nếu thấy khoá nhầm: tab **Người chơi** → mở người
+  đó → bấm **Gỡ** ở mục **Xử phạt**.
+- Nhãn **"không tính tự khoá"** nghĩa là báo cáo **không có bằng chứng** (người bị báo cáo không nói gì gần người báo cáo
+  trong 10 phút qua) — chỉ nằm chờ anh xem, không gây khoá.
+
+### 18.6 Hàng chờ "Xoá tài khoản"
+
+- **Người chơi gửi yêu cầu** bằng nút **"Yêu cầu xoá tài khoản"** ngay trong game: ở **màn hình đầu** (dưới nút **"Chơi
+  một mình"**) hoặc trong bảng **👥 Người chơi quanh đây** khi đang chơi. Trò chơi hỏi lại một lần rồi mới gửi. Cha mẹ có
+  thể bấm nút này trên máy của con. **Không cần email, số điện thoại hay giấy tờ.** Trong lúc chờ, người chơi vẫn chơi bình
+  thường.
+- **Anh nhận tin báo** trên Telegram: *"Có yêu cầu xoá tài khoản mới…"* (không kèm biệt danh). Mở trang quản trị → tab
+  **"Xoá tài khoản"** (con số trên tab = số yêu cầu đang chờ).
+- Bảng **"Yêu cầu xoá tài khoản đang chờ"** có các cột **"Yêu cầu lúc"**, **"Người chơi"**, **"Đã chờ"** (quá **48 giờ** thì
+  tô đỏ — nên xử lý trong vài ngày), **"Đang chơi"**, và nút **"Xoá dữ liệu tài khoản"**.
+- Bấm **"Xoá dữ liệu tài khoản"** → đọc hộp xác nhận (nêu rõ xoá gì, giữ gì, **không hoàn tác được**) → đồng ý.
+- **Bị xoá:** biệt danh, nhân vật, vị trí, nhóm tuổi, giờ chơi, mã khôi phục, các phiên đăng nhập, mã thiết bị, danh sách
+  chặn, nhật ký chat, và tên của người này trên các báo cáo người này **đã gửi**. Người đang chơi **bị đưa ra ngay** và thấy
+  thông báo; sau đó tài khoản **không vào lại được**, kể cả bằng mã khôi phục.
+- **CÒN LẠI sau khi xoá (và vì sao):**
+  - Báo cáo **người khác gửi về** người này — đó là hồ sơ an toàn của **người khác**, có thể chứa vài dòng chat lúc báo cáo;
+    giữ đúng hạn ở mục 18.7 rồi tự xoá.
+  - Báo cáo người này **đã gửi về người khác** — vẫn giữ nhưng **không còn tên người gửi**.
+  - **Lịch sử xử phạt** (không có nội dung chat) và **nhật ký quản trị** (ai đã làm gì).
+  - **Một dòng ghi nhận yêu cầu đã xử lý** — chỉ có mã bia mộ và mốc thời gian, không có thông tin cá nhân.
+- **Không hoàn tác được.** Nếu bấm nhầm, dữ liệu đã xoá không lấy lại được.
+- **Giới hạn đã biết:** tài khoản đang bị **cấm vĩnh viễn** không lấy được phiên đăng nhập mới nên **không tự bấm gửi yêu cầu
+  được**; hiện chưa có đường khác (quyết định 21/10: không có liên hệ công khai) — sẽ xem lại khi có đăng nhập Google/OTP.
+
+### 18.7 Hạn giữ dữ liệu
+
+- **Nhật ký chat: 14 ngày** (trước là 30), tự xoá mỗi 6 giờ.
+- Báo cáo đã xử lý / đã bỏ qua: **30 ngày** thì mất phần chat chép kèm.
+- **Mọi báo cáo — kể cả đang chờ — mất phần chat chép kèm sau 90 ngày**; báo cáo **đã bỏ qua** xoá hẳn sau **90 ngày**;
+  báo cáo **đã xử lý** xoá hẳn sau **365 ngày**.
+- **Giờ chơi theo ngày: 30 ngày.** Lịch sử xử phạt và nhật ký quản trị được giữ (không có nội dung chat).
+- **Báo cáo chưa xử lý quá 365 ngày** bị xoá hẳn; **địa chỉ IP của người báo cáo** bị xoá sau **30 ngày** (mọi báo cáo).
+- **Nếu `server\.env` đang có dòng `CHAT_LOG_DAYS=30`** (từ bản cũ): máy chủ tự kẹp về 14 và ghi một dòng cảnh báo trong log;
+  vẫn nên sửa thành **14** hoặc **xoá cả dòng đó** cho khỏi nhầm. Không có dòng đó thì mặc định đã là 14.
+- **Xoá tài khoản (vòng sửa 1):** các dòng chat của người bị xoá trong báo cáo người đó đã gửi hoặc có mặt hiện thành
+  "người chơi đã xoá" / "[đã xoá]"; báo cáo tự động của bộ lọc về người đó mất phần chat và biệt danh. Báo cáo NGƯỜI KHÁC gửi
+  về người đó giữ nguyên. Trang quản trị không cho đặt nhóm tuổi cho tài khoản đã xoá (máy chủ trả 409).
+- **Người chơi tự HẠ nhóm tuổi** bằng nút "Đổi nhóm tuổi" trong bảng 👥 (chỉ các nhóm nhỏ hơn). NÂNG vẫn chỉ anh làm được.
+
+### 18.8 Mua bán giữa người chơi
+
+- Mặc định **TẮT** (`TRADE_P2P=false`): thao tác đưa đồ cho người chơi khác bị máy chủ từ chối. Chỉ bật lại **khi luật sư
+  cho phép** (Điều 57 Nghị định 147). Muốn đổi: sửa `server\.env` rồi tắt + mở lại máy chủ.
+
+### 18.9 Các khoá cấu hình anh có thể đổi (trong `server\.env`)
+
+Sửa bằng Notepad, **lưu**, rồi chạy `tat-may-chu.cmd` và `mo-may-chu.cmd`. Sai định dạng (chữ thay vì số, số quá nhỏ) thì
+máy chủ **báo lỗi và không mở** — sửa lại đúng như bảng.
+
+| Khoá | Mặc định | Nghĩa | Khi nào đổi |
+|---|---|---|---|
+| `PLAYTIME_ENFORCE` | `true` | bật/tắt giới hạn giờ chơi | chỉ tắt khi thật cần (`false`) |
+| `PLAYTIME_MINOR_DAILY_S` | `3600` (60 phút) | số giây mỗi ngày cho dưới 18 | bản thật tối thiểu **600**; đừng đặt thấp hơn |
+| `PLAYTIME_REMINDER_S` | `1800` (30 phút) | nhắc mỗi bao nhiêu giây | bản thật tối thiểu **300** |
+| `PLAYTIME_WARN_BEFORE_S` | `300` (5 phút) | báo trước khi hết giờ | 0 = không báo trước |
+| `PLAYTIME_KICK_GRACE_MS` | `3000` | chờ bao lâu sau "hết giờ" rồi đưa ra | 0–30000 |
+| `CHAT_FREE_TEXT` | `true` | công tắc khẩn: `false` = mọi người chỉ câu soạn sẵn | khi khẩn cấp (mục 18.4) |
+| `CHAT_FREE_MIN_PLAY_S` | `3600` | giờ chơi tối thiểu để gõ chữ tự do | hiếm khi đổi |
+| `CHAT_FREE_MIN_ACCOUNT_AGE_H` | `24` | tuổi tài khoản tối thiểu (GIỜ) | hiếm khi đổi |
+| `CHAT_FREE_CLEAN_DAYS` | `7` | số ngày không bị khoá chat/ẩn tin/cấm | hiếm khi đổi |
+| `TRADE_P2P` | `false` | mua bán giữa người chơi | chỉ bật khi luật sư cho phép |
+| `CHAT_LOG_DAYS` | `14` | số ngày giữ nhật ký chat | tối đa 14 (lớn hơn bị máy chủ kẹp về 14); đổi thành 14 nếu còn dòng cũ `30` |
+
+Các khoá này (trừ `CHAT_LOG_DAYS`) nằm trong nhóm `safety` của `server/src/config.js`; mọi giá trị ngoài biên đều làm máy
+chủ báo lỗi lúc mở.
+
+## 19. Xã hội Đợt 1 (bạn bè, tin riêng, ghế đá, link hẹn)
+
+Phần này là những gì Đợt 1 "Thấy nhau" (21–22/10/2026) thêm vào. Mã đã gộp vào nhánh `dot1` nhưng **chưa đưa lên máy chủ
+thật**: chỉ có hiệu lực sau khi lập trình viên cập nhật (trang game trước, máy chủ sau). Khi ấy anh không phải làm gì thêm —
+máy chủ tự áp dụng; phần dưới đây là để anh hiểu và chỉnh khi cần. Chi tiết kỹ thuật ở `docs/multiplayer/SERVER.md` §11 và
+đặc tả `docs/multiplayer/DOT1_SPEC.md` §0.1.
+
+### 19.1 Ba mức tin cậy — nghĩa là gì, mở gì
+
+Máy chủ **tự tính lại mức** từ dữ liệu thật (tuổi tài khoản, số phút chơi thật, chế tài, báo cáo) — mức không phải một
+"quyền" cấp một lần rồi giữ mãi. Tên hiện trong game (thẻ **Mức tin cậy** trong bảng 👥):
+
+| Mức | Tên | Điều kiện (mặc định) | Mở thêm |
+|---|---|---|---|
+| 0 | **Mới đến** | tài khoản mới, hoặc chưa đủ điều kiện | câu nói nhanh, 24 cử chỉ, tủ đồ nhập vai, **nhận** lời mời trà đá, tạo/nhập mã kết bạn |
+| 1 | **Người quen** | tuổi tài khoản ≥ **24 giờ** VÀ chơi thật ≥ **60 phút** VÀ **7 ngày** không bị chế tài VÀ đã khai nhóm tuổi | **gửi** lời mời trà đá; nhắn bạn bè bằng câu nói nhanh; người **16+** gõ chữ được ở ghế đá |
+| 2 | **Người phố** | mức 1 VÀ nhóm **16–17** hoặc **18+** VÀ tuổi tài khoản ≥ **72 giờ** VÀ chơi thật ≥ **120 phút** VÀ **14 ngày** sạch VÀ **0 báo cáo bị xác nhận** trong 30 ngày | gõ chữ tự do **quanh đây (40 m)** và trong **tin riêng** (chỉ khi hai người cùng phía 18) |
+
+- "Chơi thật" = tổng giây chơi trừ giây **đứng không** (treo máy không tính). Máy chủ tự đếm; đóng game thì dừng.
+- "Sạch 7/14 ngày" = không có khoá chat / ẩn tin / cấm còn hiệu lực, và không có án nào **kết thúc** trong khoảng đó. Lệnh
+  anh đã **Gỡ** thì không tính.
+- **Rơi mức tự động:** bị chế tài mới, bị báo cáo xác nhận (mất mức 2 trong 30 ngày), hoặc **vắng ≥ 60 ngày** (lúc vào lại
+  tuổi tài khoản tính từ 0). Không cần thu hồi bằng tay.
+- **Tài khoản chưa khai nhóm tuổi** bị coi như dưới 16: chỉ mức 0, chỉ câu soạn sẵn.
+- **Dưới 16 tuổi KHÔNG BAO GIỜ ĐỌC được chữ tự do của bất kỳ ai** (quanh đây, ghế đá, tin riêng) — chỉ nhận câu soạn sẵn và
+  cử chỉ. Đây là luật cứng, không có công tắc nào mở được.
+
+### 19.2 Kết bạn — hai con đường
+
+1. **Mời trà đá 🍵 (gặp nhau trong game).** Người mức ≥ 1 đứng trong **6 m**, chạm tên người kia → **"Mời trà đá"**; người
+   kia bấm **"Nhận lời"** trong **60 giây** → hai người thành bạn, cả hai cùng "cụng ly". Ma trận tuổi:
+   - **18+ ↔ 18+**: được.
+   - **Dưới 18 ↔ dưới 18 cách nhau ≤ 1 nhóm** (12–13 ↔ 14–15, 14–15 ↔ 16–17): được. Riêng **16–17 mời 14–15 cần mức 2**.
+   - **Người lớn ↔ trẻ**, hoặc trẻ cách **2 nhóm**: **chỉ kết bạn được bằng mã trao tay**.
+   - Chưa khai nhóm / dưới 12: không kết bạn được.
+2. **Mã kết bạn trao tay.** 8 ký tự (dạng `XXXX-XXXX`), **dùng một lần**, hết hạn **10 phút**, mỗi tài khoản tạo tối đa
+   **5 mã/ngày**; nhập sai **5 lần/giờ** thì khoá nhập **1 giờ**. Mã chỉ đưa **ngoài game** (trao tay, nhóm chat ngoài đời) — bộ lọc chat
+   và bộ lọc biệt danh chặn mọi dạng mã, nên dán mã vào chat là vô dụng.
+
+**Điều người chơi có thể không hiểu (và anh cũng nên biết):** nếu lời mời bị ma trận tuổi chặn, hoặc người nhận tắt nhận
+lời mời, hoặc người nhận dùng bản game cũ, thì **người mời vẫn thấy "đã gửi"** rồi sau 60 giây nhận **"hết hạn"** — cố ý
+giống như bị lờ đi, để không ai dò được tuổi của trẻ. Máy chủ **đếm** các lần bị ma trận chặn (xem 19.5).
+
+**Giới hạn:** 1 lời mời/20 giây, 20 lời mời/ngày, tối đa **200 bạn**. Từ chối → cặp đó không mời lại được **24 giờ**. Một
+người **18+** chỉ được có tối đa **5 bạn dưới 18 kết bạn bằng mã**; trẻ dưới 18 nhập mã của người 18+ sẽ thấy **thẻ cảnh
+báo "Đây là tài khoản người lớn"** và phải tự bấm xác nhận.
+
+**Tin riêng (DM):** chỉ giữa **hai người là bạn**, **cả hai mức ≥ 1**, **cả hai đang online** (không có hộp thư chờ). Nội
+dung là câu soạn sẵn; **chữ tự do chỉ khi cả hai cùng phía 18** (cùng 18+, hoặc cùng 16–17) và người gửi mức 2. Giữa 18+
+và người dưới 18 **luôn** chỉ câu soạn sẵn, kể cả khi kết bạn bằng mã.
+
+### 19.3 Ghế đá trò chuyện
+
+- **16 ghế ở 8 khu** (mỗi khu 1 ghế đá 3 chỗ + 1 bàn trà đá 4 chỗ): Nhà hát lớn, Bưu điện, Hồ Tam Bạc, Chợ Sắt, Ga Hải Phòng,
+  phố Lạch Tray, Chùa Hàng, Nhà thờ lớn. Đứng trong **2,5 m** một chỗ trống thì game hiện nút **"Ngồi"** (máy chủ chấp
+  nhận tới **3 m**).
+- Kênh **"Ghế đá"**: chỉ người **đang ngồi cùng ghế** nhận. Người **16+ mức ≥ 1** được gõ chữ tự do ở đây; người khác dùng
+  câu soạn sẵn. Đi xa quá 3 m hoặc lên xe/nhảy → tự đứng dậy.
+- Máy chủ giữ trong **bộ nhớ 10 phút** "ai ngồi ghế nào, từ lúc nào" để làm bằng chứng khi có báo cáo. Không ghi vào CSDL.
+
+### 19.4 Trần mức tin cậy — giữ một người ở dưới mức
+
+Dùng khi anh đang xem xét một tài khoản nhưng chưa muốn khoá hẳn. Trần **chỉ giữ người chơi Ở DƯỚI mức đó**, không bao giờ
+nâng mức; áp **ngay** cho người đang chơi.
+
+1. Trang quản trị → tab **Người chơi** → tìm tên → mở người đó.
+2. Hộp **"Mức tin cậy"** → ô **"Trần mức tin cậy:"** chọn **không trần** / **trần mức 0 — Mới đến** / **1 — Người quen** /
+   **2 — Người phố**.
+3. Bấm **"Lưu trần mức"** → đọc hộp xác nhận → đồng ý (ghi vào tab **Nhật ký**).
+- **Trần 0:** chỉ câu soạn sẵn + cử chỉ; không gửi lời mời trà đá, không nhắn riêng, không gõ ở ghế đá.
+- **Trần 1:** không gõ chữ quanh đây, không gõ tin riêng; vẫn có thể gõ ở ghế đá nếu đủ điều kiện mức 1.
+- **Bỏ trần:** chọn **"không trần"** rồi lưu — người chơi tự leo lại theo dữ liệu thật (không được cấp lại mức ngay).
+
+### 19.5 Van tải kiểm duyệt — khi hàng chờ báo cáo quá nhiều
+
+Tab **Tổng quan** → thẻ **"Xã hội Đợt 1"** → dòng **"Báo cáo đang chờ (cặp người báo cáo ↔ người bị báo cáo có bằng
+chứng): X / 150"**.
+
+- Số này đếm **cặp người–người KHÁC NHAU** có bằng chứng trong các báo cáo người chơi đang mở — không phải số báo cáo,
+  nên một nhóm không thể tự đẩy van lên bằng cách báo cáo liên tục (mỗi người báo cáo cũng bị giới hạn **10 báo cáo/giờ**).
+- **Khi vượt 150:** (a) người **CHƯA TỪNG đạt mức 2** phải chờ **gấp đôi** ngưỡng (144 giờ + 240 phút) mới lên mức 2;
+  (b) người **chưa từng đạt mức 2 và chưa từng có chữ tự do** phải chờ **gấp đôi** ngưỡng mức 1 để mở chữ ở ghế đá. Người
+  **đã đạt** giữ nguyên quyền — không ai bị tước.
+- **Cách hạ van:** xử lý bớt báo cáo ở tab **Báo cáo** (xử lý hoặc bỏ qua). Số đếm tự giảm; trang quản trị đọc tươi, còn
+  máy chủ tính lại mức theo chu kỳ `TRUST_REFRESH_S` (mặc định 60 giây). Nếu máy chủ **không đọc được** số báo cáo, nó coi
+  như **van đang bật** (an toàn) và trang hiện "van tải đang bật".
+
+### 19.6 Thu hồi link hẹn
+
+Tab **Người chơi** → mở người đó → mục **"Link hẹn đang mở"** → bảng có **Mã link** (12 ký tự), **Loại** (chính xác 2 giờ /
+khu công cộng 7 ngày), **Khu**, **Hết hạn**, nút **"Thu hồi"** → xác nhận. Link mất hiệu lực **ngay** với mọi người; thao
+tác vào **Nhật ký**. Người chơi cũng tự thu hồi được trong game (**"Link hẹn của tôi"**).
+
+- Link **chính xác** chỉ người **16+ đang ở trong thành phố** tạo được, hạn **2 giờ**, và **không bao giờ** chứa toạ độ
+  trong URL. Chỉ người tạo, **bạn của người tạo**, hoặc cặp **16+ hợp ma trận tuổi** mới dùng được; người khác mở link sẽ
+  vào thành phố như bình thường (câu `meetIgnored`), **không** bị đặt gần chỗ đó.
+- Link **khu công cộng**: mọi người tạo được (kể cả dưới 16), phải **tự chọn 1 trong 8 khu**, hạn **7 ngày**, **không có
+  toạ độ** — dưới 16 **không bao giờ** có link kèm toạ độ.
+- Tối đa **10 link/ngày**/tài khoản. Link của tài khoản bị ban/xoá tự hết hiệu lực.
+
+### 19.7 Năm công tắc từng tính năng (đổi được lúc đang chạy)
+
+Tab **Tổng quan** → thẻ **"Xã hội Đợt 1"**. Mỗi công tắc có nhãn **BẬT/TẮT**; **tắt phải xác nhận**; mọi thao tác vào
+**Nhật ký**. Tắt một tính năng **không xoá dữ liệu** (bạn bè, mã, link vẫn còn) — chỉ từ chối hành động mới.
+
+| Công tắc (env) | Tắt thì |
+|---|---|
+| **Mời trà đá** (`SOCIAL_TEA`) | không gửi/nhận lời mời mới (`DENIED`) |
+| **Mã kết bạn trao tay** (`SOCIAL_CODES`) | tạo/nhập mã trả 403 `friend_denied`; danh sách bạn vẫn xem được |
+| **Tin riêng** (`SOCIAL_DM`) | mở/tin riêng bị từ chối (`DENIED` / `CHAT_REJECTED [CHANNEL]`) |
+| **Ghế đá trò chuyện** (`SOCIAL_BENCH_CHAT`) | gửi tin ở ghế bị từ chối; **vẫn ngồi/đứng dậy được** (ghế là cảnh vật) |
+| **Link hẹn "gặp tôi ở đây"** (`MEET_LINKS`) | mọi route link trả 404; mở link cũ cũng không dùng được; `#khu=` tĩnh vẫn chạy |
+
+**Thứ tự ưu tiên:** công tắc khẩn **`CHAT_FREE_TEXT`** (mục 18.4) **thắng tất cả** — tắt là **mọi** chữ tự do tắt (quanh
+đây, ghế đá, tin riêng), dù 5 công tắc trên đang bật và dù người chơi mức 2. Mức tin cậy vẫn tính và vẫn hiển thị.
+
+**Lưu ý quan trọng:** 5 công tắc này đổi **trong RAM** — **mất khi khởi động lại máy chủ**, quay về giá trị trong
+`server\.env`. Muốn tắt lâu dài: sửa `SOCIAL_TEA=false` (hoặc khoá tương ứng) trong `server\.env` rồi tắt + mở lại máy chủ.
+
+### 19.8 Cờ "người lớn có ≥ 3 bạn dưới 16" và trần 5 bạn nhỏ
+
+- **Cảnh báo Telegram `minor_friends`:** khi một tài khoản **18+** vừa kết bạn bằng mã và số bạn **dưới 16 tuổi** của họ
+  đạt **3 trở lên** (đếm cả bạn qua trà đá nếu có), máy chủ gửi tin: *"… đang có N người bạn dưới 16 tuổi (kết bạn bằng
+  mã). Xem trang quản trị."* — chỉ có biệt danh + số bạn, không nội dung tin.
+- **Cờ trên trang:** thẻ **"Xã hội Đợt 1"** có bảng **"Người lớn có ≥ 3 bạn dưới 16"**; trang từng người chơi cũng hiện cờ
+  **"⚠ người lớn có ≥ 3 bạn dưới 16"** + số bạn + số bạn dưới 16.
+- **Trần cứng:** một tài khoản **18+** chỉ có tối đa **5 bạn dưới 18 kết bạn bằng mã** (`SOCIAL_CODE_MINOR_FRIENDS_MAX`,
+  đặt 0 = cấm hẳn đường mã người lớn–trẻ). Quá trần → 403 `friend_denied`.
+- **Anh làm gì khi thấy cờ:** mở người đó → xem **số bạn dưới 16**, các báo cáo gần đây và lịch sử xử phạt; nếu thấy bất
+  thường, đặt **trần mức 0/1** (19.4) hoặc khoá chat; có thể tắt **Mã kết bạn trao tay** nếu cả một nhóm đang lạm dụng.
+  Đừng kết luận chỉ từ con số — anh/chị/em, bố mẹ, thầy cô kết bạn qua mã là bình thường.
+
+### 19.9 Cảnh báo Telegram `tea_matrix` và báo cáo tin riêng / ghế đá
+
+- **`tea_matrix`:** khi **cùng một người mời** bị ma trận tuổi chặn **5 lời mời trở lên trong ngày**, máy chủ gửi cảnh báo
+  (biệt danh + số lần, tối đa 1 tin/người/ngày). Đây là dấu hiệu một người lớn đang thử kết bạn với nhiều trẻ — xem trang
+  người đó (mục **"Lời mời trà đá bị ma trận tuổi chặn hôm nay"**), cân nhắc trần mức hoặc tắt mời trà đá.
+- **Báo cáo tin riêng / ghế đá:** người chơi báo cáo **trực tiếp trên dòng tin** (nút **Báo cáo** ở dòng tin riêng hoặc
+  trong kênh ghế đá). Máy chủ **chỉ nhận** khi người báo là người **trong cuộc** (người nhận DM / người ngồi cùng ghế lúc
+  tin được gửi) — người ngoài không báo thay được.
+- **Anh thấy gì:** tab **Báo cáo** hiện báo cáo + **ngữ cảnh chụp lại** (cặp tin riêng giữa hai người, hoặc các dòng cùng
+  ghế quanh lúc báo). Dòng trong ngữ cảnh có nhãn **"· tin riêng gửi người báo cáo / người bị báo cáo"** hoặc **"· ghế đá số
+  N"** để không nhầm với chat công khai. Luồng chat trực tiếp, ô **tìm chat** và trang người chơi của trang quản trị **KHÔNG**
+  hiện tin riêng/ghế đá (vòng sửa 1, 22/10) — chỉ báo cáo/ngữ cảnh mới có, để không ai đọc trộm chuyện riêng. Báo cáo kèm cử chỉ (không có `chatRef`) có thêm danh sách cử chỉ + khoảng cách
+  của người bị báo cáo quanh người báo cáo trong 10 phút — **chỉ để xem**, không tự khoá.
+
+### 19.10 Các khoá cấu hình mới (trong `server\.env`)
+
+Sửa bằng Notepad, **lưu**, rồi `tat-may-chu.cmd` + `mo-may-chu.cmd`. Sai định dạng / ngoài biên → máy chủ **báo lỗi và
+không mở**. Bảng đầy đủ (kèm biên) ở `SERVER.md` §11.5.
+
+| Khoá | Mặc định | Nghĩa | Khi nào đổi |
+|---|---|---|---|
+| `TRUST_L1_MIN_ACCOUNT_AGE_H` | `24` | tuổi tài khoản (giờ) cho mức 1 | hiếm khi đổi |
+| `TRUST_L1_MIN_PLAY_S` | `3600` | giây chơi thật cho mức 1 (60 phút) | hiếm khi đổi |
+| `TRUST_L1_CLEAN_DAYS` | `7` | ngày sạch cho mức 1 | hiếm khi đổi |
+| `TRUST_L2_MIN_ACCOUNT_AGE_H` | `72` | tuổi tài khoản (giờ) cho mức 2 | hiếm khi đổi |
+| `TRUST_L2_MIN_PLAY_S` | `7200` | giây chơi thật cho mức 2 (120 phút) | hiếm khi đổi |
+| `TRUST_L2_CLEAN_DAYS` | `14` | ngày sạch cho mức 2 | hiếm khi đổi |
+| `TRUST_L2_REPORT_DAYS` | `30` | báo cáo bị xác nhận chặn mức 2 bao nhiêu ngày | hiếm khi đổi |
+| `TRUST_INACTIVE_DAYS` | `60` | vắng bao nhiêu ngày thì tính lại tuổi từ 0 | hiếm khi đổi |
+| `TRUST_BACKLOG_OPEN_MAX` | `150` | ngưỡng van tải | tăng nếu anh xử lý báo cáo rất nhanh |
+| `TRUST_BACKLOG_FACTOR` | `2` | hệ số nhân ngưỡng khi van bật | hiếm khi đổi |
+| `TRUST_REFRESH_S` | `60` | bao lâu máy chủ tính lại mức/đếm hàng chờ | đổi 10–600 |
+| `TRUST_IDLE_S` | `120` | bao lâu không làm gì thì tính "đứng không" | 30–900 |
+| `REPORT_PLAYER_PER_H` | `10` | trần báo cáo/giờ mỗi người | 1–100 |
+| `SOCIAL_TEA_RADIUS_M` | `6` | bán kính mời trà đá (m) | 2–20 |
+| `SOCIAL_TEA_GAP_S` | `20` | giãn cách 2 lời mời (giây) | bản thật ≥ 5 |
+| `SOCIAL_TEA_PER_DAY` | `20` | lời mời/ngày | 1–200 |
+| `SOCIAL_TEA_TTL_S` | `60` | lời mời hết hạn sau (giây) | 10–600 |
+| `SOCIAL_TEA_DECLINE_COOLDOWN_H` | `24` | từ chối → không mời lại (giờ) | 0–720 |
+| `SOCIAL_FRIENDS_MAX` | `200` | trần bạn mỗi người | 1–1000 |
+| `SOCIAL_CODE_TTL_S` | `600` | hạn mã kết bạn (giây) | 60–3600 (10 phút) |
+| `SOCIAL_CODE_PER_DAY` | `5` | mã tạo/ngày | 1–50 |
+| `SOCIAL_CODE_FAILS_PER_H` | `5` | nhập sai/giờ → khoá nhập | 1–50 |
+| `SOCIAL_CODE_MINOR_FRIENDS_MAX` | `5` | bạn dưới 18 qua mã của một người 18+ | `0` = cấm hẳn |
+| `SOCIAL_BENCH_RADIUS_M` | `3` | bán kính ngồi ghế (m) | 1–10 |
+| `MEET_EXACT_TTL_S` | `7200` | hạn link chính xác (giây, 2 giờ) | 600–86400 |
+| `MEET_AREA_TTL_S` | `604800` | hạn link khu (giây, 7 ngày) | 3600–2592000 |
+| `MEET_CREATE_PER_DAY` | `10` | link/ngày mỗi người | 1–100 |
+| `SOCIAL_TEA` / `SOCIAL_CODES` / `SOCIAL_DM` / `SOCIAL_BENCH_CHAT` / `MEET_LINKS` | `true` | 5 công tắc tính năng (đổi lúc chạy ở trang; tắt lâu dài thì đặt ở đây) | khi một tính năng bị lạm dụng |
+
+**Bí danh cũ:** nếu `server\.env` còn `CHAT_FREE_MIN_ACCOUNT_AGE_H`, `CHAT_FREE_MIN_PLAY_S`, `CHAT_FREE_CLEAN_DAYS` (khoá
+Đợt 0) mà thiếu `TRUST_*` tương ứng, máy chủ vẫn đọc chúng cho mức 1/2 và ghi một dòng cảnh báo trong log. Nên chuyển hẳn
+sang `TRUST_*`; ở bản thật, bí danh **chỉ siết được mức 2, không nới**. Các khoá Đợt 1 **chưa có trong `server\.env.example`**
+(luật cấm gói việc sửa tệp `.env*`) — anh tự thêm dòng khi muốn đặt lâu dài.
+
+## 20. Đợt 2 — Google, kênh, diễn tập (cho chủ dự án)
+
+Đợt 2 "1.000 người" (23/10/2026) đã có **mã** trong nhánh nhưng **CHƯA đưa lên máy chủ thật**. Khi triển khai: **trang game
+trước, máy chủ sau** (client mới nói chuyện được với máy chủ cũ; máy chủ mới hiểu client cũ). Anh **không phải làm gì thêm**
+cho phần lớn tính năng — máy chủ tự áp dụng. Phần dưới là những việc **anh phải tự quyết hoặc tự bấm**, và cách hiểu các
+tính năng mới. Chi tiết kỹ thuật ở `docs/multiplayer/SERVER.md` §12, đặc tả ở `docs/multiplayer/DOT2_SPEC.md`.
+
+### 20.1 Bật đăng nhập Google — từng bước
+
+Mặc định Google **TẮT**: `GOOGLE_CLIENT_ID` để trống thì mọi đường liên kết/đăng nhập trả 404 `google_disabled` và game
+không hiện nút. Muốn bật:
+
+1. Mở **Google Cloud Console** → tạo (hoặc chọn) một dự án → **APIs & Services → OAuth consent screen**: chọn loại dành cho
+   người dùng ngoài tổ chức, điền tên trò chơi và email liên hệ; phạm vi chỉ cần `email`/`profile`/`openid` (mặc định).
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID**, loại **Web application**.
+3. Ở **Authorized JavaScript origins**, thêm đúng origin của game, **không có dấu `/` cuối**:
+   `https://haiphong3d.legendarytvst-d1d.workers.dev`
+   (muốn thử trên máy thì thêm cả `http://localhost:8080` hoặc cổng anh dùng). **Không cần** redirect URI và **không cần**
+   client secret cho cách đăng nhập này.
+4. Chép **Client ID** (dạng `…apps.googleusercontent.com`) vào `server\.env`:
+   `GOOGLE_CLIENT_ID=…apps.googleusercontent.com` rồi **tắt + mở lại máy chủ**. Đây là mã CÔNG KHAI, không phải bí mật.
+5. `GOOGLE_JWKS_URL` giữ nguyên mặc định `https://www.googleapis.com/oauth2/v3/certs` (chỉ chấp nhận `https://`).
+6. Thử: mở game bằng Chrome/Safari (KHÔNG thử trong Zalo/Facebook — dịch vụ đăng nhập chặn trình duyệt trong ứng dụng, game
+   hiện câu giải thích thay nút) → màn tiêu đề có **"Đăng nhập bằng Google"**, bảng **Tài khoản** (nút 👤) có **"Liên kết Google"**.
+   Liên kết xong, gỡ thử, rồi đăng nhập lại bằng nút ở màn tiêu đề.
+
+**Nếu cần tắt lại:** xoá trống `GOOGLE_CLIENT_ID` rồi mở lại máy chủ — route Google trả 404, nút biến mất. Dữ liệu liên kết
+KHÔNG bị xoá (bật lại là dùng tiếp).
+
+### 20.2 Liên kết Google hoạt động thế nào (và không làm gì)
+
+- Máy chủ **chỉ giữ một mã băm có khoá** của mã nhận diện — **không** giữ email, tên, ảnh hay mã gốc. Mã băm dùng khoá bí mật
+  trong `server\.env`; lộ CSDL cũng không lộ danh tính.
+- **Liên kết, không gộp:** một tài khoản Google chỉ gắn được MỘT nhân vật. Google đã gắn nhân vật khác → 409 `google_conflict`
+  (game báo "Tài khoản Google này đã gắn với một nhân vật khác"); nhân vật đã gắn Google khác → 409 `google_already_linked`
+  (phải gỡ trước).
+- Đăng nhập Google trên máy mới **KHÔNG tạo tài khoản** (tạo tài khoản vẫn qua cửa khách: mã mời + khai tuổi + chặn dưới 12).
+  Chưa gắn nhân vật nào → 404 `google_not_linked`.
+- Liên kết **KHÔNG** nâng mức tin cậy, **KHÔNG** chứng minh tuổi, **KHÔNG** đổi nhóm tuổi. Trẻ dưới 16 vẫn chỉ đọc câu soạn sẵn.
+- Gỡ liên kết lúc nào cũng được (bảng Tài khoản). **Mã khôi phục vẫn là đường chính** để lấy lại nhân vật; người chơi tạo được
+  mã mới ngay trong game (mã cũ hết hiệu lực tức thì, tối đa 3 lần/24 giờ). Nhắc lưu nhân vật hiện sau **20 phút chơi online**
+  (hoãn "Để sau" 3 ngày, tối đa 3 lần/tài khoản).
+- Giới hạn: liên kết 10 lần/giờ/tài khoản; đăng nhập Google 20 lần/giờ/IP và 10 lần/giờ/thiết bị. Gặp 429 là do thử quá nhanh,
+  đợi vài phút.
+- Bảng Tài khoản nhớ trạng thái "đã liên kết" **trên máy đó**; máy khác chưa đăng nhập Google thì vẫn hiện nút Liên kết —
+  bấm vào, máy chủ trả `google_already_linked` và game hiểu là đã liên kết.
+
+### 20.3 Kênh (Kênh 2, Kênh 3) — hoạt động ra sao
+
+Kênh là **thế giới con trong cùng máy chủ**: mỗi kênh có lưới người riêng (bạn chỉ thấy, chỉ chat quanh đây với người cùng
+kênh), nhưng **chung** đồng hồ, thời tiết, bạn bè, tin riêng, chế tài, báo cáo, giờ chơi và tổng sức chứa. Mặc định:
+
+| Việc | Mặc định |
+|---|---|
+| Mở Kênh 2 | Khi Kênh 1 đủ **800 người** HOẶC một ô 128 m quanh điểm vào có **150 người** của kênh đó |
+| Số kênh tối đa | **3** (`CHANNELS_MAX=3`; đặt 1 = tắt hẳn kênh) |
+| Kênh "đang vãn" | Kênh > 1 có **< 30 người** suốt **10 phút** và kênh nhỏ hơn còn chỗ → gợi ý về Kênh 1 |
+| Ép chuyển kênh | **KHÔNG BAO GIỜ** — người chơi tự bấm **"Về Kênh 1"** hoặc **"Theo bạn"** |
+| "Theo bạn" | Chỉ với bạn bè hai chiều đang online + bật hiện diện; chuyển sang kênh của bạn nhưng **GIỮ NGUYÊN vị trí**; cách nhau ≥ 10 giây |
+| Link hẹn chính xác | Người mở vào **đúng kênh của người tạo** (nếu người tạo đang online); link khu/`#khu=` xếp kênh bình thường |
+
+Người chơi thấy gì: nhãn **"Kênh 2"** cạnh biểu tượng kết nối (Kênh 1 không hiện nhãn); vào bằng diện quá đông thì có câu báo;
+kênh vãn có thẻ **"Kênh N đang vãn người"** + nút **"Về Kênh 1"**; danh sách bạn có nhãn **"Kênh N"** + nút **"Theo bạn"**.
+
+Trang quản trị → tab **Tổng quan** → thẻ **"Kênh"**: bảng kênh đang mở (số người, trạng thái, giờ mở) + nút **Cho vãn** /
+**Mở lại** (ghi Nhật ký). "Cho vãn" chỉ ngừng nhận người mới và gợi ý về Kênh 1 — **không đuổi ai**. Kênh 1 không bao giờ vãn.
+
+### 20.4 Diễn tập khôi phục hằng tháng (tự động)
+
+Chạy MỘT lần khi anh muốn bật:
+
+```
+powershell -ExecutionPolicy Bypass -File server\ops\cai-lich.ps1
+```
+
+Script cài 2 tác vụ Windows (thêm tác vụ thứ 3 nếu có `-TuMoKhiDangNhap`) cho tài khoản đang đăng nhập, **không cần quyền
+quản trị**:
+
+1. **Sao lưu mỗi đêm 03:30** (`sao-luu.ps1`) — như trước; thêm `-ThuMucChep "E:\SaoLuuHaiPhong3D"` nếu muốn chép sang ổ khác.
+2. **Diễn tập khôi phục 04:00 ngày 1 hằng tháng** (`khoi-phuc.ps1`, chế độ diễn tập): dựng một container CSDL **nháp** riêng,
+   chỉ **đọc** bản sao lưu mới nhất rồi khôi phục vào đó, đối chiếu số dòng — **không đụng dữ liệu thật**. Kết quả gửi Telegram
+   ("diễn tập OK: N bảng, khớp số dòng X/N bảng" hoặc "diễn tập LỖI: …") nếu đã có `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`.
+   Số dòng lệch một chút là bình thường (người chơi vẫn chơi sau lúc sao lưu) — chỉ lỗi khôi phục/schema mới là LỖI.
+3. **Tùy chọn** tự mở máy chủ khi đăng nhập Windows: thêm `-TuMoKhiDangNhap` (tác vụ `HaiPhong3D - Mo may chu khi dang nhap`).
+
+- Gỡ cả ba lịch: thêm `-Go`. Chỉ xem sẽ tạo gì: thêm `-ThuKhong`. Đổi giờ sao lưu: `-Gio "02:45"`.
+- Máy phải **đang bật** (không ngủ) vào giờ đó. Windows 10/11 dùng Task Scheduler; lịch tháng được cài qua COM
+  `Schedule.Service` vì PowerShell 5.1 không có kiểu "hằng tháng" — hành vi vẫn đúng, chỉ khác cách cài.
+- **Anh phải tự làm một lần:** chạy thử `khoi-phuc.ps1` trên Docker với **bản sao lưu thật** và xem kết quả Telegram — mới kiểm
+  được đường khôi phục thật (đợt này mới kiểm script + lịch, chưa chạy trên Docker của anh).
+
+### 20.5 KHÔNG BAO GIỜ đổi `RECOVERY_PEPPER`
+
+Dòng `RECOVERY_PEPPER=…` trong `server\.env` là khoá bí mật dùng để băm **mã khôi phục** VÀ **liên kết Google**. Đổi, xoá hoặc
+tạo lại `.env` từ đầu sẽ làm:
+
+- **mọi mã khôi phục cũ hết hiệu lực** (không ai lấy lại được nhân vật bằng mã nữa);
+- **mọi liên kết Google mất tác dụng** (đăng nhập Google trả "chưa có nhân vật nào gắn"); người chơi phải đăng nhập trên máy
+  còn phiên, gỡ rồi liên kết lại mới cứu được.
+
+Khi chuyển máy chủ / đổi ổ: **chép nguyên `server\.env`** (nhất là `RECOVERY_PEPPER` và `DB_PASSWORD`), đừng để máy chủ tự
+sinh lại. Không ai — kể cả lập trình viên — được "dọn" dòng này.
+
+### 20.6 Đo thời gian vào game (ẩn danh) và trang quản trị
+
+Khi chơi online, mỗi lần mở trang máy người chơi gửi **một** mẫu ẩn danh: mức chất lượng đồ hoạ (0–3), **lớp** GPU
+(igpu/dgpu/mobile/unknown — không phải tên GPU), có phải lần đầu trên máy đó, thời gian vào game xếp vào **thùng** (không phải
+số chính xác) và loại link đã mở. Máy chủ chỉ **cộng** vào bảng gộp theo ngày Việt Nam: **không** tài khoản, **không** IP,
+**không** trình duyệt, **không** thời điểm. Dữ liệu giữ **180 ngày**. Chơi một mình (không có máy chủ) không gửi gì.
+
+- Xem: trang quản trị → tab **Tổng quan** → bảng **"Vào game"** (chọn 7/14/30/90 ngày) — p50/p95 ước theo thùng, tách theo
+  tier / lớp GPU / lần đầu.
+- Tắt hẳn: `TELEMETRY_BOOT=false` trong `server\.env` rồi mở lại máy chủ (route trả 404, client không gửi được).
+- Trang **Chính sách dữ liệu** (`privacy.html`) đã ghi đúng phần này — nhớ cập nhật trang khi đổi.
+
+### 20.7 Các khoá cấu hình mới (trong `server\.env`)
+
+Sửa bằng Notepad, **lưu**, rồi `tat-may-chu.cmd` + `mo-may-chu.cmd`. Sai định dạng / ngoài biên → máy chủ **báo lỗi và
+không mở**. Bảng đầy đủ (kèm biên) ở `SERVER.md` §12.13.
+
+| Khoá | Mặc định | Nghĩa | Khi nào đổi |
+|---|---|---|---|
+| `GOOGLE_CLIENT_ID` | *(trống = TẮT)* | Client ID OAuth (công khai) | khi muốn bật Google |
+| `GOOGLE_JWKS_URL` | `https://www.googleapis.com/oauth2/v3/certs` | nơi lấy khoá kiểm chữ ký (chỉ https) | hiếm khi đổi |
+| `NET_WORKERS` | `0` | số luồng gửi/nhận | **để 0** tới khi đo Docker đạt (quyết định 4) |
+| `SNAP_DELTA` | `true` | nén phần thay đổi của snapshot | chỉ tắt để so sánh |
+| `CHANNELS_MAX` | `3` | số kênh tối đa (1 = tắt kênh) | khi cần tắt/mở thêm kênh |
+| `CHANNEL_SOFT_CAP` | `800` | ngưỡng mở kênh mới theo tổng người/kênh | khi máy khoẻ/yếu hơn |
+| `CHANNEL_HOT_CELL` | `150` | ngưỡng ô 128 m đông | hiếm khi đổi |
+| `CHANNEL_CLOSE_BELOW` | `30` | dưới N người thì bắt đầu tính "vãn" | hiếm khi đổi |
+| `CHANNEL_CLOSE_HOLD_S` | `600` | giữ dưới N người bao lâu (giây) thì vãn | hiếm khi đổi |
+| `RELOCATE_RADIUS_M` | `60` | bán kính dời người kẹt trong nhà (0 = tắt) | 0–200 |
+| `BADGES_IMPORT` | `true` | cho nhập huy hiệu từ tiến trình cũ | khi bị lạm dụng |
+| `TELEMETRY_BOOT` | `true` | đo thời gian vào game ẩn danh | khi muốn tắt |
+
+**Huy hiệu:** công tắc `BADGES_IMPORT` hiện chỉ đổi được qua **API** `GET/POST /admin/api/badges` (cần token quản trị); **chưa
+có nút trên trang quản trị** (việc của đợt sau). Tắt công tắc chỉ chặn nhập MỚI — huy hiệu đã nhập vẫn xem được.
+
+### 20.8 Chữ "Google" trong bản phát hành — cần anh xác nhận
+
+Luật 21/10/2026 cấm chữ "Google" (và "audit/", "Street View") trong **mọi tệp phát hành**. Đợt 2 buộc phải có chữ này ở tên
+nút và mã lỗi, nên cách duy nhất là **duyệt đích danh từng cụm** trong `tools/pages_manifest.json` →
+`provenanceAcknowledged`. Khi gộp, Opus thêm đúng 3 cụm cho `privacy.html`: **"tài khoản Google"** (5 lần),
+**"nút Google"** (3), **"thư viện đăng nhập của Google"** (1) (và các cụm đã có cho
+`js/i18n_dot2.js`, `js/shared/protocol.js`, `js/ui/account.js`). Bản dựng vẫn **từ chối** mọi dạng "Google" khác.
+**Anh xác nhận giúp các cụm này** — nếu không, bản phát hành sẽ không dựng được.
+
+### 20.9 Việc còn chờ trước khi mở cho 1.000 người
+
+- Đo lại **1.200 bot trên Docker** với `NET_WORKERS=0` và `=2` (máy này mới đo cục bộ: tick p99 24,7 ms, event-loop p99
+  22,8 ms — chưa đủ cổng); **2.000 bot**; A/B hiệu năng cảm giác xe của người khác trên 2 GPU; `hpReady` 5 lượt xen kẽ.
+- `burst_reconnect` 1.000 mới đạt **944/944 trở lại, 878 cùng netId** (p99 2,2 s) — chưa đạt 1.000/1.000 vì Windows chỉ cho
+  hàng đợi kết nối ngắn (66 lần `ECONNREFUSED`); trên Docker/Linux phải đo lại.
+- Chạy **diễn tập khôi phục thật** trên Docker với bản sao lưu thật (20.4).
+- Beta kín **200 người thật** cùng lúc — chưa làm.
+
+### 20.10 Nhật ký cảnh báo vận hành
+
+Mở **Tổng quan → Cảnh báo vận hành** ở đầu trang quản trị. Mỗi ngày xem số **Đỏ chưa xem**, rồi **Vàng chưa xem**. Lọc mức, trạng thái hoặc ngày (giờ Việt Nam); bấm **Xem trang cũ hơn** để đọc tiếp. Mỗi dòng có nội dung ngắn, gợi ý việc cần làm, số lần lặp, trạng thái, người và lúc đã xem/xử lý. Bấm **Đã xem** để nhận việc, **Đã xử lý** khi đã kiểm tra xong; ghi chú cách xử lý. **Mở lại** đưa việc về chưa xem. Không ghi tên, hội thoại hay thông tin liên hệ người chơi trong ghi chú; xem bằng chứng tại tab Báo cáo. Email, số điện thoại, URL và UUID đầy đủ trong ghi chú được che tự động, nhưng người viết vẫn phải tránh ghi dữ liệu cá nhân.
+
+Nhật ký lưu trong CSDL (`admin_alerts`, migration 204), không mất khi game khởi động lại và không bị giới hạn 50 dòng RAM. Các sự kiện cùng loại trong một giờ UTC được gộp bằng bộ đếm; khoảng mất health/tunnel có khóa riêng cho từng lần gián đoạn. Lỗi tái diễn sau khi đã xử lý mở lại dòng đó thành chưa xem. Số chưa xem tính toàn bộ nhật ký, độc lập với bộ lọc/trang hiện tại. Thao tác trạng thái và audit được ghi trong cùng giao dịch. Máy chủ đang chạy luôn dùng kênh nhật ký, kể cả khi cấu hình Telegram cũ còn tồn tại; supervisor cũng không gửi Telegram/email.
+
+Bộ thu mỗi phút kiểm tra CSDL/hàng chờ xoá Auth–Storage (100 việc hoặc việc chờ quá 5 phút/thử lại 5 lần), dung lượng DB/Storage trên 80% hạn mức, ổ đĩa dưới 20% hoặc 5 GiB trống, sức chứa trên 80% hoặc hàng chờ ít nhất 20 người, tick/event-loop p99 trên 50 ms, ít nhất 10 lỗi DB/HTTP 5xx mới, ít nhất 10 báo cáo đang mở và yêu cầu xoá tài khoản đang chờ. Các báo cáo khẩn/an toàn phát từ bus được ghi ngay. Hạn mức mặc định DB và Storage là 10 GiB; đặt `ALERT_DB_MAX_BYTES`/`ALERT_STORAGE_MAX_BYTES` đúng gói đang dùng. Máy chủ giữ nội dung mẫu theo loại, không lưu nguyên văn sự kiện/người chơi vào cảnh báo.
+
+**Watchdog ngoài game:** khi game chết, chỉ tiến trình host riêng còn ghi được. Chọn một trong hai chế độ của `server/ops/cai-tu-phuc-hoi.ps1`: mặc định supervisor tự phục hồi hiện có (`reliable.mjs`), hoặc thêm `-ChiNhatKy` để chỉ quan sát (`alert-watchdog.mjs`), không khởi động lại Docker. Cả hai dùng cùng tên Task Scheduler; không chạy đồng thời hai chế độ trên cùng tệp nhật ký/state. Tác vụ chạy khi chủ máy đăng nhập, tự chạy lại sau lỗi. Máy phải đang bật và tài khoản đã đăng nhập; Task Scheduler không thể quan sát lúc máy mất điện.
+
+Trước khi cài, sao chép `server/ops/reliable.example.json` ra vị trí riêng. Đặt `baseUrl` là địa chỉ loopback của cổng game; `enabledFile` và `backup.destination` là đường dẫn tuyệt đối tới cờ chạy và thư mục sao lưu thực. Với chế độ chỉ nhật ký, đặt `tunnelUrl` là origin HTTPS công khai của tunnel, không kèm đường dẫn, query hoặc thông tin đăng nhập. Watchdog chỉ GET `/healthz` mỗi phút, không gửi thông báo ra ngoài. Thiếu cấu hình tunnel hoặc thiếu/lỗi/quá hạn 26 giờ của backup sẽ hiện cảnh báo. Chế độ supervisor đầy đủ kiểm tra connector qua `tunnelService` khi cấu hình dịch vụ đó. Không đưa khoá vào tệp mẫu hay Git.
+
+Đặt `alertLog` tới `<checkout>/server/data/ops-alerts/events.jsonl` (nên dùng đường dẫn tuyệt đối). Compose đã gắn thư mục host này vào game ở `/ops-alerts` chỉ đọc và đặt `OPS_ALERT_LOG=/ops-alerts/events.jsonl`. Khi chạy ngoài Compose, đặt `OPS_ALERT_LOG` trỏ đúng tệp host đó; mặc định ngoài Compose là `<dataDir>/ops-alerts.jsonl`. Kiểm tra quyền để tiến trình game đọc được, watchdog ghi được. Task làm việc ở gốc checkout. Có thể kiểm tra cấu hình tác vụ bằng `powershell -File server/ops/cai-tu-phuc-hoi.ps1 -Config C:/PhoCangPrivate/watch.json -ChiNhatKy -Xem`; bỏ `-Xem` khi cài chế độ đã chọn. Muốn dừng theo kế hoạch, xoá `enabledFile` trước; muốn chạy lại, tạo cờ và khởi động tác vụ. Chế độ chỉ nhật ký cũng chạy trực tiếp bằng `node server/ops/alert-watchdog.mjs watch C:/PhoCangPrivate/watch.json`.
+
+Watchdog ghi lần mất và phục hồi của health/tunnel vào tệp, giữ mốc bắt đầu qua cả lần khởi động lại watchdog. Khi game lên, trang đọc lại và hiện “Đã ngừng từ … tới …”. Import theo mã sự kiện duy nhất nên tải lại/khởi động lại không tăng số lặp hoặc mở lại việc đã xử lý. Sai số thời điểm khoảng một chu kỳ kiểm tra. Các tệp JSONL chỉ chứa mã loại, ID sự kiện và thời gian; ghi đồng bộ xuống đĩa, xoay ba tệp khoảng 1 MiB/tệp. Khi DB lỗi, game cũng ghi vào `<dataDir>/alert-spool.jsonl` rồi nhập lại khi DB phục hồi. Đó là bộ đệm có giới hạn: lỗi kéo dài tới mức ghi đè cả ba tệp có thể mất phần chưa nhập; cần khôi phục và kiểm tra nhật ký sớm. CSDL giữ lịch sử đã nhập. Tệp bị ghi dở không chặn sự kiện hợp lệ tiếp theo.
+
+Kiểm hồi quy cục bộ: `node --test server/test/alert_admin.test.js`; kiểm giao diện thực: `bash tools/qa/alert_admin.sh` (tự dùng gpulock, Chrome, server thử cổng 12282–12283, dọn trong finally). Gói mã này chưa cài tác vụ, chưa migrate production, không phát hành; khi áp dụng theo quy trình vận hành hiện có cần kiểm tra một khoảng mất/phục hồi thật và backup thật trên máy chủ.
+
+## 21. Nhật ký chống gian lận (chủ dự án, chưa bật mặc định)
+
+- **Chống gian lận (mặc định tắt):** vị trí TRONG GAME, hành động và vi phạm giữ **30 ngày**; đặc trưng/điểm giữ **180 ngày**. Xoá tài khoản xoá cả dữ liệu và tệp vệt qua hàng đợi xoá Storage. Chỉ quản trị xem; không ghi IP/chat/voice vào bộ thu này. Hướng dẫn bật và giới hạn nằm trong mục này.
+
+Công tắc `ANTICHEAT_LOG_ENABLED` mặc định `false`; chỉ đặt `true` sau khi Chính sách quyền riêng tư và Điều khoản VI/EN đã được duyệt. Máy chủ ghi bất đồng bộ vị trí trong game khoảng 2 giây/mẫu và các hành động/vi phạm đã xác minh. Vệt vị trí được gom theo tài khoản/giờ, delta + gzip rồi đưa vào bucket Supabase Storage riêng tư `ANTICHEAT_STORAGE_BUCKET`; Postgres chỉ giữ sự kiện gọn và đặc trưng. Hàng đợi payload nén có thử lại bền khi Storage lỗi.
+
+Gói Pro dùng ngưỡng cảnh báo mặc định DB 6 GB và Storage 80 GB (`ANTICHEAT_DB_WARN_BYTES`, `ANTICHEAT_STORAGE_WARN_BYTES`). Dữ liệu thô và vệt xoá sau 30 ngày; đặc trưng/điểm xoá sau 180 ngày. Xoá tài khoản xoá sự kiện, đặc trưng và vệt, đồng thời hàng đợi xoá blob retry. Tệp hành vi không có IP, không ghi chat/voice; phân tích dùng định danh rút gọn. Trang quản trị `/admin` → **Nghi gian lận** chỉ là gợi ý, xếp điểm + lý do, cho xem vệt 2D/dòng thời gian/đặc trưng và gọi hệ xử phạt hiện có; không tự cấm. Mỗi quyết định được ghi `admin_audit`.
+
+Kiểm tra vận hành: xem `anticheat_*` trong `/metrics`, nhật ký cảnh báo `anticheat_db_quota`/`anticheat_storage_quota`, và kiểm tra hàng đợi `anticheat_trace_queue` sau khi mạng phục hồi. Không đặt `DB_MIGRATE=true` trên runtime schema `game`; chạy migration 210 qua runner D14 rồi khởi động với `DB_MIGRATE=false`.
+
+Máy chủ nén bằng tác vụ zlib bất đồng bộ, cập nhật một tệp/tài khoản/giờ/mỗi lần khởi động. Checkpoint khoảng 30 giây giữ hàng đợi nén trong Supabase Postgres, xoá payload sau ACK Storage; khởi động lại dùng tên thế hệ khác để không ghi đè vệt cũ. Khi chỉ Storage mất mạng, payload đã vào DB và lịch thử lại vẫn tồn tại qua lần khởi động. Khi cả DB mất mạng, phần mới chỉ ở RAM có giới hạn; mất điện có thể mất phần chưa checkpoint. Không có tệp hành vi trên đĩa máy nhà. Không dùng dữ liệu có khoảng trống làm bằng chứng kết luận.
+
+`ANTICHEAT_QUEUE_MAX_BYTES` mặc định **256 MiB** giới hạn payload nén đang đợi trong DB; bộ đệm RAM giới hạn 10.000 sự kiện/250.000 mẫu và phát `anticheat_backlog` khi đầy. Cảnh báo Pro mặc định **6 GiB toàn DB / 80 GiB Storage toàn dự án** (hàm chỉ trả số byte từ `storage.objects`; thử cục bộ không có schema Storage thì cộng metadata vệt và hàng đợi xoá). Đây là ngưỡng cảnh báo, không tăng dung lượng gói và không tự xoá dữ liệu chưa hết hạn. Kiểm tra dashboard Supabase, gồm index/TOAST/ảnh/bucket khác và backup; không ngoại suy kích thước trang DB của một lượt thử ngắn thành chi phí tháng.
+
+Vào **Nghi gian lận**, chọn tài khoản, chọn khoảng tối đa 24 giờ để đọc lịch sử từ Storage bằng URL ký phía máy chủ hoặc từ payload đang chờ. Vệt có nền đường phố, ngắt khi mất mẫu/đổi khu/correction epoch. Dòng thời gian chỉ trả 200 sự kiện/lượt; thu hẹp khoảng khi cần. Xem đặc trưng và chuẩn các phiên **chưa gắn cờ**, không coi chuẩn này là danh sách đã xác nhận người thật. Lượt đọc vệt và quyết định khoá/cấm đều có `admin_audit`. Các heuristic có thể nhầm người chơi giỏi, tác vụ nhịp đều và mạng chậm; người trực phải kiểm tra bằng chứng. Chưa có nhãn người thật được hiệu chuẩn và chưa gắn cue máy chủ cho đặc trưng thời gian phản ứng (`null` khi chưa có bằng chứng).
+
+Trước khi bật: công bố thông báo VI/EN đã cập nhật, xử lý việc đồng ý lại theo chính sách hiện có, kiểm riêng tư bucket, thử PUT/retry/signed GET/DELETE trên môi trường staging được phép, rồi chạy soak tải mạng thật và đo hạn mức Pro. Gói thử này không tự bật cấu hình, không migrate production. Báo cáo nghiệm thu nằm ở `phaseD/qa/ANTICHEAT_LOG_REPORT.md` bên ngoài checkout; khi báo cáo còn NO-GO thì giữ công tắc tắt. Người dưới 18 dùng cùng chính sách giữ/xoá; không bỏ qua hạn giờ chơi/authority hiện có.
+
+
+Tái kiểm: `node --test server/test/anticheat_log.test.js`; `bash tools/qa/anticheat_admin.sh` (gpulock, Chrome, cổng 12460–12461); `node tools/qa/anticheat_compose.mjs` (production image/PG17, cổng 12462, 100 bot trong tiến trình qua gateway thật, Storage transport giả lập và không gọi dịch vụ ngoài). Hai lượt 60 giây bật/tắt ghi JSON/log vào `phaseD/qa/anticheat-compose/`, tự dọn Compose/volume. Dung lượng MB/ngày là ngoại suy từ byte thực đo, không phải quan sát đủ 24 giờ; tải mẫu có một action/10 giây/người và gồm chi phí khởi tạo phiên. Dùng bản báo cáo để đối chiếu số cuối và phần việc còn thiếu trước khi quyết định gộp/bật.
+
+Tắt thu thập vẫn giữ lịch dọn dữ liệu hết hạn mỗi giờ, retry xoá Storage mỗi phút và quyền quản trị xem lịch sử. Khi tắt, worker không ghi hành vi mới hoặc tải lên payload cũ. BRIN trên thời điểm sự kiện/đặc trưng hỗ trợ quét hạn giữ; việc xoá blob còn phụ thuộc kết nối Storage và phải theo dõi outbox tới khi ACK.
+
+Sau soát F-ANTICHEAT: poll tự động của Interior/HOME đã xác minh không tính là thao tác người chơi; nhãn chat/mic/message do client gửi không được tắt ghi vi phạm. Đóng dấu TOUR ghi đúng endpoint và ID dấu đã kiểm. Xoá trực tiếp account/Auth hoặc trạng thái không active được đồng bộ vào collector bằng kiểm tra DB theo lô ngoài tick (bình thường mỗi giây); mọi buffer và phiên HTTP của collector được quên khi phát hiện. Mẫu từ phiên cũ có thể tạm vào RAM trước lần kiểm tra nền thành công kế tiếp, sau đó bị xoá và từ chối tiếp. Đường đọc chi tiết/vệt kiểm lại tài khoản cả trước và sau các thao tác bất đồng bộ, không trả dữ liệu đã xoá; lỗi DB không bỏ qua kiểm tra này. Chạy thêm `server/test/anticheat_review.test.js`. Có thể đặt `ANTICHEAT_ADMIN_OUT` / `ANTICHEAT_COMPOSE_OUT` để giữ riêng bằng chứng mỗi lượt. Các điều kiện NO-GO trước khi bật vẫn áp dụng.
+
+F2 trên noibo: bật bằng `ANTICHEAT_LOG_ENABLED=true` rồi khởi động lại chỉ sau khi các gate dưới đây đạt; tắt bằng `false` (hoặc bỏ biến), rồi khởi động lại. Không có công tắc tự bật. Trước khi bật cần thông báo/đồng ý phù hợp với dữ liệu di chuyển chi tiết; collector không thu nội dung chat, voice, IP, body hay token. Quản trị mở `/admin` → **Nghi gian lận**, xem điểm/lý do, khoảng ngày, vệt và timeline trước quyết định thủ công; không dùng điểm để tự cấm.
+
+Ba loại `anticheat_db_quota`, `anticheat_storage_quota`, `anticheat_backlog` tạm gộp về `ops` vì catalog do OPS1 sở hữu; nội dung chính xác được giữ ở `ANTICHEAT_ALERT_KINDS` trong `server/src/game/anticheat.js` để bổ sung sau OPS1. Không sửa catalog trong F2. Cảnh báo `ops` vẫn phải được người trực xem cùng metric/hàng đợi.
+
+Hiệu chuẩn F2: poll HOME 1.000 ms, Interior 1.500 ms và lease diều `POST /v1/life2 action=kite` 3.500 ms đã thành công không tính vào actions; phản hồi từ chối vẫn ghi vi phạm. Defence bổ sung không cộng riêng 40 điểm cadence nếu gap trung bình nằm trong ±2% của 1.000/1.500 ms. Bot chủ động 1.370/2.000 ms vẫn bị gắn cờ; đây chưa phải hiệu chuẩn bằng người chơi có nhãn.
+
+Giữ collector **TẮT** cho đến khi kiểm Supabase staging/private policy thật, nhãn người chơi và reaction cues, tải mạng/soak 24 giờ, và ngân sách DB dài hạn (ngoại suy 30 ngày phải đối chiếu cảnh báo 6 GiB). `docs/F2_REPORT.md` phân biệt GO của port mặc định TẮT với quyền bật collector. QA Compose, wrapper gpulock và dịch vụ thật chỉ chạy trên host phù hợp; số CPU hộp là tương đối.

@@ -1,0 +1,131 @@
+{
+  "schema": "hp.gfx.kitindex/1",
+  "kits": [
+    {
+      "family": "tube_old",
+      "familyNo": 1,
+      "generation": "old",
+      "sourcePackage": "XD2-f123",
+      "sourceFile": "kits/tube_old.json",
+      "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "tube_90s",
+      "familyNo": 1,
+      "generation": "90s",
+      "sourcePackage": "XD2-f123",
+      "sourceFile": "kits/tube_90s.json",
+      "sha256": "ba29a6049bf78075e51dc963b0d0466690ec535d144acd829bac4f58c59a71fb",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "tube_new",
+      "familyNo": 1,
+      "generation": "new",
+      "sourcePackage": "XD2-f123",
+      "sourceFile": "kits/tube_new.json",
+      "sha256": "ba61d61ac6fc06c75b5183ca6189fc3ef62900a636cbf364ddf9f47a66ed5bc0",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "fr_shop",
+      "familyNo": 2,
+      "generation": null,
+      "sourcePackage": "XD2-f123",
+      "sourceFile": "kits/fr_shop.json",
+      "sha256": "875d5e5c3637d28f1abc431abc7d30d81e1aa38b82ee48d509f7e34b3bda0459",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "fr_villa",
+      "familyNo": 3,
+      "generation": null,
+      "sourcePackage": "XD2-f123",
+      "sourceFile": "kits/fr_villa.json",
+      "sha256": "aa8e1d04523e762e0e3c58c97eb5c3208c10429426a26c3e7ccb24507db1cda4",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "collective_old",
+      "familyNo": 4,
+      "generation": null,
+      "sourcePackage": "XD2-f456",
+      "sourceFile": "kits/collective_old.json",
+      "sha256": "a27c39a20f1796d2f38f4f5e17ca5e7f2c284ac196be42e16dd05e03bda13bf9",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "highrise_new",
+      "familyNo": 5,
+      "generation": null,
+      "sourcePackage": "XD2-f456",
+      "sourceFile": "kits/highrise_new.json",
+      "sha256": "208f224bcd53ffa15a142eebe2ef9593abc870b1e7c0fcbd9f52100c6deeccdf",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "port_warehouse",
+      "familyNo": 6,
+      "generation": null,
+      "sourcePackage": "XD2-f456",
+      "sourceFile": "kits/port_warehouse.json",
+      "sha256": "6bdd0ce0748a31bc512c393bd27c47c71b1acd83b545c5d78a45c8b5eaf894e2",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "civic",
+      "familyNo": 7,
+      "generation": null,
+      "sourcePackage": "XD2-f789",
+      "sourceFile": "kits/civic.json",
+      "sha256": "e77d2287e74e319bd1fdfbb19d6597ec048fc0890c0b1ac15b7d25b038276ad9",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "market",
+      "familyNo": 8,
+      "generation": null,
+      "sourcePackage": "XD2-f789",
+      "sourceFile": "kits/market.json",
+      "sha256": "6657208093d7becfa91262500989dfc917d811d3e9dec2789362dfd5fedc1146",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "temple",
+      "familyNo": 9,
+      "generation": null,
+      "sourcePackage": "XD2-f789",
+      "sourceFile": "kits/temple.json",
+      "sha256": "f71847b152b35a1112fa79aeeacdf6ee6a977eff0d45a9b1b3713ec6f9288944",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "f10_suburban",
+      "familyNo": 10,
+      "generation": null,
+      "sourcePackage": "XD2-F10-12",
+      "sourceFile": "kits/f10_suburban.json",
+      "sha256": "37d4255190412de395274d6f82b3fe464e9557b5b9b12f0c5eeafb003a5105b4",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "f11_estate",
+      "familyNo": 11,
+      "generation": null,
+      "sourcePackage": "XD2-F10-12",
+      "sourceFile": "kits/f11_estate.json",
+      "sha256": "2854360a89313d4c240526bcd86e6665d214e014f7bd58e78612e5c1f8dcce07",
+      "date": "2026-11-05"
+    },
+    {
+      "family": "f12_roadside",
+      "familyNo": 12,
+      "generation": null,
+      "sourcePackage": "XD2-F10-12",
+      "sourceFile": "kits/f12_roadside.json",
+      "sha256": "9d48764d0b27c745133a587fa9e2646b4912c9159f43174bfd5db1bf8937f2f4",
+      "date": "2026-11-05"
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+[
+  {
+    "profile": "T3",
+    "mode": "uncapped",
+    "status": "FAIL",
+    "renderer": {
+      "tier": 3,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "nativeClock": true
+    },
+    "readiness": {
+      "error": "Error: Street planning slice 95172.00ms exceeds 300ms",
+      "hasPlan": true,
+      "waitMs": 121851.5,
+      "frame": {
+        "materials": {
+          "opaque": {
+            "calls": 3,
+            "triangles": 2170,
+            "submittedTriangles": 13800
+          },
+          "emit": {
+            "calls": 0,
+            "triangles": 0,
+            "submittedTriangles": 0
+          },
+          "wires": {
+            "calls": 95,
+            "triangles": 1025428,
+            "submittedTriangles": 1025428
+          }
+        },
+        "calls": 98,
+        "triangles": 1027598,
+        "submittedTriangles": 1039228,
+        "shadowTriangles": 276,
+        "shadowSubmittedTriangles": 2600,
+        "profile": "T3",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "ready": false,
+        "contextLost": false,
+        "failure": {
+          "phase": "planning",
+          "message": "Street planning slice 95172.00ms exceeds 300ms"
+        },
+        "passIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "passCounts": {
+          "1": 3071,
+          "2": 31987,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "legacyPlacement": {
+          "pending": false,
+          "queued": 0,
+          "replayed": 10881
+        },
+        "legacyCoverage": {
+          "slots": 0,
+          "signIds": 0,
+          "retiredColliders": 0
+        },
+        "planning": false,
+        "needsInitialPlan": true,
+        "replans": 2,
+        "builds": 0
+      }
+    },
+    "slices": 723,
+    "maxSliceMs": 95172,
+    "failingSlice": {
+      "type": "slice",
+      "index": 722,
+      "pauseMs": 11.899999976158142,
+      "start": 54199.800000071526,
+      "end": 149371.80000007153,
+      "ms": 95172,
+      "done": false
+    },
+    "completedPasses": [
+      4
+    ],
+    "allPasses": [
+      {
+        "type": "pass",
+        "id": 3,
+        "ms": 27154.100000023842,
+        "at": 54187.800000071526
+      },
+      {
+        "type": "pass",
+        "id": 4,
+        "ms": 95171.79999995232,
+        "at": 149371.80000007153
+      }
+    ],
+    "browserAudit": {
+      "schema": "hp.xb5b.browser-audit/1",
+      "scope": "acceptance capture through browser close; tests run afterward",
+      "ownerPid": 39980,
+      "startedAt": "2026-11-10T10:24:34.211Z",
+      "limit": 1,
+      "launchAttempts": 1,
+      "blockedLaunchAttempts": 0,
+      "observedBrowserProcesses": 1,
+      "maxConcurrent": 1,
+      "processIds": [
+        53016
+      ],
+      "events": [
+        {
+          "at": "2026-11-10T10:24:37.676Z",
+          "pid": 53016,
+          "event": "browser-parent-observed"
+        }
+      ],
+      "allBrowsersClosed": true,
+      "status": "PASS",
+      "finishedAt": "2026-11-10T10:27:22.904Z"
+    },
+    "error": null
+  },
+  {
+    "profile": "T1",
+    "mode": "uncapped",
+    "status": "FAIL",
+    "renderer": {
+      "tier": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "nativeClock": true
+    },
+    "readiness": {
+      "error": "Error: Street planning slice 90246.00ms exceeds 300ms",
+      "hasPlan": true,
+      "waitMs": 106363,
+      "frame": {
+        "materials": {
+          "opaque": {
+            "calls": 2,
+            "triangles": 366,
+            "submittedTriangles": 2172
+          },
+          "emit": {
+            "calls": 0,
+            "triangles": 0,
+            "submittedTriangles": 0
+          },
+          "wires": {
+            "calls": 95,
+            "triangles": 309140,
+            "submittedTriangles": 309140
+          }
+        },
+        "calls": 97,
+        "triangles": 309506,
+        "submittedTriangles": 311312,
+        "shadowTriangles": 0,
+        "shadowSubmittedTriangles": 0,
+        "profile": "T1",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "ready": false,
+        "contextLost": false,
+        "failure": {
+          "phase": "planning",
+          "message": "Street planning slice 90246.00ms exceeds 300ms"
+        },
+        "passIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "passCounts": {
+          "1": 3071,
+          "2": 17207,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "legacyPlacement": {
+          "pending": false,
+          "queued": 0,
+          "replayed": 10881
+        },
+        "legacyCoverage": {
+          "slots": 0,
+          "signIds": 0,
+          "retiredColliders": 0
+        },
+        "planning": false,
+        "needsInitialPlan": true,
+        "replans": 2,
+        "builds": 0
+      }
+    },
+    "slices": 681,
+    "maxSliceMs": 90246,
+    "failingSlice": {
+      "type": "slice",
+      "index": 680,
+      "pauseMs": 11,
+      "start": 40701.59999990463,
+      "end": 130947.59999990463,
+      "ms": 90246,
+      "done": false
+    },
+    "completedPasses": [
+      4
+    ],
+    "allPasses": [
+      {
+        "type": "pass",
+        "id": 3,
+        "ms": 19595.899999976158,
+        "at": 40690.59999990463
+      },
+      {
+        "type": "pass",
+        "id": 4,
+        "ms": 90246,
+        "at": 130947.59999990463
+      }
+    ],
+    "browserAudit": {
+      "schema": "hp.xb5b.browser-audit/1",
+      "scope": "acceptance capture through browser close; tests run afterward",
+      "ownerPid": 24552,
+      "startedAt": "2026-11-10T10:27:24.760Z",
+      "limit": 1,
+      "launchAttempts": 1,
+      "blockedLaunchAttempts": 0,
+      "observedBrowserProcesses": 2,
+      "maxConcurrent": 2,
+      "processIds": [
+        35156,
+        50280
+      ],
+      "events": [
+        {
+          "at": "2026-11-10T10:27:28.585Z",
+          "pid": 35156,
+          "event": "browser-parent-observed"
+        },
+        {
+          "at": "2026-11-10T10:28:33.695Z",
+          "pid": 50280,
+          "event": "browser-parent-observed"
+        }
+      ],
+      "allBrowsersClosed": true,
+      "status": "FAIL",
+      "finishedAt": "2026-11-10T10:29:56.335Z"
+    },
+    "error": null
+  },
+  {
+    "profile": "T3",
+    "mode": "vsync",
+    "status": "FAIL",
+    "renderer": {
+      "tier": 3,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "nativeClock": true
+    },
+    "readiness": {
+      "error": "Error: Street planning slice 91107.80ms exceeds 300ms",
+      "hasPlan": true,
+      "waitMs": 115833.60000002384,
+      "frame": {
+        "materials": {
+          "opaque": {
+            "calls": 3,
+            "triangles": 2170,
+            "submittedTriangles": 13800
+          },
+          "emit": {
+            "calls": 0,
+            "triangles": 0,
+            "submittedTriangles": 0
+          },
+          "wires": {
+            "calls": 4,
+            "triangles": 102024,
+            "submittedTriangles": 102024
+          }
+        },
+        "calls": 7,
+        "triangles": 104194,
+        "submittedTriangles": 115824,
+        "shadowTriangles": 276,
+        "shadowSubmittedTriangles": 2600,
+        "profile": "T3",
+        "tier": 3,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "ready": false,
+        "contextLost": false,
+        "failure": {
+          "phase": "planning",
+          "message": "Street planning slice 91107.80ms exceeds 300ms"
+        },
+        "passIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "passCounts": {
+          "1": 3071,
+          "2": 31987,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "legacyPlacement": {
+          "pending": false,
+          "queued": 0,
+          "replayed": 10881
+        },
+        "legacyCoverage": {
+          "slots": 0,
+          "signIds": 0,
+          "retiredColliders": 0
+        },
+        "planning": false,
+        "needsInitialPlan": true,
+        "replans": 2,
+        "builds": 0
+      }
+    },
+    "slices": 674,
+    "maxSliceMs": 91107.80000007153,
+    "failingSlice": {
+      "type": "slice",
+      "index": 673,
+      "pauseMs": 10.5,
+      "start": 48744.39999997616,
+      "end": 139852.20000004768,
+      "ms": 91107.80000007153,
+      "done": false
+    },
+    "completedPasses": [
+      4
+    ],
+    "allPasses": [
+      {
+        "type": "pass",
+        "id": 3,
+        "ms": 25101.100000023842,
+        "at": 48733.799999952316
+      },
+      {
+        "type": "pass",
+        "id": 4,
+        "ms": 91107.80000007153,
+        "at": 139852.20000004768
+      }
+    ],
+    "browserAudit": {
+      "schema": "hp.xb5b.browser-audit/1",
+      "scope": "acceptance capture through browser close; tests run afterward",
+      "ownerPid": 21620,
+      "startedAt": "2026-11-10T10:29:59.016Z",
+      "limit": 1,
+      "launchAttempts": 1,
+      "blockedLaunchAttempts": 0,
+      "observedBrowserProcesses": 1,
+      "maxConcurrent": 1,
+      "processIds": [
+        54008
+      ],
+      "events": [
+        {
+          "at": "2026-11-10T10:30:02.739Z",
+          "pid": 54008,
+          "event": "browser-parent-observed"
+        }
+      ],
+      "allBrowsersClosed": true,
+      "status": "PASS",
+      "finishedAt": "2026-11-10T10:32:39.692Z"
+    },
+    "error": null
+  },
+  {
+    "profile": "T1",
+    "mode": "vsync",
+    "status": "FAIL",
+    "renderer": {
+      "tier": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "nativeClock": true
+    },
+    "readiness": {
+      "error": "Error: Street planning slice 89904.50ms exceeds 300ms",
+      "hasPlan": true,
+      "waitMs": 108480,
+      "frame": {
+        "materials": {
+          "opaque": {
+            "calls": 2,
+            "triangles": 366,
+            "submittedTriangles": 2172
+          },
+          "emit": {
+            "calls": 0,
+            "triangles": 0,
+            "submittedTriangles": 0
+          },
+          "wires": {
+            "calls": 95,
+            "triangles": 309140,
+            "submittedTriangles": 309140
+          }
+        },
+        "calls": 97,
+        "triangles": 309506,
+        "submittedTriangles": 311312,
+        "shadowTriangles": 0,
+        "shadowSubmittedTriangles": 0,
+        "profile": "T1",
+        "tier": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "ready": false,
+        "contextLost": false,
+        "failure": {
+          "phase": "planning",
+          "message": "Street planning slice 89904.50ms exceeds 300ms"
+        },
+        "passIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "passCounts": {
+          "1": 3071,
+          "2": 17207,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "legacyPlacement": {
+          "pending": false,
+          "queued": 0,
+          "replayed": 10881
+        },
+        "legacyCoverage": {
+          "slots": 0,
+          "signIds": 0,
+          "retiredColliders": 0
+        },
+        "planning": false,
+        "needsInitialPlan": true,
+        "replans": 2,
+        "builds": 0
+      }
+    },
+    "slices": 736,
+    "maxSliceMs": 89904.5,
+    "failingSlice": {
+      "type": "slice",
+      "index": 735,
+      "pauseMs": 9.600000023841858,
+      "start": 40757.10000002384,
+      "end": 130661.60000002384,
+      "ms": 89904.5,
+      "done": false
+    },
+    "completedPasses": [
+      4
+    ],
+    "allPasses": [
+      {
+        "type": "pass",
+        "id": 3,
+        "ms": 19737.100000023842,
+        "at": 40747.39999997616
+      },
+      {
+        "type": "pass",
+        "id": 4,
+        "ms": 89904.5,
+        "at": 130661.60000002384
+      }
+    ],
+    "browserAudit": {
+      "schema": "hp.xb5b.browser-audit/1",
+      "scope": "acceptance capture through browser close; tests run afterward",
+      "ownerPid": 58232,
+      "startedAt": "2026-11-10T10:32:41.264Z",
+      "limit": 1,
+      "launchAttempts": 1,
+      "blockedLaunchAttempts": 0,
+      "observedBrowserProcesses": 2,
+      "maxConcurrent": 2,
+      "processIds": [
+        39904,
+        51280
+      ],
+      "events": [
+        {
+          "at": "2026-11-10T10:32:45.049Z",
+          "pid": 39904,
+          "event": "browser-parent-observed"
+        },
+        {
+          "at": "2026-11-10T10:33:50.373Z",
+          "pid": 51280,
+          "event": "browser-parent-observed"
+        }
+      ],
+      "allBrowsersClosed": true,
+      "status": "FAIL",
+      "finishedAt": "2026-11-10T10:35:06.522Z"
+    },
+    "error": null
+  }
+]

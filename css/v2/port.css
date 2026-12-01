@@ -1,0 +1,34 @@
+/* Only the D5 port layout. G14 owns the frame, timer, quality bar and leave button. */
+.pc-port {
+  --pc-port-safe-top: 12px; --pc-port-safe-right: 12px; --pc-port-safe-bottom: 12px; --pc-port-safe-left: 12px;
+  --pc-port-surface: var(--glass-solid, #f4efdf); --pc-port-ink: var(--ink, #20343b);
+  --pc-port-line: var(--line, #657b80);
+  position: relative; box-sizing: border-box; width: 100%; height: 100%; overflow: hidden;
+  color: var(--pc-port-ink); background: var(--pc-port-surface); font-family: var(--font-body, sans-serif);
+  padding: max(env(safe-area-inset-top, 0px), var(--pc-port-safe-top)) max(env(safe-area-inset-right, 0px), var(--pc-port-safe-right))
+    max(env(safe-area-inset-bottom, 0px), var(--pc-port-safe-bottom)) max(env(safe-area-inset-left, 0px), var(--pc-port-safe-left));
+}
+.pc-port[data-theme="night"] { --pc-port-surface: var(--glass-solid, #182b32); --pc-port-ink: var(--ink, #f3efdf); }
+.pc-port .pc-port-header { display: flex; gap: 12px; align-items: center; justify-content: flex-end; }
+.pc-port .pc-port-body { position: relative; flex: 1; min-height: 0; height: calc(100% - 116px); }
+.pc-port .pc-port-stage { position: absolute; inset: 0; overflow: hidden; }
+.pc-port .pc-port-stage canvas { display: block; width: 100%; height: 100%; }
+.pc-port .pc-port-step { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.pc-port .pc-port-gauges { position: absolute; right: 12px; top: 30%; width: 176px; min-height: 52px; pointer-events: none; }
+.pc-port .pc-port-controls { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.pc-port .pc-port-controls button { min-width: 48px; min-height: 48px; touch-action: none; }
+.pc-port button { min-width: 44px; min-height: 44px; cursor: pointer; }
+.pc-port .pc-port-hint { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); max-width: 300px; text-align: center; margin: 0; }
+.pc-port .pc-port-feedback { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); padding: 8px 16px; border: 2px solid currentColor;
+  border-radius: 16px; background: var(--pc-port-surface); font-weight: 800; font-size: 24px; animation: pc-port-rise .6s ease-out; }
+.pc-port .pc-port-feedback[hidden] { display: none; }
+.pc-port[data-layout="port"] .pc-port-gauges { top: auto; bottom: 160px; left: 0; right: 0; width: auto; }
+.pc-port[data-layout="port"] .pc-port-controls { bottom: 8px; }
+.pc-port[data-layout="port"] .pc-port-hint { bottom: 224px; }
+.pc-port[data-layout="port"] .pc-port-step { top: 12px; }
+.pc-port[data-layout="land"] .pc-port-gauges { top: 12px; width: 132px; }
+.pc-port[data-layout="land"] .pc-port-hint { bottom: 68px; font-size: 13px; }
+.pc-port[data-profile="T0"], .pc-port[data-profile="T1"] { backdrop-filter: none; }
+.pc-port[data-motion="reduced"] .pc-port-feedback { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pc-port .pc-port-feedback { animation: none; } }
+@keyframes pc-port-rise { from { opacity: .5; margin-top: 16px; } to { opacity: 1; margin-top: 0; } }

@@ -1,0 +1,28 @@
+{
+ "id": "pano_499_h225",
+ "x": -60.8,
+ "z": -839.3,
+ "near": {
+  "d": 3.61,
+  "name": "fab#11353",
+  "kind": "fab",
+  "b": 11353,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.01,
+  "off": 20,
+  "el": -3,
+  "fpAt": 11353,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 11,
+ "confidence": 0.55,
+ "note": "Centre shows sidewalk, low planter wall and small red-banner kiosk ~10-12 m ahead; wide road visible left.",
+ "usd": 0.002484372
+}

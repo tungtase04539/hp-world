@@ -1,0 +1,227 @@
+{
+  "software": true,
+  "hardwareProof": false,
+  "sourceHashes": {
+    "js/net/remote_avatars.js": "4d9882e8208169aa513ab2216e1e50fee60f9032f45ba4cbecdaa6af0565244c",
+    "js/models_kit.js": "c47aff81867fdf313d58008f2ecde39e6f29371b3883562ce722670b0263c40e",
+    "js/device.js": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
+    "js/shared/economy.js": "bcec9389fabafdfaa86568518821ebd1a04c3c55abb393ac41a747e536e45fe4"
+  },
+  "records": [
+    {
+      "name": "tier0-v2off",
+      "on": false,
+      "tier": 0,
+      "std": false,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "calls": 3,
+      "errors": [],
+      "stats": {
+        "count": 2,
+        "drawn": 2,
+        "drawCalls": 3,
+        "peds": 0,
+        "bikes": 2,
+        "bikesFar": 0,
+        "tags": 0,
+        "rings": 2,
+        "cap": 40,
+        "ms": 0.097,
+        "tagMs": 0,
+        "snaps": 2,
+        "extrap": 2,
+        "n1": 0,
+        "tagAtlas": {
+          "quads": 2,
+          "rings": 2,
+          "tags": 0,
+          "away": 0,
+          "reserved": 0,
+          "hiddenByDeclutter": 0,
+          "lifted": 0,
+          "hideEvents": 0,
+          "showEvents": 0,
+          "cellsUsed": 0,
+          "people": 0,
+          "uploads": 0,
+          "subUploads": 0,
+          "subFail": 0,
+          "draws": 0
+        }
+      },
+      "signatures": {
+        "left": 31633068,
+        "right": 1284570225
+      },
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:42887/assets_lite/lechan.glb:404",
+        "http://127.0.0.1:42887/assets_lite/lechan.glb"
+      ]
+    },
+    {
+      "name": "tier0-v2on",
+      "on": true,
+      "tier": 0,
+      "std": false,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "calls": 3,
+      "errors": [],
+      "stats": {
+        "count": 2,
+        "drawn": 2,
+        "drawCalls": 3,
+        "peds": 0,
+        "bikes": 2,
+        "bikesFar": 0,
+        "tags": 0,
+        "rings": 2,
+        "cap": 40,
+        "ms": 0.107,
+        "tagMs": 0,
+        "snaps": 2,
+        "extrap": 2,
+        "n1": 0,
+        "tagAtlas": {
+          "quads": 2,
+          "rings": 2,
+          "tags": 0,
+          "away": 0,
+          "reserved": 0,
+          "hiddenByDeclutter": 0,
+          "lifted": 0,
+          "hideEvents": 0,
+          "showEvents": 0,
+          "cellsUsed": 0,
+          "people": 0,
+          "uploads": 0,
+          "subUploads": 0,
+          "subFail": 0,
+          "draws": 0
+        }
+      },
+      "signatures": {
+        "left": 31633068,
+        "right": 1392905224
+      },
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:42887/assets_lite/lechan.glb:404",
+        "http://127.0.0.1:42887/assets_lite/lechan.glb"
+      ]
+    },
+    {
+      "name": "tier2-v2off",
+      "on": false,
+      "tier": 2,
+      "std": true,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "calls": 3,
+      "errors": [],
+      "stats": {
+        "count": 2,
+        "drawn": 2,
+        "drawCalls": 3,
+        "peds": 0,
+        "bikes": 2,
+        "bikesFar": 0,
+        "tags": 0,
+        "rings": 2,
+        "cap": 96,
+        "ms": 0.119,
+        "tagMs": 0,
+        "snaps": 2,
+        "extrap": 2,
+        "n1": 0,
+        "tagAtlas": {
+          "quads": 2,
+          "rings": 2,
+          "tags": 0,
+          "away": 0,
+          "reserved": 0,
+          "hiddenByDeclutter": 0,
+          "lifted": 0,
+          "hideEvents": 0,
+          "showEvents": 0,
+          "cellsUsed": 0,
+          "people": 0,
+          "uploads": 0,
+          "subUploads": 0,
+          "subFail": 0,
+          "draws": 0
+        }
+      },
+      "signatures": {
+        "left": 3820652728,
+        "right": 616947478
+      },
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:42887/assets/lechan.glb:404",
+        "http://127.0.0.1:42887/assets/lechan.glb"
+      ]
+    },
+    {
+      "name": "tier2-v2on",
+      "on": true,
+      "tier": 2,
+      "std": true,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "calls": 3,
+      "errors": [],
+      "stats": {
+        "count": 2,
+        "drawn": 2,
+        "drawCalls": 3,
+        "peds": 0,
+        "bikes": 2,
+        "bikesFar": 0,
+        "tags": 0,
+        "rings": 2,
+        "cap": 96,
+        "ms": 0.1,
+        "tagMs": 0,
+        "snaps": 2,
+        "extrap": 2,
+        "n1": 0,
+        "tagAtlas": {
+          "quads": 2,
+          "rings": 2,
+          "tags": 0,
+          "away": 0,
+          "reserved": 0,
+          "hiddenByDeclutter": 0,
+          "lifted": 0,
+          "hideEvents": 0,
+          "showEvents": 0,
+          "cellsUsed": 0,
+          "people": 0,
+          "uploads": 0,
+          "subUploads": 0,
+          "subFail": 0,
+          "draws": 0
+        }
+      },
+      "signatures": {
+        "left": 3820652728,
+        "right": 3283130906
+      },
+      "pageErrors": [],
+      "requests": [
+        "http://127.0.0.1:42887/assets/lechan.glb:404",
+        "http://127.0.0.1:42887/assets/lechan.glb"
+      ]
+    }
+  ],
+  "failures": [
+    "tier0-v2off: failed requests",
+    "tier0-v2on: failed requests",
+    "tier2-v2off: failed requests",
+    "tier2-v2on: failed requests",
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'tier0-v2off: failed requests',\n+   'tier0-v2on: failed requests',\n+   'tier2-v2off: failed requests',\n+   'tier2-v2on: failed requests'\n+ ]\n- []\n"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "group": "static",
+  "results": [
+    {
+      "side": "base",
+      "code": 1,
+      "files": [
+        "tests/d5_brand.test.mjs",
+        "tests/e10_hermetic_census.test.mjs",
+        "tests/e3b_polish.test.mjs",
+        "tests/e3c1_contract.test.mjs",
+        "tests/e3c1_pinned.test.mjs",
+        "tests/e3c1_ownerpins.test.mjs",
+        "tests/e3c1_strips.test.mjs",
+        "tests/e3c1_look.test.mjs",
+        "tests/x0a_capture.test.mjs",
+        "tests/gfx_patch_audit.test.mjs",
+        "tests/v2/g3c_isolation.test.mjs"
+      ],
+      "summary": [
+        "# tests 114",
+        "# pass 108",
+        "# fail 6",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 25705.9384"
+      ],
+      "failures": [
+        "new demo and legal text passes the shipped-content guard after release stripping",
+        "E10 every pinned Git, host or box input declares its environment contract",
+        "X0a all static shader targets exist",
+        "X0a WebGL2 only, deferred owner text is explicit",
+        "X0a applied manifest agrees with current tree",
+        "G3c current port integration boundary: default graph, flag, inert imports and contracts"
+      ],
+      "log": "jobs-out\\GBG1\\inherited-static-base.tap"
+    },
+    {
+      "side": "final",
+      "code": 1,
+      "files": [
+        "tests/d5_brand.test.mjs",
+        "tests/e10_hermetic_census.test.mjs",
+        "tests/e3b_polish.test.mjs",
+        "tests/e3c1_contract.test.mjs",
+        "tests/e3c1_pinned.test.mjs",
+        "tests/e3c1_ownerpins.test.mjs",
+        "tests/e3c1_strips.test.mjs",
+        "tests/e3c1_look.test.mjs",
+        "tests/x0a_capture.test.mjs",
+        "tests/gfx_patch_audit.test.mjs",
+        "tests/v2/g3c_isolation.test.mjs"
+      ],
+      "summary": [
+        "# tests 114",
+        "# pass 108",
+        "# fail 6",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 24142.2219"
+      ],
+      "failures": [
+        "new demo and legal text passes the shipped-content guard after release stripping",
+        "E10 every pinned Git, host or box input declares its environment contract",
+        "X0a all static shader targets exist",
+        "X0a WebGL2 only, deferred owner text is explicit",
+        "X0a applied manifest agrees with current tree",
+        "G3c current port integration boundary: default graph, flag, inert imports and contracts"
+      ],
+      "log": "jobs-out\\GBG1\\inherited-static-final.tap"
+    }
+  ],
+  "sameFailures": true
+}

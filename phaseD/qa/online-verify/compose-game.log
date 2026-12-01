@@ -1,0 +1,13 @@
+game-1  | {"t":"2026-10-26T07:39:30.393Z","lvl":"info","msg":"chat retention","svc":"hp-server","mod":"chat","days":14}
+game-1  | {"t":"2026-10-26T07:39:30.418Z","lvl":"info","msg":"filter lists loaded","svc":"hp-server","mod":"chat","version":"1.1brlehv","missing":[],"changed":[]}
+game-1  | {"t":"2026-10-26T07:39:30.431Z","lvl":"info","msg":"admin edge guard on","svc":"hp-server","mod":"admin-edge-guard","deny":[],"allow":[]}
+game-1  | {"t":"2026-10-26T07:39:30.473Z","lvl":"info","msg":"alert (Telegram not configured)","svc":"hp-server","mod":"alerts","kind":"start","text":"Máy chủ đã chạy (cổng game 9100)."}
+game-1  | {"t":"2026-10-26T07:39:30.474Z","lvl":"info","msg":"server started","svc":"hp-server","transport":"uws","game":"0.0.0.0:9100","admin":"127.0.0.1:9101","db":"pg","migrations":200,"applied":[],"features":45,"proto":1}
+game-1  | {"t":"2026-10-26T07:40:52.656Z","lvl":"info","msg":"server stopping","svc":"hp-server","reason":"SIGTERM"}
+game-1  | {"t":"2026-10-26T07:40:52.657Z","lvl":"info","msg":"alert (Telegram not configured)","svc":"hp-server","mod":"alerts","kind":"stop","text":"Máy chủ đang dừng (SIGTERM)."}
+game-1  | {"t":"2026-10-26T07:40:52.704Z","lvl":"info","msg":"server stopped","svc":"hp-server"}
+game-1  | {"t":"2026-10-26T07:40:53.742Z","lvl":"info","msg":"chat retention","svc":"hp-server","mod":"chat","days":14}
+game-1  | {"t":"2026-10-26T07:40:53.769Z","lvl":"info","msg":"filter lists loaded","svc":"hp-server","mod":"chat","version":"1.1brlehv","missing":[],"changed":[]}
+game-1  | {"t":"2026-10-26T07:40:53.782Z","lvl":"info","msg":"admin edge guard on","svc":"hp-server","mod":"admin-edge-guard","deny":[],"allow":[]}
+game-1  | {"t":"2026-10-26T07:40:53.817Z","lvl":"info","msg":"alert (Telegram not configured)","svc":"hp-server","mod":"alerts","kind":"start","text":"Máy chủ đã chạy (cổng game 9100)."}
+game-1  | {"t":"2026-10-26T07:40:53.818Z","lvl":"info","msg":"server started","svc":"hp-server","transport":"uws","game":"0.0.0.0:9100","admin":"127.0.0.1:9101","db":"pg","migrations":200,"applied":[],"features":45,"proto":1}

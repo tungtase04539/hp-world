@@ -1,0 +1,28 @@
+{
+ "id": "pano_531_h045",
+ "x": -593.6,
+ "z": -235.3,
+ "near": {
+  "d": 5.35,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.92,
+  "off": 14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.85,
+ "note": "Long concrete boundary wall with vegetation and tree trunks fills the centre band at close range; no open lane ahead.",
+ "usd": 0.0017706719999999998
+}

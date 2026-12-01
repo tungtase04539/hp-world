@@ -1,0 +1,2053 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch4",
+  "chapter": 4,
+  "origin": null,
+  "title": {
+    "vi": "Ra bến",
+    "en": "To the Waterfront"
+  },
+  "turn": {
+    "vi": "Bạn cùng cả tổ chuẩn bị ca tàu lớn và phối hợp với người ở bến sông.",
+    "en": "You prepare a large ship shift with the team and coordinate with people at the river landing."
+  },
+  "requires": [
+    {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "rank",
+          "rank": "tho_ca"
+        },
+        {
+          "kind": "rank",
+          "rank": "tho",
+          "groups": [
+            "cang",
+            "am_thuc"
+          ]
+        },
+        {
+          "kind": "rank",
+          "rank": "tho",
+          "groups": [
+            "cang",
+            "van_tai"
+          ]
+        },
+        {
+          "kind": "rank",
+          "rank": "tho",
+          "groups": [
+            "cang",
+            "dich_vu"
+          ]
+        },
+        {
+          "kind": "rank",
+          "rank": "tho",
+          "groups": [
+            "am_thuc",
+            "van_tai"
+          ]
+        },
+        {
+          "kind": "rank",
+          "rank": "tho",
+          "groups": [
+            "am_thuc",
+            "dich_vu"
+          ]
+        },
+        {
+          "kind": "rank",
+          "rank": "tho",
+          "groups": [
+            "van_tai",
+            "dich_vu"
+          ]
+        }
+      ]
+    }
+  ],
+  "unlocks": {
+    "zones": [
+      "K6",
+      "K4"
+    ],
+    "systems": [
+      "group_jobs",
+      "port_high_ranks"
+    ],
+    "talentBranch": [
+      "Tay lái",
+      "Sông nước"
+    ]
+  },
+  "estMin": 35.6,
+  "scenes": [
+    {
+      "id": "ch4.s01",
+      "title": {
+        "vi": "Bảng chia ca",
+        "en": "The Shift Board"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n58_co_bich",
+        "n01_linh",
+        "n08_minh",
+        "n22_chu_loc",
+        "n12_chi_hong",
+        "n51_chu_thang",
+        "n09_co_nu",
+        "n44_chu_lam"
+      ],
+      "playMin": 3.5,
+      "talkMin": 1.2,
+      "estMin": 4.7,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l001",
+            "vi": "Cô Bích điều độ đây. Hôm nay tàu vào, tổ đang chia việc.",
+            "en": "I am Cô Bích from dispatch. A ship is arriving and the team is dividing the work.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l002",
+            "vi": "Mình đến xem bảng trước nhé. Ai làm phần nào phải rõ.",
+            "en": "Let us check the board first. Everyone needs a clear role.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l003",
+            "vi": "Có người chơi khác thì cùng làm; thiếu người, đồng đội trong phố sẽ hỗ trợ.",
+            "en": "Other players can join. If places are empty, people from around town will help.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 5,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l004",
+            "vi": "Bạn làm nghề nào cũng có thể cùng bàn cách phối hợp.",
+            "en": "Whatever your trade, you can help plan how to work together.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l005",
+            "vi": "Chờ ở ngoài lối xe trong lúc tôi xem lại bảng.",
+            "en": "Wait clear of the vehicle route while I check the board.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n58_co_bich",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Người hướng dẫn gửi lời nhắn trước ca.",
+            "en": "Your guide sends a message before the shift."
+          }
+        },
+        {
+          "type": "by_origin",
+          "variants": {
+            "sinh_vien": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l006",
+                  "vi": "Một nhóm mới giống một đoàn khách, cần biết điểm gặp.",
+                  "en": "A new team is like a tour group: everyone needs a meeting point.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l007",
+                  "vi": "Bạn nghe đủ từng người rồi hãy chốt cách liên lạc.",
+                  "en": "Listen to everyone before deciding how to keep in touch.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l008",
+                  "vi": "Phần nào cần người có tay nghề riêng thì nhờ họ làm.",
+                  "en": "Leave specialized work to the people qualified for it.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l009",
+                  "vi": "Mình chờ nghe chuyện ca tàu sau nhé.",
+                  "en": "I look forward to hearing about the ship shift.",
+                  "voiceRole": "m_young",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.4,
+                  "speaker": "n08_minh"
+                }
+              }
+            ],
+            "dan_chai": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l010",
+                  "vi": "Ở bến sông, dây nào của ai phải biết trước.",
+                  "en": "At the river landing, we make sure we know whose line is whose.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l011",
+                  "vi": "Ở cảng cũng thế, hỏi rõ phần mình trước khi làm.",
+                  "en": "The same goes at the port. Ask about your role before starting.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l012",
+                  "vi": "Đừng bước gần mép nước nếu chưa cần tới đó.",
+                  "en": "Do not go near the water's edge unless your work requires it.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l013",
+                  "vi": "Xong ca kể chú nghe cách tổ phối hợp.",
+                  "en": "Tell me how the team worked together after the shift.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n22_chu_loc"
+                }
+              }
+            ],
+            "van_phong": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l014",
+                  "vi": "Bảng chia ca tốt nhất có người nhận và đầu việc rõ.",
+                  "en": "A useful shift board clearly names the person and task.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l015",
+                  "vi": "Em xem mọi người có chung cách báo thay đổi không.",
+                  "en": "Check that everyone agrees how to report changes.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l016",
+                  "vi": "Việc không thuộc chuyên môn thì hỏi người phụ trách.",
+                  "en": "Ask the person responsible about work outside your expertise.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l017",
+                  "vi": "Chị mong nghe em kể cách cả tổ thu xếp.",
+                  "en": "I look forward to hearing how the team organized itself.",
+                  "voiceRole": "f_adult",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n12_chi_hong"
+                }
+              }
+            ],
+            "tho_cang": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l018",
+                  "vi": "Ca lớn không phải lúc giành việc nặng đâu nhé.",
+                  "en": "A big shift is not the time to compete for the heaviest load.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l019",
+                  "vi": "Nhìn người điều phối, nghe tín hiệu rồi mới làm.",
+                  "en": "Watch the coordinator and wait for the signal before acting.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l020",
+                  "vi": "Thiếu người thì báo, tổ có thể phân lại phần việc.",
+                  "en": "If someone is missing, tell the team so roles can be reassigned.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l021",
+                  "vi": "Chú tin cháu giữ đúng khoảng an toàn.",
+                  "en": "I trust you to keep a safe distance.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n51_chu_thang"
+                }
+              }
+            ],
+            "bep_que": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l022",
+                  "vi": "Bếp đông người mà mỗi người tự đổi chỗ thì vướng.",
+                  "en": "In a busy kitchen, people get in the way if everyone changes places.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l023",
+                  "vi": "Cảng chắc cũng cần nói rõ ai làm phần nào.",
+                  "en": "The port must also need clear roles for everyone.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l024",
+                  "vi": "Đồ nặng hay máy móc cứ để người có nghề phụ trách.",
+                  "en": "Leave heavy loads and machinery to qualified workers.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l025",
+                  "vi": "Xong việc ăn uống rồi hãy đi tiếp.",
+                  "en": "Eat after work before heading anywhere else.",
+                  "voiceRole": "f_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.3,
+                  "speaker": "n09_co_nu"
+                }
+              }
+            ],
+            "tai_xe": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l026",
+                  "vi": "Đi chung tuyến phải biết điểm dừng của từng xe.",
+                  "en": "On a shared route, you need to know where each vehicle stops.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l027",
+                  "vi": "Cháu hỏi người điều phối trước khi xe hay hàng di chuyển.",
+                  "en": "Ask the coordinator before any vehicle or cargo moves.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.8,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l028",
+                  "vi": "Không xem điện thoại lúc đang cầm lái nhé.",
+                  "en": "Do not check your phone while driving.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch4.s01.l029",
+                  "vi": "Làm xong rồi nhắn chú biết ca tàu ra sao.",
+                  "en": "Message me after work and tell me how the ship shift went.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n44_chu_lam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l030",
+            "vi": "Tôi đã ghi vị trí từng người. Đọc qua cùng tôi nào.",
+            "en": "I have written everyone's position. Let us read through them together.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l031",
+            "vi": "Mình đứng cùng bạn ở ngoài vạch cho tới khi được gọi.",
+            "en": "I will wait with you outside the line until we are called.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l032",
+            "vi": "Việc nhóm cần nghe nhau, không cần ai làm thay hết.",
+            "en": "Teamwork means listening, not one person doing everything.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l033",
+            "vi": "Chỗ này nhìn thấy bảng rõ rồi. Bạn xem tên mình đi.",
+            "en": "We can see the board clearly here. Find your name.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s01.l034",
+            "vi": "Có điều gì chưa rõ thì hỏi trước khi vào khu ca.",
+            "en": "Ask about anything unclear before entering the shift area.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "kho bãi",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4.s02",
+      "title": {
+        "vi": "Tàu vào, lối phải thông",
+        "en": "A Ship Arrives, Keep the Way Clear"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cầu cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n52_bac_bay",
+        "n51_chu_thang",
+        "n58_co_bich",
+        "n01_linh"
+      ],
+      "playMin": 5,
+      "talkMin": 1.4,
+      "estMin": 6.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l001",
+            "vi": "Bác Bảy giữ cổng phía này. Cháu theo lối đã đánh dấu.",
+            "en": "Bác Bảy is watching this gate. Follow the marked route.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l002",
+            "vi": "Cả tổ dừng lại nghe! Có tàu vào, mình kiểm tra khu trước.",
+            "en": "Team, listen up! A ship is arriving. We check the area first.",
+            "voiceRole": "m_middle",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l003",
+            "vi": "Tôi xác nhận thứ tự từng nhóm, xe chưa có tín hiệu thì chờ.",
+            "en": "I will confirm the order of the groups. Vehicles wait for the signal.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l004",
+            "vi": "Mình sẽ đứng chỗ quan sát, không đi vào vùng làm việc.",
+            "en": "I will stay at the viewing spot, out of the work area.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l005",
+            "vi": "Mũ cài chặt, lối dành cho người đi bộ ở phía trong.",
+            "en": "Fasten your helmet. The pedestrian route is on the inside.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l006",
+            "vi": "Ai chưa được hướng dẫn thì đứng cạnh người phụ trách.",
+            "en": "Anyone without instructions stays beside the person in charge.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "event": "tau_vao",
+            "kind": "event"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l007",
+            "vi": "Tàu đã vào vị trí. Chưa có lệnh thì chưa chuyển hàng.",
+            "en": "The ship is in position. Do not move cargo until instructed.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l008",
+            "vi": "Không đứng dưới vật đang nâng, không đi tắt qua vùng cẩu.",
+            "en": "Never stand beneath a suspended load or cross through the crane zone.",
+            "voiceRole": "m_middle",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l009",
+            "vi": "Cổng này để xe ra vào, bác giữ giúp cháu lối bộ.",
+            "en": "This gate is for vehicles. I will keep the pedestrian path clear for you.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l010",
+            "vi": "Bạn thấy không, ai cũng có chỗ đứng riêng.",
+            "en": "See? Everyone has their own position.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l011",
+            "vi": "Nếu tổ thiếu người, tôi điều người hỗ trợ vào vị trí phù hợp.",
+            "en": "If the team is short, I will assign a helper to a suitable position.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l012",
+            "vi": "Vai điều phối hay quan sát cũng quan trọng như nâng hàng.",
+            "en": "Coordination and observation matter as much as moving cargo.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l013",
+            "vi": "Cháu nhìn biển chỉ dẫn ở đầu lối trước khi bước tiếp.",
+            "en": "Look at the sign at the start of the route before going on.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l014",
+            "vi": "Mình chờ bên này. Làm xong thì gặp ở bảng nhé.",
+            "en": "I will wait here. Meet me by the board afterward.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l015",
+            "vi": "Tổ trưởng đã có danh sách. Chuẩn bị theo thứ tự thôi.",
+            "en": "The team leader has the list. Prepare in order.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l016",
+            "vi": "Cả tổ sẵn sàng thì báo tôi, không đoán tín hiệu.",
+            "en": "When the team is ready, tell me. Do not guess at signals.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s02.l017",
+            "vi": "Bác mở lối sau khi xe đã dừng hẳn.",
+            "en": "I will open the route after the vehicle has stopped completely.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n51_chu_thang",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "kho bãi",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4.s03",
+      "title": {
+        "vi": "Nhiều tay cùng một ca",
+        "en": "Many Hands, One Shift"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "kho bãi",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n51_chu_thang",
+        "n58_co_bich",
+        "n53_anh_manh",
+        "n01_linh"
+      ],
+      "playMin": 10,
+      "talkMin": 1.3,
+      "estMin": 11.3,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l001",
+            "vi": "Ta làm theo nhóm. Bạn cùng tổ có thể là người chơi hoặc người hỗ trợ.",
+            "en": "We work as a team. Your partner can be another player or a helper.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.6,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l002",
+            "vi": "Tôi điều phối từ bảng, mọi thay đổi đều báo về đây.",
+            "en": "I will coordinate from the board. Report every change here.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l003",
+            "vi": "Anh Mạnh vận hành cẩu. Em không cần tự điều khiển máy.",
+            "en": "I am Anh Mạnh, operating the crane. You do not need to operate it yourself.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l004",
+            "vi": "Cháu nhận phần phù hợp, nghe hiệu lệnh rồi phối hợp.",
+            "en": "Take a suitable role, listen for the signal, and coordinate.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l005",
+            "vi": "Nếu không nhìn rõ nhau, dừng và báo lại.",
+            "en": "If we cannot see each other clearly, stop and report it.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l006",
+            "vi": "Tôi ghi nhóm đã đủ vai. Khi sẵn sàng ta bắt đầu.",
+            "en": "The board shows all roles covered. We start when everyone is ready.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "boc_xep",
+            "players": 2,
+            "kind": "group"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l007",
+            "vi": "Tốt, cả tổ dừng đúng lúc có tín hiệu đổi lượt.",
+            "en": "Good. The team stopped when the change signal came.",
+            "voiceRole": "m_middle",
+            "emotion": "proud",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l008",
+            "vi": "Phía nâng đã trống người, anh mới cho máy chạy tiếp.",
+            "en": "The lifting area was clear, so I resumed the crane.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l009",
+            "vi": "Tôi đã ghi lại lượt tiếp theo cho nhóm khác.",
+            "en": "I have recorded the next turn for the other group.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l010",
+            "vi": "Làm nhóm không đo xem ai nhanh nhất.",
+            "en": "Teamwork is not about measuring who is fastest.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l011",
+            "vi": "Một người hỏi lại tín hiệu giúp cả khu đỡ phải đoán.",
+            "en": "One person checking a signal saves everyone from guessing.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l012",
+            "vi": "Mình nhìn từ ngoài thôi mà vẫn thấy mọi người chờ nhau.",
+            "en": "Even from outside, I could see everyone waiting for one another.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l013",
+            "vi": "Còn chuyến bên sông cần xác nhận điểm gặp.",
+            "en": "The river side still needs its meeting point confirmed.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l014",
+            "vi": "Cháu qua bến hỏi giúp, theo lối an toàn ở cổng.",
+            "en": "Go ask at the landing, using the safe route through the gate.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l015",
+            "vi": "Anh trả máy về vị trí rồi sẽ bàn giao ca.",
+            "en": "I will return the crane to position and hand over the shift.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l016",
+            "vi": "Mình đi cùng bạn ra bến Bính.",
+            "en": "I will come with you to bến Bính.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 1.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s03.l017",
+            "vi": "Nhớ báo lại cho Cô Bích khi có câu trả lời.",
+            "en": "Remember to tell Cô Bích when you have an answer.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n58_co_bich",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K4",
+            "near": "bến Bính",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4.s04",
+      "title": {
+        "vi": "Phía bên kia bến",
+        "en": "The River Landing"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n31_bac_hai",
+        "n01_linh",
+        "n33_co_hoa"
+      ],
+      "playMin": 5.5,
+      "talkMin": 1.3,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l001",
+            "vi": "Bác Hải đây. Đò đang ở bến, cháu chờ bác buộc dây.",
+            "en": "I am Bác Hải. The ferry is at the landing. Wait while I tie the line.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l002",
+            "vi": "Cô Bích cần biết điểm gặp bên sông cho tổ sau.",
+            "en": "Cô Bích needs the river meeting point for the next team.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l003",
+            "vi": "Gặp phía trong mái chờ, cách mép bến một quãng.",
+            "en": "Meet inside the waiting shelter, a little way back from the edge.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l004",
+            "vi": "Cô Hoà vừa cất lưới. Để lối xuống đò trống cho khách.",
+            "en": "Cô Hoà has just put away the nets. Keep the ferry path clear for passengers.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l005",
+            "vi": "Mình đi đò một lượt rồi xác nhận chỗ đứng với bác nhé.",
+            "en": "Let us take the ferry once, then confirm the meeting place with you.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l006",
+            "vi": "Lên theo hướng bác chỉ, đợi đò ổn hẳn rồi bước.",
+            "en": "Board where I indicate. Wait until the boat is steady before stepping on.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "what": "ferry",
+            "kind": "ride"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l007",
+            "vi": "Đồ có dây thì cuộn gọn, tránh vướng chân người khác.",
+            "en": "Coil anything with a line so it does not catch on anyone's feet.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l008",
+            "vi": "Đò đã buộc chắc. Giờ cháu bước lên bờ được rồi.",
+            "en": "The ferry is secured. You can step ashore now.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l009",
+            "vi": "Từ mái chờ nhìn ra được lối lên, dễ nhận nhau thật.",
+            "en": "You can see the boarding path from the shelter. It is easy to spot people.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l010",
+            "vi": "Ở đây làm việc sông, ai cũng đợi người bên cạnh sẵn sàng.",
+            "en": "When working by the river, we wait until the person beside us is ready.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l011",
+            "vi": "Nếu trời đổi, hỏi bác trước, đừng tự xuống đò.",
+            "en": "If the weather changes, ask me first. Do not board by yourself.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l012",
+            "vi": "Mình báo Cô Bích điểm gặp phía trong mái chờ.",
+            "en": "We will tell Cô Bích the meeting point is inside the shelter.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l013",
+            "vi": "Lưới cất xong rồi. Cô về chỗ làm đây.",
+            "en": "The nets are put away. I am going back to work.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l014",
+            "vi": "Cần đi chuyến khác thì cứ hỏi lịch ở bến.",
+            "en": "Ask about the schedule here if you need another crossing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l015",
+            "vi": "Cảm ơn bác. Mình không đứng chắn lối nữa.",
+            "en": "Thank you. We will get out of the way now.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l016",
+            "vi": "Đi cẩn thận nhé, mặt bến có chỗ ẩm.",
+            "en": "Take care. Parts of the landing are damp.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s04.l017",
+            "vi": "Thêm một việc nhỏ nhưng giúp ca sau đỡ tìm nhau.",
+            "en": "One small task, but it will help the next shift find each other.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n31_bac_hai",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "cổng cảng",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch4.s05",
+      "title": {
+        "vi": "Bàn giao cho ca sau",
+        "en": "Handing Over"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n58_co_bich",
+        "n01_linh",
+        "n51_chu_thang",
+        "n52_bac_bay"
+      ],
+      "playMin": 5,
+      "talkMin": 1.4,
+      "estMin": 6.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l001",
+            "vi": "Điểm gặp bên bến đã rõ chưa?",
+            "en": "Is the meeting point at the landing clear now?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 1.9,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l002",
+            "vi": "Trong mái chờ, phía trong và cách mép bến.",
+            "en": "Inside the waiting shelter, back from the landing edge.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l003",
+            "vi": "Tốt, tôi ghi đúng lời đó lên bảng bàn giao.",
+            "en": "Good. I will put those exact directions on the handover board.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l004",
+            "vi": "Ca của mình kết thúc rồi, kiểm lại dụng cụ trước khi về.",
+            "en": "Our shift is over. Check the equipment before leaving.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l005",
+            "vi": "Bác đếm đủ mũ rồi. Cảm ơn cháu trả đúng chỗ.",
+            "en": "I have counted the helmets. Thank you for returning yours to the right place.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l006",
+            "vi": "Hôm nay ai cũng có đoạn việc riêng mà vẫn nối được với nhau.",
+            "en": "Everyone had a different part today, and it all came together.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l007",
+            "vi": "Nhờ có điểm gặp rõ, ca sau không phải tìm ngoài mép bến.",
+            "en": "With a clear meeting point, the next shift need not search by the edge.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l008",
+            "vi": "Cháu thấy chỗ nào khó phối hợp nhất?",
+            "en": "Which part was hardest to coordinate?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n51_chu_thang",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch4.s05.c1",
+          "options": [
+            {
+              "id": "ch4.s05.c1.a",
+              "text": {
+                "vi": "Nghe tín hiệu khi cảng đông.",
+                "en": "Hearing the signals in a busy port."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch4_tin_hieu"
+                }
+              ],
+              "reply": {
+                "id": "ch4.s05.l009",
+                "vi": "Thấy chưa rõ thì dừng hỏi lại, không ai trách đâu.",
+                "en": "Stop and ask again if it is unclear. Nobody will blame you.",
+                "voiceRole": "m_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.3,
+                "speaker": "n51_chu_thang"
+              }
+            },
+            {
+              "id": "ch4.s05.c1.b",
+              "text": {
+                "vi": "Nhớ điểm gặp của từng nhóm.",
+                "en": "Remembering each team’s meeting point."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch4_diem_gap"
+                }
+              ],
+              "reply": {
+                "id": "ch4.s05.l010",
+                "vi": "Thế thì cứ đối chiếu bảng, đừng cố nhớ một mình.",
+                "en": "Then check the board. Do not try to remember it all alone.",
+                "voiceRole": "f_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.2,
+                "speaker": "n58_co_bich"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l011",
+            "vi": "Cổng cảng lúc giao ca đông, bác dẫn cháu qua lối bộ.",
+            "en": "The port gate is busy at handover. I will show you the pedestrian route.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l012",
+            "vi": "Lần đầu ra bến mà bạn hỏi kỹ từng người, mình yên tâm.",
+            "en": "You asked everyone carefully on your first visit to the landing. I am glad.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l013",
+            "vi": "Bậc cao hơn có việc riêng, vẫn phải học đúng quy trình.",
+            "en": "Higher ranks have different tasks, but still require proper training.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l014",
+            "vi": "Bảng ca mới sẽ có ở đây khi mọi người cần xem.",
+            "en": "The next shift board will be here whenever people need it.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l015",
+            "vi": "Đi tới cổng rồi hãy lấy điện thoại ra nhé.",
+            "en": "Wait until you reach the gate before taking out your phone.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l016",
+            "vi": "Mình kiếm chỗ ngồi nghỉ. Đứng cả buổi cũng mỏi chân.",
+            "en": "Let us find a place to sit. Standing all shift tires your feet.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l017",
+            "vi": "Ăn uống xong hẵng đi tiếp, đừng để bụng đói.",
+            "en": "Eat before going on. Do not travel hungry.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l018",
+            "vi": "Cảm ơn cả tổ. Tôi chuyển bảng cho ca sau đây.",
+            "en": "Thank you, everyone. I will hand the board to the next shift.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch4.s05.l019",
+            "vi": "Mai bạn muốn làm nghề cũ hay thử việc khác đều được.",
+            "en": "Tomorrow you can return to your trade or try something else.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "cổng cảng",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "cổng cảng",
+            "kind": "go"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 104,
+    "viChars": 5015,
+    "estSec": 334.3,
+    "writtenBy": "G13b"
+  }
+}

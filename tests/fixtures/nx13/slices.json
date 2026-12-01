@@ -1,0 +1,66 @@
+{
+  "schema": "nx13-approved-slices/1",
+  "sourceRevision": "300f0e0f24be64a01473503cf4f086ef0e3829d7",
+  "reviewRevision": "2020841b9755a4df8750080b664d95657c4a9dac",
+  "sourceFiles": {
+    "js/anchorwalls.js": {
+      "sourceRevision": "300f0e0f24be64a01473503cf4f086ef0e3829d7",
+      "sourceSha256": "19681a23ed9bd95184009142ddaa3a531d641359f12dc7e3e2de0d524a8a5a50",
+      "reviewRevision": "2020841b9755a4df8750080b664d95657c4a9dac",
+      "reviewSha256": "2ce7cca99ce4fdec6b29d811e686c28604eb6894fc5afa81b079138bb6bcdacd"
+    },
+    "js/world.js": {
+      "sourceRevision": "300f0e0f24be64a01473503cf4f086ef0e3829d7",
+      "sourceSha256": "9c2784e4e97117e11b3dba75172ba42ef9f0043a0b08dc57f9dea0d34e759584",
+      "reviewRevision": "2020841b9755a4df8750080b664d95657c4a9dac",
+      "reviewSha256": "36fda4cb41f4c5dccb067b081004dc78f79e1f63a97267ca41f50fb91a0d0153"
+    },
+    "js/cellsink.js": {
+      "sourceRevision": "300f0e0f24be64a01473503cf4f086ef0e3829d7",
+      "sourceSha256": "dc6e69fdc79648c9889106155fb601e293337d58baba2bb73b2203e0c72cd1af",
+      "reviewRevision": "2020841b9755a4df8750080b664d95657c4a9dac",
+      "reviewSha256": "9289e0392293633c68402195955d5347be247237fe10dc6fbf9898bc24627a6b"
+    }
+  },
+  "slices": [
+    {
+      "id": "anchorwalls-before-strip-helper",
+      "path": "js/anchorwalls.js",
+      "start": null,
+      "end": "// E3c1: exact",
+      "text": "// anchorwalls.js — TƯỜNG RÀO MỎ NEO chữ U quanh siêu khối HẢI QUÂN/CẢNG (cb1: Lý Tự Trọng đông + Điện Biên Phủ bắc + Trần Hưng\n// Đạo tây). NGUỒN DUY NHẤT cho: js/world.js (dựng tường, cbWallRun) và tools/process_buildings.mjs (nhà thật/sinh KHÔNG được\n// đứng trước tường — review W3-A r2: giữ footprint Overture đúng chỗ làm khối nhà trong khuôn viên Hải quân nhô RA TRƯỚC tường\n// đã đẩy lùi theo phố, pano_224 h270 dãy nhà ống che tường mỏ neo).\n// Đã XEM ảnh: pano_516 h90 (LTT), pano_453 h90 (ĐBP), pano_223/225/227 (THĐ). Không import three (chạy được trong node).\nimport { facadeLine } from './xsection.js';\n\n// polyline gốc (đặt tay theo mặt cắt CẤP cũ), mặt tường quay RA phố\nexport const CB_WALLS = {\n  cb_wall_ltt: [[486.6, -468], [484, -540], [481, -620], [479.8, -672]],                    // LTT: bờ tây khối, quay TÂY\n  cb_wall_dbp: [[500, -461], [572, -461], [644, -461]],                                      // ĐBP: mặt nam khối, quay NAM\n  cb_wall_thd: [[646.4, -468], [655, -548], [661, -628], [657, -708], [653.7, -800]],        // THĐ: bờ đông khối, quay ĐÔNG\n};\nexport const CB_WALL_TH = 0.4;   // bề dày bệ tường (m)\n\n// phố p/s/t/r gần nhất (≤ 20 m quanh điểm): { d, qx, qz, r }\nfunction nearestStreet(roads, x, z) {\n  let best = null;\n  for (const r of roads) {\n    if (r.c !== 'p' && r.c !== 's' && r.c !== 't' && r.c !== 'r') continue;\n    for (let i = 0; i + 1 < r.pts.length; i++) {\n      const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];\n      if (Math.min(ax, bx) > x + 20 || Math.max(ax, bx) < x - 20 || Math.min(az, bz) > z + 20 || Math.max(az, bz) < z - 20) continue;\n      const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9;\n      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz);\n      if (!best || d < best.d) best = { d, qx, qz, r };\n    }\n  }\n  return best;\n}\n\n// W3-A: lòng + vỉa theo phố thật (xsection theo way) → polyline cũ có thể nằm TRONG vỉa (quét W2-A gỡ trọn đoạn). Chia ≤ 16 m\n// rồi đẩy từng đỉnh ra SAU mặt tiền phố p/s/t/r gần nhất (facadeLine(way) + nửa bề dày bệ + 0,15); đỉnh đã đứng sau giữ nguyên.\nexport function cbFitFence(P, roads) {\n  const Q = [];\n  for (let i = 0; i + 1 < P.length; i++) {\n    const [ax, az] = P[i], [bx, bz] = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 16));\n    for (let k = 0; k < n; k++) Q.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]);\n  }\n  Q.push(P[P.length - 1].slice());\n  return Q.map(([x, z]) => {\n    const best = nearestStreet(roads, x, z);\n    if (!best || best.d < 0.5 || best.d > 18) return [x, z];\n    const need = facadeLine(best.r) + 0.35;\n    if (best.d >= need) return [x, z];\n    return [best.qx + (x - best.qx) * need / best.d, best.qz + (z - best.qz) * need / best.d];\n  });\n}\n\n// các đoạn tường SAU khi khớp, kèm pháp tuyến n hướng VÀO khuôn viên (xa phố): [{ ax, az, bx, bz, L, ux, uz, nx, nz }]\nexport function cbWallSegments(roads) {\n  const out = [];\n  for (const P0 of Object.values(CB_WALLS)) {\n    const P = cbFitFence(P0, roads);\n    for (let i = 0; i + 1 < P.length; i++) {\n      const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue;\n      const ux = (bx - ax) / L, uz = (bz - az) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2;\n      let nx = -uz, nz = ux;\n      const st = nearestStreet(roads, mx, mz);\n      if (st && (mx - st.qx) * nx + (mz - st.qz) * nz < 0) { nx = -nx; nz = -nz; }   // n: từ phố → khuôn viên\n      out.push({ ax, az, bx, bz, L, ux, uz, nx, nz });\n    }\n  }\n  return out;\n}\n\n// E3b pano_153: các đoạn ĐỂ DỰNG HÌNH, bỏ khe cổng trang trọng trên chiều dài tích luỹ\n// của cả polyline (khe có thể cắt qua đỉnh chia ≤16 m). Collider dùng polyline đầy đủ.\n// Trụ cổng parcels rộng 1 m ở mỗi bên; chừa thêm 2 cm để cap/tường không đồng phẳng.\n// Khe luôn bao trùm [s-w/2-0.6, s+w/2+0.6], kể cả trụ lớn của cổng loại 4.\nexport function cbWallPieces(roads, gates = []) {\n  const pieces = [];\n  for (const [name, original] of Object.entries(CB_WALLS)) {\n    const P = cbFitFence(original, roads), segments = []; let length = 0;\n    for (let i = 0; i + 1 < P.length; i++) {\n      const [ax, az] = P[i], [bx, bz] = P[i+1], L = Math.hypot(bx-ax,bz-az);\n      if (L < 1e-9) continue;\n      segments.push({ ax, az, bx, bz, L, ux:(bx-ax)/L, uz:(bz-az)/L, start:length }); length += L;\n    }\n    const openings = [];\n    for (const gate of gates) {\n      if (gate[4] !== 4) continue;\n      let best = null;\n      for (const s of segments) {\n        const t = Math.max(0,Math.min(s.L,(gate[0]-s.ax)*s.ux+(gate[1]-s.az)*s.uz));\n        const d = Math.hypot(gate[0]-s.ax-s.ux*t,gate[1]-s.az-s.uz*t);\n        if (d <= 1 && (!best || d < best.d)) best = { d, at:s.start+t };\n      }\n      if (best) openings.push([Math.max(0,best.at-gate[3]/2-1.02),Math.min(length,best.at+gate[3]/2+1.02)]);\n    }\n    openings.sort((a,b)=>a[0]-b[0]);\n    for (const s of segments) {\n      let spans = [[s.start,s.start+s.L]];\n      for (const [lo,hi] of openings) spans = spans.flatMap(([a,b]) => hi<=a || lo>=b ? [[a,b]] : [...(lo>a?[[a,lo]]:[]),...(hi<b?[[hi,b]]:[])]);\n      for (const [a,b] of spans) if (b-a > 0.01) pieces.push({ name,\n        ax:s.ax+s.ux*(a-s.start), az:s.az+s.uz*(a-s.start), bx:s.ax+s.ux*(b-s.start), bz:s.az+s.uz*(b-s.start),\n        L:b-a, ux:s.ux, uz:s.uz, s0:a, s1:b,\n        gateStart:openings.some(o=>Math.abs(a-o[1])<1e-6), gateEnd:openings.some(o=>Math.abs(b-o[0])<1e-6) });\n    }\n  }\n  return pieces;\n}\n",
+      "sha256LF": "19681a23ed9bd95184009142ddaa3a531d641359f12dc7e3e2de0d524a8a5a50"
+    },
+    {
+      "id": "world-anchor-wall-run-regression",
+      "path": "js/world.js",
+      "start": "const cbWallRun =",
+      "end": "// === cb1:",
+      "text": "const cbWallRun = (pts0, tex, name) => {\n  const H = 2.6, TH = 0.4;\n  const pts = cbFitFence(pts0, ROADS_DT);\n  const pillarG = [];\n  for (const piece of cbWallPieces(ROADS_DT, RB_PARCEL_DATA.RB_PARCELS?.gates || []).filter(p => p.name === name)) {\n    const { ax, az, bx, bz, L } = piece;\n    const dx = bx - ax, dz = bz - az;\n    const mx = (ax + bx) / 2, mz = (az + bz) / 2;\n    if (!cbOK(mx, mz)) continue;\n    const ang = Math.atan2(-dz, dx);                                        // local X dọc đoạn\n    const y0 = groundHeight(mx, mz);\n    const wall = new THREE.Mesh(new THREE.BoxGeometry(L, H, TH), cbWallMat(tex, L / 2.4));\n    wall.position.set(mx, y0 + H / 2, mz); wall.rotation.y = ang; wall.castShadow = true; wall.receiveShadow = true;\n    wall.name = name; scene.add(wall);\n    const plinth = new THREE.Mesh(new THREE.BoxGeometry(L, 0.55, TH + 0.22), mat(0xb08a48));\n    plinth.position.set(mx, y0 + 0.27, mz); plinth.rotation.y = ang; scene.add(plinth);\n    const cap = new THREE.Mesh(new THREE.BoxGeometry(L, 0.16, TH + 0.18), mat(0xc9a860));\n    cap.position.set(mx, y0 + H + 0.08, mz); cap.rotation.y = ang; scene.add(cap);\n    // Trụ kết thúc lùi nửa bề rộng vào phần tường: mép ngoài sát trụ cổng, không lọt khe.\n    const nx = dx / L, nz = dz / L;\n    const pillars = [];\n    for (let d = 0; d <= L; d += 12) if ((!piece.gateStart || d >= 0.55) && (!piece.gateEnd || d <= L-0.55)) pillars.push(d);\n    if (piece.gateStart) pillars.push(0.275); if (piece.gateEnd) pillars.push(L-0.275);\n    for (const d of pillars) {\n      const px = ax + nx * d, pz = az + nz * d;\n      const pil = new THREE.BoxGeometry(0.55, H + 0.5, TH + 0.35); pil.translate(px, y0 + (H + 0.5) / 2, pz); pillarG.push(pil);\n    }\n  }\n  // Giữ nguyên va chạm/FEATURED_CLEAR trên toàn bộ đường tường, kể cả khe cổng đóng.\n  for (let i=0; i+1<pts.length; i++) {\n    const [ax,az]=pts[i], [bx,bz]=pts[i+1], L=Math.hypot(bx-ax,bz-az);\n    if (L<1 || !cbOK((ax+bx)/2,(az+bz)/2)) continue;\n    for (let d=6; d<L; d+=14) { const px=ax+(bx-ax)*d/L, pz=az+(bz-az)*d/L; addCollider(px,pz,3.2); FEATURED_CLEAR.push([px,pz,8]); }\n  }\n  if (pillarG.length) { const pm = new THREE.Mesh(mergeGeometries(pillarG), mat(0xcdb06a)); pm.castShadow = true; pm.name = name + '_pillar'; scene.add(pm); pillarG.forEach((x) => x.dispose()); }\n};\n",
+      "sha256LF": "1dbf7f1cee372ca3098df341dd01287d80b9e377945ee075e28af75ab0a2ba24"
+    },
+    {
+      "id": "world-collider-loop",
+      "path": "js/world.js",
+      "start": "  // Giữ nguyên va chạm/FEATURED_CLEAR",
+      "end": "  if (pillarG.length)",
+      "text": "  // Giữ nguyên va chạm/FEATURED_CLEAR trên toàn bộ đường tường, kể cả khe cổng đóng.\n  for (let i=0; i+1<pts.length; i++) {\n    const [ax,az]=pts[i], [bx,bz]=pts[i+1], L=Math.hypot(bx-ax,bz-az);\n    if (L<1 || !cbOK((ax+bx)/2,(az+bz)/2)) continue;\n    for (let d=6; d<L; d+=14) { const px=ax+(bx-ax)*d/L, pz=az+(bz-az)*d/L; addCollider(px,pz,3.2); FEATURED_CLEAR.push([px,pz,8]); }\n  }\n",
+      "sha256LF": "e7ae246822d6a789319945107600dc7c8a3692a77d1b22bfc68285c7aae9e754"
+    },
+    {
+      "id": "shops-removal-reasons",
+      "path": "js/cellsink.js",
+      "start": "  if (live) for (const it of bl) if (it.removed === 'overlap'",
+      "end": "line-end",
+      "text": "  if (live) for (const it of bl) if (it.removed === 'overlap' || it.removed === 'near' || it.removed === 'clear') shops.push(shopAttrs(it, sink.recordTexts));\n",
+      "sha256LF": "36b2f2efb20c48294f9a43bd542b5c5bf9c88124049799ecea7acedd0786f17a"
+    }
+  ],
+  "extraction": {
+    "normalize": "CRLF to LF",
+    "start": "start marker inclusive; null means byte zero",
+    "end": "end marker exclusive; line-end includes LF",
+    "canonical": "trimEnd() then append exactly one LF",
+    "hash": "SHA256 of UTF-8 canonical slice; never whole-file equality"
+  }
+}

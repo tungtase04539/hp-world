@@ -1,0 +1,185 @@
+{
+  "base": "091dcf0e96b57e0aee208b6c12a6894f185745b6",
+  "complete": true,
+  "files": [
+    "tests/e10_hermetic_census.test.mjs",
+    "tests/gfx_ktx2.test.mjs",
+    "tests/v2/g3a_isolation.test.mjs",
+    "tests/v2/g3c_isolation.test.mjs",
+    "tests/v2/i1e_activation.test.mjs",
+    "tests/v2/nx21_port_isolation.test.mjs",
+    "tests/pages/build_pages.test.mjs",
+    "tests/voice_qa/contracts.test.mjs"
+  ],
+  "rows": [
+    {
+      "file": "tests/e10_hermetic_census.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 1,
+      "timedOut": false,
+      "namedFailures": [
+        "E10 every pinned Git, host or box input declares its environment contract"
+      ],
+      "namesAlsoFailCandidate": [
+        "E10 every pinned Git, host or box input declares its environment contract"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": null
+    },
+    {
+      "file": "tests/gfx_ktx2.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 1,
+      "timedOut": false,
+      "namedFailures": [
+        "vendor integrity, inert runtime imports, game isolation and WebGL2-only new code"
+      ],
+      "namesAlsoFailCandidate": [
+        "vendor integrity, inert runtime imports, game isolation and WebGL2-only new code"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": null
+    },
+    {
+      "file": "tests/v2/g3a_isolation.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 1,
+      "timedOut": false,
+      "namedFailures": [
+        "G3a current port integration boundary: default graph, flag, inert imports and contracts"
+      ],
+      "namesAlsoFailCandidate": [
+        "G3a current port integration boundary: default graph, flag, inert imports and contracts"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": null
+    },
+    {
+      "file": "tests/v2/g3c_isolation.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 1,
+      "timedOut": false,
+      "namedFailures": [
+        "G3c current port integration boundary: default graph, flag, inert imports and contracts"
+      ],
+      "namesAlsoFailCandidate": [
+        "G3c current port integration boundary: default graph, flag, inert imports and contracts"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": null
+    },
+    {
+      "file": "tests/v2/i1e_activation.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 124,
+      "timedOut": true,
+      "namedFailures": [
+        "I1e smoke timeout cleans a real detached grandchild before returning"
+      ],
+      "namesAlsoFailCandidate": [
+        "I1e smoke timeout cleans a real detached grandchild before returning"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": "single failing cleanup case only; outer timeout is not a complete module equivalence certificate"
+    },
+    {
+      "file": "tests/v2/nx21_port_isolation.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 1,
+      "timedOut": false,
+      "namedFailures": [
+        "G3a current port integration boundary: default graph, flag, inert imports and contracts",
+        "G3c current port integration boundary: default graph, flag, inert imports and contracts",
+        "NX21 ordinary G3a/G3c consumers need no historical revision",
+        "registry-flag-defeated / G3a",
+        "registry-flag-defeated / G3c",
+        "eager-registration / G3a",
+        "eager-registration / G3c",
+        "eager-mount / G3a",
+        "eager-mount / G3c",
+        "frame-slot / G3a",
+        "frame-slot / G3c",
+        "frame-api-removal / G3a",
+        "frame-api-removal / G3c",
+        "frame-layout / G3a",
+        "frame-layout / G3c",
+        "design-cap / G3a",
+        "design-cap / G3c",
+        "producer-cap-breach / G3a",
+        "producer-cap-breach / G3c",
+        "guarded-enabled-only-import / G3a",
+        "guarded-enabled-only-import / G3c",
+        "innocuous-props-implementation / G3a",
+        "innocuous-props-implementation / G3c",
+        "crane-layout-bounds / G3a",
+        "crane-layout-bounds / G3c",
+        "CRLF-text / G3a",
+        "CRLF-text / G3c",
+        "NX21 mutations and positive controls execute through BOTH old consumers",
+        "NX21 source export has no Git, tags, ancestors or git executable",
+        "NX21 writes its complete executable proof matrix"
+      ],
+      "namesAlsoFailCandidate": [
+        "G3a current port integration boundary: default graph, flag, inert imports and contracts",
+        "G3c current port integration boundary: default graph, flag, inert imports and contracts",
+        "NX21 ordinary G3a/G3c consumers need no historical revision",
+        "registry-flag-defeated / G3a",
+        "registry-flag-defeated / G3c",
+        "eager-registration / G3a",
+        "eager-registration / G3c",
+        "eager-mount / G3a",
+        "eager-mount / G3c",
+        "frame-slot / G3a",
+        "frame-slot / G3c",
+        "frame-api-removal / G3a",
+        "frame-api-removal / G3c",
+        "frame-layout / G3a",
+        "frame-layout / G3c",
+        "design-cap / G3a",
+        "design-cap / G3c",
+        "producer-cap-breach / G3a",
+        "producer-cap-breach / G3c",
+        "guarded-enabled-only-import / G3a",
+        "guarded-enabled-only-import / G3c",
+        "innocuous-props-implementation / G3a",
+        "innocuous-props-implementation / G3c",
+        "crane-layout-bounds / G3a",
+        "crane-layout-bounds / G3c",
+        "CRLF-text / G3a",
+        "CRLF-text / G3c",
+        "NX21 mutations and positive controls execute through BOTH old consumers",
+        "NX21 source export has no Git, tags, ancestors or git executable",
+        "NX21 writes its complete executable proof matrix"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": null
+    },
+    {
+      "file": "tests/pages/build_pages.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 124,
+      "timedOut": true,
+      "namedFailures": [],
+      "namesAlsoFailCandidate": [],
+      "allNamesAlsoFailCandidate": false,
+      "limitation": "a deadline is not a completed assertion/timeout-cause equivalence certificate"
+    },
+    {
+      "file": "tests/voice_qa/contracts.test.mjs",
+      "sameTestSource": true,
+      "baseCode": 1,
+      "timedOut": false,
+      "namedFailures": [
+        "safe IDs Unicode round-trip collision detection, no truncation and unsafe paths",
+        "containment rejects a generation root reached through a symlink ancestor"
+      ],
+      "namesAlsoFailCandidate": [
+        "safe IDs Unicode round-trip collision detection, no truncation and unsafe paths",
+        "containment rejects a generation root reached through a symlink ancestor"
+      ],
+      "allNamesAlsoFailCandidate": true,
+      "limitation": null
+    }
+  ],
+  "note": "Matching named assertion failures with identical test sources is supported only where names are present on both sides; a timeout is retained separately and never certifies its root cause or full-module equivalence."
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_085_h180",
+ "x": 738.6,
+ "z": -89,
+ "near": {
+  "d": 5.97,
+  "name": "tree@737.5,-82.9",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": 10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.72,
+ "note": "Tree trunk sits near centre, but road/sidewalk continues far; shopfront and fence only at left edge.",
+ "usd": 0.010934772
+}

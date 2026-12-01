@@ -1,0 +1,483 @@
+{
+  "sfu": [
+    {
+      "samples": 28,
+      "p50Ms": 113.5,
+      "p95Ms": 113.5,
+      "windows": [
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7462164205959309
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7494770076611044
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7675510523373166
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7749459422200957
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7507690544642852
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7618275725443175
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7426637749991825
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7139689834124648
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7592179879069956
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7712318189002364
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7682423728454384
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7213943930855473
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7566073832569375
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7284359321584375
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.732927843358542
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7550959026231157
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7471310768626389
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7220801817273658
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7197989613221842
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7626981779998392
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.782359845139647
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7601841054099348
+        },
+        {
+          "delayMs": 113.625,
+          "correlation": 0.770759487783054
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7535393117246153
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7836604651304455
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7718315954235092
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.784148314207662
+        },
+        {
+          "delayMs": 113.5,
+          "correlation": 0.7621213209309542
+        }
+      ]
+    },
+    {
+      "samples": 29,
+      "p50Ms": 94.625,
+      "p95Ms": 100.62499999999997,
+      "windows": [
+        {
+          "delayMs": 104.625,
+          "correlation": 0.9040241470766213
+        },
+        {
+          "delayMs": 104.625,
+          "correlation": 0.8991158327905375
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.6516844876863372
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9056864082878401
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9105770073221315
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9034427886438883
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9105770075106758
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9056797523599045
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9047183117229537
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9050291108063748
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9047183115951919
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9051116645717022
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9047183116176646
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9050354834745947
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.904718311734428
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9034427898682764
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.90471831155863
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9050354837642337
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9070216129996582
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9057331304318292
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9070216129385607
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9045561195657063
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9070216130830645
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9034427907247468
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9070216130671628
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9034427904696808
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9070216129549677
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9061836953690213
+        },
+        {
+          "delayMs": 94.625,
+          "correlation": 0.9023794373487898
+        }
+      ]
+    }
+  ],
+  "turn": [
+    {
+      "samples": 26,
+      "p50Ms": 116.5,
+      "p95Ms": 128.25,
+      "windows": [
+        {
+          "delayMs": 106.125,
+          "correlation": 0.7857663377530931
+        },
+        {
+          "delayMs": 106.125,
+          "correlation": 0.7037380289983591
+        },
+        {
+          "delayMs": 106.125,
+          "correlation": 0.7562057494508581
+        },
+        {
+          "delayMs": 106.125,
+          "correlation": 0.6472775123196178
+        },
+        {
+          "delayMs": 106.125,
+          "correlation": 0.7557075846980823
+        },
+        {
+          "delayMs": 106.125,
+          "correlation": 0.647535248660141
+        },
+        {
+          "delayMs": 106.125,
+          "correlation": 0.7557075842309187
+        },
+        {
+          "delayMs": 116.125,
+          "correlation": 0.7678841083887772
+        },
+        {
+          "delayMs": 116.125,
+          "correlation": 0.8027637864205647
+        },
+        {
+          "delayMs": 116.125,
+          "correlation": 0.6595835296259992
+        },
+        {
+          "delayMs": 116.125,
+          "correlation": 0.7689744727325188
+        },
+        {
+          "delayMs": 116.125,
+          "correlation": 0.6594749071249428
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.8045713486290026
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.8371517515403674
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.6990649521009673
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.807216584965304
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.6992689624795312
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.8072165855154784
+        },
+        {
+          "delayMs": 116.5,
+          "correlation": 0.8040619818183741
+        },
+        {
+          "delayMs": 120.625,
+          "correlation": 0.8007231116921306
+        },
+        {
+          "delayMs": 126.375,
+          "correlation": 0.6615281246618613
+        },
+        {
+          "delayMs": 126.375,
+          "correlation": 0.7269287072711462
+        },
+        {
+          "delayMs": 128.25,
+          "correlation": 0.671540648275951
+        },
+        {
+          "delayMs": 128.25,
+          "correlation": 0.6817341458621902
+        },
+        {
+          "delayMs": 128.25,
+          "correlation": 0.6763738892680253
+        },
+        {
+          "delayMs": 122.5,
+          "correlation": 0.6488198595085297
+        }
+      ]
+    },
+    {
+      "samples": 29,
+      "p50Ms": 99.5,
+      "p95Ms": 105.875,
+      "windows": [
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7796883376085929
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7797488039927424
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7789921431657797
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.789453463559089
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7865437851023497
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.786591054408477
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.791696927369483
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7865910543578178
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7916704525978124
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.786591054494333
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7938045482504592
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7864025559027832
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7915099876782428
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7864025559234198
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7908222384065611
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7864025560900244
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7915016451879172
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7864025559817007
+        },
+        {
+          "delayMs": 99.5,
+          "correlation": 0.7846095749276003
+        },
+        {
+          "delayMs": 98.375,
+          "correlation": 0.8337718056483707
+        },
+        {
+          "delayMs": 98.375,
+          "correlation": 0.8351971111627727
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.8357913559827539
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.8375610873308644
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.8357913564154
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.8376309936102365
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.835791356388223
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.8382398919535892
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.8357913564045375
+        },
+        {
+          "delayMs": 105.875,
+          "correlation": 0.83891386461915
+        }
+      ]
+    }
+  ],
+  "scope": "Two independent Chrome processes, real Cloudflare WAN SFU/TURN, synthetic digital microphone to HRTF decoded PCM. Shared OS clock; excludes physical ADC/DAC and two-ISP testing. Millisecond clock scheduling uncertainty."
+}

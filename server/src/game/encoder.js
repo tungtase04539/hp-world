@@ -7,11 +7,14 @@ import { SnapshotBuilder, encodeNames } from '../../../js/shared/codec.js';
 import { SNAP_FLAG } from '../../../js/shared/protocol.js';
 
 // Write the snapshot for `self` (the observer's Entity) from `frame`. Returns a Uint8Array view of w.
-export function encodeFrame(sb, tick, self, corrEpoch, lastSeq, frame, degraded) {
+// `p2` = this connection has CAPS.SNAP2 and the server has SNAP_DELTA on (§2.3): UPDATE records become field deltas
+// against the values the client received last (frame.updPK1/updPK2, captured by aoi.js before sentK moved on).
+export function encodeFrame(sb, tick, self, corrEpoch, lastSeq, frame, degraded, p2 = false) {
   let flags = 0;
   if (frame.keyframe) flags |= SNAP_FLAG.KEYFRAME;
   if (degraded) flags |= SNAP_FLAG.DEGRADED;
-  sb.begin(tick >>> 0, flags, self.qx, self.qz, self.qy, corrEpoch & 255, lastSeq & 0xffff);
+  if (p2) sb.beginP2(tick >>> 0, flags, self.qx, self.qz, self.qy, corrEpoch & 255, lastSeq & 0xffff);
+  else sb.begin(tick >>> 0, flags, self.qx, self.qz, self.qy, corrEpoch & 255, lastSeq & 0xffff);
   for (let i = 0; i < frame.nLeave; i++) sb.leave(frame.leaves[i]);
   sb.enters();
   for (let i = 0; i < frame.nEnter; i++) {
@@ -22,7 +25,11 @@ export function encodeFrame(sb, tick, self, corrEpoch, lastSeq, frame, degraded)
   sb.updates();
   for (let i = 0; i < frame.nUpd; i++) {
     const e = frame.updEnt[i];
-    sb.update(frame.updSlot[i], e.qx, e.qz, e.qy, e.qyaw, e.qspd, e.state);
+    if (p2) {
+      const k1 = frame.updPK1[i], k2 = frame.updPK2[i];
+      sb.updateP2(frame.updSlot[i], e.qx, e.qz, e.qy, e.qyaw, e.qspd, e.state,
+        k1 & 0xffff, k1 >>> 16, k2 & 255, (k2 >>> 8) & 255, (k2 >>> 16) & 255, k2 >>> 24);
+    } else sb.update(frame.updSlot[i], e.qx, e.qz, e.qy, e.qyaw, e.qspd, e.state);
     frame.updEnt[i] = null;
   }
   return sb.end();

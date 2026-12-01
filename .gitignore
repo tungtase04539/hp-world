@@ -2,10 +2,15 @@ assets/*.glb
 # Bộ asset nhẹ cho máy yếu — SINH TỰ ĐỘNG (bash tools/make_lite_assets.sh),
 # nặng 67MB nên đẩy sang nhánh assets-storage như assets/ gốc, không commit ở nhánh làm việc.
 assets_lite/*.glb
+assets/**/*.glb
+assets_lite/**/*.glb
 glbview.html
 /rb
 node_modules
 water_debug.png
+
+# thư mục bằng chứng của hộp, không commit
+/E/
 
 # OSM data tải từ Overpass (regeneratable: bash tools/fetch_osm.sh) — nặng, không commit
 tools/osm_*.json
@@ -19,3 +24,15 @@ server/node_modules
 server/.env
 server/data/*
 !server/data/filter/
+
+# Python cache (21/10/2026: một tệp .pyc từng bị commit qua nhánh đợt 6)
+__pycache__/
+*.pyc
+
+# B3 audio binaries live only on assets-storage (local QA copies).
+/assets/audio/
+/assets_lite/audio/
+/assets/horizon/
+/assets_lite/horizon/
+assets/gfx/
+assets_lite/gfx/

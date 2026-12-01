@@ -1,0 +1,13 @@
+off-base-t3-r1.log exit=1
+off-final-t3-r1.log exit=0
+identity-t3-r1.log exit=1
+off-base-t3-r2.log exit=1
+off-final-t3-r2.log exit=0
+identity-t3-r2.log exit=1
+off-base-t3-r3.log exit=0
+off-final-t3-r3.log exit=1
+identity-t3-r3.log exit=1
+base-repeat-t3-r2.log exit=1
+base-repeat-t3-r3.log exit=1
+off-base-t1.log exit=1
+identity-t1.log exit=1

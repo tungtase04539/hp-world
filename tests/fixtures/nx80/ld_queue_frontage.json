@@ -1,0 +1,6 @@
+{
+  "file": "tests/ld_queue_frontage.test.mjs",
+  "interrupt": "lease-insert",
+  "barrier": "first real lease INSERT completed with two connected players",
+  "freshAfter": true
+}

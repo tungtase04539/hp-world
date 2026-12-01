@@ -1,0 +1,37 @@
+✔ remote host contract: CI_HOST=vps2 exposes the remote runner (fails on base) (0.5574ms)
+✔ remote fixtures: same parser, skip regression, TAP fallback, timeout and raw bytes as local (54.9672ms)
+✔ transport pins exact SHA, keeps command flags/pools/timeouts, sends only trusted files and result artifacts (20.0281ms)
+✔ two git failures: one redacted fallback, then latch laptop for rerun/bisect (2.8116ms)
+✔ two upload failures: one redacted fallback, then latch laptop for rerun/bisect (2.3812ms)
+✔ two worker failures: one redacted fallback, then latch laptop for rerun/bisect (4.8907ms)
+✔ two download failures: one redacted fallback, then latch laptop for rerun/bisect (3.953ms)
+✔ one SSH failure then success: retry same SHA, no fallback, unique scratch refs and dirs (27.7754ms)
+✔ test failures/timeout are results: never retry transport or fallback (22.8011ms)
+✔ reject missing terminator twice and fall back without printing transport payload (23.9433ms)
+✔ reject wrong SHA twice and fall back without printing transport payload (20.1313ms)
+✔ reject path traversal twice and fall back without printing transport payload (8.1753ms)
+✔ reject unexpected file twice and fall back without printing transport payload (9.4939ms)
+✔ reject malformed stream twice and fall back without printing transport payload (7.5586ms)
+✔ mode off: no SSH/git push; local runner gets exact options; fallback obeys laptop RAM limit (6.0019ms)
+✔ remote mode ignores laptop RAM/15 GB worktree reserve, retains 1 GB result reserve and local/worker limits (0.2104ms)
+✔ ciExec drops stderr secrets, bounds runtime and output, reports missing executables safely (302.7131ms)
+✔ bisect sends every tested SHA through VPS2 and preserves culprit grouping (109.3181ms)
+✔ cold mirror fetches a bundle containing the exact SHA without any git push or source ref write (2027.403ms)
+✔ remote plan clamps concurrency to 16 and forwards filtered rerun options (20.954ms)
+CI_COVERED OPS3P: vòng sửa 09-OPS3PFU.sent đang chạy/chờ — chưa mở CIFIX, CI lượt sau xét lại 16:44
+CI_FIXJOB_HOLD 1 nhóm chờ — đã có 2 CIFIX mở () 16:44
+✔ local and remote fixtures emit identical CI_FAIL/CI_SKIP/CI_OK and CIFIX protocol text (537.7652ms)
+✔ CI_COVERED retains pending failures while a sent follow-up is open, without allocating any CIFIX (5.9653ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3325.1017
+TEST_SELECT pass=22 fail=0 files=1 ms=3397
+TEST_SELECT_INFO base=e4c879d0ad228b06f1457d9b1ac87cbc9ef6a9b0 changed=2 selected=1/1 full="1/1 test bị chọn (> 50 %)" graph_ms=312 parsed=2 reparsed=2
+TEST_SELECT FULL: 1/1 test bị chọn (> 50 %)
+TEST_SELECT_SERIAL mặc định trong mã (1 mẫu serialOnly)
+TEST_SELECT_RUN [root+net (register)] 1 tệp, concurrency=1

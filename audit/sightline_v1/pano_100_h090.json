@@ -1,0 +1,28 @@
+{
+ "id": "pano_100_h090",
+ "x": -822,
+ "z": -425.5,
+ "near": {
+  "d": 4.21,
+  "name": "fab#14933",
+  "kind": "fab",
+  "b": 14933,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.98,
+  "off": -2,
+  "el": -3,
+  "fpAt": 14933,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "vacant_lot",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Shop front lies left of centre; centre shows pole, fence and dirt lot with distant buildings.",
+ "usd": 0.0021135
+}

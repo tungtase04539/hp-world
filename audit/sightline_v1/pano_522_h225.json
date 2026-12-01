@@ -1,0 +1,28 @@
+{
+ "id": "pano_522_h225",
+ "x": 383.6,
+ "z": 804.1,
+ "near": {
+  "d": 5.09,
+  "name": "fab#32173",
+  "kind": "fab",
+  "b": 32173,
+  "flags": "SYNTH|LOT",
+  "y": 1.93,
+  "off": -20,
+  "el": -3,
+  "fpAt": 32173,
+  "fpAtFlags": "SYNTH|LOT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.82,
+ "note": "Glass shopfront and roller shutter fill most of the centre band ~4-5 m away; narrow alley recedes to the right.",
+ "usd": 0.0010680720000000002
+}

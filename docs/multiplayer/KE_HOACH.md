@@ -31,7 +31,7 @@ Ký hiệu: **[ƯT]** = ước tính, phải đo lại bằng thử nghiệm tr�
 | 7 | Tệp mô hình 3D nặng | **Chuyển lên Cloudflare R2** (gần như miễn phí băng thông) | Giữ GitHub + jsDelivr | GitHub Pages giới hạn 1 GB, trang hiện đã 1,77 GB; mỗi người chơi mới tải 100–270 MB. Phải làm trước khi mời quá 200 người. |
 | 8 | Phạm vi sinh tồn bản đầu | **4 chỉ số: Đói, Khát, Thể lực, Sức khỏe, cộng Tiền.** Thân nhiệt và độ ướt đi cùng thời tiết ở giai đoạn sau. Sạch sẽ và Tinh thần làm cuối | Làm cả 7 chỉ số ngay | Bảy chỉ số cùng lúc thì quá nhiều cho người mới và cho đội nhỏ. |
 | 9 | Người chơi chạm nhau | **Không va chạm, không đánh nhau, không cướp** | Có PvP | Đông người thì phá đám là vấn đề số 1. Không có công cụ phá thì không phải xử lý. |
-| 10 | Chat | **Chủ dự án chốt (14/10/2026): chat gõ tự do cho mọi người trong 40 m, kiểm soát chặt**: lọc tiếng Việt (bỏ dấu, teencode), chặn link/số điện thoại/nick mạng xã hội/lừa đảo, giới hạn tần suất, báo cáo + tự khoá chat khi 3 người báo, khoá chat ẩn cho người tái phạm, chủ dự án duyệt trực tiếp trên trang quản trị. Không có chat toàn server | Chỉ chat nhanh cho khách | Thử nghiệm kín theo lời mời nên người chơi đã được chọn lọc; kiểm soát chặt thay cho cấm. |
+| 10 | Chat | **ĐỔI 21/10/2026 → mở dần theo mức tin cậy** (người mới: câu soạn sẵn + cử chỉ; gõ tự do sau thời gian chơi sạch, từ 16 tuổi; tin riêng chỉ giữa bạn bè), xem `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0. Bản cũ: ~~Chủ dự án chốt (14/10/2026): chat gõ tự do cho mọi người trong 40 m, kiểm soát chặt~~: lọc tiếng Việt (bỏ dấu, teencode), chặn link/số điện thoại/nick mạng xã hội/lừa đảo, giới hạn tần suất, báo cáo + tự khoá chat khi 3 người báo, khoá chat ẩn cho người tái phạm, chủ dự án duyệt trực tiếp trên trang quản trị. Không có chat toàn server | Chỉ chat nhanh cho khách | Thử nghiệm kín theo lời mời nên người chơi đã được chọn lọc; kiểm soát chặt thay cho cấm. |
 | 11 | Khi máy chủ sập | Trò chơi **vẫn chơi một mình được** (chế độ "Khám phá", không có tiền, không lưu nghề) | Báo lỗi và không cho chơi | Không làm hỏng trải nghiệm hiện có. |
 
 ## 2b. Giai đoạn thử nghiệm: máy chủ chạy ngay trên máy của chủ dự án (chốt 14/10/2026)
@@ -180,6 +180,20 @@ Giả định **1 lập trình viên chính làm toàn thời gian, có Claude h
 
 **Nghiệm thu:** 1.200 bot chạy ổn (tick dưới 25 ms); 2.000 bot thì giảm tải đúng thứ tự, không sập; 300 bot dồn vào quảng trường Nhà hát lớn vẫn chạy; 1.000 người rớt mạng cùng lúc vào lại hết trong 30 giây; giết máy chủ giữa chừng không mất tiền; beta kín 200 người thật cùng lúc. **Chi phí** ở mức sẵn sàng 1.000 người: khoảng 8,6 triệu đồng/tháng, nhưng **chỉ thuê khi có lịch beta lớn**.
 
+**Cập nhật 23/10/2026 (Đợt 2 — "1.000 người"; mã ĐÃ GỘP vào HEAD, CHƯA triển khai lên máy chủ thật):**
+
+| Việc trong bảng trên | Trạng thái |
+|---|---|
+| Liên kết Google; mã khôi phục; trình duyệt trong Zalo/Facebook; nhắc sau 20 phút | ✅ **XONG** (D2-3/D2-4; mã khôi phục tạo lại ≤ 3 lần/24 giờ). Google **TẮT** tới khi chủ dự án điền `GOOGLE_CLIENT_ID` (VAN_HANH §20.1) |
+| Rớt mạng vào lại 60 giây giữ chỗ; 1 tài khoản 1 phiên | ✅ có từ Đợt 0/1 (RESUME/tiếp quản); đo lại ở `burst_reconnect` 1.000: 944/944 trở lại, 878 cùng netId, p99 2,2 s — **chưa đạt 1.000/1.000** (hàng đợi kết nối Windows; xem dưới) |
+| Nhiều luồng gửi/nhận; nén delta; thang giảm tải | ✅ **mã xong**: D2-5 luồng worker (mặc định **TẮT**, `NET_WORKERS=0`), D2-6 snapshot P2 (mặc định BẬT), D2-7/D2-8 kênh + "Theo bạn". Đo cục bộ 1.200 bot: tick p99 24,7 ms, snapshot p95 198 B, 0 CORRECT — **chưa đo Docker** |
+| Trang quản trị: tìm người, báo cáo, khoá chat, đuổi, cấm, nhật ký | ✅ có từ Đợt 0/1; Đợt 2 thêm thẻ **Kênh**, bảng **Vào game** (ẩn danh), lọc **Nhật ký** theo tài khoản, dòng "Liên kết Google: có/không" |
+| Sao lưu đêm + diễn tập khôi phục hằng tháng; cảnh báo Telegram | ✅ **XONG** (D2-15: lịch Windows 03:30 hằng ngày + 04:00 ngày 1 hằng tháng, kết quả Telegram, cảnh báo giờ hoạt động Windows Update). **Chưa chạy diễn tập thật trên Docker với bản sao lưu thật** |
+| Quy trình phát hành + dời người đứng "trong tường" khi bản đồ đổi | ✅ dời xong (D2-10, `RELOCATE_RADIUS_M=60`, lời báo trong game); tương thích hai chiều giữ `PROTO_VERSION=1` và bit CAPS mới. **Lưu ý:** thứ tự triển khai Đợt 2 là **client TRƯỚC, máy chủ SAU** (`DOT2_SPEC` §0.5) — khác câu "máy chủ lên trước" ở bảng gốc; đổi thứ tự sẽ làm client cũ/máy chủ mới lệch tính năng |
+| Huy hiệu từ tiến trình cũ (hoa, địa danh), không đổi ra tiền | ✅ **XONG** (D2-9/D2-4: 6 huy hiệu, nhập MỘT lần/tài khoản, chỉ trang trí, không lên bảng tên) |
+
+**Nghiệm thu GĐ2 — đo được tới đâu:** 1.200 bot: tick p99 **24,7 ms** (đạt < 25 ms) nhưng event-loop p99 22,8 ms (> mục tiêu 20) trên **máy Windows cục bộ/PGlite**, **chưa phải Docker**; 2.000 bot **chưa chạy**; 300 bot dồn Nhà hát lớn ✅ (96 % vào, tick p99 12,3 ms, Kênh 1 có 170 người/ô = 150 ngưỡng + 20 FOLLOW, Kênh 2 118); 1.000 người rớt mạng ✅ một phần (944/944 vào lại, 878 RESUMED cùng netId, p99 2,2 s; 66 `ECONNREFUSED` do hàng đợi nghe của Windows); giết máy chủ ✅ (bạn bè 40/40, huy hiệu 40/40, liên kết Google 40/40, vị trí lệch ≤ 30 s ghi — **chưa có hệ tiền** để kiểm); beta kín 200 người thật **chưa làm**. Ngân sách JS bản phát hành **+21,7 KB gzip** / trần 30 KB; chơi một mình 0 yêu cầu tới `/js/net/`.
+
 ### Giai đoạn 3 — Sinh tồn cơ bản và 2 nghề đầu (6–8 tuần)
 
 | Làm gì | Kết quả bàn giao |
@@ -285,6 +299,13 @@ Tỷ giá 26.000 đồng/USD. Giá máy Vultr Singapore đọc ngày 14/10/2026.
 4. **Người vận hành:** ai nhận cảnh báo khi máy chủ sập buổi tối, và ai làm kiểm duyệt chat khi có từ khoảng 300 người online? Có mời sử gia hoặc Bảo tàng Hải Phòng duyệt tuyến lịch sử không?
 5. **Kéo người chơi:** có kế hoạch nào (trường học, cộng đồng người Hải Phòng, ra mắt dịp 13/5 hoặc Lễ hội Hoa Phượng Đỏ) và mốc thời gian không? Câu trả lời quyết định khi nào thuê máy lớn và khi nào cần Giai đoạn 6.
 
+
+**Cập nhật 21/10/2026 (sau nghiên cứu lối chơi, chủ dự án duyệt toàn bộ phương án đề xuất — chi tiết ở `docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0):**
+- Câu 3 (chat) **đổi**: mở dần theo mức tin cậy thay cho gõ tự do cho mọi người.
+- Nhãn **12+**, chặn dưới 12 tuổi; người dưới 18 tuổi **60 phút mỗi game mỗi ngày**.
+- Mua bán vật phẩm giữa người chơi **tắt** (Điều 57 Nghị định 147), giữ công tắc.
+- "Không chia lớp" **nới**: cho "Kênh 2, Kênh 3" tự mở **chỉ khi quá tải**, có nút "Theo bạn".
+- Câu 4: tìm người kiểm duyệt tình nguyện + hỏi luật sư một buổi trước khi thử kín lan rộng.
 
 **Trả lời của chủ dự án (14/10/2026):**
 1. Chỉ **thử nghiệm kín, phi thương mại** → chưa thuê luật sư; giữ chế độ **chỉ vào bằng mã mời**; xem lại pháp lý trước khi mở công khai.

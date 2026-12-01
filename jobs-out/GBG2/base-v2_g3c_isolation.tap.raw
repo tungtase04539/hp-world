@@ -1,0 +1,71 @@
+TAP version 13
+# Subtest: G3c current port integration boundary: default graph, flag, inert imports and contracts
+not ok 1 - G3c current port integration boundary: default graph, flag, inert imports and contracts
+  ---
+  duration_ms: 3176.0903
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\GBG2-test-base\\tests\\v2\\g3c_isolation.test.mjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    NX21_PROBE: G3c: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    defaultLoadSync (node:internal/modules/esm/load:142:3)
+    #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+    #loadSync (node:internal/modules/esm/loader:796:49)
+    ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+    #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+    afterResolve (node:internal/modules/esm/loader:603:52)
+    ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+    node:internal/modules/esm/loader:628:32 {
+    check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/helpers/nx21_port_isolation.mjs:16:44)
+    assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/helpers/nx21_port_isolation.mjs:126:11)
+    assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/v2/g3c_isolation.test.mjs:6:10)
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/v2/g3c_isolation.test.mjs:14:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: G3c historical delivered G3a bytes audit is explicit opt-in
+ok 2 - G3c historical delivered G3a bytes audit is explicit opt-in
+  ---
+  duration_ms: 0.2824
+  type: 'test'
+  ...
+# NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3339.6617

@@ -1,0 +1,1207 @@
+{
+ "version": 1,
+ "frame": "origin = slot centre at sidewalk level on the facade line; u (x) along the wall, +u right when facing the building; y up; n (z) out to the street. Same frame as D3 fronts.json (D3 origin = door point = slot centre).",
+ "vars": {
+  "W": "bay width, structural axis to axis (m)",
+  "H": "ground-storey height, sidewalk to underside of floor-1 slab / balcony (m)",
+  "pier": "pier (column) face width each side; opening Wo = W − 2·pier",
+  "Wo": "clear opening width = W − 2·pier",
+  "Ho": "clear opening height (top of opening = lintel underside)",
+  "r": "opening recess behind facade line (m, ≥ 0)",
+  "hs": "shop floor step above sidewalk (m), 0–0.45",
+  "bp": "floor-1 balcony projection beyond facade line (0 = flush wall)",
+  "sy0": "sign zone bottom y (derived, see signZone)",
+  "sy1": "sign zone top y",
+  "sw": "sign width (derived = min(W − 0.3, 6.0))",
+  "aN": "awning projection (derived = min(awn.n, max(0.6, sidewalkW − 1.4)))",
+  "sideW": "sidewalk width in front of the slot (from the street graph; default 3.0)",
+  "ay": "awning hinge y (derived)",
+  "T": "tier index T0=0 T1=1 T2M/T2=2 T3=3",
+  "side": "+1/-1 blade/standee side by seed"
+ },
+ "derived": {
+  "Wo": "W - 2*pier",
+  "Ho": "min(H - 0.45, H*0.86)  // lintel band ≥ 0.45 m for the shutter box",
+  "sw": "min(W - 0.3, 6.0)",
+  "aN": "min(awnN, max(0.6, sideW - 1.4))  // keep ≥ 1.4 m of sidewalk outside the awning drip line for props + walkers",
+  "signZone": "if (H - Ho - 0.3 >= 0.6) band IN slot: sy0 = Ho + 0.32, sy1 = H - 0.05 (mount 'lintel'); else band ON floor-1 face: sy0 = H + 0.15, sy1 = H + 0.15 + clamp(0.9..1.6, 0.35*W) (mount 'storey1'), n = bp + 0.03 (in front of the balcony if any)"
+ },
+ "anchors": {
+  "opening": {
+   "at": [
+    "0",
+    "Ho/2 + hs/2",
+    "-r"
+   ],
+   "size": [
+    "Wo",
+    "Ho - hs"
+   ],
+   "note": "interior card plane sits at n = −r − 0.25"
+  },
+  "shutterBox": {
+   "at": [
+    "0",
+    "Ho + 0.15",
+    "-r + 0.15"
+   ],
+   "size": [
+    "Wo + 0.1",
+    0.3,
+    0.3
+   ]
+  },
+  "awningHinge": {
+   "at": [
+    "0",
+    "Ho + 0.05",
+    0.02
+   ],
+   "width": "Wo + 0.2",
+   "note": "awning slopes 10–14° down to n = aN; drip edge ≥ 2.2 m above sidewalk"
+  },
+  "signBand": {
+   "at": [
+    "0",
+    "(sy0+sy1)/2",
+    "mount=='storey1' ? bp + 0.03 : 0.05"
+   ],
+   "size": [
+    "sw",
+    "sy1 - sy0"
+   ]
+  },
+  "bladeL": {
+   "at": [
+    "-W/2 + 0.15",
+    "max(2.6, Ho - 0.2)",
+    0.55
+   ],
+   "size": [
+    0.5,
+    1.6
+   ],
+   "note": "perpendicular to the wall; right side mirrors at +W/2 − 0.15"
+  },
+  "plate": {
+   "at": [
+    "-Wo/2 + 0.5",
+    1.6,
+    0.02
+   ],
+   "size": [
+    0.8,
+    0.25
+   ],
+   "note": "D8 name plate (player shops) / house number (ambient)"
+  },
+  "lampPair": {
+   "at": [
+    [
+     "-Wo/2 + 0.4",
+     "Wo/2 - 0.4"
+    ],
+    "Ho - 0.1",
+    0.15
+   ],
+   "note": "under-awning tube / bulb positions"
+  },
+  "sidewalkBand": {
+   "n": [
+    "0.05",
+    "min(2.2, sideW - 1.2)"
+   ],
+   "u": [
+    "-W/2 - 0.8",
+    "W/2 + 0.8"
+   ],
+   "doorSpan": [
+    "-0.6",
+    "0.6"
+   ],
+   "note": "D3 sidewalk rule unchanged; loader DROPS props that fail (highest level first)"
+  },
+  "spill": {
+   "at": [
+    "0",
+    0,
+    "max(0.2, aN*0.5)"
+   ],
+   "size": [
+    "Wo + 0.6",
+    "min(3.5, sideW + 1.5)"
+   ],
+   "note": "XB4c light-grid quad (night shop spill)"
+  }
+ },
+ "exposeFromXD2": [
+  "per building: list of ground-floor bays with {W, H, pier, r, hs, bp, use: shop|residential|garage|blank, seed}",
+  "per bay: facade line + outward normal in world (for u/n frame) and sideW from the street graph",
+  "family id (below) so the plug-in picker can use the family closure/sign-mount rules"
+ ],
+ "families": {
+  "tube_g1": {
+   "name": "Nhà ống đời 1 (trước 1990, 1–3 tầng)",
+   "W": [
+    3,
+    3.5,
+    4.2
+   ],
+   "H": [
+    3.4,
+    3.7,
+    4
+   ],
+   "pier": [
+    0.18,
+    0.22,
+    0.3
+   ],
+   "r": [
+    0,
+    0.05,
+    0.15
+   ],
+   "hs": [
+    0,
+    0.15,
+    0.3
+   ],
+   "bp": [
+    0,
+    0,
+    0.9
+   ],
+   "baysPerBldg": [
+    1,
+    1,
+    1
+   ],
+   "shopP": 0.65,
+   "closures": {
+    "grille_folding": 4,
+    "wood_doors": 3,
+    "shutter_old": 3
+   },
+   "signMount": {
+    "lintel": 3,
+    "storey1": 5,
+    "painted": 4
+   },
+   "awnings": {
+    "canvas": 5,
+    "ton": 3,
+    "none": 3
+   },
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "tube_g2": {
+   "name": "Nhà ống đời 2 (1990–2010, 3–5 tầng)",
+   "W": [
+    3.4,
+    4,
+    5
+   ],
+   "H": [
+    3.6,
+    3.9,
+    4.2
+   ],
+   "pier": [
+    0.2,
+    0.22,
+    0.3
+   ],
+   "r": [
+    0,
+    0.05,
+    0.2
+   ],
+   "hs": [
+    0.1,
+    0.2,
+    0.45
+   ],
+   "bp": [
+    0,
+    0.8,
+    1.2
+   ],
+   "baysPerBldg": [
+    1,
+    1,
+    1
+   ],
+   "shopP": 0.75,
+   "closures": {
+    "shutter_alu": 6,
+    "shutter_old": 3,
+    "grille_folding": 2,
+    "glass_alu": 2
+   },
+   "signMount": {
+    "lintel": 3,
+    "storey1": 6
+   },
+   "awnings": {
+    "canvas": 4,
+    "retract": 3,
+    "ton": 2,
+    "polycarb": 2,
+    "none": 2
+   },
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "tube_g3": {
+   "name": "Nhà ống đời 3 (sau 2010, 4–7 tầng, kính)",
+   "W": [
+    4,
+    4.8,
+    6
+   ],
+   "H": [
+    3.8,
+    4,
+    4.2
+   ],
+   "pier": [
+    0.22,
+    0.25,
+    0.35
+   ],
+   "r": [
+    0,
+    0.1,
+    0.3
+   ],
+   "hs": [
+    0.15,
+    0.3,
+    0.45
+   ],
+   "bp": [
+    0,
+    0.6,
+    1.2
+   ],
+   "baysPerBldg": [
+    1,
+    1,
+    1
+   ],
+   "shopP": 0.7,
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 4,
+    "shutter_perf": 2
+   },
+   "signMount": {
+    "lintel": 4,
+    "storey1": 4
+   },
+   "awnings": {
+    "retract": 4,
+    "none": 4,
+    "canvas": 1
+   },
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "ngan_hang",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "french_shophouse": {
+   "name": "Nhà phố thời Pháp (mặt tiền nhiều gian)",
+   "W": [
+    3.2,
+    3.6,
+    4.2
+   ],
+   "H": [
+    4,
+    4.2,
+    4.6
+   ],
+   "pier": [
+    0.35,
+    0.45,
+    0.6
+   ],
+   "r": [
+    0.1,
+    0.2,
+    0.35
+   ],
+   "hs": [
+    0,
+    0.15,
+    0.3
+   ],
+   "bp": [
+    0,
+    0.7,
+    1
+   ],
+   "baysPerBldg": [
+    2,
+    3,
+    5
+   ],
+   "shopP": 0.6,
+   "closures": {
+    "wood_doors": 5,
+    "grille_folding": 3,
+    "shutter_alu": 2,
+    "glass_alu": 1
+   },
+   "signMount": {
+    "lintel": 6,
+    "storey1": 2,
+    "painted": 3
+   },
+   "awnings": {
+    "canvas": 6,
+    "none": 3
+   },
+   "note": "opening top may be a segmental arch: archRise 0–0.35 m (XD2 bay param); the card plane is clipped by the arch, signs stay inside the lintel band",
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "ngan_hang",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "french_villa": {
+   "name": "Biệt thự Pháp",
+   "W": [
+    3,
+    3.4,
+    4
+   ],
+   "H": [
+    3.6,
+    4,
+    4.4
+   ],
+   "pier": [
+    0.4,
+    0.5,
+    0.6
+   ],
+   "r": [
+    0.3,
+    0.6,
+    1.2
+   ],
+   "hs": [
+    0.45,
+    0.6,
+    0.9
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    0,
+    1,
+    1
+   ],
+   "shopP": 0.12,
+   "closures": {
+    "glass_alu": 3,
+    "wood_doors": 3
+   },
+   "signMount": {
+    "gate": 1
+   },
+   "awnings": {
+    "canvas": 2,
+    "none": 3
+   },
+   "note": "shop use = café/restaurant conversion; the plug-in sign goes on the yard gate/fence (gate mount: band 2.0×0.5 on the fence at y 2.2) and the yard gets the D3 props",
+   "plugins": [
+    "ca_phe",
+    "lau_nuong",
+    "tiem_banh",
+    "khach_san",
+    "nha_sach"
+   ]
+  },
+  "collective": {
+   "name": "Khu tập thể cũ (ki-ốt cơi nới tầng trệt)",
+   "W": [
+    2.4,
+    3,
+    4
+   ],
+   "H": [
+    3,
+    3.3,
+    3.6
+   ],
+   "pier": [
+    0.1,
+    0.12,
+    0.2
+   ],
+   "r": [
+    0,
+    0,
+    0.1
+   ],
+   "hs": [
+    0,
+    0.1,
+    0.2
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    2,
+    6,
+    12
+   ],
+   "shopP": 0.55,
+   "closures": {
+    "shutter_old": 5,
+    "grille_folding": 4,
+    "shutter_alu": 2
+   },
+   "signMount": {
+    "lintel": 2,
+    "roofEdge": 4
+   },
+   "awnings": {
+    "ton": 6,
+    "polycarb": 3,
+    "canvas": 2
+   },
+   "note": "built-out kiosks under the cage balconies; H < 3.6 is the documented exception to the 3.6–4.2 range; roofEdge mount = sign standing on the kiosk tôn roof edge (sy0 = H + 0.05, height 0.6–0.9)",
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "highrise": {
+   "name": "Cao tầng mới (khối đế thương mại)",
+   "W": [
+    4,
+    5,
+    6
+   ],
+   "H": [
+    4.2,
+    4.5,
+    5.4
+   ],
+   "pier": [
+    0.3,
+    0.4,
+    0.5
+   ],
+   "r": [
+    0,
+    0.2,
+    0.6
+   ],
+   "hs": [
+    0,
+    0.15,
+    0.3
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    3,
+    6,
+    14
+   ],
+   "shopP": 0.6,
+   "closures": {
+    "glass_alu": 8,
+    "shutter_perf": 2
+   },
+   "signMount": {
+    "lintel": 8
+   },
+   "awnings": {
+    "none": 6,
+    "retract": 2
+   },
+   "note": "podium grid 8–10 m split in two bays; Ho capped at 3.4 (glass) and the rest is fascia — sign always lintel",
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "ca_phe",
+    "tap_hoa",
+    "tiem_anh",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "ngan_hang",
+    "van_phong",
+    "khach_san",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang"
+   ]
+  },
+  "warehouse": {
+   "name": "Nhà xưởng / kho cảng",
+   "W": [
+    4,
+    5,
+    6
+   ],
+   "H": [
+    4.2,
+    4.8,
+    6
+   ],
+   "pier": [
+    0.3,
+    0.35,
+    0.45
+   ],
+   "r": [
+    0,
+    0,
+    0.1
+   ],
+   "hs": [
+    0,
+    0,
+    0.1
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    1,
+    2,
+    4
+   ],
+   "shopP": 0.25,
+   "closures": {
+    "shutter_old": 5,
+    "shutter_alu": 3
+   },
+   "signMount": {
+    "lintel": 5,
+    "painted": 3
+   },
+   "awnings": {
+    "none": 6,
+    "ton": 3
+   },
+   "note": "Ho up to 4.2 (vehicle door); only big-goods plug-ins (sua_xe, vat_lieu, xe_may, kho_hang, noi_that)",
+   "plugins": [
+    "sua_xe",
+    "bia",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "kho_hang"
+   ]
+  },
+  "civic": {
+   "name": "Công trình công (trường, viện, cơ quan)",
+   "W": [
+    0,
+    0,
+    0
+   ],
+   "H": [
+    0,
+    0,
+    0
+   ],
+   "shopP": 0,
+   "note": "no shopfront slot; kiosk family covers the gate kiosk",
+   "plugins": []
+  },
+  "market_hall": {
+   "name": "Nhà chợ (dãy ki-ốt mặt ngoài)",
+   "W": [
+    2.4,
+    2.7,
+    3
+   ],
+   "H": [
+    3,
+    3.2,
+    3.4
+   ],
+   "pier": [
+    0.1,
+    0.15,
+    0.2
+   ],
+   "r": [
+    0,
+    0,
+    0.05
+   ],
+   "hs": [
+    0,
+    0.1,
+    0.15
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    6,
+    16,
+    40
+   ],
+   "shopP": 0.95,
+   "closures": {
+    "shutter_old": 6,
+    "shutter_alu": 3
+   },
+   "signMount": {
+    "lintel": 5,
+    "roofEdge": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "ton": 3,
+    "polycarb": 3
+   },
+   "note": "outer kiosk ring of a market hall; Chợ Sắt interior stalls stay D3 §7",
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "pagoda": {
+   "name": "Chùa / đình nhỏ",
+   "W": [
+    0,
+    0,
+    0
+   ],
+   "H": [
+    0,
+    0,
+    0
+   ],
+   "shopP": 0,
+   "note": "no slot; do_tho / hoa_tuoi kiosks next to the gate come from the kiosk family",
+   "plugins": []
+  },
+  "suburban_single": {
+   "name": "Nhà 1 tầng ven đô",
+   "W": [
+    3.5,
+    4.2,
+    5
+   ],
+   "H": [
+    3.4,
+    3.6,
+    3.8
+   ],
+   "pier": [
+    0.15,
+    0.2,
+    0.25
+   ],
+   "r": [
+    0,
+    0.05,
+    0.15
+   ],
+   "hs": [
+    0,
+    0.15,
+    0.3
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    1,
+    1,
+    2
+   ],
+   "shopP": 0.45,
+   "closures": {
+    "shutter_alu": 4,
+    "shutter_old": 4,
+    "grille_folding": 3
+   },
+   "signMount": {
+    "lintel": 2,
+    "roofEdge": 5
+   },
+   "awnings": {
+    "ton": 6,
+    "canvas": 3,
+    "polycarb": 2
+   },
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "townhouse_new": {
+   "name": "Liền kề / biệt thự khu đô thị mới",
+   "W": [
+    4.5,
+    5,
+    6
+   ],
+   "H": [
+    3.8,
+    4,
+    4.2
+   ],
+   "pier": [
+    0.25,
+    0.3,
+    0.35
+   ],
+   "r": [
+    0,
+    0.2,
+    0.5
+   ],
+   "hs": [
+    0.3,
+    0.45,
+    0.6
+   ],
+   "bp": [
+    0,
+    0.9,
+    1.4
+   ],
+   "baysPerBldg": [
+    1,
+    1,
+    1
+   ],
+   "shopP": 0.3,
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 4
+   },
+   "signMount": {
+    "lintel": 5,
+    "storey1": 3
+   },
+   "awnings": {
+    "retract": 4,
+    "none": 5
+   },
+   "plugins": [
+    "banh_da_cua",
+    "nem_hai_san",
+    "banh_mi",
+    "tra_da",
+    "ca_phe",
+    "tap_hoa",
+    "sua_xe",
+    "tiem_anh",
+    "sap_cho",
+    "quan_ao",
+    "pho_bun",
+    "com",
+    "lau_nuong",
+    "bia",
+    "tra_sua",
+    "tiem_banh",
+    "che",
+    "dien_thoai",
+    "dien_may",
+    "salon_toc",
+    "nail_spa",
+    "nha_thuoc",
+    "phong_kham",
+    "vang_bac",
+    "ngan_hang",
+    "van_phong",
+    "khach_san",
+    "vat_lieu",
+    "noi_that",
+    "xe_may",
+    "giay_dep",
+    "may_do",
+    "hoa_tuoi",
+    "nha_sach",
+    "do_tho",
+    "kinh_mat",
+    "do_choi",
+    "karaoke",
+    "cua_hang",
+    "kho_hang"
+   ]
+  },
+  "kiosk_temp": {
+   "name": "Ki-ốt / cây xăng / nhà tạm",
+   "W": [
+    2,
+    2.6,
+    3.2
+   ],
+   "H": [
+    2.6,
+    2.8,
+    3
+   ],
+   "pier": [
+    0.06,
+    0.08,
+    0.1
+   ],
+   "r": [
+    0,
+    0,
+    0
+   ],
+   "hs": [
+    0,
+    0.05,
+    0.15
+   ],
+   "bp": [
+    0,
+    0,
+    0
+   ],
+   "baysPerBldg": [
+    1,
+    1,
+    3
+   ],
+   "shopP": 1,
+   "closures": {
+    "shutter_old": 4,
+    "shutter_alu": 3,
+    "grille_folding": 2
+   },
+   "signMount": {
+    "roofEdge": 6,
+    "lintel": 2
+   },
+   "awnings": {
+    "ton": 4,
+    "polycarb": 3,
+    "canvas": 3
+   },
+   "note": "Ho = H − 0.35; kiosks are the slot for do_tho/hoa_tuoi at pagodas and for civic gates",
+   "plugins": [
+    "banh_mi",
+    "tra_da",
+    "tap_hoa",
+    "sua_xe",
+    "sap_cho",
+    "che",
+    "dien_thoai",
+    "hoa_tuoi",
+    "do_tho",
+    "cua_hang"
+   ]
+  }
+ }
+}

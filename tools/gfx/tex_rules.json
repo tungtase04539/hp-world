@@ -1,0 +1,1399 @@
+{
+  "version": 1,
+  "classes": {
+    "wall.plaster": {
+      "albedoL": [
+        132.834,
+        232.477
+      ],
+      "rough": [
+        0.78,
+        0.92
+      ],
+      "metal": 0,
+      "nrm": 0.6,
+      "hgt": 0.4,
+      "wet": {
+        "darken": 0.72,
+        "rough": 0.45,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.stucco": {
+      "albedoL": [
+        141.747,
+        215.714
+      ],
+      "rough": [
+        0.8,
+        0.94
+      ],
+      "metal": 0,
+      "nrm": 0.7,
+      "hgt": 0.5,
+      "wet": {
+        "darken": 0.7,
+        "rough": 0.45,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.tile": {
+      "albedoL": [
+        137.308,
+        226.554
+      ],
+      "rough": [
+        0.18,
+        0.35
+      ],
+      "metal": 0,
+      "nrm": 0.9,
+      "hgt": 0.6,
+      "wet": {
+        "darken": 0.92,
+        "rough": 0.08,
+        "puddle": false
+      },
+      "invertHeight": true,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.stone": {
+      "albedoL": [
+        115.694,
+        188.686
+      ],
+      "rough": [
+        0.82,
+        0.95
+      ],
+      "metal": 0,
+      "nrm": 1,
+      "hgt": 0.8,
+      "wet": {
+        "darken": 0.68,
+        "rough": 0.35,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.brick": {
+      "albedoL": [
+        67.9,
+        138.53
+      ],
+      "rough": [
+        0.82,
+        0.96
+      ],
+      "metal": 0,
+      "nrm": 1,
+      "hgt": 0.9,
+      "wet": {
+        "darken": 0.65,
+        "rough": 0.4,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.concrete": {
+      "albedoL": [
+        109.852,
+        186.848
+      ],
+      "rough": [
+        0.85,
+        0.96
+      ],
+      "metal": 0,
+      "nrm": 0.8,
+      "hgt": 0.5,
+      "wet": {
+        "darken": 0.66,
+        "rough": 0.4,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.cladding": {
+      "albedoL": [
+        129.366,
+        216.507
+      ],
+      "rough": [
+        0.3,
+        0.45
+      ],
+      "metal": 1,
+      "nrm": 0.3,
+      "hgt": 0.7,
+      "wet": {
+        "darken": 0.95,
+        "rough": 0.12,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "wall.wood": {
+      "albedoL": [
+        54.662,
+        117.271
+      ],
+      "rough": [
+        0.6,
+        0.85
+      ],
+      "metal": 0,
+      "nrm": 0.9,
+      "hgt": 0.6,
+      "wet": {
+        "darken": 0.7,
+        "rough": 0.4,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "roof.clay": {
+      "albedoL": [
+        61.678,
+        134.283
+      ],
+      "rough": [
+        0.72,
+        0.9
+      ],
+      "metal": 0,
+      "nrm": 1,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.68,
+        "rough": 0.3,
+        "puddle": false
+      },
+      "invertHeight": true,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "roof.glazed": {
+      "albedoL": [
+        40,
+        190
+      ],
+      "rough": [
+        0.2,
+        0.45
+      ],
+      "metal": 0,
+      "nrm": 1.1,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.92,
+        "rough": 0.08,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "roof.sheet": {
+      "albedoL": [
+        129.226,
+        199.294
+      ],
+      "rough": [
+        0.38,
+        0.62
+      ],
+      "metal": 0.85,
+      "nrm": 0.9,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.92,
+        "rough": 0.12,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": true,
+      "view": "wall"
+    },
+    "roof.flat": {
+      "albedoL": [
+        76.136,
+        158.273
+      ],
+      "rough": [
+        0.85,
+        0.96
+      ],
+      "metal": 0,
+      "nrm": 0.6,
+      "hgt": 0.4,
+      "wet": {
+        "darken": 0.62,
+        "rough": 0.2,
+        "puddle": true
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "door.shutter": {
+      "albedoL": [
+        111.298,
+        195.154
+      ],
+      "rough": [
+        0.35,
+        0.55
+      ],
+      "metal": 0.6,
+      "nrm": 0.8,
+      "hgt": 0.8,
+      "wet": {
+        "darken": 0.95,
+        "rough": 0.15,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": true,
+      "view": "wall"
+    },
+    "door.wood": {
+      "albedoL": [
+        69.965,
+        137.9
+      ],
+      "rough": [
+        0.55,
+        0.75
+      ],
+      "metal": 0,
+      "nrm": 0.8,
+      "hgt": 0.8,
+      "wet": {
+        "darken": 0.8,
+        "rough": 0.3,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "door.glass": {
+      "albedoL": [
+        44.951,
+        109.676
+      ],
+      "rough": [
+        0.02,
+        0.08
+      ],
+      "metal": 0,
+      "nrm": 0.05,
+      "hgt": 0.4,
+      "wet": {
+        "darken": 0.97,
+        "rough": 0.05,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "ground.asphalt": {
+      "albedoL": [
+        30.932,
+        58.932
+      ],
+      "rough": [
+        0.8,
+        0.92
+      ],
+      "metal": 0,
+      "nrm": 0.7,
+      "hgt": 0.6,
+      "wet": {
+        "darken": 0.55,
+        "rough": 0.12,
+        "puddle": true
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.concrete": {
+      "albedoL": [
+        92.924,
+        163.132
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "metal": 0,
+      "nrm": 0.7,
+      "hgt": 0.5,
+      "wet": {
+        "darken": 0.62,
+        "rough": 0.2,
+        "puddle": true
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.paver": {
+      "albedoL": [
+        106.273,
+        179.337
+      ],
+      "rough": [
+        0.82,
+        0.95
+      ],
+      "metal": 0,
+      "nrm": 1,
+      "hgt": 0.9,
+      "wet": {
+        "darken": 0.62,
+        "rough": 0.2,
+        "puddle": true
+      },
+      "invertHeight": true,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.kerb": {
+      "albedoL": [
+        104.064,
+        167.273
+      ],
+      "rough": [
+        0.65,
+        0.85
+      ],
+      "metal": 0,
+      "nrm": 0.9,
+      "hgt": 0.7,
+      "wet": {
+        "darken": 0.65,
+        "rough": 0.25,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.iron": {
+      "albedoL": [
+        30,
+        110
+      ],
+      "rough": [
+        0.45,
+        0.8
+      ],
+      "metal": 0.85,
+      "nrm": 1.2,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.9,
+        "rough": 0.15,
+        "puddle": true
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.stone": {
+      "albedoL": [
+        135.413,
+        203.481
+      ],
+      "rough": [
+        0.7,
+        0.88
+      ],
+      "metal": 0,
+      "nrm": 0.8,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.6,
+        "rough": 0.25,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.soil": {
+      "albedoL": [
+        60.246,
+        115.795
+      ],
+      "rough": [
+        0.88,
+        1
+      ],
+      "metal": 0,
+      "nrm": 1,
+      "hgt": 0.7,
+      "wet": {
+        "darken": 0.55,
+        "rough": 0.35,
+        "puddle": true
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.grass": {
+      "albedoL": [
+        73.721,
+        137.707
+      ],
+      "rough": [
+        0.85,
+        0.98
+      ],
+      "metal": 0,
+      "nrm": 0.8,
+      "hgt": 0.6,
+      "wet": {
+        "darken": 0.75,
+        "rough": 0.55,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "ground.gravel": {
+      "albedoL": [
+        89.205,
+        156.341
+      ],
+      "rough": [
+        0.88,
+        1
+      ],
+      "metal": 0,
+      "nrm": 1.3,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.62,
+        "rough": 0.3,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "top"
+    },
+    "veg.bark": {
+      "albedoL": [
+        51.983,
+        112.472
+      ],
+      "rough": [
+        0.85,
+        1
+      ],
+      "metal": 0,
+      "nrm": 1.3,
+      "hgt": 1,
+      "wet": {
+        "darken": 0.6,
+        "rough": 0.4,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "metal.painted": {
+      "albedoL": [
+        33.719,
+        111.085
+      ],
+      "rough": [
+        0.4,
+        0.65
+      ],
+      "metal": 0,
+      "nrm": 0.6,
+      "hgt": 0.6,
+      "wet": {
+        "darken": 0.92,
+        "rough": 0.15,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": true,
+      "view": "wall"
+    },
+    "metal.bare": {
+      "albedoL": [
+        162.154,
+        220.507
+      ],
+      "rough": [
+        0.22,
+        0.38
+      ],
+      "metal": 1,
+      "nrm": 0.4,
+      "hgt": 0.5,
+      "wet": {
+        "darken": 0.97,
+        "rough": 0.1,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": true,
+      "view": "wall"
+    },
+    "metal.rust": {
+      "albedoL": [
+        47.792,
+        115.026
+      ],
+      "rough": [
+        0.75,
+        0.95
+      ],
+      "metal": 0.15,
+      "nrm": 1.1,
+      "hgt": 0.9,
+      "wet": {
+        "darken": 0.7,
+        "rough": 0.35,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": true,
+      "view": "wall"
+    },
+    "glass.facade": {
+      "albedoL": [
+        47.824,
+        132.192
+      ],
+      "rough": [
+        0.03,
+        0.1
+      ],
+      "metal": 0,
+      "nrm": 0.1,
+      "hgt": 0.2,
+      "wet": {
+        "darken": 1,
+        "rough": 0.03,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "fabric.canvas": {
+      "albedoL": [
+        85.507,
+        205.461
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "metal": 0,
+      "nrm": 0.6,
+      "hgt": 0.4,
+      "wet": {
+        "darken": 0.7,
+        "rough": 0.5,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    },
+    "trim.sheet": {
+      "albedoL": [
+        182.333,
+        237.201
+      ],
+      "rough": [
+        0.7,
+        0.88
+      ],
+      "metal": 0,
+      "nrm": 0.5,
+      "hgt": 0.8,
+      "wet": {
+        "darken": 0.75,
+        "rough": 0.35,
+        "puddle": false
+      },
+      "invertHeight": false,
+      "metalMask": false,
+      "view": "wall"
+    }
+  },
+  "xd1": {
+    "classMap": {
+      "wall.plaster_paint": "wall.plaster",
+      "wall.stucco_french": "wall.stucco",
+      "wall.mould_trim": "trim.sheet",
+      "wall.ceramic_tile": "wall.tile",
+      "wall.terrazzo_washed": "wall.stone",
+      "wall.brick_exposed": "wall.brick",
+      "wall.concrete_bare": "wall.concrete",
+      "wall.glass_curtain": "glass.facade",
+      "roof.clay_tile": "roof.clay",
+      "roof.metal_galv": "roof.sheet",
+      "roof.metal_painted": "roof.sheet",
+      "roof.metal_rust": "metal.rust",
+      "roof.flat_waterproof": "roof.flat",
+      "open.wood_shutter_painted": "door.wood",
+      "open.wood_raw": "wall.wood",
+      "open.shutter_rollup": "door.shutter",
+      "open.aluminium_frame": "wall.cladding",
+      "open.glass_window": "door.glass",
+      "metal.steel_painted": "metal.painted",
+      "metal.steel_rust": "metal.rust",
+      "metal.stainless": "metal.bare",
+      "metal.chrome": "metal.bare",
+      "ground.asphalt_new": "ground.asphalt",
+      "ground.asphalt_old": "ground.asphalt",
+      "ground.paver_concrete": "ground.paver",
+      "ground.paver_terracotta": "ground.paver",
+      "ground.stone_paving": "ground.stone",
+      "ground.kerb_granite": "ground.kerb",
+      "ground.embankment_stone": "ground.stone",
+      "ground.soil": "ground.soil",
+      "ground.grass": "ground.grass",
+      "ground.gravel": "ground.gravel",
+      "ground.concrete_yard": "ground.concrete",
+      "veg.bark": "veg.bark",
+      "fabric.canvas_awning": "fabric.canvas"
+    },
+    "primary": {
+      "wall.plaster": "wall.plaster_paint",
+      "wall.stucco": "wall.stucco_french",
+      "trim.sheet": "wall.mould_trim",
+      "wall.tile": "wall.ceramic_tile",
+      "wall.stone": "wall.terrazzo_washed",
+      "wall.brick": "wall.brick_exposed",
+      "wall.concrete": "wall.concrete_bare",
+      "glass.facade": "wall.glass_curtain",
+      "roof.clay": "roof.clay_tile",
+      "roof.sheet": "roof.metal_galv",
+      "metal.rust": "roof.metal_rust",
+      "roof.flat": "roof.flat_waterproof",
+      "door.wood": "open.wood_shutter_painted",
+      "wall.wood": "open.wood_raw",
+      "door.shutter": "open.shutter_rollup",
+      "wall.cladding": "open.aluminium_frame",
+      "door.glass": "open.glass_window",
+      "metal.painted": "metal.steel_painted",
+      "metal.bare": "metal.stainless",
+      "ground.asphalt": "ground.asphalt_new",
+      "ground.paver": "ground.paver_concrete",
+      "ground.stone": "ground.stone_paving",
+      "ground.kerb": "ground.kerb_granite",
+      "ground.soil": "ground.soil",
+      "ground.grass": "ground.grass",
+      "ground.gravel": "ground.gravel",
+      "ground.concrete": "ground.concrete_yard",
+      "veg.bark": "veg.bark",
+      "fabric.canvas": "fabric.canvas_awning"
+    },
+    "overrides": {
+      "wall.plaster_paint": {
+        "albedoL": [
+          132.834,
+          232.477
+        ],
+        "rough": [
+          0.78,
+          0.92
+        ],
+        "metal": 0,
+        "nrm": 0.6
+      },
+      "wall.stucco_french": {
+        "albedoL": [
+          141.747,
+          215.714
+        ],
+        "rough": [
+          0.8,
+          0.94
+        ],
+        "metal": 0,
+        "nrm": 0.7
+      },
+      "wall.mould_trim": {
+        "albedoL": [
+          182.333,
+          237.201
+        ],
+        "rough": [
+          0.7,
+          0.88
+        ],
+        "metal": 0,
+        "nrm": 0.5
+      },
+      "wall.ceramic_tile": {
+        "albedoL": [
+          137.308,
+          226.554
+        ],
+        "rough": [
+          0.18,
+          0.35
+        ],
+        "metal": 0,
+        "nrm": 0.9
+      },
+      "wall.terrazzo_washed": {
+        "albedoL": [
+          115.694,
+          188.686
+        ],
+        "rough": [
+          0.82,
+          0.95
+        ],
+        "metal": 0,
+        "nrm": 1
+      },
+      "wall.brick_exposed": {
+        "albedoL": [
+          67.9,
+          138.53
+        ],
+        "rough": [
+          0.82,
+          0.96
+        ],
+        "metal": 0,
+        "nrm": 1
+      },
+      "wall.concrete_bare": {
+        "albedoL": [
+          109.852,
+          186.848
+        ],
+        "rough": [
+          0.85,
+          0.96
+        ],
+        "metal": 0,
+        "nrm": 0.8
+      },
+      "wall.glass_curtain": {
+        "albedoL": [
+          47.824,
+          132.192
+        ],
+        "rough": [
+          0.03,
+          0.1
+        ],
+        "metal": 0,
+        "nrm": 0.1
+      },
+      "roof.clay_tile": {
+        "albedoL": [
+          61.678,
+          134.283
+        ],
+        "rough": [
+          0.72,
+          0.9
+        ],
+        "metal": 0,
+        "nrm": 1
+      },
+      "roof.metal_galv": {
+        "albedoL": [
+          129.226,
+          199.294
+        ],
+        "rough": [
+          0.38,
+          0.62
+        ],
+        "metal": 0.85,
+        "nrm": 0.9
+      },
+      "roof.metal_painted": {
+        "albedoL": [
+          73.861,
+          131.314
+        ],
+        "rough": [
+          0.45,
+          0.65
+        ],
+        "metal": 0,
+        "nrm": 0.9
+      },
+      "roof.metal_rust": {
+        "albedoL": [
+          47.792,
+          115.026
+        ],
+        "rough": [
+          0.75,
+          0.95
+        ],
+        "metal": 0.15,
+        "nrm": 1.1
+      },
+      "roof.flat_waterproof": {
+        "albedoL": [
+          76.136,
+          158.273
+        ],
+        "rough": [
+          0.85,
+          0.96
+        ],
+        "metal": 0,
+        "nrm": 0.6
+      },
+      "open.wood_shutter_painted": {
+        "albedoL": [
+          69.965,
+          137.9
+        ],
+        "rough": [
+          0.55,
+          0.75
+        ],
+        "metal": 0,
+        "nrm": 0.8
+      },
+      "open.wood_raw": {
+        "albedoL": [
+          54.662,
+          117.271
+        ],
+        "rough": [
+          0.6,
+          0.85
+        ],
+        "metal": 0,
+        "nrm": 0.9
+      },
+      "open.shutter_rollup": {
+        "albedoL": [
+          111.298,
+          195.154
+        ],
+        "rough": [
+          0.35,
+          0.55
+        ],
+        "metal": 0.6,
+        "nrm": 0.8
+      },
+      "open.aluminium_frame": {
+        "albedoL": [
+          129.366,
+          216.507
+        ],
+        "rough": [
+          0.3,
+          0.45
+        ],
+        "metal": 1,
+        "nrm": 0.3
+      },
+      "open.glass_window": {
+        "albedoL": [
+          44.951,
+          109.676
+        ],
+        "rough": [
+          0.02,
+          0.08
+        ],
+        "metal": 0,
+        "nrm": 0.05
+      },
+      "metal.steel_painted": {
+        "albedoL": [
+          33.719,
+          111.085
+        ],
+        "rough": [
+          0.4,
+          0.65
+        ],
+        "metal": 0,
+        "nrm": 0.6
+      },
+      "metal.steel_rust": {
+        "albedoL": [
+          44.643,
+          106.012
+        ],
+        "rough": [
+          0.75,
+          0.95
+        ],
+        "metal": 0.2,
+        "nrm": 1
+      },
+      "metal.stainless": {
+        "albedoL": [
+          162.154,
+          220.507
+        ],
+        "rough": [
+          0.22,
+          0.38
+        ],
+        "metal": 1,
+        "nrm": 0.4
+      },
+      "metal.chrome": {
+        "albedoL": [
+          201.719,
+          236.86
+        ],
+        "rough": [
+          0.05,
+          0.15
+        ],
+        "metal": 1,
+        "nrm": 0.1
+      },
+      "ground.asphalt_new": {
+        "albedoL": [
+          30.932,
+          58.932
+        ],
+        "rough": [
+          0.8,
+          0.92
+        ],
+        "metal": 0,
+        "nrm": 0.7
+      },
+      "ground.asphalt_old": {
+        "albedoL": [
+          58.928,
+          110.707
+        ],
+        "rough": [
+          0.85,
+          0.96
+        ],
+        "metal": 0,
+        "nrm": 1
+      },
+      "ground.paver_concrete": {
+        "albedoL": [
+          106.273,
+          179.337
+        ],
+        "rough": [
+          0.82,
+          0.95
+        ],
+        "metal": 0,
+        "nrm": 1
+      },
+      "ground.paver_terracotta": {
+        "albedoL": [
+          68.262,
+          127.16
+        ],
+        "rough": [
+          0.7,
+          0.9
+        ],
+        "metal": 0,
+        "nrm": 0.9
+      },
+      "ground.stone_paving": {
+        "albedoL": [
+          135.413,
+          203.481
+        ],
+        "rough": [
+          0.7,
+          0.88
+        ],
+        "metal": 0,
+        "nrm": 0.8
+      },
+      "ground.kerb_granite": {
+        "albedoL": [
+          104.064,
+          167.273
+        ],
+        "rough": [
+          0.65,
+          0.85
+        ],
+        "metal": 0,
+        "nrm": 0.9
+      },
+      "ground.embankment_stone": {
+        "albedoL": [
+          75.132,
+          137.269
+        ],
+        "rough": [
+          0.8,
+          0.95
+        ],
+        "metal": 0,
+        "nrm": 1.2
+      },
+      "ground.soil": {
+        "albedoL": [
+          60.246,
+          115.795
+        ],
+        "rough": [
+          0.88,
+          1
+        ],
+        "metal": 0,
+        "nrm": 1
+      },
+      "ground.grass": {
+        "albedoL": [
+          73.721,
+          137.707
+        ],
+        "rough": [
+          0.85,
+          0.98
+        ],
+        "metal": 0,
+        "nrm": 0.8
+      },
+      "ground.gravel": {
+        "albedoL": [
+          89.205,
+          156.341
+        ],
+        "rough": [
+          0.88,
+          1
+        ],
+        "metal": 0,
+        "nrm": 1.3
+      },
+      "ground.concrete_yard": {
+        "albedoL": [
+          92.924,
+          163.132
+        ],
+        "rough": [
+          0.8,
+          0.95
+        ],
+        "metal": 0,
+        "nrm": 0.7
+      },
+      "veg.bark": {
+        "albedoL": [
+          51.983,
+          112.472
+        ],
+        "rough": [
+          0.85,
+          1
+        ],
+        "metal": 0,
+        "nrm": 1.3
+      },
+      "fabric.canvas_awning": {
+        "albedoL": [
+          85.507,
+          205.461
+        ],
+        "rough": [
+          0.8,
+          0.95
+        ],
+        "metal": 0,
+        "nrm": 0.6
+      }
+    }
+  },
+  "heroes": {
+    "prefixes": [
+      "wall_stucco_ochre",
+      "roof_clay_interlock",
+      "road_asphalt",
+      "paver_square_40_pattern",
+      "ke_cut_granite"
+    ],
+    "xd1Classes": {
+      "wall.stucco_french": "wall.stucco",
+      "ground.stone_paving": "ground.stone",
+      "wall.mould_trim": "trim.sheet"
+    }
+  },
+  "sizes": {
+    "fullProfile": "T3",
+    "liteProfile": "T2M",
+    "fullProfiles": [
+      "T3",
+      "T2"
+    ],
+    "rowLiteProfiles": [
+      "T1"
+    ],
+    "maskDivisor": 2,
+    "fallbackLiteProfile": "T0",
+    "t1DetailClasses": [
+      "ground.",
+      "wall."
+    ]
+  },
+  "runtime": {
+    "workers": {
+      "T3": 2,
+      "T2": 2,
+      "T2M": 1,
+      "T1": 1,
+      "T0": 1
+    },
+    "anisotropy": {
+      "T3": 8,
+      "T2": 4,
+      "T2M": 2,
+      "T1": 1,
+      "T0": 1
+    }
+  },
+  "processing": {
+    "referenceSize": 2048,
+    "seamFeather": 128,
+    "seamRejectRatio": 1.5,
+    "patchOctaves": 2,
+    "delightSigma": 256,
+    "delightKeep": 0.15,
+    "heightSigma": 24,
+    "aoRadius": 16,
+    "trimInset": 6,
+    "alphaThreshold": 0.12,
+    "metalSaturation": 0.25,
+    "metalHue": [
+      10,
+      40
+    ]
+  },
+  "encoder": {
+    "tag": "v1_50_0_2",
+    "etc1s": {
+      "quality": 255,
+      "compression": 1,
+      "maxEndpointClusters": 16128,
+      "maxSelectorClusters": 16128,
+      "selectorRdo": false,
+      "endpointRdo": false,
+      "alphaCompression": 4,
+      "maskCompression": 2
+    },
+    "uastc": {
+      "level": 2,
+      "rdo": true,
+      "lambda": 0.05,
+      "dictSize": 4096
+    },
+    "mipFilter": "lanczos3",
+    "smallestDimension": 1
+  },
+  "quality": {
+    "albedo": {
+      "lumaPsnr": 32
+    },
+    "decal": {
+      "lumaPsnr": 30,
+      "coverageMismatch": 0.01
+    },
+    "cut": {
+      "lumaPsnr": 32,
+      "coverageMismatch": 0.01
+    },
+    "mask": {
+      "lumaPsnr": 34
+    },
+    "nrao": {
+      "normalMean": 3,
+      "normalP99": 12,
+      "roughPsnr": 36,
+      "aoPsnr": 36
+    }
+  },
+  "adapters": {
+    "classAliases": {
+      "stucco": "wall.stucco",
+      "concrete": "wall.concrete",
+      "ceramic": "wall.tile",
+      "stone": "wall.stone",
+      "metal": "metal.painted",
+      "roofTile": "roof.clay",
+      "roofFlat": "roof.flat",
+      "roofMetal": "roof.sheet",
+      "paver": "ground.paver",
+      "wood": "wall.wood",
+      "lacquer": "wall.wood",
+      "fabric": "fabric.canvas",
+      "translucent": "roof.sheet",
+      "facadeCard": "door.glass",
+      "cutout": "door.glass"
+    },
+    "idClasses": [
+      [
+        "t9_tile",
+        "wall.tile"
+      ],
+      [
+        "granito",
+        "wall.stone"
+      ],
+      [
+        "fs_rustic",
+        "wall.stucco"
+      ],
+      [
+        "canopy_soffit",
+        "metal.painted"
+      ],
+      [
+        "(?:ground|yard|floor|forecourt).*asphalt|road_asphalt",
+        "ground.asphalt"
+      ],
+      [
+        "(?:ground|yard|floor|courtyard).*?(?:pav|terracotta|tile|brick)|paver_",
+        "ground.paver"
+      ],
+      [
+        "(?:ground|yard|floor).*?(?:stone|granite|slab)|ke_cut",
+        "ground.stone"
+      ],
+      [
+        "(?:ground|site).*?(?:mud|soil)|garden_soil",
+        "ground.soil"
+      ],
+      [
+        "gravel|sand_",
+        "ground.gravel"
+      ],
+      [
+        "grass|lawn|hedge",
+        "ground.grass"
+      ],
+      [
+        "kerb|^ke_",
+        "ground.kerb"
+      ],
+      [
+        "(?:ground|yard|floor|courtyard|forecourt)",
+        "ground.concrete"
+      ],
+      [
+        "roof.*(?:glaz|green)|tile_green",
+        "roof.glazed"
+      ],
+      [
+        "roof.*(?:flat|membrane|waterproof)",
+        "roof.flat"
+      ],
+      [
+        "roof.*(?:tile|clay|marseille|slate|fishscale)|roof_marseille",
+        "roof.clay"
+      ],
+      [
+        "roof|tole|ton_|container|hoarding|patchwork",
+        "roof.sheet"
+      ],
+      [
+        "shutter|grille|roller",
+        "door.shutter"
+      ],
+      [
+        "breeze|vent_block",
+        "wall.concrete"
+      ],
+      [
+        "ceramic|mosaic|wall_tile|t9_wall.*tile|brick_tile",
+        "wall.tile"
+      ],
+      [
+        "brick",
+        "wall.brick"
+      ],
+      [
+        "granite|travertine|sandstone|splitface|stone|terrazzo",
+        "wall.stone"
+      ],
+      [
+        "acp|alu_panel",
+        "wall.cladding"
+      ],
+      [
+        "glass|glazing|curtain",
+        "glass.facade"
+      ],
+      [
+        "wood|plank|plywood|temp_.*_mat",
+        "wall.wood"
+      ],
+      [
+        "tarp|fabric|canvas|net",
+        "fabric.canvas"
+      ],
+      [
+        "metal|steel|inox",
+        "metal.painted"
+      ],
+      [
+        "concrete|precast|raw|cement",
+        "wall.concrete"
+      ],
+      [
+        "(?:fs_|fv_|civ_).*(?:wall|stucco|render)|stucco",
+        "wall.stucco"
+      ],
+      [
+        "wall|paint|render|plaster",
+        "wall.plaster"
+      ]
+    ],
+    "alphaFromDarkIds": [
+      "breeze",
+      "grille",
+      "lattice",
+      "vent_block"
+    ],
+    "trimDefaultStrips": null
+  }
+}

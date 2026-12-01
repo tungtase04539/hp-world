@@ -1,0 +1,28 @@
+{
+ "id": "pano_344_h135",
+ "x": 335.2,
+ "z": 729.4,
+ "near": {
+  "d": 6.2,
+  "name": "fab#7091",
+  "kind": "fab",
+  "b": 7091,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -20,
+  "el": -3,
+  "fpAt": 7091,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.78,
+ "note": "Shopfront with red sign and roll-up doors fills the left/centre band about 6 m away; street continues to the right.",
+ "usd": 0.0056949719999999995
+}

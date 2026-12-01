@@ -1,0 +1,35 @@
+{
+  "diagnosticOnly": true,
+  "fixture": {
+    "count": 256,
+    "use": "cafe",
+    "hour": 10,
+    "probeMs": 5
+  },
+  "hardLimitMs": 300,
+  "error": "Error: Street planning slice 320.00ms exceeds 300ms",
+  "pauses": 5,
+  "slices": [
+    {
+      "ms": 0,
+      "done": false
+    },
+    {
+      "ms": 0,
+      "done": false
+    },
+    {
+      "ms": 0,
+      "done": false
+    },
+    {
+      "ms": 0,
+      "done": false
+    },
+    {
+      "ms": 320,
+      "done": false
+    }
+  ],
+  "plannerPass": false
+}

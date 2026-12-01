@@ -1,0 +1,724 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n61_co_kim",
+  "owner": "n61_co_kim",
+  "zone": "K7",
+  "title": {
+    "vi": "Cuốn sổ cạnh thớt",
+    "en": "A Notebook Beside the Board"
+  },
+  "premise": {
+    "vi": "Cô Kim muốn ghi lại cách sắp bếp của quán nem để người phụ mới dễ theo.",
+    "en": "Kim wants to record her nem kitchen layout so new helpers can follow it easily."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n61_co_kim",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n61_co_kim.s1",
+      "title": {
+        "vi": "Trang giấy còn trống",
+        "en": "An Empty Page"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 17,
+        "to": 20
+      },
+      "cast": [
+        "n61_co_kim",
+        "n67_chi_tra"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l01",
+            "vi": "Cô có cuốn sổ riêng hay để cạnh thớt.",
+            "en": "I have a personal notebook I usually keep beside the chopping board.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l02",
+            "vi": "Nó toàn ghi chỗ đặt bát, khăn và khay sạch.",
+            "en": "It mostly records where bowls, cloths and clean trays go.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l03",
+            "vi": "Người phụ mới đến cứ phải hỏi lại từng thứ.",
+            "en": "New helpers have to ask where every item is.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l04",
+            "vi": "Chị Trà ghé đặt món, cô nhờ chị nhìn từ ngoài.",
+            "en": "Trà stopped by to order, so I asked her to look from outside.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l05",
+            "vi": "Lối mang khay này nhìn rõ, nhưng chiếc ghế hơi vướng.",
+            "en": "The tray route is clear, but that chair is slightly in the way.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n67_chi_tra"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l06",
+            "vi": "Em chụp chiếc ghế và bàn trống cho cô xem nhé.",
+            "en": "Could you photograph the chair and empty table for me?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Bàn và ghế trống trong quán nem",
+              "en": "An empty table and chair in the nem kitchen"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n67_chi_tra"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l07",
+            "vi": "Ảnh rõ chỗ ghế nhô ra, cô sẽ kê lùi.",
+            "en": "The picture shows the chair sticking out. I will move it back.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l08",
+            "vi": "Cô không cần ghi tên khách hay đơn riêng vào sổ này.",
+            "en": "I do not need customers’ names or private orders in this notebook.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l09",
+            "vi": "Một sơ đồ đơn giản sẽ giúp người mới tìm đồ.",
+            "en": "A simple layout will help a new helper find things.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n67_chi_tra"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l10",
+            "vi": "Ừ, cô viết bằng lời dễ hiểu là đủ.",
+            "en": "Yes. I can describe it in simple words.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l11",
+            "vi": "Em phụ cô một ca nem cua bể rồi góp ý nhé.",
+            "en": "Help me with a nem cua bể shift, then tell me what you think.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s1.l12",
+            "vi": "Nhớ rửa tay và hỏi cô trước khi dùng đồ nóng.",
+            "en": "Remember to wash your hands and ask me before handling anything hot.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n61_co_kim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n61_co_kim.s2",
+      "title": {
+        "vi": "Một ca làm nem",
+        "en": "A Shift Making Nem"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 17,
+        "to": 20
+      },
+      "cast": [
+        "n61_co_kim",
+        "n67_chi_tra"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l01",
+            "vi": "Nguyên liệu đã chuẩn bị để riêng ở khay sạch.",
+            "en": "The prepared ingredients are separated on clean trays.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l02",
+            "vi": "Tay sạch rồi mình mới bắt đầu cuốn.",
+            "en": "We begin wrapping only after washing our hands.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l03",
+            "vi": "Chảo nóng do cô phụ trách, em giữ khoảng an toàn.",
+            "en": "I am responsible for the hot pan. Please keep a safe distance.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l04",
+            "vi": "Chị Trà ngồi ngoài, không cần đi qua khu bếp.",
+            "en": "Trà can sit outside without walking through the kitchen.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l05",
+            "vi": "Em cứ nhận ca học việc trong hệ thống.",
+            "en": "Please take the apprentice shift through the system.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l06",
+            "vi": "Không rõ chỗ nào thì hỏi, cô sẽ chỉ lại.",
+            "en": "If you cannot find something, ask and I will show you again.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "nem_cua_be",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l07",
+            "vi": "Khay sạch ở ngăn trong là dễ nhớ nhất nhỉ.",
+            "en": "The clean trays are easiest to remember on the inside shelf, are they not?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l08",
+            "vi": "Cô sẽ ghi chỗ ấy lên đầu trang.",
+            "en": "I will put that location at the top of the page.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l09",
+            "vi": "Lối mang món ra bàn cũng đã rộng hơn.",
+            "en": "There is more room to bring food to the tables now.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n67_chi_tra"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l10",
+            "vi": "Chị Trà nhìn từ ngoài nên thấy điều cô bỏ sót.",
+            "en": "Trà could see something from outside that I had missed.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l11",
+            "vi": "Sổ cũ còn vài trang trống để ghi thêm.",
+            "en": "The old notebook still has some blank pages for additions.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s2.l12",
+            "vi": "Mình ăn một phần rồi xem lại trang ghi chép nhé.",
+            "en": "Let us eat a portion, then look at the notes again.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n61_co_kim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n61_co_kim.s3",
+      "title": {
+        "vi": "Một bản ghi để chia sẻ",
+        "en": "Notes to Share"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 17,
+        "to": 20
+      },
+      "cast": [
+        "n61_co_kim"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l01",
+            "vi": "Món còn nóng, để nguội bớt trước khi ăn.",
+            "en": "The food is hot. Let it cool a little before eating.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l02",
+            "vi": "Cô đã chép lại cách sắp bếp vào cuốn sổ mới.",
+            "en": "I have copied the kitchen arrangement into a new notebook.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l03",
+            "vi": "Cuốn cũ là sổ riêng của cô, không có thông tin khách.",
+            "en": "The old notebook is mine and contains no customer information.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l04",
+            "vi": "Trang đầu vẫn có nét cô viết từ khi bắt đầu bán.",
+            "en": "The first page still has my handwriting from when I started selling.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l05",
+            "vi": "Em mở trang ẩm thực trong Sổ cho cô xem nhé.",
+            "en": "Please open a food page in your journal for me.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l06",
+            "vi": "Cô muốn gửi cuốn cũ như một chuyện của gian bếp.",
+            "en": "I would like to share the old notebook as a kitchen memory.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "eat",
+            "zone": "K7",
+            "near": "Đình Hàng Kênh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "am_thuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l07",
+            "vi": "Cô tặng em sổ chép tay cũ để giữ trong Sổ.",
+            "en": "Please keep my old handwritten notebook in your journal.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l08",
+            "vi": "Bản mới để ở kệ khô cho người phụ xem.",
+            "en": "The new copy stays on the dry shelf for helpers to read.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l09",
+            "vi": "Mỗi lần đổi chỗ đồ, cô sẽ sửa lại trang hướng dẫn.",
+            "en": "Whenever I move something, I will update the instructions.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l10",
+            "vi": "Cảm ơn chị Trà đã nhìn giúp lối đi.",
+            "en": "Thank you, Trà, for checking the walkway.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n61_co_kim.s3.l11",
+            "vi": "Cảm ơn em đã phụ và nói chỗ nào khó tìm.",
+            "en": "Thank you for helping and saying what was hard to find.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n61_co_kim"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n61_co_kim",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r21_so_chep_tay_bep"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1497,
+    "estSec": 99.9,
+    "writtenBy": "G13c"
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_245_h045",
+ "x": -508.7,
+ "z": 673.4,
+ "near": {
+  "d": 5.09,
+  "name": "fab#29942",
+  "kind": "fab",
+  "b": 29942,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.93,
+  "off": 20,
+  "el": -3,
+  "fpAt": 29942,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.1,
+ "confidence": 0.95,
+ "note": "Row of shophouses with roller shutters and signs fills the centre band; nearest facade is about 5 m away.",
+ "usd": 0.000986772
+}

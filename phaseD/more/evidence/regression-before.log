@@ -1,0 +1,24 @@
+✖ SEC-AUDIT: Hội chặn số liên hệ ghép nhiều tin, kể cả đổi requestId và khoảng trắng (4394.2068ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5002.8035
+
+✖ failing tests:
+
+test at server\test\sec_audit_baseline.mjs:8:1
+✖ SEC-AUDIT: Hội chặn số liên hệ ghép nhiều tin, kể cả đổi requestId và khoảng trắng (4394.2068ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-sec-audit/server/test/sec_audit_baseline.mjs:18:2)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

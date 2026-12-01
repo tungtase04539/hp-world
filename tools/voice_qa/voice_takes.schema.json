@@ -1,0 +1,625 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "hp.v2.voice_takes/1"
+    },
+    "mode": {
+      "enum": [
+        "dry",
+        "generated"
+      ]
+    },
+    "generationId": {
+      "type": "string"
+    },
+    "script": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "finalRecord": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "files",
+        "finalRecord"
+      ],
+      "additionalProperties": false
+    },
+    "cast": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mastering": {
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "module": {
+                  "type": "string"
+                },
+                "exportName": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "module",
+                "exportName",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sampleRate": {
+          "enum": [
+            null,
+            48000
+          ]
+        },
+        "targetLufs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "codecs": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "ogg",
+                  "mp3"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "adapter",
+        "settings",
+        "sampleRate",
+        "targetLufs",
+        "codecs"
+      ],
+      "additionalProperties": false
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lineId": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "speakerName": {
+            "type": "string"
+          },
+          "voiceRole": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string"
+          },
+          "vi": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "ttsText": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "npc",
+              "story",
+              "side",
+              "tasks",
+              "so"
+            ]
+          },
+          "estSec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "nl_intentional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "tts"
+                  },
+                  "payload": {
+                    "type": "object",
+                    "required": [
+                      "text",
+                      "voice_id",
+                      "model_id",
+                      "voice_settings"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "payload"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "takes": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "take": {
+                  "enum": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "assetId": {
+                  "type": "string"
+                },
+                "taskId": {
+                  "type": "string"
+                },
+                "raw": {
+                  "type": "string",
+                  "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+                },
+                "masters": {
+                  "type": "object",
+                  "properties": {
+                    "ogg": {
+                      "type": "string",
+                      "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+\\.ogg$"
+                    },
+                    "mp3": {
+                      "type": "string",
+                      "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+\\.mp3$"
+                    }
+                  },
+                  "required": [
+                    "ogg",
+                    "mp3"
+                  ],
+                  "additionalProperties": false
+                },
+                "sha256": {
+                  "type": "object",
+                  "properties": {
+                    "raw": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "ogg": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "mp3": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "raw",
+                    "ogg",
+                    "mp3"
+                  ],
+                  "additionalProperties": false
+                },
+                "credits": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "payloadSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "tagRemoval": {
+                  "type": "object",
+                  "properties": {
+                    "removedTag": {
+                      "type": "string"
+                    },
+                    "originalTtsText": {
+                      "type": "string"
+                    },
+                    "submittedTtsText": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "evidence": {}
+                  },
+                  "required": [
+                    "removedTag",
+                    "originalTtsText",
+                    "submittedTtsText",
+                    "reason",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "take",
+                "assetId",
+                "taskId",
+                "raw",
+                "masters",
+                "sha256",
+                "credits",
+                "payloadSha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "selectedTake": {
+            "enum": [
+              null,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "required": [
+          "lineId",
+          "assetId",
+          "file",
+          "speaker",
+          "speakerName",
+          "voiceRole",
+          "emotion",
+          "vi",
+          "en",
+          "ttsText",
+          "source",
+          "estSec",
+          "nl_intentional",
+          "voice_id",
+          "model_id",
+          "settings",
+          "request",
+          "takes",
+          "selectedTake"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "mode",
+    "generationId",
+    "script",
+    "cast",
+    "mastering",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hp.v2.voice_takes/1",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "dry"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "cast": {
+            "type": "null"
+          },
+          "lines": {
+            "items": {
+              "properties": {
+                "takes": {
+                  "maxItems": 0
+                },
+                "selectedTake": {
+                  "type": "null"
+                },
+                "voice_id": {
+                  "type": "null"
+                },
+                "model_id": {
+                  "type": "null"
+                },
+                "settings": {
+                  "type": "null"
+                },
+                "request": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "mastering": {
+            "properties": {
+              "adapter": {
+                "type": "null"
+              },
+              "settings": {
+                "type": "null"
+              },
+              "sampleRate": {
+                "type": "null"
+              },
+              "targetLufs": {
+                "type": "null"
+              },
+              "codecs": {
+                "type": "null"
+              }
+            }
+          },
+          "script": {
+            "properties": {
+              "finalRecord": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "cast": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*\\\\)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "lines": {
+            "items": {
+              "properties": {
+                "takes": {
+                  "minItems": 1,
+                  "contains": {
+                    "properties": {
+                      "take": {
+                        "const": 1
+                      }
+                    },
+                    "required": [
+                      "take"
+                    ]
+                  }
+                },
+                "selectedTake": {
+                  "enum": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "voice_id": {
+                  "type": "string"
+                },
+                "model_id": {
+                  "type": "string"
+                },
+                "settings": {
+                  "type": "object"
+                },
+                "request": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "mastering": {
+            "properties": {
+              "adapter": {
+                "type": "object"
+              },
+              "settings": {
+                "type": "object"
+              },
+              "sampleRate": {
+                "const": 48000
+              },
+              "targetLufs": {
+                "type": "number"
+              },
+              "codecs": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "ogg",
+                    "mp3"
+                  ]
+                }
+              }
+            }
+          },
+          "script": {
+            "properties": {
+              "finalRecord": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

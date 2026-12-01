@@ -13,6 +13,7 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { args, openGame } from './launch.mjs';
+import { vnDayT } from '../../js/game_time.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -43,7 +44,7 @@ function startServer(tag) {
   const log = fs.openSync(path.join(OUT, `server_${tag}.log`), 'a');
   srv = spawn(process.execPath, ['src/main.js'], {
     cwd: path.join(ROOT, 'server'), stdio: ['ignore', log, log],
-    env: { ...process.env, HPMP_TEST: '1', GAME_PORT: String(GAME), ADMIN_PORT: String(GAME + 1), PGLITE_DIR: path.join(DATA, 'pglite'),
+    env: { ...process.env, NODE_ENV: 'test', HPMP_TEST: '1', DB_DRIVER: 'pglite', DB_URL: '', DB_URL_FILE: '', DB_SCHEMA: 'public', DEMO_PUBLIC: 'false', GAME_PORT: String(GAME), ADMIN_PORT: String(GAME + 1), PGLITE_DIR: path.join(DATA, 'pglite'),
       DATA_DIR: DATA, LOG_LEVEL: 'info' },
   });
   srv.on('exit', (c, s) => L('máy chủ thoát', c, s || ''));
@@ -69,7 +70,7 @@ async function makeInvite(uses) {
   return (j.codes || [])[0];
 }
 async function guest(nickname, invite, deviceId) {
-  const r = await fetch(HTTP + '/v1/auth/guest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nickname, inviteCode: invite, deviceId }) });
+  const r = await fetch(HTTP + '/v1/auth/guest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nickname, inviteCode: invite, deviceId, ageBand: '18+' }) });
   return { status: r.status, body: await r.json() };
 }
 
@@ -140,6 +141,8 @@ async function main() {
   const NICK = 'Nguyễn Thị Hường';
   const g = await openGame({ port: PORT, quality: 'full', start: false, extra: `&server=ws://127.0.0.1:${GAME}` });
   const pg = g.pg;
+  await pg.evaluate(() => document.querySelectorAll('dialog.demo-dialog[open]').forEach(dialog => dialog.close()));
+  await pg.locator('#appearanceChoice [data-gender="male"]').click();
   report.tier = g.tier; report.gpu = g.gpu; report.hpReadyMs = g.hpReadyMs;
   const netLog = [];
   pg.on('console', (m) => { const s = m.text(); if (s.startsWith('[net]')) netLog.push(s); });
@@ -154,6 +157,7 @@ async function main() {
     await pg.fill('#mpNick', NICK);
     await pg.fill('#mpInvite', 'AAAAA-BBBBB');
     await pg.click('#startBtn');
+    await pg.locator('#mpAge .mpAgeBtn[data-band="18+"]').click();
     const e1 = await waitFor(pg, () => { const t = document.getElementById('mpErr').textContent; return /Mã mời/.test(t) ? t : null; }, null, 10000, 'lỗi mã mời');
     step('mã mời sai → lời báo tiếng Việt', !!e1.v, { text: e1.v });
     await shot(pg, '02_invite_error.png');
@@ -162,12 +166,40 @@ async function main() {
     await pg.fill('#mpInvite', invite);
     const tJoin0 = Date.now();
     await pg.click('#startBtn');
+    await pg.locator('#mpAge .mpAgeBtn[data-band="18+"]').click();
     const code = await waitFor(pg, () => { const el = document.querySelector('#mpCode .mpCodeVal'); return el ? el.textContent : null; }, null, 15000, 'mã khôi phục');
     step('tạo tài khoản → mã khôi phục 12 ký tự hiện một lần', /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code.v || ''), { code: code.v ? code.v.slice(0, 4) + '-****-****' : null });
     await shot(pg, '03_recovery_code.png');
     await pg.click('#mpCode .mpOk');
     const live = await waitFor(pg, () => { const s = window.__hp.net.status(); return s.conn === 'live' && s.started ? s : null; }, null, 30000, 'vào thành phố');
     step('vào thành phố (WELCOME + READY)', !!live.v, { ms: Date.now() - tJoin0, netId: live.v && live.v.netId, account: live.v && live.v.account });
+    if (A.has('clock-only')) {
+      await sleep(2500);
+      const first = await st(pg), firstAt = Date.now();
+      const diff1 = Math.abs(((first.dayT - vnDayT(first.serverNow) + 1.5) % 1) - 0.5);
+      step('client 1 dùng giờ Việt Nam của máy chủ', first.conn === 'live' && diff1 * 1440 < 2, { dayT: first.dayT, serverNow: first.serverNow, diffMinutes: +(diff1 * 1440).toFixed(2) });
+      await g.close();
+      const second = await openGame({ port: PORT, quality: 'full', start: false, extra: `&server=ws://127.0.0.1:${GAME}` });
+      try {
+        const p2 = second.pg;
+        await p2.evaluate(() => document.querySelectorAll('dialog.demo-dialog[open]').forEach(dialog => dialog.close()));
+        await p2.locator('#appearanceChoice [data-gender="male"]').click();
+        await p2.click('#mpRecLink');
+        await p2.fill('#mpRecCode', code.v);
+        await p2.click('#mpRecBtn');
+        await p2.waitForFunction(() => { const who = document.getElementById('mpWho'); return who && !who.classList.contains('hidden'); }, null, { timeout: 15000 });
+        await p2.click('#startBtn');
+        await p2.waitForFunction(() => { const s = window.__hp.net.status(); return s.conn === 'live' && s.started; }, null, { timeout: 30000 });
+        await sleep(2500);
+        const next = await st(p2), nextAt = Date.now();
+        const expect = vnDayT(first.serverNow + nextAt - firstAt);
+        const diff2 = Math.abs(((next.dayT - expect + 1.5) % 1) - 0.5);
+        step('hai client cùng giờ Việt Nam', next.conn === 'live' && diff2 * 1440 < 2, { first: first.dayT, second: next.dayT, expected: expect, diffMinutes: +(diff2 * 1440).toFixed(2) });
+        report.errorsBrowser2 = second.errors.slice();
+      } finally { await second.close(); }
+      report.errorsBrowser1 = g.errors.slice();
+      return;
+    }
     // đóng hội thoại hướng dẫn viên (mở 0,7 s sau khi vào)
     await waitFor(pg, () => (!document.getElementById('dialogue').classList.contains('hidden') ? 1 : null), null, 4000, 'hội thoại hướng dẫn');
     for (let i = 0; i < 3; i++) { await pg.keyboard.press('Escape'); await sleep(200); }
@@ -278,9 +310,9 @@ async function main() {
     // 8) ngày/đêm: client vs máy chủ
     await sleep(2500);
     const d1 = await st(pg);
-    const dd = Math.abs(((d1.dayT - d1.serverDayT + 1.5) % 1) - 0.5);
-    step('ngày/đêm khớp giờ máy chủ', dd < 0.002, { dayT: d1.dayT, serverDayT: d1.serverDayT, diffGameMin: +(dd * 1440).toFixed(2) });
-    report.day1 = { at: Date.now(), dayT: d1.dayT, serverDayT: d1.serverDayT };
+    const dd = Math.abs(((d1.dayT - vnDayT(d1.serverNow) + 1.5) % 1) - 0.5);
+    step('ngày/đêm khớp giờ Việt Nam của máy chủ', dd < 0.002, { dayT: d1.dayT, serverNow: d1.serverNow, diffMinutes: +(dd * 1440).toFixed(2) });
+    report.day1 = { at: Date.now(), dayT: d1.dayT, serverNow: d1.serverNow };
 
     // 9) tắt máy chủ → Khám phá + HUD; người chơi vẫn đi được; bật lại → tự nối lại
     const k0 = Date.now();
@@ -307,7 +339,7 @@ async function main() {
     report.final1 = fin;
     report.errorsBrowser1 = g.errors.slice();
     report.netLog1 = netLog.slice(-60);
-    const day1b = { at: Date.now(), dayT: fin.dayT, serverDayT: fin.serverDayT };
+    const day1b = { at: Date.now(), dayT: fin.dayT, serverNow: fin.serverNow };
     report.day1b = day1b;
     await g.close();
 
@@ -315,6 +347,8 @@ async function main() {
     const g2 = await openGame({ port: PORT, quality: 'full', start: false, extra: `&server=ws://127.0.0.1:${GAME}` });
     try {
       const p2 = g2.pg;
+      await p2.evaluate(() => document.querySelectorAll('dialog.demo-dialog[open]').forEach(dialog => dialog.close()));
+      await p2.locator('#appearanceChoice [data-gender="male"]').click();
       await p2.waitForSelector('#mpPanel', { timeout: 20000 });
       await p2.click('#mpRecLink');
       await p2.fill('#mpRecCode', code.v.toLowerCase().replace(/-/g, ' '));
@@ -328,7 +362,7 @@ async function main() {
       await sleep(2500);
       const d2 = await p2.evaluate(() => window.__hp.net.status());
       const now2 = Date.now();
-      const expect = (day1b.serverDayT + (now2 - day1b.at) / 1000 / 1440) % 1;
+      const expect = vnDayT(day1b.serverNow + now2 - day1b.at);
       const diff2 = Math.abs(((d2.dayT - expect + 1.5) % 1) - 0.5);
       step('2 trình duyệt tuần tự: cùng giờ ngày/đêm (lệch < 2 phút game)', !!l2.v && diff2 * 1440 < 2, { dayT2: d2.dayT, expectFromBrowser1: +expect.toFixed(5), diffGameMin: +(diff2 * 1440).toFixed(2), gapS: Math.round((now2 - day1b.at) / 1000) });
       await p2.keyboard.press('Escape');

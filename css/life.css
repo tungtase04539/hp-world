@@ -1,0 +1,15 @@
+.pc-life { padding:var(--pc-space-4,16px); overflow:auto; font-size:16px; }
+.pc-life .pc-btn { min-height:44px; margin:4px; white-space:normal; }
+.pc-life .pc-card { margin-block:12px; padding:12px; }
+.pc-life .pc-card strong { display:block; }
+.life-notice { position:sticky; top:0; background:var(--pc-color-deep,#092a2e); z-index:2; }
+.life-board-wrap { overflow:auto; max-width:100%; }
+.life-board { display:grid; grid-template-columns:repeat(9,minmax(44px,1fr)); min-width:408px; gap:1px; background:#e2c693; padding:4px; border:2px solid #403322; }
+.pc-life summary { cursor:pointer; min-height:44px; padding-block:8px; }
+#phone .pc-life .life-board .pc-btn { min-width:0; min-height:44px; margin:0; padding:0; border-radius:50%; background:#f3dbad; color:#292219; font-size:20px; }
+#phone .pc-life .life-board .pc-btn.red { color:#9c2024; }
+.pc-life .life-board .legal { box-shadow:inset 0 0 0 2px #296547; }
+.pc-life .life-board [aria-pressed=true] { outline:3px solid #296547; outline-offset:-3px; }
+.pc-life .pc-badge { display:block; margin-block:8px; }
+.pc-life progress { display:block; width:100%; height:22px; }
+@media (max-width:390px) { .pc-life { padding:8px; } .pc-life .life-board .pc-btn { font-size:18px; } }

@@ -1,0 +1,5247 @@
+{
+  "at": "2026-10-24T10:57:07.985Z",
+  "authorization": {
+    "meshCredits": 600,
+    "imageUsd": 8,
+    "push": false,
+    "release": false,
+    "runtimeIntegration": false
+  },
+  "cost": {
+    "meshCreditsReservedOrConsumed": 482,
+    "imageUsd": 0.27308,
+    "imageCount": 24,
+    "sharedImageUsdIncludingReservations": 4.464389999999998
+  },
+  "tasks": [
+    {
+      "tag": "P1_generate",
+      "id": "01a16d59-afc2-72e8-8e65-eac13d3b4fba",
+      "endpoint": "/openapi/v1/multi-image-to-3d",
+      "status": "SUCCEEDED",
+      "credits": 30
+    },
+    {
+      "tag": "P2_generate",
+      "id": "01a16d5a-8e84-7187-93ad-de617dc7c552",
+      "endpoint": "/openapi/v1/multi-image-to-3d",
+      "status": "SUCCEEDED",
+      "credits": 30
+    },
+    {
+      "tag": "P3_generate",
+      "id": "01a16d5b-6132-76fd-b4a0-e53781bb7cfb",
+      "endpoint": "/openapi/v1/multi-image-to-3d",
+      "status": "SUCCEEDED",
+      "credits": 30
+    },
+    {
+      "tag": "P1_remesh",
+      "id": "01a16d5d-0ccb-763e-8a4a-e0f07965f2dc",
+      "endpoint": "/openapi/v1/remesh",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P2_remesh",
+      "id": "01a16d5d-64ab-7585-abdd-f3f4ea760383",
+      "endpoint": "/openapi/v1/remesh",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P3_remesh",
+      "id": "01a16d5e-6ec2-73e2-a4c5-9f3d4343caed",
+      "endpoint": "/openapi/v1/remesh",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P1_rig",
+      "id": "01a16d5e-af5a-711e-a68f-0ad705f83417",
+      "endpoint": "/openapi/v1/rigging",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P2_rig",
+      "id": "01a16d5f-0037-7721-a427-431f3fff41ec",
+      "endpoint": "/openapi/v1/rigging",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P1_catalog",
+      "id": "01a16d5f-846e-748e-85c0-a827eced0860",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 9
+    },
+    {
+      "tag": "P3_rig",
+      "id": "01a16d5f-c624-730f-a5df-b4ca17496606",
+      "endpoint": "/openapi/v1/rigging",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P2_catalog",
+      "id": "01a16d5f-fddd-7276-a2ea-c00ea6d993ed",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 12
+    },
+    {
+      "tag": "P1_motion",
+      "id": "01a16d60-3f07-72ef-9c4e-129d3b699ca6",
+      "endpoint": "/openapi/v1/text-to-motion",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P3_catalog",
+      "id": "01a16d60-ad9b-73b9-b4be-b2b94c9e025d",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 9
+    },
+    {
+      "tag": "P1_work",
+      "id": "01a16d60-c740-753f-ba13-ab87a5422bb7",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 3
+    },
+    {
+      "tag": "P1_variant1",
+      "id": "01a16d61-016f-7754-a1ca-40b40bdfabbc",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P2_motion",
+      "id": "01a16d61-2297-764c-88e4-8de24d93ecdf",
+      "endpoint": "/openapi/v1/text-to-motion",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P3_variant1",
+      "id": "01a16d61-52e9-71fc-b64a-a17deb41d5b9",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P2_work",
+      "id": "01a16d61-699b-779b-bb85-b164d81ecb34",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 3
+    },
+    {
+      "tag": "P1_variant2",
+      "id": "01a16d61-c053-72d9-a263-6639549e473d",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P2_variant1",
+      "id": "01a16d61-ddef-742c-8687-b50f327f42ee",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P3_variant2",
+      "id": "01a16d62-0a6f-7100-998d-6c4d55946530",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P4_generate",
+      "id": "01a16d62-66fa-754c-8b58-4cafb5a79b8a",
+      "endpoint": "/openapi/v1/multi-image-to-3d",
+      "status": "SUCCEEDED",
+      "credits": 30
+    },
+    {
+      "tag": "P2_variant2",
+      "id": "01a16d62-9eb9-72b4-85b9-fdcc8c652be4",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P5_generate",
+      "id": "01a16d62-febd-7237-a761-74d753e76652",
+      "endpoint": "/openapi/v1/multi-image-to-3d",
+      "status": "SUCCEEDED",
+      "credits": 30
+    },
+    {
+      "tag": "P6_generate",
+      "id": "01a16d63-53a1-7406-b7af-ed420b18a880",
+      "endpoint": "/openapi/v1/multi-image-to-3d",
+      "status": "SUCCEEDED",
+      "credits": 30
+    },
+    {
+      "tag": "P4_remesh",
+      "id": "01a16d64-d089-744d-9799-046006782909",
+      "endpoint": "/openapi/v1/remesh",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P5_remesh",
+      "id": "01a16d65-b522-74cc-9536-f8c3366e7e5e",
+      "endpoint": "/openapi/v1/remesh",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P4_rig",
+      "id": "01a16d66-5036-774c-9deb-ebaca320a432",
+      "endpoint": "/openapi/v1/rigging",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P6_remesh",
+      "id": "01a16d66-a449-736b-aa4e-13412ad5f54a",
+      "endpoint": "/openapi/v1/remesh",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P4_catalog",
+      "id": "01a16d67-38e3-72f5-99e1-7a6767fcd5a0",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 6
+    },
+    {
+      "tag": "P5_rig",
+      "id": "01a16d67-3d8b-7394-aaee-e130e8c8c9c8",
+      "endpoint": "/openapi/v1/rigging",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P4_motion",
+      "id": "01a16d67-f156-76a4-8a5f-e2c11734e55d",
+      "endpoint": "/openapi/v1/text-to-motion",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P5_catalog",
+      "id": "01a16d68-228e-7484-b2f9-ae8fddf55f29",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 9
+    },
+    {
+      "tag": "P4_work",
+      "id": "01a16d68-3a4b-7126-a7bf-553ecc975d9b",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 3
+    },
+    {
+      "tag": "P6_rig",
+      "id": "01a16d68-690f-7408-902f-6220f428e507",
+      "endpoint": "/openapi/v1/rigging",
+      "status": "SUCCEEDED",
+      "credits": 5
+    },
+    {
+      "tag": "P4_variant1",
+      "id": "01a16d68-a279-7055-adf2-42a8258c8bb6",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P5_variant1",
+      "id": "01a16d69-01fc-774a-a5fd-6d2e937cc3c3",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P6_catalog",
+      "id": "01a16d69-42a6-7213-a88f-a6393fde9678",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 12
+    },
+    {
+      "tag": "P4_variant2",
+      "id": "01a16d69-e035-712e-9b2d-3faf4503d488",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P6_motion",
+      "id": "01a16d6b-cac3-7193-86dc-0295302643c9",
+      "endpoint": "/openapi/v1/text-to-motion",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P5_variant2",
+      "id": "01a16d6b-e353-76b8-b31c-6f74f10f52e8",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P6_work",
+      "id": "01a16d6c-02cd-7055-b9e0-1631578fae05",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 3
+    },
+    {
+      "tag": "P6_variant1",
+      "id": "01a16d6c-3a10-7520-9685-f4a24d392573",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P6_variant2",
+      "id": "01a16d6c-fa6e-7115-996d-f9f6e9fa358e",
+      "endpoint": "/openapi/v1/retexture",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P5_youth_motion",
+      "id": "01a16d6d-a941-71d4-8a85-6634e2b7e226",
+      "endpoint": "/openapi/v1/text-to-motion",
+      "status": "SUCCEEDED",
+      "credits": 10
+    },
+    {
+      "tag": "P5_youth_work",
+      "id": "01a16d6d-db5c-73e5-8363-3d44ad2770ff",
+      "endpoint": "/openapi/v1/animations",
+      "status": "SUCCEEDED",
+      "credits": 3
+    }
+  ],
+  "characters": [
+    {
+      "id": "P1",
+      "renderDevice": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 16,
+        "threads": 8,
+        "resolution": [
+          360,
+          540
+        ]
+      },
+      "export": {
+        "id": "P1",
+        "bones": 24,
+        "clips": [
+          "Serve",
+          "Wave",
+          "Walk",
+          "Idle"
+        ],
+        "uv_verified": true,
+        "exports": [
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6746,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2962208,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P1_look0_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1033004,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P1_look0_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6746,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1220664,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P1_look1_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 513284,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P1_look1_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6746,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1259100,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P1_look2_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 518164,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P1_look2_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6746,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2962208,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P1_look0_face1.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1033140,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P1_look0_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6746,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1220664,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P1_look1_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 513420,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P1_look1_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6746,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1259100,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P1_look2_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 518300,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P1_look2_face1.glb"
+          }
+        ]
+      },
+      "video": {
+        "file": "C:/Users/Admin/hp-world-work/npc4/video/P1_dong_tac.mp4",
+        "bytes": 195262
+      },
+      "motion": {
+        "role": "Serve",
+        "secondary": "Walk",
+        "frames": 84,
+        "fps": 12
+      }
+    },
+    {
+      "id": "P2",
+      "renderDevice": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 16,
+        "threads": 8,
+        "resolution": [
+          360,
+          540
+        ]
+      },
+      "export": {
+        "id": "P2",
+        "bones": 24,
+        "clips": [
+          "Deliver",
+          "Phone",
+          "Sit",
+          "Walk",
+          "Idle"
+        ],
+        "uv_verified": true,
+        "exports": [
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6606,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 3147452,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P2_look0_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1214412,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P2_look0_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6606,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1413112,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P2_look1_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 692356,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P2_look1_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6606,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1439724,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P2_look2_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 698748,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P2_look2_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6606,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 3147452,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P2_look0_face1.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1214412,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P2_look0_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6606,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1413112,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P2_look1_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 692356,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P2_look1_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6606,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1439724,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P2_look2_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 698748,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P2_look2_face1.glb"
+          }
+        ]
+      },
+      "video": {
+        "file": "C:/Users/Admin/hp-world-work/npc4/video/P2_dong_tac.mp4",
+        "bytes": 157296
+      },
+      "motion": {
+        "role": "Deliver",
+        "secondary": "Sit",
+        "frames": 84,
+        "fps": 12
+      }
+    },
+    {
+      "id": "P3",
+      "renderDevice": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 16,
+        "threads": 8,
+        "resolution": [
+          360,
+          540
+        ]
+      },
+      "export": {
+        "id": "P3",
+        "bones": 24,
+        "clips": [
+          "Wave",
+          "Carry",
+          "Idle"
+        ],
+        "uv_verified": true,
+        "exports": [
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6778,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2751488,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P3_look0_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1001636,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P3_look0_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6778,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1102824,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P3_look1_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 505892,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P3_look1_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6778,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1089852,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P3_look2_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 500768,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P3_look2_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6778,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2751488,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P3_look0_face1.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1000684,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P3_look0_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6778,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1102824,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P3_look1_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 504940,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P3_look1_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6778,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1089852,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P3_look2_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1849,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 499816,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P3_look2_face1.glb"
+          }
+        ]
+      },
+      "video": {
+        "file": "C:/Users/Admin/hp-world-work/npc4/video/P3_dong_tac.mp4",
+        "bytes": 224573
+      },
+      "motion": {
+        "role": "Carry",
+        "secondary": "Wave",
+        "frames": 84,
+        "fps": 12
+      }
+    },
+    {
+      "id": "P4",
+      "renderDevice": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 16,
+        "threads": 8,
+        "resolution": [
+          360,
+          540
+        ]
+      },
+      "export": {
+        "id": "P4",
+        "bones": 24,
+        "clips": [
+          "Exercise",
+          "ElderWalk",
+          "Rest"
+        ],
+        "uv_verified": true,
+        "exports": [
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6700,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2958200,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P4_look0_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1054676,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P4_look0_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6700,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1159000,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P4_look1_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 522296,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P4_look1_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6700,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1204384,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P4_look2_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 531780,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P4_look2_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6700,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2958200,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P4_look0_face1.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1054540,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P4_look0_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6700,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1159000,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P4_look1_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 522160,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P4_look1_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6700,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1204384,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P4_look2_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 531644,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P4_look2_face1.glb"
+          }
+        ]
+      },
+      "video": {
+        "file": "C:/Users/Admin/hp-world-work/npc4/video/P4_dong_tac.mp4",
+        "bytes": 137929
+      },
+      "motion": {
+        "role": "Exercise",
+        "secondary": "ElderWalk",
+        "frames": 84,
+        "fps": 12
+      }
+    },
+    {
+      "id": "P5",
+      "renderDevice": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 16,
+        "threads": 8,
+        "resolution": [
+          360,
+          540
+        ]
+      },
+      "export": {
+        "id": "P5",
+        "bones": 24,
+        "clips": [
+          "StudentWalk",
+          "Wave",
+          "Walk",
+          "Idle"
+        ],
+        "uv_verified": true,
+        "exports": [
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6750,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2739392,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P5_look0_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1015776,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P5_look0_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6750,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1167268,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P5_look1_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 534108,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P5_look1_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6750,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1206896,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P5_look2_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 542084,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P5_look2_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6750,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 2739392,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P5_look0_face1.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1015300,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P5_look0_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6750,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1167268,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P5_look1_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 533628,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P5_look1_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6750,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1206896,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P5_look2_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 541604,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P5_look2_face1.glb"
+          }
+        ]
+      },
+      "video": {
+        "file": "C:/Users/Admin/hp-world-work/npc4/video/P5_dong_tac.mp4",
+        "bytes": 338716
+      },
+      "motion": {
+        "role": "StudentWalk",
+        "secondary": "Wave",
+        "frames": 84,
+        "fps": 12
+      }
+    },
+    {
+      "id": "P6",
+      "renderDevice": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 16,
+        "threads": 8,
+        "resolution": [
+          360,
+          540
+        ]
+      },
+      "export": {
+        "id": "P6",
+        "bones": 24,
+        "clips": [
+          "Guitar",
+          "Wave",
+          "Sit",
+          "Walk",
+          "Idle"
+        ],
+        "uv_verified": true,
+        "exports": [
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6742,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 3140328,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P6_look0_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1171408,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P6_look0_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6742,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1420804,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P6_look1_face0.glb"
+          },
+          {
+            "look": 1,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 652232,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P6_look1_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "near",
+            "triangles": 6742,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1388332,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P6_look2_face0.glb"
+          },
+          {
+            "look": 2,
+            "face": 0,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 643484,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P6_look2_face0.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6742,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 3140328,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P6_look0_face1.glb"
+          },
+          {
+            "look": 0,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 1171272,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P6_look0_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6742,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1420804,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P6_look1_face1.glb"
+          },
+          {
+            "look": 1,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 652096,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P6_look1_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "near",
+            "triangles": 6742,
+            "materials": 1,
+            "baseColorSize": 1024,
+            "normalOrmSize": 512,
+            "bytes": 1388332,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\near\\P6_look2_face1.glb"
+          },
+          {
+            "look": 2,
+            "face": 1,
+            "tier": "lod",
+            "triangles": 1850,
+            "materials": 1,
+            "baseColorSize": 512,
+            "normalOrmSize": 256,
+            "bytes": 643348,
+            "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\web\\lod\\P6_look2_face1.glb"
+          }
+        ]
+      },
+      "video": {
+        "file": "C:/Users/Admin/hp-world-work/npc4/video/P6_dong_tac.mp4",
+        "bytes": 117534
+      },
+      "motion": {
+        "role": "Guitar",
+        "secondary": "Wave",
+        "frames": 84,
+        "fps": 12
+      }
+    }
+  ],
+  "environment": {
+    "at": "2026-10-24T10:56:10.3706346Z",
+    "ownedProcesses": 0,
+    "pushed": false,
+    "browserStarted": false,
+    "serverStarted": false,
+    "released": false,
+    "freeCBytes": 60018774016
+  },
+  "mediaAudit": [
+    {
+      "id": "P1",
+      "file": "C:/Users/Admin/hp-world-work/npc4/video/P1_dong_tac.mp4",
+      "codec_name": "h264",
+      "width": 360,
+      "height": 540,
+      "r_frame_rate": "12/1",
+      "nb_frames": "84",
+      "duration": 7,
+      "sha256": "76565342c1c49159cd8da2a942d5d7f4b0e0fe4bd77b4b992e35dcfdb095793d"
+    },
+    {
+      "id": "P2",
+      "file": "C:/Users/Admin/hp-world-work/npc4/video/P2_dong_tac.mp4",
+      "codec_name": "h264",
+      "width": 360,
+      "height": 540,
+      "r_frame_rate": "12/1",
+      "nb_frames": "84",
+      "duration": 7,
+      "sha256": "7faf5c8332ae488dbda6d953bad6f812835b55ace67337d9cc4aeca467c0bdce"
+    },
+    {
+      "id": "P3",
+      "file": "C:/Users/Admin/hp-world-work/npc4/video/P3_dong_tac.mp4",
+      "codec_name": "h264",
+      "width": 360,
+      "height": 540,
+      "r_frame_rate": "12/1",
+      "nb_frames": "84",
+      "duration": 7,
+      "sha256": "245cc41f2ba489d9e1947f637b7153f5b91e16e6ecdda775e6b6677491d061e8"
+    },
+    {
+      "id": "P4",
+      "file": "C:/Users/Admin/hp-world-work/npc4/video/P4_dong_tac.mp4",
+      "codec_name": "h264",
+      "width": 360,
+      "height": 540,
+      "r_frame_rate": "12/1",
+      "nb_frames": "84",
+      "duration": 7,
+      "sha256": "e14b275af900db85dc763004aac632112406c5eb08c212e1839274f0d75fc287"
+    },
+    {
+      "id": "P5",
+      "file": "C:/Users/Admin/hp-world-work/npc4/video/P5_dong_tac.mp4",
+      "codec_name": "h264",
+      "width": 360,
+      "height": 540,
+      "r_frame_rate": "12/1",
+      "nb_frames": "84",
+      "duration": 7,
+      "sha256": "89340e811c4ff274635cc340228e38fa948e464319a4acbbf7b026c930a5fb23"
+    },
+    {
+      "id": "P6",
+      "file": "C:/Users/Admin/hp-world-work/npc4/video/P6_dong_tac.mp4",
+      "codec_name": "h264",
+      "width": 360,
+      "height": 540,
+      "r_frame_rate": "12/1",
+      "nb_frames": "84",
+      "duration": 7,
+      "sha256": "a6d409bc9cb71306b5a5c94ddb876cd38390378193c8fe5df1b06ee9eaf9b470"
+    }
+  ],
+  "localMotionEdits": {
+    "P4": "gentle first half forward/reverse; analytic joint-head leg correction and baked foot orientation"
+  },
+  "archiveAudit": {
+    "at": "2026-10-24T10:32:07.089Z",
+    "tasks": 46,
+    "files": 315,
+    "credits": 482,
+    "sha256Verified": true
+  },
+  "motionAudit": [
+    {
+      "id": "P1",
+      "clip": "Serve",
+      "samples": 48,
+      "markers": {
+        "LeftFoot": {
+          "horizontalRange": 0.03888200343539384,
+          "verticalRange": 0.006904967129230499
+        },
+        "LeftToeBase": {
+          "horizontalRange": 0.04437317096512513,
+          "verticalRange": 0.006862659007310867
+        },
+        "RightFoot": {
+          "horizontalRange": 0.017211177634053887,
+          "verticalRange": 0.006457172334194183
+        },
+        "RightToeBase": {
+          "horizontalRange": 0.02028373030205474,
+          "verticalRange": 0.0053240396082401276
+        },
+        "Hips": {
+          "horizontalRange": 0.06782012837450269,
+          "verticalRange": 0.017227888107299805
+        }
+      },
+      "staticClip": true,
+      "maxFootHorizontalRange": 0.04437317096512513,
+      "rangeOver5cm": false,
+      "note": "Marker motion range is a screening measurement, not a measured stance-phase slip or contact pass."
+    },
+    {
+      "id": "P2",
+      "clip": "Deliver",
+      "samples": 48,
+      "markers": {
+        "LeftFoot": {
+          "horizontalRange": 0.03147867524441188,
+          "verticalRange": 0.0036823302507400513
+        },
+        "LeftToeBase": {
+          "horizontalRange": 0.0335838127056796,
+          "verticalRange": 0.008444659411907196
+        },
+        "RightFoot": {
+          "horizontalRange": 0.024785219204381013,
+          "verticalRange": 0.011667214334011078
+        },
+        "RightToeBase": {
+          "horizontalRange": 0.022618193116307427,
+          "verticalRange": 0.006227415055036545
+        },
+        "Hips": {
+          "horizontalRange": 0.0667551632094724,
+          "verticalRange": 0.04026234149932861
+        }
+      },
+      "staticClip": true,
+      "maxFootHorizontalRange": 0.0335838127056796,
+      "rangeOver5cm": false,
+      "note": "Marker motion range is a screening measurement, not a measured stance-phase slip or contact pass."
+    },
+    {
+      "id": "P3",
+      "clip": "Carry",
+      "samples": 48,
+      "markers": {
+        "LeftFoot": {
+          "horizontalRange": 0.5526828235794019,
+          "verticalRange": 0.09639111161231995
+        },
+        "LeftToeBase": {
+          "horizontalRange": 0.655123082590678,
+          "verticalRange": 0.05304969102144241
+        },
+        "RightFoot": {
+          "horizontalRange": 0.5804236891647276,
+          "verticalRange": 0.1049092561006546
+        },
+        "RightToeBase": {
+          "horizontalRange": 0.6557201271671134,
+          "verticalRange": 0.05190913379192352
+        },
+        "Hips": {
+          "horizontalRange": 7.508562643358995e-9,
+          "verticalRange": 0.031082510948181152
+        }
+      },
+      "staticClip": false,
+      "maxFootHorizontalRange": 0.6557201271671134,
+      "rangeOver5cm": false,
+      "note": "Marker motion range is a screening measurement, not a measured stance-phase slip or contact pass."
+    },
+    {
+      "id": "P4",
+      "clip": "Exercise",
+      "samples": 48,
+      "markers": {
+        "LeftFoot": {
+          "horizontalRange": 0.0000019075814492470335,
+          "verticalRange": 5.140900611877441e-7
+        },
+        "LeftToeBase": {
+          "horizontalRange": 0.0000019060421509685215,
+          "verticalRange": 5.662441253662109e-7
+        },
+        "RightFoot": {
+          "horizontalRange": 0.000005315134866929769,
+          "verticalRange": 0.000001385807991027832
+        },
+        "RightToeBase": {
+          "horizontalRange": 0.0000053898552625791075,
+          "verticalRange": 0.0000014081597328186035
+        },
+        "Hips": {
+          "horizontalRange": 0.04472594060511258,
+          "verticalRange": 0.06092339754104614
+        }
+      },
+      "staticClip": true,
+      "maxFootHorizontalRange": 0.0000053898552625791075,
+      "rangeOver5cm": false,
+      "note": "Marker motion range is a screening measurement, not a measured stance-phase slip or contact pass."
+    },
+    {
+      "id": "P5",
+      "clip": "StudentWalk",
+      "samples": 48,
+      "markers": {
+        "LeftFoot": {
+          "horizontalRange": 0.47201459996571093,
+          "verticalRange": 0.21094996482133865
+        },
+        "LeftToeBase": {
+          "horizontalRange": 0.5484653865600528,
+          "verticalRange": 0.1547216810286045
+        },
+        "RightFoot": {
+          "horizontalRange": 0.32654225755687355,
+          "verticalRange": 0.1346375197172165
+        },
+        "RightToeBase": {
+          "horizontalRange": 0.36468291295646077,
+          "verticalRange": 0.08172265067696571
+        },
+        "Hips": {
+          "horizontalRange": 2.1721988524665314e-8,
+          "verticalRange": 0.05668431520462036
+        }
+      },
+      "staticClip": false,
+      "maxFootHorizontalRange": 0.5484653865600528,
+      "rangeOver5cm": false,
+      "note": "Marker motion range is a screening measurement, not a measured stance-phase slip or contact pass."
+    },
+    {
+      "id": "P6",
+      "clip": "Guitar",
+      "samples": 48,
+      "markers": {
+        "LeftFoot": {
+          "horizontalRange": 0.015563914374665843,
+          "verticalRange": 0.0020807385444641113
+        },
+        "LeftToeBase": {
+          "horizontalRange": 0.01591485693854539,
+          "verticalRange": 0.0014733374118804932
+        },
+        "RightFoot": {
+          "horizontalRange": 0.013522844550602734,
+          "verticalRange": 0.0019775032997131348
+        },
+        "RightToeBase": {
+          "horizontalRange": 0.01403890483440539,
+          "verticalRange": 0.001830466091632843
+        },
+        "Hips": {
+          "horizontalRange": 0.014329751323885554,
+          "verticalRange": 0.00716400146484375
+        }
+      },
+      "staticClip": true,
+      "maxFootHorizontalRange": 0.01591485693854539,
+      "rangeOver5cm": false,
+      "note": "Marker motion range is a screening measurement, not a measured stance-phase slip or contact pass."
+    }
+  ],
+  "gear": [
+    {
+      "id": "P1_G0",
+      "base": "P1",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P1_gear0.glb",
+      "triangles": 296,
+      "slots": {
+        "Bowl": "LeftHand",
+        "Soup": "LeftHand",
+        "LadleHandle": "RightHand",
+        "LadleCup": "RightHand",
+        "Pot": "world_counter"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P1_G1",
+      "base": "P1",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P1_gear1.glb",
+      "triangles": 340,
+      "slots": {
+        "Bowl": "LeftHand",
+        "Soup": "LeftHand",
+        "LadleHandle": "RightHand",
+        "LadleCup": "RightHand",
+        "Pot": "world_counter"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P2_G0",
+      "base": "P2",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P2_gear0.glb",
+      "triangles": 156,
+      "slots": {
+        "PlainHelmet": "Head",
+        "HelmetBrim": "Head",
+        "DeliveryBag": "Spine",
+        "Parcel": "both_hands"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P2_G1",
+      "base": "P2",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P2_gear1.glb",
+      "triangles": 156,
+      "slots": {
+        "PlainHelmet": "Head",
+        "HelmetBrim": "Head",
+        "DeliveryBag": "Spine",
+        "Parcel": "both_hands"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P3_G0",
+      "base": "P3",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P3_gear0.glb",
+      "triangles": 252,
+      "slots": {
+        "Hardhat": "Head",
+        "HardhatBrim": "Head",
+        "Load": "both_hands"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P3_G1",
+      "base": "P3",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P3_gear1.glb",
+      "triangles": 252,
+      "slots": {
+        "Hardhat": "Head",
+        "HardhatBrim": "Head",
+        "Load": "both_hands"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P4_G0",
+      "base": "P4",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P4_gear0.glb",
+      "triangles": 56,
+      "slots": {
+        "FoldedTowel": "world_bench",
+        "WaterBottle": "world_bench"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P4_G1",
+      "base": "P4",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P4_gear1.glb",
+      "triangles": 56,
+      "slots": {
+        "FoldedTowel": "world_bench",
+        "WaterBottle": "world_bench"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P5_G0",
+      "base": "P5",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P5_gear0.glb",
+      "triangles": 36,
+      "slots": {
+        "Backpack": "Spine",
+        "BackpackStrap": "Spine"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P5_G1",
+      "base": "P5",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P5_gear1.glb",
+      "triangles": 36,
+      "slots": {
+        "Backpack": "Spine",
+        "BackpackStrap": "Spine"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P6_G0",
+      "base": "P6",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P6_gear0.glb",
+      "triangles": 504,
+      "slots": {
+        "GuitarLower": "guitar_assembly",
+        "GuitarUpper": "guitar_assembly",
+        "GuitarNeck": "guitar_assembly",
+        "SoundHole": "guitar_assembly",
+        "String": "guitar_assembly",
+        "Stool": "world_seat",
+        "StoolLeg": "world_seat"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    },
+    {
+      "id": "P6_G1",
+      "base": "P6",
+      "file": "C:\\Users\\Admin\\hp-world-work\\npc4\\gear\\P6_gear1.glb",
+      "triangles": 504,
+      "slots": {
+        "GuitarLower": "guitar_assembly",
+        "GuitarUpper": "guitar_assembly",
+        "GuitarNeck": "guitar_assembly",
+        "SoundHole": "guitar_assembly",
+        "String": "guitar_assembly",
+        "Stool": "world_seat",
+        "StoolLeg": "world_seat"
+      },
+      "note": "Original procedural rigid parts. Exploded assembly layout; socket fitting belongs to per-character work preview."
+    }
+  ],
+  "validation": [
+    {
+      "file": "P1_look0_face0.glb",
+      "tier": "near",
+      "triangles": 6746,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2962208,
+      "geometryHashes": [
+        "9a4209f638b7944febdc24dbc51a6757ca608e8f1149242c375e16293b8bda3b"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look0_face1.glb",
+      "tier": "near",
+      "triangles": 6746,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2962208,
+      "geometryHashes": [
+        "f57b5aab91507e1a3096b324ef0713ec4f7505aecf12f1286e9ba08cf3dea810"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look1_face0.glb",
+      "tier": "near",
+      "triangles": 6746,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1220664,
+      "geometryHashes": [
+        "9a4209f638b7944febdc24dbc51a6757ca608e8f1149242c375e16293b8bda3b"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look1_face1.glb",
+      "tier": "near",
+      "triangles": 6746,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1220664,
+      "geometryHashes": [
+        "f57b5aab91507e1a3096b324ef0713ec4f7505aecf12f1286e9ba08cf3dea810"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look2_face0.glb",
+      "tier": "near",
+      "triangles": 6746,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1259100,
+      "geometryHashes": [
+        "9a4209f638b7944febdc24dbc51a6757ca608e8f1149242c375e16293b8bda3b"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look2_face1.glb",
+      "tier": "near",
+      "triangles": 6746,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1259100,
+      "geometryHashes": [
+        "f57b5aab91507e1a3096b324ef0713ec4f7505aecf12f1286e9ba08cf3dea810"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look0_face0.glb",
+      "tier": "near",
+      "triangles": 6606,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 3147452,
+      "geometryHashes": [
+        "49d8eba40559de34f54573019940465069763243a2ee81ecb0768ad3549b1e02"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look0_face1.glb",
+      "tier": "near",
+      "triangles": 6606,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 3147452,
+      "geometryHashes": [
+        "85d76a7c61d639204e7c01986c0b38338978e40f1c5660b69abd70c9f05670f0"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look1_face0.glb",
+      "tier": "near",
+      "triangles": 6606,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1413112,
+      "geometryHashes": [
+        "49d8eba40559de34f54573019940465069763243a2ee81ecb0768ad3549b1e02"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look1_face1.glb",
+      "tier": "near",
+      "triangles": 6606,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1413112,
+      "geometryHashes": [
+        "85d76a7c61d639204e7c01986c0b38338978e40f1c5660b69abd70c9f05670f0"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look2_face0.glb",
+      "tier": "near",
+      "triangles": 6606,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1439724,
+      "geometryHashes": [
+        "49d8eba40559de34f54573019940465069763243a2ee81ecb0768ad3549b1e02"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look2_face1.glb",
+      "tier": "near",
+      "triangles": 6606,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1439724,
+      "geometryHashes": [
+        "85d76a7c61d639204e7c01986c0b38338978e40f1c5660b69abd70c9f05670f0"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look0_face0.glb",
+      "tier": "near",
+      "triangles": 6778,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2751488,
+      "geometryHashes": [
+        "23593d6f117f9896157900dde6e41b3521a0c7034adbf59d4ba44826832ef706"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look0_face1.glb",
+      "tier": "near",
+      "triangles": 6778,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2751488,
+      "geometryHashes": [
+        "e1f7cef93995d630366999edb55f017cf801000addd3a9f4146b9d4957bff376"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look1_face0.glb",
+      "tier": "near",
+      "triangles": 6778,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1102824,
+      "geometryHashes": [
+        "23593d6f117f9896157900dde6e41b3521a0c7034adbf59d4ba44826832ef706"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look1_face1.glb",
+      "tier": "near",
+      "triangles": 6778,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1102824,
+      "geometryHashes": [
+        "e1f7cef93995d630366999edb55f017cf801000addd3a9f4146b9d4957bff376"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look2_face0.glb",
+      "tier": "near",
+      "triangles": 6778,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1089852,
+      "geometryHashes": [
+        "23593d6f117f9896157900dde6e41b3521a0c7034adbf59d4ba44826832ef706"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look2_face1.glb",
+      "tier": "near",
+      "triangles": 6778,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1089852,
+      "geometryHashes": [
+        "e1f7cef93995d630366999edb55f017cf801000addd3a9f4146b9d4957bff376"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look0_face0.glb",
+      "tier": "near",
+      "triangles": 6700,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2958200,
+      "geometryHashes": [
+        "6f26f17302d8bead879e8f78ffa310350c1f7a35f42315fefdb29f32cc8f4260"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look0_face1.glb",
+      "tier": "near",
+      "triangles": 6700,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2958200,
+      "geometryHashes": [
+        "861a305cca22edfa78306b0cef7b248be35835ffad93d6a83ce8c09f8c66a4d8"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look1_face0.glb",
+      "tier": "near",
+      "triangles": 6700,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1159000,
+      "geometryHashes": [
+        "6f26f17302d8bead879e8f78ffa310350c1f7a35f42315fefdb29f32cc8f4260"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look1_face1.glb",
+      "tier": "near",
+      "triangles": 6700,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1159000,
+      "geometryHashes": [
+        "861a305cca22edfa78306b0cef7b248be35835ffad93d6a83ce8c09f8c66a4d8"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look2_face0.glb",
+      "tier": "near",
+      "triangles": 6700,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1204384,
+      "geometryHashes": [
+        "6f26f17302d8bead879e8f78ffa310350c1f7a35f42315fefdb29f32cc8f4260"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look2_face1.glb",
+      "tier": "near",
+      "triangles": 6700,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1204384,
+      "geometryHashes": [
+        "861a305cca22edfa78306b0cef7b248be35835ffad93d6a83ce8c09f8c66a4d8"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look0_face0.glb",
+      "tier": "near",
+      "triangles": 6750,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2739392,
+      "geometryHashes": [
+        "64acb80eda581d7ade511e25ebd8e1cbae2dbad0f6f89c067fada22535949e6f"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look0_face1.glb",
+      "tier": "near",
+      "triangles": 6750,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 2739392,
+      "geometryHashes": [
+        "d141036bc777c97d429ebc2cf2f49403723b0bd5ac52b335b4f44c45ffc4efc9"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look1_face0.glb",
+      "tier": "near",
+      "triangles": 6750,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1167268,
+      "geometryHashes": [
+        "64acb80eda581d7ade511e25ebd8e1cbae2dbad0f6f89c067fada22535949e6f"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look1_face1.glb",
+      "tier": "near",
+      "triangles": 6750,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1167268,
+      "geometryHashes": [
+        "d141036bc777c97d429ebc2cf2f49403723b0bd5ac52b335b4f44c45ffc4efc9"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look2_face0.glb",
+      "tier": "near",
+      "triangles": 6750,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1206896,
+      "geometryHashes": [
+        "64acb80eda581d7ade511e25ebd8e1cbae2dbad0f6f89c067fada22535949e6f"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look2_face1.glb",
+      "tier": "near",
+      "triangles": 6750,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1206896,
+      "geometryHashes": [
+        "d141036bc777c97d429ebc2cf2f49403723b0bd5ac52b335b4f44c45ffc4efc9"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look0_face0.glb",
+      "tier": "near",
+      "triangles": 6742,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 3140328,
+      "geometryHashes": [
+        "17eb06cd661baa95b79abd6e53676ede2da16f2566bb6be2ad97b868665b8673"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look0_face1.glb",
+      "tier": "near",
+      "triangles": 6742,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 3140328,
+      "geometryHashes": [
+        "af2f50529fd1c7a55dcd6b889a78b29978dbdbfc0d7c1e5da56af860e8f82189"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look1_face0.glb",
+      "tier": "near",
+      "triangles": 6742,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1420804,
+      "geometryHashes": [
+        "17eb06cd661baa95b79abd6e53676ede2da16f2566bb6be2ad97b868665b8673"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look1_face1.glb",
+      "tier": "near",
+      "triangles": 6742,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1420804,
+      "geometryHashes": [
+        "af2f50529fd1c7a55dcd6b889a78b29978dbdbfc0d7c1e5da56af860e8f82189"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look2_face0.glb",
+      "tier": "near",
+      "triangles": 6742,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1388332,
+      "geometryHashes": [
+        "17eb06cd661baa95b79abd6e53676ede2da16f2566bb6be2ad97b868665b8673"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look2_face1.glb",
+      "tier": "near",
+      "triangles": 6742,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1388332,
+      "geometryHashes": [
+        "af2f50529fd1c7a55dcd6b889a78b29978dbdbfc0d7c1e5da56af860e8f82189"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look0_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1033004,
+      "geometryHashes": [
+        "b3fbf087ed84a2b5d6b3d1462821b7d3382817f25c14762ca8eb6cab8b29bae3"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look0_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1033140,
+      "geometryHashes": [
+        "73e6ff4189db61a934b4ee7b2da22795297520620145c80496f9a67f3e0f25db"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look1_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 513284,
+      "geometryHashes": [
+        "b3fbf087ed84a2b5d6b3d1462821b7d3382817f25c14762ca8eb6cab8b29bae3"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look1_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 513420,
+      "geometryHashes": [
+        "73e6ff4189db61a934b4ee7b2da22795297520620145c80496f9a67f3e0f25db"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look2_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 518164,
+      "geometryHashes": [
+        "b3fbf087ed84a2b5d6b3d1462821b7d3382817f25c14762ca8eb6cab8b29bae3"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P1_look2_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 518300,
+      "geometryHashes": [
+        "73e6ff4189db61a934b4ee7b2da22795297520620145c80496f9a67f3e0f25db"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look0_face0.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1214412,
+      "geometryHashes": [
+        "5dafa6d347363d8420426c339b2045da3d2fbd9069ee882631fcfa6a2f94fe39"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look0_face1.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1214412,
+      "geometryHashes": [
+        "2fb39f9e492e2ba709becb030070e8f781a72cadbe86cba4422719c46f909d05"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look1_face0.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 692356,
+      "geometryHashes": [
+        "5dafa6d347363d8420426c339b2045da3d2fbd9069ee882631fcfa6a2f94fe39"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look1_face1.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 692356,
+      "geometryHashes": [
+        "2fb39f9e492e2ba709becb030070e8f781a72cadbe86cba4422719c46f909d05"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look2_face0.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 698748,
+      "geometryHashes": [
+        "5dafa6d347363d8420426c339b2045da3d2fbd9069ee882631fcfa6a2f94fe39"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P2_look2_face1.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Deliver",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 698748,
+      "geometryHashes": [
+        "2fb39f9e492e2ba709becb030070e8f781a72cadbe86cba4422719c46f909d05"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look0_face0.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1001636,
+      "geometryHashes": [
+        "6900b31beae0ac305f9e078130039ae1c4381e54c414665069f58ccf1ae5cb5b"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look0_face1.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1000684,
+      "geometryHashes": [
+        "6247b4f4f52259d1084f3e1585372ca7009b3b83785732204179c077cdf63631"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look1_face0.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 505892,
+      "geometryHashes": [
+        "6900b31beae0ac305f9e078130039ae1c4381e54c414665069f58ccf1ae5cb5b"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look1_face1.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 504940,
+      "geometryHashes": [
+        "6247b4f4f52259d1084f3e1585372ca7009b3b83785732204179c077cdf63631"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look2_face0.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 500768,
+      "geometryHashes": [
+        "6900b31beae0ac305f9e078130039ae1c4381e54c414665069f58ccf1ae5cb5b"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P3_look2_face1.glb",
+      "tier": "lod",
+      "triangles": 1849,
+      "clips": [
+        "Wave",
+        "Carry",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 499816,
+      "geometryHashes": [
+        "6247b4f4f52259d1084f3e1585372ca7009b3b83785732204179c077cdf63631"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look0_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1054676,
+      "geometryHashes": [
+        "0b01be45d17986fbd1cee52163dd2f0b1a033d9380e0976983c9215ab0b2369c"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look0_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1054540,
+      "geometryHashes": [
+        "f5746672fa39dbf6f0d402673a5d463809a58795496d0a0906ff9e14faea65ff"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look1_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 522296,
+      "geometryHashes": [
+        "0b01be45d17986fbd1cee52163dd2f0b1a033d9380e0976983c9215ab0b2369c"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look1_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 522160,
+      "geometryHashes": [
+        "f5746672fa39dbf6f0d402673a5d463809a58795496d0a0906ff9e14faea65ff"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look2_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 531780,
+      "geometryHashes": [
+        "0b01be45d17986fbd1cee52163dd2f0b1a033d9380e0976983c9215ab0b2369c"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P4_look2_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 531644,
+      "geometryHashes": [
+        "f5746672fa39dbf6f0d402673a5d463809a58795496d0a0906ff9e14faea65ff"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look0_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1015776,
+      "geometryHashes": [
+        "1c04e1e0eef383cd638026fe740443984c947b338e59a509e6d10c09bb8a3a5a"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look0_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1015300,
+      "geometryHashes": [
+        "cb41dd78646e5d56d857804def0ebf2637db77185e8b66c8b58acd2f671b968c"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look1_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 534108,
+      "geometryHashes": [
+        "1c04e1e0eef383cd638026fe740443984c947b338e59a509e6d10c09bb8a3a5a"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look1_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 533628,
+      "geometryHashes": [
+        "cb41dd78646e5d56d857804def0ebf2637db77185e8b66c8b58acd2f671b968c"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look2_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 542084,
+      "geometryHashes": [
+        "1c04e1e0eef383cd638026fe740443984c947b338e59a509e6d10c09bb8a3a5a"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P5_look2_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 541604,
+      "geometryHashes": [
+        "cb41dd78646e5d56d857804def0ebf2637db77185e8b66c8b58acd2f671b968c"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look0_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1171408,
+      "geometryHashes": [
+        "7afc9cd4c0fa7f840f7b4ad5b86aa10923de4f3c8cf693ed0b5317a07315827d"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look0_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 1171272,
+      "geometryHashes": [
+        "13808d776465123eea306bee953c0c0e188a06d999970a45809f608d48c099cf"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look1_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 652232,
+      "geometryHashes": [
+        "7afc9cd4c0fa7f840f7b4ad5b86aa10923de4f3c8cf693ed0b5317a07315827d"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look1_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 652096,
+      "geometryHashes": [
+        "13808d776465123eea306bee953c0c0e188a06d999970a45809f608d48c099cf"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look2_face0.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 643484,
+      "geometryHashes": [
+        "7afc9cd4c0fa7f840f7b4ad5b86aa10923de4f3c8cf693ed0b5317a07315827d"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "file": "P6_look2_face1.glb",
+      "tier": "lod",
+      "triangles": 1850,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ],
+      "joints": [
+        24
+      ],
+      "jointNames": [
+        [
+          "Head",
+          "Hips",
+          "LeftArm",
+          "LeftFoot",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftLeg",
+          "LeftShoulder",
+          "LeftToeBase",
+          "LeftUpLeg",
+          "RightArm",
+          "RightFoot",
+          "RightForeArm",
+          "RightHand",
+          "RightLeg",
+          "RightShoulder",
+          "RightToeBase",
+          "RightUpLeg",
+          "Spine",
+          "Spine01",
+          "Spine02",
+          "head_end",
+          "headfront",
+          "neck"
+        ]
+      ],
+      "bytes": 643348,
+      "geometryHashes": [
+        "13808d776465123eea306bee953c0c0e188a06d999970a45809f608d48c099cf"
+      ],
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "acceptance": {
+    "humanBlindRecognition": "pending; no human results collected",
+    "contactAndFootSlip": "keyframes reviewed; 48-sample stationary foot range screening passed; full stance/contact acceptance pending",
+    "runtime": "not in scope; no integration/perf claim",
+    "presetCount": 72,
+    "approvedPresetCount": 0,
+    "contactSheet": "C:/Users/Admin/hp-world-work/npc4/pilot_contact.jpg"
+  }
+}

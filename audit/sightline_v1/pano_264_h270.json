@@ -1,0 +1,28 @@
+{
+ "id": "pano_264_h270",
+ "x": -191.4,
+ "z": 388,
+ "near": {
+  "d": 3.05,
+  "name": "fab#26334",
+  "kind": "fab",
+  "b": 26334,
+  "flags": "MS|EDIT",
+  "y": 2.04,
+  "off": -2,
+  "el": -3,
+  "fpAt": 26334,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.6,
+ "note": "Real is a shop interior; shelving and rear wall with KIM OANH sign block the centre band at ~7 m.",
+ "usd": 0.001864272
+}

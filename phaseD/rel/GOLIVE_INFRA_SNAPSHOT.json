@@ -1,0 +1,228 @@
+{
+  "observedAt": "2026-10-26T02:53:27.989Z",
+  "method": "GET only",
+  "workers": [
+    {
+      "name": "haiphong3d",
+      "has_assets": true
+    }
+  ],
+  "pages": [],
+  "domains": [],
+  "routes": [],
+  "zone": [
+    {
+      "id": "d47465703df73d134ebcb72c45a81f47",
+      "name": "phocang.app",
+      "status": "active",
+      "name_servers": [
+        "carla.ns.cloudflare.com",
+        "watson.ns.cloudflare.com"
+      ]
+    }
+  ],
+  "dns": [
+    {
+      "id": "b4328418e1543c06637e4cabe4064e62",
+      "name": "play.phocang.app",
+      "type": "CNAME",
+      "target": "08558516-4edf-40e2-92ad-848085071008.cfargotunnel.com",
+      "proxied": true
+    },
+    {
+      "id": "55b9b352dc5ec0c9bd4acf18a5d90db0",
+      "name": "status.phocang.app",
+      "type": "CNAME",
+      "target": "08558516-4edf-40e2-92ad-848085071008.cfargotunnel.com",
+      "proxied": true
+    },
+    {
+      "id": "863eed8b556d87a1a750a03ecf31b6fc",
+      "name": "phocang.app",
+      "type": "MX",
+      "proxied": false
+    },
+    {
+      "id": "4f7bf30f9015f8a39cbabb1732c2ca0b",
+      "name": "phocang.app",
+      "type": "MX",
+      "proxied": false
+    },
+    {
+      "id": "5dd5a408710714468a0364cf7a83e58f",
+      "name": "phocang.app",
+      "type": "MX",
+      "proxied": false
+    },
+    {
+      "id": "c4e36724e45dababf0ea2706be71f07e",
+      "name": "cf2024-1._domainkey.phocang.app",
+      "type": "TXT",
+      "proxied": false
+    },
+    {
+      "id": "ff688f8a962e53460ede58cbe91d86c5",
+      "name": "phocang.app",
+      "type": "TXT",
+      "proxied": false
+    }
+  ],
+  "dnsCount": {
+    "page": 1,
+    "per_page": 100,
+    "count": 7,
+    "total_count": 7,
+    "total_pages": 1
+  },
+  "tunnels": [
+    {
+      "id": "45f304a8-a8f6-4fca-ad43-7c6375338803",
+      "name": "clone-video",
+      "status": "healthy",
+      "config_src": "local",
+      "connections": [
+        {
+          "colo_name": "cdg01",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "fra08",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "fra20",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "fra03",
+          "is_pending_reconnect": false
+        }
+      ],
+      "created_at": "2026-08-05T07:38:23.356523Z"
+    },
+    {
+      "id": "44ca8e9b-6dcc-4c58-8361-9e1bcdd543b5",
+      "name": "image-api",
+      "status": "healthy",
+      "config_src": "local",
+      "connections": [
+        {
+          "colo_name": "sin02",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "sin19",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "sin19",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "sin11",
+          "is_pending_reconnect": false
+        }
+      ],
+      "created_at": "2026-07-21T14:34:34.151232Z"
+    },
+    {
+      "id": "c9f7c2e2-1d23-4a69-b975-91db47c808c6",
+      "name": "openclaw",
+      "status": "down",
+      "config_src": "local",
+      "connections": [],
+      "created_at": "2026-02-11T07:10:50.051409Z"
+    },
+    {
+      "id": "08558516-4edf-40e2-92ad-848085071008",
+      "name": "phocang-game",
+      "status": "inactive",
+      "config_src": "cloudflare",
+      "connections": [],
+      "created_at": "2026-10-24T14:55:19.984975Z"
+    },
+    {
+      "id": "1df9ab24-41f7-411b-ba8a-e59492df7401",
+      "name": "tiktok-tool",
+      "status": "down",
+      "config_src": "local",
+      "connections": [],
+      "created_at": "2026-06-22T05:45:13.651567Z"
+    }
+  ],
+  "gameIngress": {
+    "tunnel_id": "08558516-4edf-40e2-92ad-848085071008",
+    "version": 2,
+    "config": {
+      "ingress": [
+        {
+          "path": "^/(play|probe|healthz|v1/.*)$",
+          "service": "http://game:9100",
+          "hostname": "play.phocang.app"
+        },
+        {
+          "path": "^/(status|v1/status|robots\\.txt)?$",
+          "service": "http://game:9100",
+          "hostname": "status.phocang.app"
+        },
+        {
+          "service": "http_status:404"
+        }
+      ],
+      "warp-routing": {
+        "enabled": false
+      }
+    },
+    "source": "cloudflare",
+    "created_at": "2026-10-24T14:57:22.444553Z"
+  },
+  "otherHostnames": [
+    {
+      "name": "clone-video",
+      "status": 200,
+      "success": true,
+      "hostnames": [
+        "clone.whisperthunder.cloud",
+        "shop.whisperthunder.cloud"
+      ],
+      "localConfig": true
+    },
+    {
+      "name": "image-api",
+      "status": 200,
+      "success": true,
+      "hostnames": [
+        "gpti2.store",
+        "gpti2.store",
+        "9router.gpti2.store",
+        "free.gpti2.store",
+        "bingo.gpti2.store"
+      ],
+      "localConfig": true
+    },
+    {
+      "name": "openclaw",
+      "status": 200,
+      "success": true,
+      "hostnames": [
+        "openclaw.qu-ax-x.xyz"
+      ],
+      "localConfig": true
+    },
+    {
+      "name": "tiktok-tool",
+      "status": 200,
+      "success": true,
+      "hostnames": [
+        "api.whisperthunder.cloud"
+      ],
+      "localConfig": true
+    }
+  ],
+  "soloDeployment": [
+    {
+      "version_id": "685b18c0-cfb4-45da-96e0-7564152a7bce",
+      "percentage": 100
+    }
+  ]
+}

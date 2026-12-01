@@ -1,0 +1,28 @@
+{
+ "id": "pano_445_h135",
+ "x": -659.6,
+ "z": -127.4,
+ "near": {
+  "d": 6.32,
+  "name": "fab#3058",
+  "kind": "fab",
+  "b": 3058,
+  "flags": "SYNTH|PANO",
+  "y": 1.87,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3058,
+  "fpAtFlags": "SYNTH|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.92,
+ "note": "Shopfront with metal roller gate fills the centre band at close range; van left and dirt edge right.",
+ "usd": 0.000980472
+}

@@ -1,0 +1,2 @@
+﻿import {execFileSync,spawnSync} from 'node:child_process';
+const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(p=>/\.(?:js|mjs|cjs)$/.test(p));let bad=[];for(const p of files){const r=spawnSync(process.execPath,['--check',p],{encoding:'utf8'});if(r.status!==0)bad.push({p,error:r.stderr});} console.log(JSON.stringify({checked:files.length,failures:bad},null,2));process.exitCode=bad.length?1:0;

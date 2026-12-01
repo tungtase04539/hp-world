@@ -1,0 +1,28 @@
+{
+ "id": "pano_466_h090",
+ "x": 75,
+ "z": 272.4,
+ "near": {
+  "d": 5.92,
+  "name": "fab#24718",
+  "kind": "fab",
+  "b": 24718,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.89,
+  "off": -20,
+  "el": -3,
+  "fpAt": 24718,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.88,
+ "note": "Shop-house facades fill most of the centre band; nearest frontage is about 6 m away, with street visible at right.",
+ "usd": 0.005165172000000001
+}

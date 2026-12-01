@@ -1,0 +1,28 @@
+{
+ "id": "pano_547_h135",
+ "x": -595.6,
+ "z": -216.2,
+ "near": {
+  "d": 7.15,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.83,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Long concrete boundary wall with plants fills centre band; road and cars visible to the right.",
+ "usd": 0.001218672
+}

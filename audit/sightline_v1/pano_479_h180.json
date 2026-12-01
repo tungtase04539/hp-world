@@ -1,0 +1,28 @@
+{
+ "id": "pano_479_h180",
+ "x": -48.7,
+ "z": 785.1,
+ "near": {
+  "d": 5,
+  "name": "fab#7319",
+  "kind": "fab",
+  "b": 7319,
+  "flags": "MS|LOT|EDIT",
+  "y": 1.94,
+  "off": -8,
+  "el": -3,
+  "fpAt": 7319,
+  "fpAtFlags": "MS|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "A solid grey metal gate and nearby building facade fill the centre band at about 5 m.",
+ "usd": 0.001903572
+}

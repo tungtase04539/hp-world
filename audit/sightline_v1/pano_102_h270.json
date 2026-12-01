@@ -1,0 +1,28 @@
+{
+ "id": "pano_102_h270",
+ "x": -390.8,
+ "z": -423.2,
+ "near": {
+  "d": 5.11,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.1,
+  "off": 0,
+  "el": 10,
+  "fpAt": 1371,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.78,
+ "note": "Centre band shows the white shopfront/glass doors about 5-6 m ahead, with a narrow alley to the left.",
+ "usd": 0.005060771999999999
+}

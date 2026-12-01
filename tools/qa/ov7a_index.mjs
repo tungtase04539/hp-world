@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+const out=path.resolve(process.env.ONLINE_VERIFY_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/ov7a');
+const files=fs.readdirSync(out,{recursive:true}).filter(f=>fs.statSync(path.join(out,f)).isFile()&&!['index.html','EVIDENCE_INDEX.json'].includes(f)).sort();
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=files.map(file=>{const b=fs.readFileSync(path.join(out,file));return {file:file.replaceAll('\\','/'),bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};});
+fs.writeFileSync(path.join(out,'EVIDENCE_INDEX.json'),JSON.stringify({generatedAt:new Date().toISOString(),files:rows},null,2));
+const groups=new Map();for(const row of rows){const group=row.file.includes('/')?row.file.split('/')[0]:'root';if(!groups.has(group))groups.set(group,[]);groups.get(group).push(row);}
+fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>OV7-A evidence</title><style>body{font:16px system-ui;max-width:1400px;margin:auto;padding:20px;background:#102a30;color:#e7f2f0}a{color:#8ee0cf}section{margin:24px 0}figure{display:inline-block;width:280px;margin:8px;vertical-align:top}img{width:280px}li{margin:5px}code{font-size:12px}</style><h1>OV7-A — local certification evidence</h1><p>Fixture identities/positions are labelled in each JSON. Chrome touch emulation does not certify physical phones. No deployment or production data writes.</p><p><a href="../OV7-A_REPORT.md">Report</a> · <a href="EVIDENCE_INDEX.json">SHA256 index</a></p>'+[...groups].map(([group,items])=>'<section><h2>'+escape(group)+'</h2><ul>'+items.filter(r=>!r.file.endsWith('.png')).map(r=>`<li><a href="${encodeURI(r.file)}">${escape(r.file)}</a> (${r.bytes} bytes)</li>`).join('')+'</ul>'+items.filter(r=>r.file.endsWith('.png')).map(r=>`<figure><a href="${encodeURI(r.file)}"><img loading="lazy" src="${encodeURI(r.file)}" alt="${escape(r.file)}"></a><figcaption>${escape(r.file)}</figcaption></figure>`).join('')+'</section>').join(''));
+console.log(JSON.stringify({files:rows.length,screenshots:rows.filter(r=>r.file.endsWith('.png')).length,out}));

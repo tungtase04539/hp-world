@@ -1,0 +1,28 @@
+{
+ "id": "pano_191_h270",
+ "x": 356.2,
+ "z": 920.7,
+ "near": {
+  "d": 6.8,
+  "name": "fab#7950",
+  "kind": "fab",
+  "b": 7950,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.84,
+  "off": -20,
+  "el": -3,
+  "fpAt": 7950,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.85,
+ "note": "Shop front of house 130 with dark glass doors fills centre at ~6 m; narrow alley gap visible to its right.",
+ "usd": 0.0012984719999999997
+}

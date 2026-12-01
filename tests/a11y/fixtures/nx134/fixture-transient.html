@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Expired notification</title>
+<style>button { margin: 12px; min-height: 44px; } button:focus-visible { outline: 3px solid blue; }</style>
+<main id="fixture"><button id="first">First action</button><button id="notice">Temporary notice</button><button id="last">Last action</button></main>
+<script>first.addEventListener('focus', () => { notice.hidden = true; });</script></html>

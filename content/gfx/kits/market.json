@@ -1,0 +1,1300 @@
+{
+ "schema": "xd2-kit/1",
+ "units": "metres, degrees, sRGB hex; y up; +z = street side",
+ "partSchema": "{t:'b'|'c'|'p'|'x', p:[x,y,z] centre, s:[w,h,d]|[rTop,rBottom,h]|[w,h], m: material class, c: token, rx/ry/rz, tier:'T>=2'|'T>=2M'|..., note}",
+ "rng": "mulberry32(hash(footprintId) ^ hash(family) ^ salt[param]) — each param draws from its own salted stream so adding a param never reshuffles others (XB1 variant.js)",
+ "tierNames": {
+  "T3": "discrete GPU",
+  "T2": "desktop iGPU",
+  "T2M": "modern phone",
+  "T1": "weak phone/iGPU",
+  "T0": "software GL"
+ },
+ "lodRadius": {
+  "T3": [
+   90,
+   450
+  ],
+  "T2": [
+   70,
+   400
+  ],
+  "T2M": [
+   40,
+   300
+  ],
+  "T1": [
+   25,
+   250
+  ],
+  "T0": [
+   0,
+   180
+  ]
+ },
+ "classes": [
+  "stucco",
+  "concrete",
+  "stone",
+  "ceramic",
+  "brick",
+  "roofTile",
+  "roofMetal",
+  "roofFlat",
+  "metal",
+  "wood",
+  "lacquer",
+  "fabric",
+  "translucent",
+  "glass",
+  "emit",
+  "facadeCard",
+  "cutout",
+  "paver"
+ ],
+ "family": "market",
+ "vi": "Chợ (nhà chợ mái lớn, sạp)",
+ "en": "Market hall",
+ "familyIndex": 8,
+ "consumers": [
+  "XB1",
+  "XB2",
+  "XB3",
+  "XB5 street (stall/umbrella pool shared)",
+  "G8 market activities (hotspot anchors)",
+  "XB8",
+  "R1/R2"
+ ],
+ "typing": {
+  "osm": {
+   "amenity=marketplace": "market",
+   "building=retail + name contains \"Chợ\"": "market (name is matched in normalized Vietnamese, tool side only)"
+  },
+  "rb": "gap_veto_market areas (60 in core) + RB use=shop footprints ≥ 600 m² with ≥ 3 street sides → market candidate",
+  "excluded": "LM.market (Chợ Sắt) and any js/lm/* footprint"
+ },
+ "styles": {
+  "shed": {
+   "vi": "Chợ phường mái tôn",
+   "share": {
+    "core": 0.35,
+    "ringA": 0.45,
+    "ringB": 0.7
+   },
+   "span": {
+    "dist": "u",
+    "v": [
+     12,
+     30
+    ],
+    "step": 1
+   },
+   "bayL": {
+    "dist": "u",
+    "v": [
+     5,
+     7
+    ],
+    "step": 0.5
+   },
+   "eaveH": {
+    "dist": "u",
+    "v": [
+     3.6,
+     5
+    ],
+    "step": 0.2
+   },
+   "pitch": {
+    "dist": "u",
+    "v": [
+     12,
+     22
+    ],
+    "step": 1
+   },
+   "monitor": {
+    "p": 0.75,
+    "w": {
+     "dist": "u",
+     "v": [
+      2.5,
+      5
+     ],
+     "step": 0.5
+    },
+    "h": {
+     "dist": "u",
+     "v": [
+      0.9,
+      1.5
+     ],
+     "step": 0.1
+    }
+   },
+   "sides": {
+    "dist": "w",
+    "v": {
+     "open": 0.45,
+     "perimeterKiosks": 0.45,
+     "halfWall": 0.1
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "mkt.roof.tole_rust": 0.35,
+     "mkt.roof.tole_new": 0.2,
+     "mkt.roof.tole_blue": 0.25,
+     "mkt.roof.tole_red": 0.2
+    }
+   },
+   "skylight": {
+    "p": 0.6,
+    "every": {
+     "dist": "w",
+     "v": {
+      "2": 0.5,
+      "3": 0.5
+     }
+    }
+   },
+   "frame": {
+    "dist": "w",
+    "v": {
+     "#7D8286": 0.5,
+     "#2F5D7A": 0.25,
+     "#7A3B2A": 0.25
+    }
+   }
+  },
+  "hall": {
+   "vi": "Nhà chợ bê tông 2–3 tầng (1980–2000)",
+   "share": {
+    "core": 0.45,
+    "ringA": 0.35,
+    "ringB": 0.2
+   },
+   "floors": {
+    "dist": "w",
+    "v": {
+     "1": 0.15,
+     "2": 0.6,
+     "3": 0.25
+    }
+   },
+   "floorH": {
+    "dist": "u",
+    "v": [
+     4.2,
+     4.8
+    ],
+    "step": 0.1
+   },
+   "bay": {
+    "dist": "u",
+    "v": [
+     4.5,
+     6
+    ],
+    "step": 0.5
+   },
+   "wall": {
+    "dist": "w",
+    "v": {
+     "mkt.wall.cream": 0.45,
+     "civ.wall.ochre": 0.2,
+     "civ.wall.paleblue": 0.15,
+     "mkt.wall.brick": 0.2
+    }
+   },
+   "upper": {
+    "dist": "w",
+    "v": {
+     "ventWall": 0.5,
+     "clerestory": 0.3,
+     "kiosksWithWindows": 0.2
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "lowPitchTole": 0.55,
+     "flatParapet": 0.2,
+     "sawtooth": 0.25
+    }
+   },
+   "entrance": {
+    "count": {
+     "dist": "w",
+     "v": {
+      "1": 0.3,
+      "2": 0.4,
+      "4": 0.3
+     }
+    },
+    "w": {
+     "dist": "u",
+     "v": [
+      4,
+      8
+     ],
+     "step": 0.5
+    }
+   }
+  },
+  "trade": {
+   "vi": "Trung tâm thương mại chợ mới",
+   "share": {
+    "core": 0.2,
+    "ringA": 0.2,
+    "ringB": 0.1
+   },
+   "floors": {
+    "dist": "w",
+    "v": {
+     "2": 0.25,
+     "3": 0.5,
+     "4": 0.25
+    }
+   },
+   "floorH": {
+    "dist": "u",
+    "v": [
+     4.5,
+     5.1
+    ],
+    "step": 0.1
+   },
+   "bay": {
+    "dist": "u",
+    "v": [
+     6,
+     8.4
+    ],
+    "step": 0.6
+   },
+   "clad": {
+    "dist": "w",
+    "v": {
+     "civ.clad.acp": 0.45,
+     "civ.clad.ceramic_white": 0.25,
+     "mkt.wall.cream": 0.3
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "barrelTole": 0.5,
+     "flatACP": 0.3,
+     "gableTole": 0.2
+    }
+   },
+   "canopy": {
+    "p": 0.9
+   }
+  }
+ },
+ "annexes": {
+  "leanTo": {
+   "vi": "Dãy sạp mái bạt / tôn ghé",
+   "p": {
+    "shed": 0.8,
+    "hall": 0.65,
+    "trade": 0.3
+   },
+   "depth": {
+    "dist": "u",
+    "v": [
+     2.5,
+     4.5
+    ],
+    "step": 0.5
+   },
+   "cover": {
+    "dist": "w",
+    "v": {
+     "mkt.tarp.blue": 0.35,
+     "mkt.tarp.stripe": 0.15,
+     "mkt.tarp.orange": 0.15,
+     "mkt.roof.tole_rust": 0.35
+    }
+   },
+   "posts": "steel pipe Ø 60 mm every 2.5–3.5 m, height 2.3–2.8 m outer, 2.8–3.4 m at wall"
+  },
+  "outdoorRows": {
+   "vi": "Hàng chợ ngoài trời (chợ cóc)",
+   "p": 0.45,
+   "note": "umbrella_stall + low stools + baskets on the pavement fronting the market, 06:00–10:00 and 15:00–18:30 only (time-gated, street package draws them)"
+  },
+  "parking": "motorbike zone in front (street package parked pool), 1 bike per 1.2 m kerb"
+ },
+ "layout": {
+  "interior": "aisles 1.6–2.4 m; stall pitch 2.0 × 2.0 m (dry) or 1.5 × 2.0 m (wet); wet zone at one end (30–40 % of floor) with tiled counters + floor drain lines; dry goods centre; food court corner p 0.4",
+  "zones": {
+   "dist": "w",
+   "v": {
+    "dry": 0.45,
+    "wet": 0.3,
+    "produce": 0.2,
+    "food": 0.05
+   }
+  },
+  "perimeter": "kiosk_bay continuous along street sides, 3.0 m bays; corners get double kiosks",
+  "hotspots": "G8 consumes stall anchors {id, zone, facing} emitted by the assembler; 1 anchor per 4 stalls"
+ },
+ "modules": [
+  {
+   "id": "portal_frame",
+   "vi": "Khung thép tiền chế (1 khung)",
+   "dims": [
+    "span",
+    "eaveH+rise",
+    0.3
+   ],
+   "tris": {
+    "T3": 96,
+    "T2M": 40,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.15,
+      "eaveH/2",
+      0
+     ],
+     "s": [
+      0.3,
+      "eaveH",
+      0.3
+     ],
+     "m": "metal",
+     "c": "frame"
+    },
+    {
+     "t": "b",
+     "p": [
+      "span-0.15",
+      "eaveH/2",
+      0
+     ],
+     "s": [
+      0.3,
+      "eaveH",
+      0.3
+     ],
+     "m": "metal",
+     "c": "frame"
+    },
+    {
+     "t": "b",
+     "p": [
+      "span/2",
+      "eaveH+rise/2",
+      0
+     ],
+     "s": [
+      "rafterL",
+      0.45,
+      0.2
+     ],
+     "m": "metal",
+     "c": "frame",
+     "note": "two rafters meeting at ridge; haunch plates T>=2"
+    }
+   ],
+   "repeat": "bayL",
+   "note": "stretched, not scaled: span/eaveH are parameters"
+  },
+  {
+   "id": "roof_gable_tole",
+   "vi": "Mái tôn 2 mái (1 gian)",
+   "dims": [
+    "bayL",
+    "rise",
+    "span"
+   ],
+   "tris": {
+    "T3": 8,
+    "T2M": 4,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "bayL/2",
+      "eaveH+rise/2",
+      "span/2"
+     ],
+     "s": [
+      "bayL",
+      0.05,
+      "span"
+     ],
+     "m": "roofMetal",
+     "c": "roof",
+     "note": "two planes; UV in metres (corrugation runs down-slope); overhang 0.6–1.0 m"
+    }
+   ],
+   "repeat": "bayL"
+  },
+  {
+   "id": "monitor_clerestory",
+   "vi": "Mái nâng thông gió (cổ mái)",
+   "dims": [
+    "bayL",
+    1.2,
+    4
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 12,
+    "T1": 8
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "bayL/2",
+      0.6,
+      0
+     ],
+     "s": [
+      "bayL",
+      1.2,
+      0.04
+     ],
+     "m": "translucent",
+     "c": "mkt.vent.louvre",
+     "note": "louvre walls both sides, alpha"
+    },
+    {
+     "t": "b",
+     "p": [
+      "bayL/2",
+      1.25,
+      0
+     ],
+     "s": [
+      "bayL",
+      0.05,
+      "monitorW"
+     ],
+     "m": "roofMetal",
+     "c": "roof"
+    }
+   ],
+   "repeat": "bayL"
+  },
+  {
+   "id": "skylight_strip",
+   "vi": "Dải tôn nhựa lấy sáng",
+   "dims": [
+    "bayL",
+    0.02,
+    0.9
+   ],
+   "tris": {
+    "T3": 4,
+    "T2M": 2,
+    "T1": 2
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "bayL/2",
+      0,
+      0
+     ],
+     "s": [
+      "bayL",
+      0.9
+     ],
+     "m": "translucent",
+     "c": "mkt.roof.polycarb",
+     "note": "replaces 1 sheet width; interior light shaft decal on floor T>=2"
+    }
+   ]
+  },
+  {
+   "id": "gutter",
+   "vi": "Máng xối",
+   "dims": [
+    1,
+    0.2,
+    0.3
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 4,
+    "T1": 2
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.1,
+      0.15
+     ],
+     "s": [
+      1,
+      0.2,
+      0.3
+     ],
+     "m": "metal",
+     "c": "mkt.trim.shed#0"
+    }
+   ],
+   "repeat": "x",
+   "decal": "mkt.decal.rustrun below at age > 0.4"
+  },
+  {
+   "id": "kiosk_bay",
+   "vi": "Ki-ốt cửa cuốn (3 m)",
+   "dims": [
+    3,
+    3.2,
+    0.5
+   ],
+   "tris": {
+    "T3": 110,
+    "T2M": 40,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      3,
+      0.1
+     ],
+     "s": [
+      3,
+      0.4,
+      0.3
+     ],
+     "m": "metal",
+     "c": "mkt.trim.shed#4",
+     "note": "shutter box"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      1.4,
+      0
+     ],
+     "s": [
+      2.8,
+      2.8
+     ],
+     "m": "metal",
+     "c": "shutter",
+     "note": "closed state: mkt.shutter.* ; open state: kiosk atlas card + goods spill"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      3.45,
+      0.27
+     ],
+     "s": [
+      2.8,
+      0.5
+     ],
+     "m": "emit",
+     "c": "signSmall",
+     "note": "SIGN SLOT market.kiosk (game draws generic goods word: Vải, Gạo, Đồ khô…)"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      0.45,
+      0.6
+     ],
+     "s": [
+      2.6,
+      0.9,
+      0.8
+     ],
+     "m": "wood",
+     "c": "mkt.stall.wood",
+     "note": "goods table pushed out when open",
+     "tier": "T>=2M"
+    }
+   ],
+   "states": {
+    "open": "by hour: 06:00–18:30 p 0.85; else 0.1",
+    "closed": "rest"
+   },
+   "goods": {
+    "dist": "w",
+    "v": {
+     "fabric": 0.2,
+     "household": 0.2,
+     "dry": 0.25,
+     "clothes": 0.2,
+     "hardware": 0.15
+    }
+   },
+   "atlasCell": "mkt.atlas.kiosk#*",
+   "shopfrontSlot": "D3-K bay 3.0 m × 3.2 m — a D3 front may replace one kiosk on the street side"
+  },
+  {
+   "id": "stall_counter_wet",
+   "vi": "Sạp ướt ốp gạch",
+   "dims": [
+    2,
+    0.8,
+    1.5
+   ],
+   "tris": {
+    "T3": 36,
+    "T2M": 12,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1,
+      0.4,
+      0.75
+     ],
+     "s": [
+      2,
+      0.8,
+      1.5
+     ],
+     "m": "ceramic",
+     "c": "mkt.stall.tile"
+    },
+    {
+     "t": "b",
+     "p": [
+      1,
+      0.82,
+      0.75
+     ],
+     "s": [
+      1.6,
+      0.04,
+      1.1
+     ],
+     "m": "cutout",
+     "c": "mkt.atlas.containers#4",
+     "note": "polystyrene boxes + tubs as sprites"
+    }
+   ],
+   "zone": "wet",
+   "light": "bare bulb 1 per stall at 2.2 m (emit 2700K) 05:00–11:00"
+  },
+  {
+   "id": "stall_platform",
+   "vi": "Sạp gỗ hàng khô",
+   "dims": [
+    2,
+    0.6,
+    2
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 12,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1,
+      0.3,
+      1
+     ],
+     "s": [
+      2,
+      0.6,
+      2
+     ],
+     "m": "wood",
+     "c": "mkt.stall.wood"
+    },
+    {
+     "t": "p",
+     "p": [
+      1,
+      1,
+      0.2
+     ],
+     "s": [
+      1.8,
+      0.8
+     ],
+     "m": "cutout",
+     "c": "goodsCard",
+     "note": "goods pile card from produce/dry atlas, camera-facing yaw-locked"
+    }
+   ],
+   "zone": "dry|produce"
+  },
+  {
+   "id": "stall_rack",
+   "vi": "Giá treo hàng (quần áo, nón)",
+   "dims": [
+    2,
+    2.4,
+    0.6
+   ],
+   "tris": {
+    "T3": 80,
+    "T2M": 30,
+    "T1": 8
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1,
+      2.3,
+      0.3
+     ],
+     "s": [
+      2,
+      0.05,
+      0.05
+     ],
+     "m": "metal",
+     "c": "mkt.metal.truss"
+    },
+    {
+     "t": "p",
+     "p": [
+      1,
+      1.4,
+      0.3
+     ],
+     "s": [
+      1.9,
+      1.6
+     ],
+     "m": "cutout",
+     "c": "mkt.atlas.dry#8"
+    }
+   ],
+   "zone": "dry"
+  },
+  {
+   "id": "umbrella_stall",
+   "vi": "Ô dù sạp ngoài",
+   "dims": [
+    2.2,
+    2.4,
+    2.2
+   ],
+   "tris": {
+    "T3": 120,
+    "T2M": 40,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      2.3,
+      0
+     ],
+     "s": [
+      0.02,
+      1.1,
+      0.5
+     ],
+     "m": "fabric",
+     "c": "umbrella",
+     "note": "canopy, 8 seg T>=2, 6 seg T1; colours from street package palette"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.15,
+      0
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.3
+     ],
+     "m": "metal",
+     "c": "mkt.metal.truss"
+    }
+   ],
+   "sharedWith": "XB5 street umbrellas (same instanced mesh pool)"
+  },
+  {
+   "id": "lean_to",
+   "vi": "Mái ghé bạt/tôn (1 nhịp)",
+   "dims": [
+    3,
+    3,
+    "depth"
+   ],
+   "tris": {
+    "T3": 40,
+    "T2M": 16,
+    "T1": 8
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      2.8,
+      "depth/2"
+     ],
+     "s": [
+      3,
+      "depth"
+     ],
+     "m": "fabric",
+     "c": "cover",
+     "rx": -78,
+     "note": "sag 3–8 cm on fabric (vertex bow) T>=2"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.05,
+      1.25,
+      "depth"
+     ],
+     "s": [
+      0.03,
+      0.03,
+      2.5
+     ],
+     "m": "metal",
+     "c": "mkt.metal.truss"
+    }
+   ],
+   "repeat": "x"
+  },
+  {
+   "id": "hall_column",
+   "vi": "Cột chợ bê tông",
+   "dims": [
+    0.4,
+    "floorH",
+    0.4
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 12,
+    "T1": 6
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.2,
+      "floorH/2",
+      0.2
+     ],
+     "s": [
+      0.4,
+      "floorH",
+      0.4
+     ],
+     "m": "concrete",
+     "c": "mkt.column.paint"
+    }
+   ]
+  },
+  {
+   "id": "vent_wall",
+   "vi": "Mảng tường gạch thông gió",
+   "dims": [
+    "bay",
+    2.4,
+    0.2
+   ],
+   "tris": {
+    "T3": 8,
+    "T2M": 4,
+    "T1": 2
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "bay/2",
+      1.2,
+      0
+     ],
+     "s": [
+      "bay",
+      2.4
+     ],
+     "m": "concrete",
+     "c": "mkt.vent.diamond",
+     "note": "alphaTest from dark; interior light leaks at dusk"
+    }
+   ],
+   "repeat": "bay"
+  },
+  {
+   "id": "entrance_portal",
+   "vi": "Cổng chợ + biển",
+   "dims": [
+    6,
+    5.5,
+    0.8
+   ],
+   "tris": {
+    "T3": 140,
+    "T2M": 60,
+    "T1": 20
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      2.75,
+      0.4
+     ],
+     "s": [
+      0.6,
+      5.5,
+      0.8
+     ],
+     "m": "concrete",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      5.7,
+      2.75,
+      0.4
+     ],
+     "s": [
+      0.6,
+      5.5,
+      0.8
+     ],
+     "m": "concrete",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      3,
+      5,
+      0.45
+     ],
+     "s": [
+      6,
+      1,
+      0.3
+     ],
+     "m": "emit",
+     "c": "signBig",
+     "note": "SIGN SLOT market.main — game draws \"Chợ\" + generic ward word; bulbs outline T>=2"
+    }
+   ]
+  },
+  {
+   "id": "canopy_trade",
+   "vi": "Mái sảnh TTTM",
+   "dims": [
+    12,
+    0.6,
+    4.5
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 24,
+    "T1": 8
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      6,
+      4.8,
+      2.25
+     ],
+     "s": [
+      12,
+      0.6,
+      4.5
+     ],
+     "m": "metal",
+     "c": "civ.clad.acp"
+    },
+    {
+     "t": "b",
+     "p": [
+      6,
+      4.5,
+      4.4
+     ],
+     "s": [
+      12,
+      0.25,
+      0.1
+     ],
+     "m": "emit",
+     "c": "downlight"
+    }
+   ]
+  },
+  {
+   "id": "ramp_rail",
+   "vi": "Dốc xe + tay vịn",
+   "dims": [
+    4,
+    1,
+    1.4
+   ],
+   "tris": {
+    "T3": 70,
+    "T2M": 30,
+    "T1": 10
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      2,
+      0.25,
+      0.7
+     ],
+     "s": [
+      4,
+      0.5,
+      1.4
+     ],
+     "m": "concrete",
+     "c": "mkt.floor.concrete",
+     "rz": 7
+    },
+    {
+     "t": "b",
+     "p": [
+      2,
+      0.9,
+      1.35
+     ],
+     "s": [
+      4,
+      0.05,
+      0.05
+     ],
+     "m": "metal",
+     "c": "mkt.trim.hall#3"
+    }
+   ]
+  },
+  {
+   "id": "roof_turbine",
+   "vi": "Quả cầu thông gió inox",
+   "dims": [
+    0.6,
+    0.7,
+    0.6
+   ],
+   "tris": {
+    "T3": 140,
+    "T2M": 48,
+    "T1": 0
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.35,
+      0
+     ],
+     "s": [
+      0.3,
+      0.3,
+      0.5
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu",
+     "note": "spins slowly (uTime), 12 seg",
+     "tier": "T>=2M"
+    }
+   ],
+   "perRoof": {
+    "dist": "u",
+    "v": [
+     2,
+     10
+    ],
+    "step": 1
+   }
+  },
+  {
+   "id": "bulb_string",
+   "vi": "Dây bóng đèn sạp",
+   "dims": [
+    1,
+    0.2,
+    0.1
+   ],
+   "tris": {
+    "T3": 8,
+    "T2M": 2,
+    "T1": 0
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.5,
+      0,
+      0
+     ],
+     "s": [
+      1,
+      0.2
+     ],
+     "m": "emit",
+     "c": "bulbs",
+     "note": "camera-facing ribbon, 1 bulb/0.8 m, warm 2700K"
+    }
+   ],
+   "repeat": "x",
+   "night": "on 17:30–21:30 when outdoorRows active or night market"
+  }
+ ],
+ "roofClutter": {
+  "items": {
+   "roofTurbine": "see module",
+   "inoxTank": {
+    "perRoof": {
+     "dist": "w",
+     "v": {
+      "0": 0.4,
+      "1": 0.4,
+      "2": 0.2
+     }
+    }
+   },
+   "antenna": {
+    "p": 0.2
+   },
+   "patchSheets": {
+    "p": 0.7,
+    "note": "brighter replaced sheets, 1–6 per roof"
+   },
+   "tarpsOnRoof": {
+    "p": 0.25,
+    "note": "tied-down tarp patch on leaking roof"
+   },
+   "tyresWeights": {
+    "p": 0.15,
+    "note": "old tyres holding sheets (T>=2)"
+   }
+  },
+  "tier": "T1: turbines and tanks only"
+ },
+ "age": {
+  "dist": {
+   "dist": "n",
+   "v": [
+    0.55,
+    0.2,
+    0.1,
+    0.95
+   ]
+  },
+  "byStyle": {
+   "shed": 0.1,
+   "hall": 0.15,
+   "trade": -0.3
+  }
+ },
+ "night": {
+  "closes": "18:30 (hall/shed), 22:00 (trade)",
+  "shutters": [
+   [
+    "18:30",
+    0.4
+   ],
+   [
+    "19:30",
+    0.85
+   ],
+   [
+    "05:00",
+    0.2
+   ]
+  ],
+  "interior": "security bulbs 1 per 15 m², 2700K; trade: canopy + sign band until 22:00",
+  "nightMarket": {
+   "p": 0.25,
+   "hours": "17:30–22:00",
+   "note": "bulb strings + lean-to stalls open"
+  }
+ },
+ "signature": [
+  "style",
+  "span or floors",
+  "roof token",
+  "monitor",
+  "sides",
+  "leanTo cover",
+  "frame colour",
+  "age bucket"
+ ],
+ "lod": {
+  "LOD1": "shed: roof is real geometry at all LODs (cheap); side cards from kiosk atlas; hall: bay card per wall token + vent wall card",
+  "LOD2": {
+   "shed": {
+    "wall": "#8A8C88",
+    "roof": "#9A7A62"
+   },
+   "hall": {
+    "wall": "#D6CDB4",
+    "roof": "#7E7A72"
+   },
+   "trade": {
+    "wall": "#C9CCD0",
+    "roof": "#8C9096"
+   }
+  },
+  "T1": "no stall interiors beyond 15 m; goods as 1 card per stall; no lean-to sag"
+ },
+ "budgets": {
+  "LOD0trisPerBuilding": {
+   "T3": 14000,
+   "T2M": 6000,
+   "T1": 3000,
+   "note": "shell; stall dressing draws from a shared pool ≤ 6k tris near (T3), 2k (T2M), 0.8k (T1)"
+  },
+  "classesUsed": [
+   "roofMetal",
+   "metal",
+   "concrete",
+   "stucco",
+   "ceramic",
+   "wood",
+   "fabric",
+   "translucent",
+   "cutout",
+   "emit"
+  ]
+ }
+}

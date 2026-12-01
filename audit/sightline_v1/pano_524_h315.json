@@ -1,0 +1,28 @@
+{
+ "id": "pano_524_h315",
+ "x": 479.2,
+ "z": -411,
+ "near": {
+  "d": 6.52,
+  "name": "real_shop_signs_2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.35,
+  "off": -20,
+  "el": 10,
+  "fpAt": 15248,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.62,
+ "note": "Shopfront row with awnings, signage and drink board ~6-7 m ahead; wide street opens to the right.",
+ "usd": 0.001653972
+}

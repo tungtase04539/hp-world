@@ -1,6 +1,10 @@
 import { t, tx, onLangChange, setVars } from './i18n.js';
 import { LANDMARKS } from './landmarks.js';
 import { BUILD_RADIUS } from './world.js';
+import { collectionFromLegacy } from './passport3_core.js';
+
+// Read-only bridge: the existing save, quest semantics and DOT2 badges stay intact.
+export function legacyCollection() { return collectionFromLegacy(quests); }
 
 // Đợt 3 (WP8): mục tiêu "Nhà thám hiểm" CHỈ tính địa danh nằm trong VÙNG CHƠI (đĩa BUILD_RADIUS − 12 = PLAY_RADIUS của
 // main.js). Trước đây LANDMARK_GOAL = 26 nhưng cầu Bính, Đồ Sơn, Hòn Dấu, Cát Bà nằm ngoài → tối đa 22/26, allDone
@@ -95,7 +99,7 @@ function checkAll() {
     quests.allDone = true;
     saveProgress();
     setTimeout(() => {
-      ui?.banner(t('allComplete'), 5200);
+      ui?.notice(t('allComplete'), 5200);
       audio?.sfx('fanfare');
     }, 1400);
   }
@@ -109,7 +113,7 @@ export function pickFlower(i = -1) {
   audio?.sfx('pickup');
   ui?.toast(`${t('pickedFlower')} (${quests.flowers}/${quests.FLOWER_GOAL})`);
   if (quests.flowers === quests.FLOWER_GOAL) {
-    ui?.banner(`${t('questComplete')}: ${t('q1')}!`);
+    ui?.notice(`${t('questComplete')}: ${t('q1')}!`);
     audio?.sfx('quest');
   }
   renderQuests();
@@ -119,7 +123,9 @@ export function pickFlower(i = -1) {
 export function completeFood() {
   if (quests.food) return;
   quests.food = true;
-  ui?.banner(`${t('questComplete')}: ${t('q2')}!`);
+  audio?.say({ ideaId: 'I55' }, undefined, 'coba', 2);
+  audio?.completeTask();
+  ui?.notice(`${t('questComplete')}: ${t('q2')}!`);
   audio?.sfx('quest');
   renderQuests();
   checkAll();
@@ -133,7 +139,7 @@ export function discoverLandmark(lm) {
   audio?.sfx('discover');
   ui?.toast(`${t('discovered')}: ${tx(lm.name)} (${n}/${quests.LANDMARK_GOAL})`);
   if (n === quests.LANDMARK_GOAL) {
-    ui?.banner(`${t('questComplete')}: ${t('q3')}!`);
+    ui?.notice(`${t('questComplete')}: ${t('q3')}!`);
     audio?.sfx('quest');
   }
   renderQuests();

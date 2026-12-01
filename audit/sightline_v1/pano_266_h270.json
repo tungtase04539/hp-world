@@ -1,0 +1,28 @@
+{
+ "id": "pano_266_h270",
+ "x": 354.9,
+ "z": -273.8,
+ "near": {
+  "d": 3.64,
+  "name": "traffic_signal_poles",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.84,
+  "off": -8,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "no",
+ "place": "junction",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.74,
+ "note": "Real centre band shows a nearby white building facade with closed garage doors; street continues left. No traffic-signal pole at 3.6 m.",
+ "usd": 0.007570872
+}

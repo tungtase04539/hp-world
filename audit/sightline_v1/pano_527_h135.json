@@ -1,0 +1,28 @@
+{
+ "id": "pano_527_h135",
+ "x": 47,
+ "z": -709,
+ "near": {
+  "d": 7.01,
+  "name": "tb_congso_ntp_44",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.83,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 20,
+ "confidence": 0.55,
+ "note": "Centre shows low iron fence over a paved courtyard with cars, trees and background institutional buildings; near yellow facade sits at right edge.",
+ "usd": 0.0024885719999999997
+}

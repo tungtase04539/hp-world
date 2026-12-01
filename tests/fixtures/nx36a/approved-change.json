@@ -1,0 +1,64 @@
+{
+  "provenance": {
+    "historicalRef": "baabfb66e",
+    "sourceCommit": "ade204bedaaea8790917a6f375a5a8a31c52f6b3",
+    "package": "E3bF",
+    "merge": "9f3b0e41c",
+    "counterfactualBuildingRefs": [
+      "65db3bab4",
+      "baabfb66e"
+    ],
+    "proof": "Using current code with buildings_real from 65db3bab4 or baabfb66e reproduces both original A9 hashes and totals. Current buildings alone produce exactly the replacement below; reverting only E3c1 claims does not change current output.",
+    "attachmentManifestSha256": "7825b2210b589ce8b5efb72b2fa6c66e9c53d5a7e542c31f0a3af822263ed0ec",
+    "attachmentFiles": {
+      "a9_history.json": {
+        "bytes": 983518,
+        "sha256": "e69cc8e41f07c435766fc675706616a98ae19fef8c66a151ac4ca42618771e96"
+      },
+      "facts.json": {
+        "bytes": 5244,
+        "sha256": "e83786fb350de6ddfbee6e86aa4383d1c88217447db40e3272c9926d9e74fb57"
+      },
+      "README.md": {
+        "bytes": 329,
+        "sha256": "b9d8866c685eb24fa149cbc1174878ea79c53bdd264016887716bc88007911bb"
+      }
+    }
+  },
+  "sites": {
+    "removed": [
+      {
+        "x": 646.3276606457684,
+        "z": -252.34487403028322,
+        "r": 0.5
+      }
+    ],
+    "added": [
+      {
+        "x": 646.9852443834743,
+        "z": -251.88926056702223,
+        "r": 0.5
+      }
+    ]
+  },
+  "records": {
+    "removed": [
+      {
+        "x": 646.3276606457684,
+        "z": -252.34487403028322,
+        "sp": 1,
+        "kit": 2,
+        "full": 0.97
+      }
+    ],
+    "added": [
+      {
+        "x": 646.9852443834743,
+        "z": -251.88926056702223,
+        "sp": 2,
+        "kit": 4,
+        "full": 0.9874380144989119
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Native escapable dialog</title>
+<style>body{background:white;color:black;font:18px sans-serif}button{min-width:100px;height:44px;margin:12px}button:focus-visible{outline:3px solid black}</style>
+<main id="fixture"><button id="launcher">Launcher</button><dialog id="modal" aria-label="Native panel"><button id="first">First action</button><button id="close">Close panel</button></dialog></main>
+<script>
+const modal=document.getElementById('modal');
+modal.addEventListener('close',()=>document.getElementById('launcher').focus());
+document.getElementById('close').onclick=()=>modal.close();modal.showModal();
+</script></html>

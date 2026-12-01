@@ -1,0 +1,57 @@
+{
+  "at": "2026-10-24T13:17:06.442Z",
+  "players": 6,
+  "elapsedMs": 18008,
+  "bandwidth": [
+    {
+      "player": 1,
+      "streams": 5,
+      "upRtpKbps": 9.955575299866727,
+      "downRtpKbps": 46.93602843180808,
+      "downRtpAndHeaderKbps": 58.72278987116837
+    },
+    {
+      "player": 2,
+      "streams": 5,
+      "upRtpKbps": 7.173256330519769,
+      "downRtpKbps": 49.6268325188805,
+      "downRtpAndHeaderKbps": 61.402932030208795
+    },
+    {
+      "player": 3,
+      "streams": 5,
+      "upRtpKbps": 9.50244335850733,
+      "downRtpKbps": 47.3256330519769,
+      "downRtpAndHeaderKbps": 59.1017325633052
+    },
+    {
+      "player": 4,
+      "streams": 5,
+      "upRtpKbps": 9.859617947578855,
+      "downRtpKbps": 46.95068858285207,
+      "downRtpAndHeaderKbps": 58.66814749000444
+    },
+    {
+      "player": 5,
+      "streams": 5,
+      "upRtpKbps": 9.809862283429586,
+      "downRtpKbps": 46.95513105286539,
+      "downRtpAndHeaderKbps": 58.71523767214571
+    },
+    {
+      "player": 6,
+      "streams": 5,
+      "upRtpKbps": 10.538871612616616,
+      "downRtpKbps": 46.250555308751665,
+      "downRtpAndHeaderKbps": 57.9253665037761
+    }
+  ],
+  "checks": [
+    "Production server issued eligible Cloudflare policy over WebSocket",
+    "Production Cloudflare publish and proximity subscribe connected",
+    "Load media received in every browser",
+    "Load zero JavaScript errors"
+  ],
+  "errors": [],
+  "scope": "Production client and server, actual Cloudflare SFU, one upload per speaker, all PTT held, repeated synthetic 200ms chirp each second. RTP/header bytes exclude UDP/IP/SRTP/TURN. No waveform collection during load."
+}

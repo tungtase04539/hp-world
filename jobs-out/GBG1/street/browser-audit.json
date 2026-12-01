@@ -1,0 +1,24 @@
+{
+  "schema": "hp.xb5b.browser-audit/1",
+  "scope": "acceptance capture through browser close; tests run afterward",
+  "ownerPid": 43752,
+  "startedAt": "2026-11-10T04:38:11.784Z",
+  "limit": 1,
+  "launchAttempts": 1,
+  "blockedLaunchAttempts": 0,
+  "observedBrowserProcesses": 1,
+  "maxConcurrent": 1,
+  "processIds": [
+    36052
+  ],
+  "events": [
+    {
+      "at": "2026-11-10T04:38:14.868Z",
+      "pid": 36052,
+      "event": "browser-parent-observed"
+    }
+  ],
+  "allBrowsersClosed": true,
+  "status": "PASS",
+  "finishedAt": "2026-11-10T05:02:22.103Z"
+}

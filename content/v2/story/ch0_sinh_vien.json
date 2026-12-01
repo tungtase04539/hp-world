@@ -1,0 +1,743 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch0_sinh_vien",
+  "chapter": 0,
+  "origin": "sinh_vien",
+  "title": {
+    "vi": "Chuyến xe đến phố",
+    "en": "The Journey into Town"
+  },
+  "turn": {
+    "vi": "Minh đón bạn, giúp thử việc và tìm chỗ nghỉ đầu tiên.",
+    "en": "Minh welcomes you, helps you try a job, and finds you a first place to rest."
+  },
+  "requires": [],
+  "unlocks": {
+    "zones": [
+      "K1"
+    ],
+    "systems": [
+      "appearance",
+      "phone",
+      "job_shift",
+      "room",
+      "needs",
+      "talent_trial"
+    ],
+    "talentBranch": [
+      "chọn nhánh thử"
+    ]
+  },
+  "estMin": 21.9,
+  "scenes": [
+    {
+      "id": "ch0_sinh_vien.s01",
+      "title": {
+        "vi": "Máy ảnh cũ",
+        "en": "The Old Camera"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n08_minh",
+        "n80_khoa"
+      ],
+      "playMin": 4.5,
+      "talkMin": 0.8,
+      "estMin": 5.3,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Từ ga, bạn đến gần Nhà hát lớn.",
+            "en": "From the station, you arrive near Nhà hát lớn."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l001",
+            "vi": "Bạn mới xuống tàu à? Mình là Minh, đứng đây chờ bạn.",
+            "en": "Just off the train? I am Minh. I have been waiting here.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l002",
+            "vi": "Cái máy ảnh cũ ấy vẫn theo bạn cả chuyến nhỉ.",
+            "en": "That old camera made the whole trip with you, I see.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l003",
+            "vi": "Mình đến từ tỉnh khác, ở đây bốn năm rồi.",
+            "en": "I came from another province and have lived here four years.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l004",
+            "vi": "Hôm đầu mình cũng nhìn mãi mới nhớ đường về.",
+            "en": "On my first day I had to look around twice to remember the way back.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n08_minh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Khoa gọi từ dãy trọ.",
+            "en": "Khoa calls from the lodging house."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l005",
+            "vi": "Tới nơi rồi à? Tớ nhận ra chiếc máy ảnh của cậu ngay.",
+            "en": "You made it? I would recognize that camera anywhere.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l006",
+            "vi": "Tớ đang ở dãy trọ, lát có thể chỉ chỗ gửi đồ.",
+            "en": "I am at the lodging house. I can point you to a place for your bag later.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l007",
+            "vi": "Cất số của Khoa vào điện thoại đi, cần thì gọi.",
+            "en": "Save Khoa's number on your phone. Call if you need anything.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l008",
+            "vi": "Đừng để túi ngoài hiên nếu trời chuyển mưa.",
+            "en": "Do not leave your bag outside if the rain comes.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l009",
+            "vi": "Mình đi bộ một vòng ngắn trước khi nhận việc.",
+            "en": "Let's take a short walk before your first job.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s01.l010",
+            "vi": "Không phải nhớ hết ngay đâu, đường còn ở đấy mà.",
+            "en": "You do not have to remember everything at once. The streets will still be here.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n80_khoa",
+            "kind": "talk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_sinh_vien.s02",
+      "title": {
+        "vi": "Thử một ca",
+        "en": "A First Shift"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n08_minh",
+        "n06_anh_phuc",
+        "n03_bac_truc"
+      ],
+      "playMin": 9,
+      "talkMin": 0.8,
+      "estMin": 9.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l001",
+            "vi": "Đây là Anh Phúc, người quen với cái máy ảnh của bạn đấy.",
+            "en": "This is Anh Phúc. He knows your camera.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l002",
+            "vi": "Ống kính còn sáng. Để anh lau nhẹ mặt kính cho.",
+            "en": "The lens is clear. Let me give the glass a gentle wipe.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l003",
+            "vi": "Chụp thử tấm ở chỗ có bóng râm xem màu ra sao.",
+            "en": "Try a shot in the shade and see how the colors turn out.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l004",
+            "vi": "Bạn thích dẫn khách thì thử việc hướng dẫn trước.",
+            "en": "If you like showing people around, try a guide shift first.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l005",
+            "vi": "Hoặc chọn nghề khác bạn muốn, không cần giống mình.",
+            "en": "Or choose another job you want. It need not be mine.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n06_anh_phuc",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "huong_dan_vien",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l006",
+            "vi": "Cháu làm xong rồi à? Bác đang xếp lại mấy cuốn sách.",
+            "en": "Finished your shift? I am putting these books back in order.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n03_bac_truc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l007",
+            "vi": "Chừa lối nhỏ bên sạp cho người đi qua là được.",
+            "en": "Just leave a little space beside the stall for people to pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n03_bac_truc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l008",
+            "vi": "Tấm vừa chụp rõ rồi, không cần xoay máy liên tục đâu.",
+            "en": "That picture is clear. No need to keep turning the camera.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l009",
+            "vi": "Ca đầu có chỗ lúng túng cũng bình thường.",
+            "en": "It is normal to stumble a little on your first shift.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s02.l010",
+            "vi": "Lúc rảnh ghé xem sách, bác giữ chỗ này cả ngày.",
+            "en": "Stop by for a look when you have time. I am here all day.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n03_bac_truc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Quán hoa",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_sinh_vien.s03",
+      "title": {
+        "vi": "Bữa đầu ở phố",
+        "en": "A First Meal in Town"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n08_minh"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l001",
+            "vi": "Phòng trọ có ba ngày đầu miễn phí, mình nhận chìa thôi.",
+            "en": "Your room is free for the first three days. Let's collect the key.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l002",
+            "vi": "Để túi xuống rồi ra ăn, đói khó nghĩ lắm.",
+            "en": "Put your bag down and eat. It is hard to think when hungry.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l003",
+            "vi": "Quán gần đây có chỗ ngồi trong hiên.",
+            "en": "There is a place nearby with seats under the awning.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "what": "room",
+            "kind": "rent"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Quán hoa",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l004",
+            "vi": "Bạn cứ chọn món mình ăn được, không cần chiều ai.",
+            "en": "Choose whatever you can eat. No need to please anyone else.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l005",
+            "vi": "Điện thoại còn pin chứ? Tối cần thì nhắn mình.",
+            "en": "Does your phone have charge? Message me tonight if you need to.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l006",
+            "vi": "Ngày đầu có chỗ ngủ và bữa nóng là ổn rồi.",
+            "en": "A bed and a hot meal make a good start.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l007",
+            "vi": "Có nhánh thiên phú để thử đấy. Bạn muốn thử hướng nào?",
+            "en": "There is a talent branch to try. Which way interests you?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l008",
+            "vi": "Chỉ là thử thôi, sau này đổi hướng vẫn được.",
+            "en": "It is only a trial. You can change direction later.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch0_sinh_vien.s03.c1",
+          "options": [
+            {
+              "id": "ch0_sinh_vien.s03.c1.a",
+              "text": {
+                "vi": "Mình thử Giao tế.",
+                "en": "I will try People Skills."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_sinh_vien_giao_te"
+                }
+              ],
+              "reply": {
+                "id": "ch0_sinh_vien.s03.l009",
+                "vi": "Hay đấy, thử bắt chuyện với khách theo cách của bạn.",
+                "en": "Good choice. Try talking to customers in your own way.",
+                "voiceRole": "m_young",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.5,
+                "speaker": "n08_minh"
+              }
+            },
+            {
+              "id": "ch0_sinh_vien.s03.c1.b",
+              "text": {
+                "vi": "Mình thử Nghệ sĩ đường phố.",
+                "en": "I will try Street Artist."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_sinh_vien_nghe_si"
+                }
+              ],
+              "reply": {
+                "id": "ch0_sinh_vien.s03.l010",
+                "vi": "Thử nhé, bạn có thể bắt đầu bằng một góc ảnh.",
+                "en": "Give it a try. You can start with a view through your camera.",
+                "voiceRole": "m_young",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3,
+                "speaker": "n08_minh"
+              }
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n08_minh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l011",
+            "vi": "Mai gặp Linh, bạn ấy biết nhiều chuyện quanh phố.",
+            "en": "Meet Linh tomorrow. She knows plenty about these streets.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n08_minh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_sinh_vien.s03.l012",
+            "vi": "Giờ nghỉ chân đi, không cần chạy thêm đâu.",
+            "en": "Rest now. There is no need to rush anywhere else.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n08_minh"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 32,
+    "viChars": 1506,
+    "estSec": 100.4,
+    "writtenBy": "G13b"
+  }
+}

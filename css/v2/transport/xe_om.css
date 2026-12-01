@@ -1,0 +1,20 @@
+/* Shared D5 water glass (also imported by taxi.css); frame owns placement and controls. */
+.g5t-frame .g5c-gauge { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; min-width: 0; }
+.g5t-frame .g5t-gaugeSide:has(.g5c-gauge) { padding: 0 8px; }
+.g5t-frame .g5c-glass { position: relative; flex: 0 0 40px; width: 40px; height: 64px; overflow: hidden; border: 2px solid var(--ink-2); border-top: 0; border-radius: 3px 3px 10px 10px; background: var(--fill-quiet); }
+.g5t-frame .g5c-water { position: absolute; bottom: 0; width: 100%; background: var(--teal); opacity: .8; transition: height .3s; }
+.g5t-frame .g5c-surface { position: absolute; bottom: 68%; left: -20%; width: 140%; height: 2px; background: var(--ink); transform-origin: center; transition: transform .2s; }
+.g5t-frame .g5c-glass[data-band="1"] .g5c-water { background: var(--sun); }
+.g5t-frame .g5c-glass[data-band="2"] .g5c-water { background: var(--alert); }
+.g5t-frame .g5c-drops { position: absolute; top: 5px; left: 6px; font-size: 22px; line-height: 1; text-shadow: 0 0 2px var(--fill-quiet); color: var(--alert); }
+.g5t-frame .g5c-drops[hidden] { display: none; }
+.g5t-frame .g5c-words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.g5t-frame .g5c-comfort { font-size: 16px; line-height: 20px; white-space: nowrap; }
+.g5t-frame .g5c-event { font-size: 11px; line-height: 16px; min-height: 16px; }
+.g5t-frame[data-layout="pc"] .g5c-xe_om { flex-direction: column; }
+.g5t-frame[data-layout="pc"] .g5c-glass { flex-basis: 64px; }
+.g5t-frame[data-layout="pc"] .g5c-words { text-align: center; }
+.g5t-frame[data-motion="reduced"] .g5c-water, .g5t-frame[data-motion="reduced"] .g5c-surface { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .g5t-frame .g5c-water, .g5t-frame .g5c-surface { transition: none; }
+}

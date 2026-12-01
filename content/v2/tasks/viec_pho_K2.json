@@ -1,0 +1,721 @@
+{
+  "format": "hp.v2.interim.tasks/1",
+  "zone": "K2",
+  "templates": [
+    {
+      "id": "vp_K2_01",
+      "zone": "K2",
+      "giver": "n18_chu_tam",
+      "title": {
+        "vi": "Dẫn khách tới Bảo tàng",
+        "en": "A Walk to the Museum"
+      },
+      "kind": "guide",
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "needsVehicle": false,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "go",
+          "zone": "K2",
+          "near": "Bảo tàng"
+        },
+        {
+          "kind": "job",
+          "job": "huong_dan_vien",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_01.o1",
+            "vi": "Có khách tìm Bảo tàng, cháu dẫn đi bộ giúp chú nhé.",
+            "en": "A visitor is looking for Bảo tàng. Could you walk them there?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n18_chu_tam"
+          },
+          {
+            "id": "vp_K2_01.o2",
+            "vi": "Qua đường ở chỗ an toàn rồi hẵng chỉ tiếp.",
+            "en": "Cross at a safe place before giving the rest of the directions.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n18_chu_tam"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_01.p1",
+            "vi": "Gần tới rồi, nhìn biển chỉ đường bên vỉa hè nhé.",
+            "en": "You are nearly there. Look for the sign beside the pavement.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n18_chu_tam"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_01.d1",
+            "vi": "Khách tới nơi là chú yên tâm. Cảm ơn cháu.",
+            "en": "I am glad the visitor arrived. Thank you.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n18_chu_tam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_02",
+      "zone": "K2",
+      "giver": "n18_chu_tam",
+      "title": {
+        "vi": "Chụp lối bộ gần cầu",
+        "en": "Photograph the Path by the Bridge"
+      },
+      "kind": "photo",
+      "hours": {
+        "from": 7,
+        "to": 20
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "go",
+          "zone": "K2",
+          "near": "cầu Hoàng Văn Thụ"
+        },
+        {
+          "kind": "photo",
+          "subject": {
+            "vi": "Lối đi bộ gần cầu Hoàng Văn Thụ",
+            "en": "The pedestrian path near cầu Hoàng Văn Thụ"
+          }
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_02.o1",
+            "vi": "Cháu chụp lối đi bộ gần cầu Hoàng Văn Thụ giúp chú.",
+            "en": "Could you photograph the pedestrian path near cầu Hoàng Văn Thụ?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n18_chu_tam"
+          },
+          {
+            "id": "vp_K2_02.o2",
+            "vi": "Chú muốn chỉ đúng lối cho khách đi bộ hỏi đường.",
+            "en": "I want to point walkers toward the right path when they ask.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n18_chu_tam"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_02.p1",
+            "vi": "Đứng gọn trên vỉa hè, đừng lùi xuống làn xe.",
+            "en": "Stay on the pavement and do not step back into the traffic lane.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n18_chu_tam"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_02.d1",
+            "vi": "Có ảnh này chú chỉ đường rõ hơn rồi.",
+            "en": "This photo will make my directions clearer.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n18_chu_tam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_03",
+      "zone": "K2",
+      "giver": "n11_bac_nghiem",
+      "title": {
+        "vi": "Nhắn giờ nhận thư",
+        "en": "A Message About Mail Collection"
+      },
+      "kind": "message",
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "go",
+          "zone": "K2",
+          "near": "Bưu điện"
+        },
+        {
+          "kind": "talk",
+          "npc": "n13_anh_quang"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_03.o1",
+            "vi": "Cháu gặp anh Quang thì nhắn bác đang ở quầy Bưu điện nhé.",
+            "en": "If you see Quang, tell him I am at the Bưu điện counter.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n11_bac_nghiem"
+          },
+          {
+            "id": "vp_K2_03.o2",
+            "vi": "Anh ấy cần hỏi về một phong thư của chính mình.",
+            "en": "He needs to ask about a letter addressed to him.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n11_bac_nghiem"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_03.p1",
+            "vi": "Chỉ cần nhắn địa điểm, không cần nói nội dung thư.",
+            "en": "Just pass on the location; there is no need to discuss the letter.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n11_bac_nghiem"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_03.d1",
+            "vi": "Anh ấy biết chỗ rồi à? Bác cảm ơn cháu.",
+            "en": "He knows where to find me now? Thank you.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n11_bac_nghiem"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_04",
+      "zone": "K2",
+      "giver": "n12_chi_hong",
+      "title": {
+        "vi": "Phụ một lượt cà phê",
+        "en": "Help with a Coffee Shift"
+      },
+      "kind": "help",
+      "hours": {
+        "from": 7,
+        "to": 20
+      },
+      "needsVehicle": false,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "job",
+          "job": "ca_phe",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_04.o1",
+            "vi": "Em phụ chị một ca pha cà phê được không?",
+            "en": "Could you help me with a coffee shift?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n12_chi_hong"
+          },
+          {
+            "id": "vp_K2_04.o2",
+            "vi": "Cốc sạch ở phía trong, nước nóng để riêng.",
+            "en": "The clean cups are inside; the hot water is kept separately.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n12_chi_hong"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_04.p1",
+            "vi": "Đưa từng cốc một thôi, tay kia giữ khay cho chắc.",
+            "en": "Carry one cup at a time and steady the tray with your other hand.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n12_chi_hong"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_04.d1",
+            "vi": "Quầy gọn rồi, chị có chỗ chuẩn bị lượt sau.",
+            "en": "The counter is clear, so I have room to prepare the next round.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n12_chi_hong"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_05",
+      "zone": "K2",
+      "giver": "n15_ong_son",
+      "title": {
+        "vi": "Tìm mặt số dễ đọc",
+        "en": "Find a Readable Clock Face"
+      },
+      "kind": "find",
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "photo",
+          "subject": {
+            "vi": "Mặt đồng hồ ở quầy sửa",
+            "en": "The clock face at the repair counter"
+          }
+        },
+        {
+          "kind": "talk",
+          "npc": "n15_ong_son"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_05.o1",
+            "vi": "Cháu chụp giúp ông mặt chiếc đồng hồ ở quầy nhé.",
+            "en": "Could you photograph the clock face on my counter?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n15_ong_son"
+          },
+          {
+            "id": "vp_K2_05.o2",
+            "vi": "Ông muốn xem chữ số có rõ khi đặt xa không.",
+            "en": "I want to check whether the numbers are clear from a distance.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n15_ong_son"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_05.p1",
+            "vi": "Đừng chạm vào kim, chỉ cần chọn góc đủ sáng.",
+            "en": "Please do not touch the hands. Just choose a well-lit angle.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n15_ong_son"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_05.d1",
+            "vi": "Nhìn ảnh thì biết chữ số nào cần lau rồi.",
+            "en": "The picture shows me which numbers need cleaning.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n15_ong_son"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_06",
+      "zone": "K2",
+      "giver": "n16_hieu",
+      "title": {
+        "vi": "Một lượt giao hàng gọn",
+        "en": "A Careful Delivery Shift"
+      },
+      "kind": "deliver",
+      "hours": {
+        "from": 8,
+        "to": 20
+      },
+      "needsVehicle": true,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "job",
+          "job": "giao_hang",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_06.o1",
+            "vi": "Bạn nhận giúp mình một ca giao hàng quanh phố nhé.",
+            "en": "Could you take a delivery shift around the neighbourhood?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n16_hieu"
+          },
+          {
+            "id": "vp_K2_06.o2",
+            "vi": "Dùng xe thuê cũng được, kiểm tra mũ trước khi đi.",
+            "en": "A rented vehicle is fine. Check your helmet before setting off.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n16_hieu"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_06.p1",
+            "vi": "Dừng xe an toàn rồi mới xem lại địa chỉ.",
+            "en": "Stop safely before checking the address.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n16_hieu"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_06.d1",
+            "vi": "Giao gọn rồi, cảm ơn bạn giữ đúng đường nhé.",
+            "en": "Delivery complete. Thanks for taking care on the route.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n16_hieu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_07",
+      "zone": "K2",
+      "giver": "n17_chi_lan",
+      "title": {
+        "vi": "Xem mẫu vải bên cửa",
+        "en": "Fabric by the Window"
+      },
+      "kind": "photo",
+      "hours": {
+        "from": 8,
+        "to": 19
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "photo",
+          "subject": {
+            "vi": "Mẫu vải bên cửa tiệm may",
+            "en": "Fabric samples by the tailor’s window"
+          }
+        },
+        {
+          "kind": "talk",
+          "npc": "n17_chi_lan"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_07.o1",
+            "vi": "Em chụp giúp chị mấy mẫu vải cạnh cửa nhé.",
+            "en": "Could you photograph the fabric samples by the window?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n17_chi_lan"
+          },
+          {
+            "id": "vp_K2_07.o2",
+            "vi": "Chị muốn nhìn màu của chúng dưới ánh sáng ngoài phố.",
+            "en": "I want to see their colours in the daylight from the street.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n17_chi_lan"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_07.p1",
+            "vi": "Để mẫu vải trên bàn, không cần mang ra đường.",
+            "en": "Leave the samples on the table; there is no need to take them outside.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n17_chi_lan"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_07.d1",
+            "vi": "Ảnh này giúp chị phân biệt các màu dễ hơn.",
+            "en": "This picture helps me tell the colours apart.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n17_chi_lan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K2_08",
+      "zone": "K2",
+      "giver": "n19_vy",
+      "title": {
+        "vi": "Tìm khung ảnh yên tĩnh",
+        "en": "A Quiet Photo Frame"
+      },
+      "kind": "photo",
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "go",
+          "zone": "K2",
+          "near": "Nhà thờ chính tòa"
+        },
+        {
+          "kind": "photo",
+          "subject": {
+            "vi": "Góc phố gần Nhà thờ chính tòa",
+            "en": "A street corner near Nhà thờ chính tòa"
+          }
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K2_08.o1",
+            "vi": "Bạn tìm giúp mình một góc chụp yên tĩnh gần Nhà thờ chính tòa nhé.",
+            "en": "Could you find a quiet photo spot near Nhà thờ chính tòa?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 4.4,
+            "speaker": "n19_vy"
+          },
+          {
+            "id": "vp_K2_08.o2",
+            "vi": "Mình chỉ cần ảnh góc phố, không chụp mặt người lạ.",
+            "en": "I only need the street corner, not strangers’ faces.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n19_vy"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K2_08.p1",
+            "vi": "Chọn chỗ không chắn cổng và giữ lối đi thoáng.",
+            "en": "Choose a spot that leaves the gate and walkway clear.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K2_08.d1",
+            "vi": "Bố cục này đủ rộng cho mình tính lượt chụp sau.",
+            "en": "This framing gives me room to plan a later shoot.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        ]
+      }
+    }
+  ]
+}

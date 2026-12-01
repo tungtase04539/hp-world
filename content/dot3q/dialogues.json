@@ -1,0 +1,3355 @@
+{
+  "dialogues": [
+    {
+      "id": "dialogue.daily.1",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Mũi tên rộng dễ nhìn hơn đấy. Chữ để ngay dưới, người tới sau khỏi hỏi vòng.",
+            "en": "A broad arrow is easier to see. Put its label underneath so the next visitor can find it."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.2",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Nắp gấp vào thôi, chưa dán nhé. Người sau còn mở ra đọc được dòng bên trong.",
+            "en": "Fold the flap without sealing it. The next reader still needs the line inside."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.3",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Dây ngắn vừa đủ giữ thiệp rồi. Buộc ở mép thôi, đừng che phần lời nhắn.",
+            "en": "The short tie is enough. Tie it at the edge, leaving the message visible."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.4",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "yen_tra",
+          "text": {
+            "vi": "Cốc để lùi vào trong một chút. Quai quay ra phía ghế, ngồi xuống là cầm được.",
+            "en": "Move the cup back from the edge and turn its handle toward the seat."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.5",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Gấp đáy cho vuông trước đã. Cái túi đứng được thì mình mới bỏ tờ mẫu vào.",
+            "en": "Square the base first. Put the sample in once the paper bag can stand."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.6",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "phuc_anh",
+          "text": {
+            "vi": "Chừa phần cửa cho người qua. Mẫu góc ảnh đẹp mà vẫn thấy được lối đi là được.",
+            "en": "Leave room at the entrance. A good sample picture still shows the path."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.7",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Kẹp ở mép trên thôi. Góc giấy có chữ nhỏ, gập vào là người sau đọc thiếu.",
+            "en": "Clip the top edge. Folding the corner would hide its small writing."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.8",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Kéo nhẹ hai đầu là biết nút có chắc không. Mình chỉ xem tấm mẫu ở bảng thôi nhé.",
+            "en": "A gentle pull shows whether the knot holds. Use only the sample on the board."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.9",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Nhãn quay chữ ra ngoài, mép dán đừng lật. Nhìn một cái là biết túi mẫu nào.",
+            "en": "Turn the label outward and keep its edge flat so the sample bag is easy to find."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.10",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Để tờ lót cách chỗ nước đọng một chút. Còn góc khô thì người sau vẫn cầm được.",
+            "en": "Keep the liner clear of the wet patch. Leave a dry corner for the next reader."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.11",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi tháo cả hộp ra tìm.",
+            "en": "Keep each spool by its matching sample so nobody has to empty the whole box."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.12",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Nếp rộng bằng nhau thì quạt mở dễ. Đừng ép thật chặt, giấy cũ lại rách mất.",
+            "en": "Equal folds open easily. Do not press the old paper too hard."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.13",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.",
+            "en": "Keep the seat beside the desk and clear of arriving passengers."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.14",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Nét đậm vừa đủ đọc thôi. Chừa mép trắng để người tới sau ghi thêm một dòng.",
+            "en": "Use a readable line and leave a blank margin for the next person."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.15",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.",
+            "en": "Hang the card within easy reach so it opens without pulling the whole tie."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.16",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "yen_tra",
+          "text": {
+            "vi": "Tờ lót nằm dưới khay, không đặt lên lời nhắn. Cái góc giấy khô ấy để cầm nhấc lên.",
+            "en": "Keep the liner under the tray and the note visible. Leave its dry corner free."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.17",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Vuốt mép vải vào trong một chút. Đồ mẫu không mắc vào đó thì xách giỏ mới gọn.",
+            "en": "Tuck in the liner edge so it does not catch the sample."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.18",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "phuc_anh",
+          "text": {
+            "vi": "Khung có một khoảng trống cạnh lối đi nhé. Người tới sau nhìn là biết đứng chỗ nào.",
+            "en": "Leave space beside the path in the frame so the next visitor knows where to stand."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.19",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Tấm bìa để dưới trang đang đọc. Sổ cũ có chỗ đỡ thì khỏi phải bẻ gáy cho phẳng.",
+            "en": "Support the page with cardboard instead of bending the old book flat."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.20",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.",
+            "en": "The sample should be readable from the public standing point."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.21",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "binh_giao",
+          "text": {
+            "vi": "Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.",
+            "en": "Flatten the cloth tie before reading its knot sample; a twist can hide the drawing."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.22",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Chừa góc trống bên cạnh tờ mẫu. Ai muốn góp thêm lời thì có chỗ đặt giấy vào.",
+            "en": "Leave a clear corner beside the sample for another note."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.23",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Sợi xanh chưa dùng hết thì quấn vào tấm bìa nhỏ. Người sau nhìn màu là lấy đúng cuộn.",
+            "en": "Wind the spare blue thread onto its little card so the next person can find it."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.24",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Quai gấp dày hơn phần cánh một chút. Cầm được ở đó thì nếp quạt khỏi nhàu.",
+            "en": "Make the handle slightly thicker so the folded fan stays neat."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.25",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "man_ga",
+          "text": {
+            "vi": "Nét chì nhẹ là đọc được rồi. Giấy mỏng, đè tay quá lại hằn sang trang bên dưới.",
+            "en": "A light pencil line is enough. Pressing hard marks the thin page beneath."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.26",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "nghiem_buu",
+          "text": {
+            "vi": "Hình đèn chừa nét phía lối vào. Mẫu này để vui thôi, không phải tem gửi thư thật.",
+            "en": "Leave a gap by the drawn doorway. This is a paper decoration, not a postage stamp."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.27",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "thao_hoa",
+          "text": {
+            "vi": "Thử màu trên mẩu rời trước nhé. Hợp rồi mới dùng, khỏi phải tẩy lên trang sổ cũ.",
+            "en": "Test the color on a spare scrap first, keeping the old notebook clean."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.28",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "yen_tra",
+          "text": {
+            "vi": "Đĩa để vừa dưới đáy cốc, quai cốc vẫn quay ra. Có nhấc lên cũng không vướng tay.",
+            "en": "Center the saucer and keep the cup handle facing outward."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.29",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "truc_so",
+          "text": {
+            "vi": "Chữ trên nhãn để cùng một chiều với miệng túi. Mở gói lên là đọc được luôn.",
+            "en": "Align the label with the bag opening so it can be read as the parcel opens."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialogue.daily.30",
+      "version": 1,
+      "entry": "answer",
+      "facts": [
+        {
+          "label": "HU_CAU",
+          "text": {
+            "vi": "Tờ mẫu và việc nhỏ là hư cấu.",
+            "en": "The sample and errand are fictional."
+          }
+        }
+      ],
+      "nodes": [
+        {
+          "id": "answer",
+          "speakerId": "phuc_anh",
+          "text": {
+            "vi": "Chừa phần dưới ảnh cho một dòng chữ. Cảnh vẫn rộng, người sau vẫn biết chuyện ở đâu.",
+            "en": "Leave a line beneath the picture for a note without crowding the view."
+          },
+          "options": [
+            {
+              "id": "thanks",
+              "text": {
+                "vi": "Cảm ơn, mình nhớ rồi.",
+                "en": "Thanks, I have got it."
+              }
+            },
+            {
+              "id": "later",
+              "text": {
+                "vi": "Mình xem lại tờ mẫu khi đi qua nhé.",
+                "en": "I will check the sample again when I pass."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.1.message",
+      "version": 33,
+      "entry": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Mình đi làm rồi nhé. Ra ghế đá cạnh Nhà hát gặp bác Toàn, mình nhờ bác chỉ đường cho bạn.",
+            "en": "I've gone to work. Head to the stone bench by the Opera House and find Uncle Toàn. I've asked him to point you in the right direction."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ],
+          "message": true
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.1",
+      "version": 33,
+      "entry": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speakerId": "tour_toan",
+          "speakerName": {
+            "vi": "Bác Toàn",
+            "en": "Uncle Toàn"
+          },
+          "text": {
+            "vi": "Cháu là hàng xóm mới của Linh phải không? Lại đây.",
+            "en": "You're Linh's new neighbour, aren't you? Come here."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n2"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_toan",
+          "speakerName": {
+            "vi": "Bác Toàn",
+            "en": "Uncle Toàn"
+          },
+          "text": {
+            "vi": "Linh nó dặn bác rồi. Mới chuyển đến thì chưa biết đi đâu là phải.",
+            "en": "She told me about you. Just moved in, so of course you don't know where to go yet."
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Gần đây có chỗ nào ăn không bác?",
+                "en": "Is there anywhere to eat round here?"
+              },
+              "next": "n4"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Cháu định đi loanh quanh xem thôi ạ.",
+                "en": "I was just going to wander about."
+              },
+              "next": "n5"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_toan",
+          "speakerName": {
+            "vi": "Bác Toàn",
+            "en": "Uncle Toàn"
+          },
+          "text": {
+            "vi": "Có. Quán bánh đa cô Nụ ở dãy nhà bên kia quảng trường.",
+            "en": "There is. Auntie Nụ's noodle shop, in the row of houses across the square."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n6"
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "speakerId": "tour_toan",
+          "speakerName": {
+            "vi": "Bác Toàn",
+            "en": "Uncle Toàn"
+          },
+          "text": {
+            "vi": "Đi thì đi, nhưng ăn cái gì đã. Quán bánh đa cô Nụ ở dãy nhà bên kia quảng trường.",
+            "en": "Wander all you like, but eat something first. Auntie Nụ's noodle shop, in the row of houses across the square."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n6"
+            }
+          ]
+        },
+        {
+          "id": "n6",
+          "speakerId": "tour_toan",
+          "speakerName": {
+            "vi": "Bác Toàn",
+            "en": "Uncle Toàn"
+          },
+          "text": {
+            "vi": "Cửa có biển bánh đa cua, đi thẳng là thấy. Muốn nhanh thì chạy một đoạn, không xa đâu.",
+            "en": "The door has a bánh đa cua sign, go straight and you'll see it. Run a bit if you're in a hurry, it isn't far."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.2.welcome",
+      "version": 33,
+      "entry": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Vào đi cháu. Ngồi bàn nào trống cũng được.",
+            "en": "Come in, love. Sit at any free table."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.2.order",
+      "version": 33,
+      "entry": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Ăn gì cháu? Cô có bánh đa cua với bánh mì que.",
+            "en": "What'll you have? I've got bánh đa cua and bánh mì que."
+          },
+          "options": [
+            {
+              "id": "noodles",
+              "text": {
+                "vi": "Bánh đa cua",
+                "en": "Bánh đa cua"
+              },
+              "next": "n2",
+              "effect": {
+                "type": "setLocalFlag",
+                "value": "food_banhda"
+              }
+            },
+            {
+              "id": "bread",
+              "text": {
+                "vi": "Bánh mì que",
+                "en": "Bánh mì que"
+              },
+              "next": "n3",
+              "effect": {
+                "type": "setLocalFlag",
+                "value": "food_banhmi"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Bánh đa cua nhé. Cô cho thêm chả lá lốt.",
+            "en": "Bánh đa cua, then. I'll add some betel-leaf patties."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Bánh mì que cô nướng lại cho giòn. Chí chương cô để riêng một bát.",
+            "en": "I'll toast the bread again so it's crisp. The chí chương goes in a separate bowl."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Ăn cay được không cháu?",
+            "en": "Can you eat spicy food?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Được ạ.",
+                "en": "Yes."
+              },
+              "next": "n6"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Ít thôi cô ạ.",
+                "en": "Just a little, please."
+              },
+              "next": "n7"
+            }
+          ]
+        },
+        {
+          "id": "n6",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Ớt ở lọ trên bàn, cháu tự cho nhé.",
+            "en": "The chilli's in the jar on the table, help yourself."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n8"
+            }
+          ]
+        },
+        {
+          "id": "n7",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Thế cô không cho cay, cháu nếm rồi thêm sau.",
+            "en": "Then I won't add any. Taste it first and add some later."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n8"
+            }
+          ]
+        },
+        {
+          "id": "n8",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Bánh đa nó đỏ sẵn thế, không phải ớt đâu cháu.",
+            "en": "The noodles are red like that by themselves, it isn't chilli."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ],
+          "when": {
+            "localFlag": "food_banhda"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.2.pay",
+      "version": 33,
+      "entry": "n9",
+      "nodes": [
+        {
+          "id": "n9",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Ăn có vừa không cháu?",
+            "en": "Was it all right?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Ngon cô ạ.",
+                "en": "It was lovely."
+              },
+              "next": "n11"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Hơi mặn cô ạ.",
+                "en": "A bit salty."
+              },
+              "next": "n12"
+            }
+          ]
+        },
+        {
+          "id": "n11",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Thế lần sau lại vào nhé.",
+            "en": "Then come again."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n13"
+            }
+          ]
+        },
+        {
+          "id": "n12",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Ừ, lần sau cô nêm nhạt đi một tí.",
+            "en": "Okay, I'll go easier on the seasoning next time."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n13"
+            }
+          ]
+        },
+        {
+          "id": "n13",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Cháu trả ở quầy nhé. Trả bằng điện thoại cũng được.",
+            "en": "Pay at the counter. You can pay by phone."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.2.leave",
+      "version": 33,
+      "entry": "n14",
+      "nodes": [
+        {
+          "id": "n14",
+          "speakerId": "tour_nu",
+          "speakerName": {
+            "vi": "Cô Nụ",
+            "en": "Auntie Nụ"
+          },
+          "text": {
+            "vi": "Cô nhận tiền rồi nhé. Ra cửa nhìn xe, đường này xe đi nhiều.",
+            "en": "Got it. Watch the traffic when you go out, it's a busy road."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.1.3",
+      "version": 33,
+      "entry": "n15",
+      "nodes": [
+        {
+          "id": "n15",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Ăn chưa? Quán cô Nụ nhà mình ăn từ hồi mình còn bé.",
+            "en": "Eaten? My family's been going to Auntie Nụ's since I was little."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n16"
+            }
+          ],
+          "message": true
+        },
+        {
+          "id": "n16",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Đi đến đâu có tem đến đấy, bạn xem trong Sổ tem nhé.",
+            "en": "Every place you visit gives you a stamp. Have a look in the Stamp Book."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n17"
+            }
+          ],
+          "message": true
+        },
+        {
+          "id": "n17",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Nếu đang tìm việc thì xem mấy chỗ Trải nghiệm trên bản đồ, chỗ nào cũng làm thử được.",
+            "en": "If you're looking for work, check the Try-it spots on the map. You can have a go at any of them."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n18"
+            }
+          ],
+          "message": true,
+          "experience": true
+        },
+        {
+          "id": "n18",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Giờ ra Quán Hoa xem đi, gần lắm. Mình gửi ghim rồi.",
+            "en": "Now go and see Quán Hoa, it's really close. I've sent you the pin."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ],
+          "message": true
+        }
+      ]
+    },
+    {
+      "id": "d.tour.2.2",
+      "version": 33,
+      "entry": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Em xem hoa à? Cứ xem, chị gói nốt bó này đã.",
+            "en": "Looking at the flowers? Go ahead, I'm just finishing this bunch."
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Em chụp mấy cái quán được không chị?",
+                "en": "Can I take a few photos of the kiosks?"
+              },
+              "next": "n2"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Em mới đến, đi xem cho biết thôi ạ.",
+                "en": "I've just moved here, I'm having a look round."
+              },
+              "next": "n3"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Chụp đi, không sao. Đứng chéo sang bên này cho khỏi vướng lối khách.",
+            "en": "Sure, go ahead. Stand over this side so you're not in the customers' way."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Thế thì chụp mấy cái ảnh mà gửi về nhà. Đứng chéo sang bên này cho khỏi vướng lối khách.",
+            "en": "Then take a few photos to send home. Stand over this side so you're not in the customers' way."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Lấy cả mái ngói vào, nhìn mới ra Quán Hoa.",
+            "en": "Get the tiled roofs in, that's what makes it Quán Hoa."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.2.3",
+      "version": 33,
+      "entry": "n6",
+      "nodes": [
+        {
+          "id": "n6",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Em đi đâu tiếp?",
+            "en": "Where are you off to next?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Em định ra tượng Lê Chân.",
+                "en": "I was going to the Lê Chân statue."
+              },
+              "next": "n8"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Em chưa biết đi đâu ạ.",
+                "en": "I don't know yet."
+              },
+              "next": "n9"
+            }
+          ]
+        },
+        {
+          "id": "n8",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Gần thôi, đi bộ được.",
+            "en": "That's close, you can walk."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n10"
+            }
+          ]
+        },
+        {
+          "id": "n9",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Ra tượng Lê Chân đi, gần đây, đi bộ được.",
+            "en": "Go and see the Lê Chân statue. It's close, you can walk."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n10"
+            }
+          ]
+        },
+        {
+          "id": "n10",
+          "speakerId": "tour_hong",
+          "speakerName": {
+            "vi": "Chị Hồng",
+            "en": "Hồng"
+          },
+          "text": {
+            "vi": "Mở bản đồ trong điện thoại, tìm tượng Lê Chân rồi bấm chỉ đường. Cứ theo mũi tên mà đi.",
+            "en": "Open the map on your phone, find the Lê Chân statue and tap directions. Just follow the arrows."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.3.2",
+      "version": 33,
+      "entry": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Bạn tìm chỗ nào à?",
+            "en": "Looking for somewhere?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Đây là tượng ai thế?",
+                "en": "Whose statue is this?"
+              },
+              "next": "n2"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Mình chỉ đi xem thôi.",
+                "en": "I'm just looking around."
+              },
+              "next": "n3"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Tượng Nữ tướng Lê Chân đấy.",
+            "en": "That's General Lê Chân."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Thế thì xem tượng Nữ tướng Lê Chân đi. Đứng lùi ra một chút mới thấy hết.",
+            "en": "Then have a look at General Lê Chân. Step back a bit to see all of it."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Bà là nữ tướng thời Hai Bà Trưng. Người ta kể Bà lập ra trang An Biên ở vùng này.",
+            "en": "She was a general in the time of the Trưng Sisters. The story goes she founded the settlement of An Biên round here."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n5"
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Mùng 8 tháng 2 âm lịch là ngày sinh của Bà, không phải ngày giỗ đâu.",
+            "en": "The 8th day of the 2nd lunar month is her birthday, not her death anniversary."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n6"
+            }
+          ]
+        },
+        {
+          "id": "n6",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Bà nội mình lần nào đi qua đây cũng đứng lại một lúc.",
+            "en": "My grandma always stops here for a moment whenever she walks past."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n7"
+            }
+          ]
+        },
+        {
+          "id": "n7",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Muốn chụp thì lùi ra mà lấy cả tượng, đừng trèo lên bệ.",
+            "en": "If you want a photo, step back and get the whole statue in. Don't climb the plinth."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.3.3",
+      "version": 33,
+      "entry": "n10",
+      "nodes": [
+        {
+          "id": "n10",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Bạn đi đâu tiếp?",
+            "en": "Where are you going next?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Mình muốn ra hồ Tam Bạc.",
+                "en": "I'd like to see Tam Bạc Lake."
+              },
+              "next": "n12"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Chưa biết, chỗ nào đáng xem?",
+                "en": "Not sure. Anywhere worth seeing?"
+              },
+              "next": "n13"
+            }
+          ]
+        },
+        {
+          "id": "n12",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Hơi xa đấy, đi xe ôm cho nhanh.",
+            "en": "That's a bit far. Take a motorbike taxi, it's quicker."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n14"
+            }
+          ]
+        },
+        {
+          "id": "n13",
+          "speakerId": "tour_minh",
+          "speakerName": {
+            "vi": "Minh",
+            "en": "Minh"
+          },
+          "text": {
+            "vi": "Ra hồ Tam Bạc đi. Hơi xa, đi xe ôm cho nhanh.",
+            "en": "Go to Tam Bạc Lake. It's a bit far, so take a motorbike taxi."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n14"
+            }
+          ]
+        },
+        {
+          "id": "n14",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Chú Lâm hay đỗ xe ở đầu kia. Chú chạy cẩn thận lắm.",
+            "en": "Uncle Lâm usually parks at the end there. He's a careful driver."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.4.1",
+      "version": 33,
+      "entry": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Đi đâu cháu?",
+            "en": "Where to?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Hồ Tam Bạc chú ạ.",
+                "en": "Tam Bạc Lake, please."
+              },
+              "next": "n2"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Cháu mới đến, chú chở cháu ra hồ Tam Bạc được không?",
+                "en": "I've just moved here. Could you take me to Tam Bạc Lake?"
+              },
+              "next": "n3"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Lên xe.",
+            "en": "Hop on."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Được, lên xe.",
+            "en": "Sure, hop on."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Bám vào giá sau, ngồi yên là được.",
+            "en": "Hold the rack at the back and sit still, that's all."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.4.2",
+      "version": 33,
+      "entry": "n7",
+      "nodes": [
+        {
+          "id": "n7",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Đến rồi.",
+            "en": "Here we are."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n8"
+            }
+          ]
+        },
+        {
+          "id": "n8",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Ở đây đi đâu cũng phải có cái xe. Cháu đi xe máy chưa?",
+            "en": "You need a bike to get anywhere round here. Ever ridden a motorbike?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Cháu chưa đi bao giờ.",
+                "en": "Never."
+              },
+              "next": "n10"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Đi rồi, nhưng chưa đi ở đây.",
+                "en": "Yes, but not here."
+              },
+              "next": "n11"
+            }
+          ]
+        },
+        {
+          "id": "n10",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Thế thì tập dần. Đi chậm, nhìn trước nhìn sau là được.",
+            "en": "Then learn bit by bit. Go slowly, look ahead and behind, and you'll be fine."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n12"
+            }
+          ]
+        },
+        {
+          "id": "n11",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Đi vài lần là quen. Đường ở đây không khó.",
+            "en": "A few rides and you'll get used to it. The roads here aren't hard."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n12"
+            }
+          ]
+        },
+        {
+          "id": "n12",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Từ đây ra chợ Sắt gần thôi, đi men phố Tam Bạc. Cháu tự đi thử xem.",
+            "en": "Chợ Sắt is close from here, along Tam Bạc Street. Try riding there yourself."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n13"
+            }
+          ]
+        },
+        {
+          "id": "n13",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Đến đèn đỏ thì dừng hẳn sau vạch, đèn xanh mới đi. Đừng vội.",
+            "en": "At a red light, stop properly behind the line and only go on green. No rush."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n14"
+            }
+          ]
+        },
+        {
+          "id": "n14",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Cô Thoa bán ở vỉa hè chợ Sắt đang tìm người phụ. Cháu ra đấy hỏi xem.",
+            "en": "Auntie Thoa, who sells on the pavement by Chợ Sắt, is looking for a helper. Go and ask her."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.5.1",
+      "version": 33,
+      "entry": "n0",
+      "nodes": [
+        {
+          "id": "n0",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Cháu cần gì?",
+            "en": "Can I help you?"
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Chú Lâm bảo cô đang cần người phụ ạ.",
+                "en": "Uncle Lâm said you need a helper."
+              },
+              "next": "n2"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Cháu đang tìm việc ạ.",
+                "en": "I'm looking for work."
+              },
+              "next": "n3"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Ừ, cô đang cần thật.",
+            "en": "Yes, I do."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Thế thì đúng lúc, cô đang cần người.",
+            "en": "Good timing, I need someone."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n4"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Cái xe đẩy bên cạnh cô để không. Cháu bán thử một mẻ bánh đa xem.",
+            "en": "The cart next to mine is free. Try selling a batch of bánh đa."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.5.2.cook",
+      "version": 33,
+      "entry": "n5",
+      "nodes": [
+        {
+          "id": "n5",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Lấy đủ đồ rồi hẵng nấu. Thiếu thứ gì là khách biết ngay.",
+            "en": "Get everything before you start cooking. If something's missing, the customer will notice."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.5.2.wait",
+      "version": 33,
+      "entry": "n6",
+      "nodes": [
+        {
+          "id": "n6",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Giờ thì đợi khách. Có khách thì mời người ta ngồi.",
+            "en": "Now we wait for customers. When one comes, ask them to sit down."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n7"
+            }
+          ]
+        },
+        {
+          "id": "n7",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Ngày trước trong chợ Sắt đông lắm. Giờ chợ dời đi rồi, cô bán ngoài vỉa hè này.",
+            "en": "The old Chợ Sắt used to be packed. The market's moved now, so I sell out here on the pavement."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.5.2.sold",
+      "version": 33,
+      "entry": "n8",
+      "nodes": [
+        {
+          "id": "n8",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Được rồi đấy. Tiền bát này là của cháu.",
+            "en": "That's it. The money for that bowl is yours."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n9"
+            }
+          ]
+        },
+        {
+          "id": "n9",
+          "speakerId": "tour_thoa",
+          "speakerName": {
+            "vi": "Cô Thoa",
+            "en": "Auntie Thoa"
+          },
+          "text": {
+            "vi": "Lúc nào rảnh thì lại ra đây bán, cô để xe cho.",
+            "en": "Come and sell again whenever you're free. I'll keep the cart for you."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.5.3.message",
+      "version": 33,
+      "entry": "n11",
+      "nodes": [
+        {
+          "id": "n11",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Rảnh thì ra ngoài cảng xem một tí. Bác Bảy nhà cạnh mình hay ngồi ở đấy, mình nhắn bác rồi.",
+            "en": "If you've got time, go and have a look out by the port. Uncle Bảy from next door often sits there. I've messaged him."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n12"
+            }
+          ],
+          "message": true
+        },
+        {
+          "id": "n12",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Hơi xa, bạn gọi chú Lâm mà đi.",
+            "en": "It's a bit far, call Uncle Lâm for a ride."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ],
+          "message": true
+        }
+      ]
+    },
+    {
+      "id": "d.tour.5.3.call",
+      "version": 33,
+      "entry": "n13",
+      "nodes": [
+        {
+          "id": "n13",
+          "speakerId": "tour_lam",
+          "speakerName": {
+            "vi": "Chú Lâm",
+            "en": "Uncle Lâm"
+          },
+          "text": {
+            "vi": "Ừ, cháu đứng đấy, chú đến.",
+            "en": "Okay, wait there, I'm coming."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.1",
+      "version": 33,
+      "entry": "n1",
+      "nodes": [
+        {
+          "id": "n1",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Cháu là hàng xóm mới của Linh à? Nó nhắn bác rồi.",
+            "en": "You're Linh's new neighbour? She messaged me."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n2"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Ngồi xuống đây mà xem. Trong kia là chỗ làm, người ngoài không vào được.",
+            "en": "Sit down here and watch. In there's a workplace, outsiders can't go in."
+          },
+          "options": [
+            {
+              "id": "answer1",
+              "text": {
+                "vi": "Bác làm ở đây ạ?",
+                "en": "Did you work here?"
+              },
+              "next": "n4"
+            },
+            {
+              "id": "answer2",
+              "text": {
+                "vi": "Cẩu to thật bác nhỉ.",
+                "en": "The cranes are huge."
+              },
+              "next": "n5"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Bác lái cẩu ở đây ba mươi năm, giờ về hưu rồi.",
+            "en": "I drove a crane here for thirty years. Retired now."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n6"
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "To. Bác lái cái như thế ba mươi năm, giờ về hưu rồi.",
+            "en": "They are. I drove one like that for thirty years. Retired now."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n6"
+            }
+          ]
+        },
+        {
+          "id": "n6",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Về hưu nhưng thỉnh thoảng vẫn ra đây ngồi một lúc. Quen rồi.",
+            "en": "I'm retired, but I still come and sit here for a while now and then. Habit."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.2.photo",
+      "version": 33,
+      "entry": "n7",
+      "nodes": [
+        {
+          "id": "n7",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Chụp một tấm đi. Đứng chỗ này thấy được cả hàng cẩu.",
+            "en": "Take a photo. From here you can get the whole row of cranes."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.2.ride",
+      "version": 33,
+      "entry": "n10",
+      "nodes": [
+        {
+          "id": "n10",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Bác cũng về phía Nhà hát. Lên đây bác chở về.",
+            "en": "I'm heading towards the Opera House too. Hop on, I'll take you back."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.3.welcome",
+      "version": 33,
+      "entry": "n12",
+      "nodes": [
+        {
+          "id": "n12",
+          "speakerId": "tour_bay",
+          "speakerName": {
+            "vi": "Bác Bảy",
+            "en": "Uncle Bảy"
+          },
+          "text": {
+            "vi": "Đến rồi. Linh đứng kia kìa.",
+            "en": "Here we are. There's Linh."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n13"
+            }
+          ]
+        },
+        {
+          "id": "n13",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Đi hết rồi à? Mình vừa xong ca.",
+            "en": "Done the whole loop? I've just finished my shift."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n14"
+            }
+          ]
+        },
+        {
+          "id": "n14",
+          "speakerId": "tour_toan",
+          "speakerName": {
+            "vi": "Bác Toàn",
+            "en": "Uncle Toàn"
+          },
+          "text": {
+            "vi": "Đi một vòng rồi đấy à? Thế là biết đường rồi.",
+            "en": "Been all the way round? Now you know your way."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n15"
+            }
+          ],
+          "stage": {
+            "vi": "Từ ghế đá",
+            "en": "From the stone bench"
+          }
+        },
+        {
+          "id": "n15",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Ra kia ngồi uống cốc trà đã, mình mời.",
+            "en": "Let's sit over there and have a glass of tea first. My treat."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.3.tea",
+      "version": 33,
+      "entry": "n16",
+      "nodes": [
+        {
+          "id": "n16",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Cô ơi, cho cháu hai cốc trà đá.",
+            "en": "Two iced teas, please!"
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.3.choose",
+      "version": 33,
+      "entry": "n17",
+      "nodes": [
+        {
+          "id": "n17",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Đi một vòng thấy thích làm gì nhất?",
+            "en": "So what did you like doing best?"
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.3.finale",
+      "version": 33,
+      "entry": "n18",
+      "nodes": [
+        {
+          "id": "n18",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Thích thì cứ làm thử. Không hợp thì đổi, có sao đâu.",
+            "en": "If you like it, give it a go. If it doesn't suit you, switch. No big deal."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n19"
+            }
+          ]
+        },
+        {
+          "id": "n19",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Đèn Nhà hát bật rồi kìa. Tối ở đây hay đông người ra ngồi.",
+            "en": "The Opera House lights are on. People like to come and sit out here in the evening."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n20"
+            }
+          ],
+          "when": {
+            "any": [
+              {
+                "hourRange": [
+                  18,
+                  24
+                ]
+              },
+              {
+                "hourRange": [
+                  0,
+                  6
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "n20",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Tối ra đây mà xem, đèn Nhà hát bật lên đẹp lắm.",
+            "en": "Come back after dark, the Opera House looks lovely with the lights on."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n21"
+            }
+          ],
+          "when": {
+            "hourRange": [
+              6,
+              18
+            ]
+          }
+        },
+        {
+          "id": "n21",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Mai mình rủ mấy đứa bạn đi cùng, bạn quen thêm người.",
+            "en": "Tomorrow I'll bring a few friends along, so you can meet some people."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              },
+              "next": "n22"
+            }
+          ]
+        },
+        {
+          "id": "n22",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Đứng đây chụp một tấm đi, lấy cả Nhà hát vào.",
+            "en": "Stand here and take a photo, get the Opera House in."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d.tour.6.3.end",
+      "version": 33,
+      "entry": "n23",
+      "nodes": [
+        {
+          "id": "n23",
+          "speakerId": "linh_sang",
+          "speakerName": {
+            "vi": "Linh",
+            "en": "Linh"
+          },
+          "text": {
+            "vi": "Uống đi, kẻo đá tan hết.",
+            "en": "Drink up before the ice melts."
+          },
+          "options": [
+            {
+              "id": "continue",
+              "text": {
+                "vi": "Tiếp tục",
+                "en": "Continue"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

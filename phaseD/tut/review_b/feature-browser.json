@@ -1,0 +1,78 @@
+[
+  {
+    "device": "desktop",
+    "step": "home-enter",
+    "seconds": 2.424,
+    "mode": "replay with real input",
+    "pass": true
+  },
+  {
+    "device": "desktop",
+    "step": "interior-shop",
+    "seconds": 2.119,
+    "qaPositioning": true,
+    "pass": true
+  },
+  {
+    "device": "desktop",
+    "step": "interior-mall",
+    "seconds": 1.909,
+    "qaPositioning": true,
+    "pass": true
+  },
+  {
+    "device": "desktop",
+    "step": "quan-cook",
+    "dish": "banh_mi_cay",
+    "pass": true
+  },
+  {
+    "device": "desktop",
+    "step": "photo",
+    "pass": true
+  },
+  {
+    "device": "desktop",
+    "errors": [],
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  {
+    "device": "mobile",
+    "step": "home-enter",
+    "seconds": 1.746,
+    "mode": "replay with real input",
+    "pass": true
+  },
+  {
+    "device": "mobile",
+    "step": "interior-shop",
+    "seconds": 2.032,
+    "qaPositioning": true,
+    "pass": true
+  },
+  {
+    "device": "mobile",
+    "step": "interior-mall",
+    "seconds": 1.869,
+    "qaPositioning": true,
+    "pass": true
+  },
+  {
+    "device": "mobile",
+    "step": "quan-cook",
+    "dish": "banh_mi_cay",
+    "pass": true
+  },
+  {
+    "device": "mobile",
+    "step": "photo",
+    "pass": true
+  },
+  {
+    "device": "mobile",
+    "errors": [],
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+]

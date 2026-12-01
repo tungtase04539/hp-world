@@ -1,0 +1,28 @@
+{
+ "id": "pano_516_h315",
+ "x": 477.4,
+ "z": -498.1,
+ "near": {
+  "d": 6.37,
+  "name": "fab#14303",
+  "kind": "fab",
+  "b": 14303,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.87,
+  "off": -6,
+  "el": -3,
+  "fpAt": 14303,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 11,
+ "confidence": 0.5,
+ "note": "Centre band shows palm trees, low green school fence and shophouse row ~10-12 m; wide avenue continues past them.",
+ "usd": 0.004482972
+}

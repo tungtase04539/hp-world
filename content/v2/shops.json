@@ -1,0 +1,968 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "places": "array",
+    "types": "array",
+    "upgrades": "array",
+    "helperWage": "number >= 0",
+    "helperLimits": "array",
+    "priceBand": "array",
+    "ingredientsFraction": "number >= 0",
+    "passiveByLevel": "array",
+    "passiveTotal": "number >= 0",
+    "limits": "object",
+    "queue": "object",
+    "inactivity": "object",
+    "cart": "object",
+    "counts": "object",
+    "lots": "array",
+    "simulation": "object"
+  },
+  "rowOwners": {
+    "places": "G0",
+    "types": "G0",
+    "upgrades": "G0",
+    "lots": "G8/R1",
+    "simulation": "G0"
+  },
+  "places": [
+    {
+      "id": "cart",
+      "buy": 300000,
+      "rentPerOpenDay": null,
+      "boughtFeePerOpenDay": 5000,
+      "customersPerGameHour": 4,
+      "maxLevel": 2
+    },
+    {
+      "id": "stall",
+      "buy": null,
+      "rentPerOpenDay": 30000,
+      "boughtFeePerOpenDay": null,
+      "customersPerGameHour": 8,
+      "maxLevel": 3
+    },
+    {
+      "id": "front",
+      "buy": 30000000,
+      "rentPerOpenDay": 80000,
+      "boughtFeePerOpenDay": 25000,
+      "customersPerGameHour": 16,
+      "maxLevel": 4
+    }
+  ],
+  "types": [
+    {
+      "id": "banh_da_cua",
+      "name": {
+        "vi": "Bánh đa cua",
+        "en": "Crab noodles"
+      }
+    },
+    {
+      "id": "nem_hai_san",
+      "name": {
+        "vi": "Nem và hải sản",
+        "en": "Rolls and seafood"
+      }
+    },
+    {
+      "id": "banh_mi",
+      "name": {
+        "vi": "Bánh mì",
+        "en": "Bread"
+      }
+    },
+    {
+      "id": "tra_da",
+      "name": {
+        "vi": "Trà đá",
+        "en": "Iced tea"
+      }
+    },
+    {
+      "id": "ca_phe",
+      "name": {
+        "vi": "Cà phê",
+        "en": "Coffee"
+      }
+    },
+    {
+      "id": "tap_hoa",
+      "name": {
+        "vi": "Tạp hoá",
+        "en": "Groceries"
+      }
+    },
+    {
+      "id": "sua_xe",
+      "name": {
+        "vi": "Sửa xe",
+        "en": "Repairs"
+      }
+    },
+    {
+      "id": "chup_anh",
+      "name": {
+        "vi": "Chụp ảnh",
+        "en": "Photos"
+      }
+    },
+    {
+      "id": "sap_cho",
+      "name": {
+        "vi": "Sạp chợ",
+        "en": "Market stall"
+      }
+    },
+    {
+      "id": "quan_ao",
+      "name": {
+        "vi": "Quần áo",
+        "en": "Clothing"
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "level": 2,
+      "price": 2500000
+    },
+    {
+      "level": 3,
+      "price": 7000000
+    },
+    {
+      "level": 4,
+      "price": 15000000
+    }
+  ],
+  "helperWage": 40000,
+  "helperLimits": [
+    2,
+    2,
+    3,
+    3
+  ],
+  "priceBand": [
+    0.8,
+    1.2
+  ],
+  "ingredientsFraction": 0.35,
+  "passiveByLevel": [
+    60000,
+    120000,
+    200000,
+    300000
+  ],
+  "passiveTotal": 350000,
+  "limits": {
+    "front": 1,
+    "stall": 1,
+    "cart": 2
+  },
+  "queue": {
+    "maxZones": 2,
+    "offerDays": 3,
+    "stallZone": "cho_sat",
+    "stallRequiresRank": false
+  },
+  "inactivity": {
+    "closeDays": 3,
+    "reclaimDays": 14,
+    "mailDays": [
+      7,
+      12
+    ],
+    "N3_requireOpenDay": true
+  },
+  "cart": {
+    "spacingM": 15,
+    "hotspotLimit": 3,
+    "hotspotCount": 40
+  },
+  "counts": {
+    "frontsByZone": {
+      "k1": 15,
+      "k2": 15,
+      "k3": 15,
+      "k4": 15,
+      "k5": 15,
+      "k6": 15,
+      "k7": 15,
+      "k8": 15
+    },
+    "stalls": 150
+  },
+  "lots": [
+    {
+      "id": "lot.k3.chosat_001",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_002",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_003",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_004",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_005",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_006",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_007",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_008",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_009",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_010",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_011",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_012",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_013",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_014",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_015",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_016",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_017",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_018",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_019",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_020",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_021",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_022",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_023",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_024",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_025",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_026",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_027",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_028",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_029",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_030",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_031",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_032",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_033",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_034",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_035",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_036",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_037",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_038",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_039",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_040",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_041",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_042",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_043",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_044",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_045",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_046",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_047",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_048",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_049",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_050",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_051",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_052",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_053",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_054",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_055",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_056",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_057",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_058",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_059",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_060",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_061",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_062",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_063",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_064",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_065",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_066",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_067",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_068",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_069",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_070",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_071",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_072",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_073",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_074",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_075",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_076",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_077",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_078",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_079",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_080",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_081",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_082",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_083",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_084",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_085",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_086",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_087",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_088",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_089",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_090",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_091",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_092",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_093",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_094",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_095",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_096",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_097",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_098",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_099",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_100",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_101",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_102",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_103",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_104",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_105",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_106",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_107",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_108",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_109",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_110",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_111",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_112",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_113",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_114",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_115",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_116",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_117",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_118",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_119",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_120",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_121",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_122",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_123",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_124",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_125",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_126",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_127",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_128",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_129",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_130",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_131",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_132",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_133",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_134",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_135",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_136",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_137",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_138",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_139",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_140",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_141",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_142",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_143",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_144",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_145",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_146",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_147",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_148",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_149",
+      "kind": "stall",
+      "zone": "cho_sat"
+    },
+    {
+      "id": "lot.k3.chosat_150",
+      "kind": "stall",
+      "zone": "cho_sat"
+    }
+  ],
+  "simulation": {
+    "fleetExpansion": 5000000,
+    "furnitureUnits": 12,
+    "furnitureUnitPrice": 2000000,
+    "queuePlayers": 1000,
+    "queueDays": 400,
+    "profileMix": [
+      0.3,
+      0.45,
+      0.25
+    ],
+    "acceptance": 0.8,
+    "absenceProbability14Days": {
+      "it": 0.12,
+      "vua": 0.08,
+      "cham": 0.05
+    }
+  }
+}

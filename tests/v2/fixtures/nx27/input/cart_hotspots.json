@@ -1,0 +1,1175 @@
+{
+ "meta": {
+  "package": "D7",
+  "author": "Claude Design",
+  "date": "2026-11-05",
+  "noibo": "44e739d9",
+  "frame": "game metres, +x east, +z SOUTH, origin = centre of Nhà hát lớn (KNOWLEDGE §3); yaw 0 faces +z, local +Z → (sin yaw, cos yaw)",
+  "generator": "node src/gen_d7.mjs"
+ },
+ "rule": "radius 25 m (D1 §3.4 hint) and max 3 live carts inside (G0 cart.hotspotLimit); first come. Carts still need ≥ 15 m spacing and must stay out of every front doorZone. surface: sidewalk | plaza.",
+ "hotspots": [
+  {
+   "id": "hs.k1.quang_truong_nha_hat",
+   "zone": "k1",
+   "kind": "square",
+   "name": {
+    "vi": "Quảng trường Nhà hát lớn",
+    "en": "Opera House square"
+   },
+   "x": -6,
+   "z": 57.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Trần Hưng Đạo",
+   "snapM": 4.5
+  },
+  {
+   "id": "hs.k1.quan_hoa",
+   "zone": "k1",
+   "kind": "market",
+   "name": {
+    "vi": "Dãy Quán hoa",
+    "en": "Flower kiosk row"
+   },
+   "x": -36.5,
+   "z": 140,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Hoàng Văn Thụ",
+   "snapM": 10.5
+  },
+  {
+   "id": "hs.k1.tuong_le_chan",
+   "zone": "k1",
+   "kind": "square",
+   "name": {
+    "vi": "Tượng đài Lê Chân",
+    "en": "Lê Chân monument"
+   },
+   "x": -234,
+   "z": 196,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Nguyễn Đức Cảnh",
+   "snapM": 0
+  },
+  {
+   "id": "hs.k1.den_nghe",
+   "zone": "k1",
+   "kind": "temple",
+   "name": {
+    "vi": "Cổng Đền Nghè",
+    "en": "Đền Nghè gate"
+   },
+   "x": -126,
+   "z": 332,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 21.8
+  },
+  {
+   "id": "hs.k1.rap_thang_tam",
+   "zone": "k1",
+   "kind": "street",
+   "name": {
+    "vi": "Rạp Tháng Tám",
+    "en": "Tháng Tám cinema"
+   },
+   "x": 62,
+   "z": -18.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Đinh Tiên Hoàng",
+   "snapM": 10.1
+  },
+  {
+   "id": "hs.k2.nha_tho_lon",
+   "zone": "k2",
+   "kind": "square",
+   "name": {
+    "vi": "Sân Nhà thờ lớn",
+    "en": "Cathedral forecourt"
+   },
+   "x": -105,
+   "z": -322,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 18
+  },
+  {
+   "id": "hs.k2.bao_tang",
+   "zone": "k2",
+   "kind": "street",
+   "name": {
+    "vi": "Bảo tàng Hải Phòng",
+    "en": "Hải Phòng museum"
+   },
+   "x": 91,
+   "z": -469.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Điện Biên Phủ",
+   "snapM": 1.5
+  },
+  {
+   "id": "hs.k2.buu_dien",
+   "zone": "k2",
+   "kind": "street",
+   "name": {
+    "vi": "Bưu điện thành phố",
+    "en": "City post office"
+   },
+   "x": -18,
+   "z": -681,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Nguyễn Tri Phương",
+   "snapM": 9.5
+  },
+  {
+   "id": "hs.k2.hoang_van_thu",
+   "zone": "k2",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Hoàng Văn Thụ",
+    "en": "Hoàng Văn Thụ street"
+   },
+   "x": -43.5,
+   "z": -560,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Hoàng Văn Thụ",
+   "snapM": 1.5
+  },
+  {
+   "id": "hs.k2.dien_bien_phu",
+   "zone": "k2",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Điện Biên Phủ",
+    "en": "Điện Biên Phủ street"
+   },
+   "x": 250,
+   "z": -464,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Điện Biên Phủ",
+   "snapM": 6
+  },
+  {
+   "id": "hs.k3.cho_sat_cong_bac",
+   "zone": "k3",
+   "kind": "market",
+   "name": {
+    "vi": "Cổng chợ Sắt (Tam Bạc)",
+    "en": "Iron Market gate (Tam Bạc side)"
+   },
+   "x": -1142.5,
+   "z": 112.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Tam Bạc",
+   "snapM": 10.6
+  },
+  {
+   "id": "hs.k3.cho_sat_cong_nam",
+   "zone": "k3",
+   "kind": "market",
+   "name": {
+    "vi": "Cổng chợ Sắt (Quang Trung)",
+    "en": "Iron Market gate (Quang Trung side)"
+   },
+   "x": -1131,
+   "z": 277,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Quang Trung",
+   "snapM": 24.2
+  },
+  {
+   "id": "hs.k3.ho_tam_bac",
+   "zone": "k3",
+   "kind": "lake",
+   "name": {
+    "vi": "Bờ hồ Tam Bạc",
+    "en": "Tam Bạc lake bank"
+   },
+   "x": -860,
+   "z": 330,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Nguyễn Đức Cảnh",
+   "snapM": 0
+  },
+  {
+   "id": "hs.k3.den_tam_ky",
+   "zone": "k3",
+   "kind": "temple",
+   "name": {
+    "vi": "Đền Tam Kỳ",
+    "en": "Tam Kỳ temple"
+   },
+   "x": -1280,
+   "z": 330,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 0
+  },
+  {
+   "id": "hs.k3.truong_tran_phu",
+   "zone": "k3",
+   "kind": "school",
+   "name": {
+    "vi": "Cổng trường Trần Phú",
+    "en": "Trần Phú school gate"
+   },
+   "x": -700,
+   "z": 313.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Nguyễn Đức Cảnh",
+   "snapM": 4.5
+  },
+  {
+   "id": "hs.k4.ben_binh",
+   "zone": "k4",
+   "kind": "pier",
+   "name": {
+    "vi": "Bến Bính",
+    "en": "Bến Bính landing"
+   },
+   "x": -235,
+   "z": -948.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 1.5
+  },
+  {
+   "id": "hs.k4.pho_ben_binh",
+   "zone": "k4",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Bến Bính",
+    "en": "Bến Bính street"
+   },
+   "x": -195.5,
+   "z": -760,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Bến Bính",
+   "snapM": 4.5
+  },
+  {
+   "id": "hs.k4.cu_chinh_lan",
+   "zone": "k4",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Cù Chính Lan",
+    "en": "Cù Chính Lan street"
+   },
+   "x": -327,
+   "z": -774.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Cù Chính Lan",
+   "snapM": 5.4
+  },
+  {
+   "id": "hs.k4.tam_bac_ben_song",
+   "zone": "k4",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Tam Bạc (bến sông)",
+    "en": "Tam Bạc street (riverside)"
+   },
+   "x": -468.5,
+   "z": -815.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 4.7
+  },
+  {
+   "id": "hs.k4.ha_ly",
+   "zone": "k4",
+   "kind": "street",
+   "name": {
+    "vi": "Hạ Lý – Bạch Đằng",
+    "en": "Hạ Lý – Bạch Đằng"
+   },
+   "x": -830,
+   "z": -481.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Bạch Đằng",
+   "snapM": 1.5
+  },
+  {
+   "id": "hs.k5.ga_hai_phong",
+   "zone": "k5",
+   "kind": "station",
+   "name": {
+    "vi": "Sân Ga Hải Phòng",
+    "en": "Railway station forecourt"
+   },
+   "x": 600,
+   "z": 130,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 0
+  },
+  {
+   "id": "hs.k5.ga_phia_nam",
+   "zone": "k5",
+   "kind": "station",
+   "name": {
+    "vi": "Phố Ga (đầu ga)",
+    "en": "Station street"
+   },
+   "x": 447.5,
+   "z": 199,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Lương Khánh Thiện (Phố Ga)",
+   "snapM": 30.8
+  },
+  {
+   "id": "hs.k5.nha_ken",
+   "zone": "k5",
+   "kind": "square",
+   "name": {
+    "vi": "Vườn hoa Nhà Kèn",
+    "en": "Bandstand garden"
+   },
+   "x": 470,
+   "z": -120,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Trần Phú",
+   "snapM": 0
+  },
+  {
+   "id": "hs.k5.le_loi",
+   "zone": "k5",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Lê Lợi",
+    "en": "Lê Lợi street"
+   },
+   "x": 798.5,
+   "z": 228.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Lê Lợi",
+   "snapM": 2.1
+  },
+  {
+   "id": "hs.k5.pham_ngu_lao",
+   "zone": "k5",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Phạm Ngũ Lão",
+    "en": "Phạm Ngũ Lão street"
+   },
+   "x": 467,
+   "z": 33,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Phạm Ngũ Lão",
+   "snapM": 4.2
+  },
+  {
+   "id": "hs.k6.cong_cang",
+   "zone": "k6",
+   "kind": "port",
+   "name": {
+    "vi": "Cổng cảng Hoàng Diệu",
+    "en": "Hoàng Diệu port gate"
+   },
+   "x": 690,
+   "z": -870,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Hoàng Diệu",
+   "snapM": 0
+  },
+  {
+   "id": "hs.k6.hoang_dieu",
+   "zone": "k6",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Hoàng Diệu",
+    "en": "Hoàng Diệu street"
+   },
+   "x": 450,
+   "z": -827,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Hoàng Diệu",
+   "snapM": 3
+  },
+  {
+   "id": "hs.k6.le_thanh_tong",
+   "zone": "k6",
+   "kind": "port",
+   "name": {
+    "vi": "Đường Lê Thánh Tông",
+    "en": "Lê Thánh Tông road"
+   },
+   "x": 960,
+   "z": -945.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Đường Lê Thánh Tông",
+   "snapM": 4.5
+  },
+  {
+   "id": "hs.k6.minh_khai",
+   "zone": "k6",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Minh Khai",
+    "en": "Minh Khai street"
+   },
+   "x": 338,
+   "z": -643,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Minh Khai",
+   "snapM": 4.2
+  },
+  {
+   "id": "hs.k6.tran_khanh_du",
+   "zone": "k6",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Trần Khánh Dư",
+    "en": "Trần Khánh Dư street"
+   },
+   "x": 1144.5,
+   "z": -700,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Trần Khánh Dư",
+   "snapM": 4.5
+  },
+  {
+   "id": "hs.k7.chua_du_hang",
+   "zone": "k7",
+   "kind": "temple",
+   "name": {
+    "vi": "Cổng chùa Dư Hàng",
+    "en": "Dư Hàng pagoda gate"
+   },
+   "x": -560,
+   "z": 1060,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 0
+  },
+  {
+   "id": "hs.k7.dinh_hang_kenh",
+   "zone": "k7",
+   "kind": "temple",
+   "name": {
+    "vi": "Đình Hàng Kênh",
+    "en": "Hàng Kênh communal house"
+   },
+   "x": 250,
+   "z": 1219.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": null,
+   "snapM": 4.5
+  },
+  {
+   "id": "hs.k7.du_hang",
+   "zone": "k7",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Dư Hàng",
+    "en": "Dư Hàng street"
+   },
+   "x": -273.5,
+   "z": 1047,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Dư Hàng",
+   "snapM": 30.2
+  },
+  {
+   "id": "hs.k7.ho_sen",
+   "zone": "k7",
+   "kind": "lake",
+   "name": {
+    "vi": "Hồ Sen",
+    "en": "Lotus lake"
+   },
+   "x": -60,
+   "z": 900,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Hồ Sen",
+   "snapM": 0
+  },
+  {
+   "id": "hs.k7.hang_kenh",
+   "zone": "k7",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Hàng Kênh",
+    "en": "Hàng Kênh street"
+   },
+   "x": 345,
+   "z": 883,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Hàng Kênh",
+   "snapM": 3
+  },
+  {
+   "id": "hs.k8.cong_viet_tiep",
+   "zone": "k8",
+   "kind": "hospital",
+   "name": {
+    "vi": "Cổng bệnh viện Việt Tiệp",
+    "en": "Việt Tiệp hospital gate"
+   },
+   "x": 925,
+   "z": 1058.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Lạch Tray",
+   "snapM": 1.5
+  },
+  {
+   "id": "hs.k8.viet_tiep_phia_san",
+   "zone": "k8",
+   "kind": "hospital",
+   "name": {
+    "vi": "Việt Tiệp (phía sân vận động)",
+    "en": "Việt Tiệp (stadium side)"
+   },
+   "x": 990,
+   "z": 960,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Thanh Niên",
+   "snapM": 0
+  },
+  {
+   "id": "hs.k8.san_lach_tray",
+   "zone": "k8",
+   "kind": "square",
+   "name": {
+    "vi": "Sân vận động Lạch Tray",
+    "en": "Lạch Tray stadium"
+   },
+   "x": 784,
+   "z": 870,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Lạch Tray",
+   "snapM": 6
+  },
+  {
+   "id": "hs.k8.lach_tray",
+   "zone": "k8",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Lạch Tray",
+    "en": "Lạch Tray street"
+   },
+   "x": 643,
+   "z": 755.5,
+   "radius": 25,
+   "limit": 3,
+   "surface": "sidewalk",
+   "street": "Phố Lạch Tray",
+   "snapM": 5.4
+  },
+  {
+   "id": "hs.k8.thanh_nien",
+   "zone": "k8",
+   "kind": "street",
+   "name": {
+    "vi": "Phố Thanh Niên",
+    "en": "Thanh Niên street"
+   },
+   "x": 1103,
+   "z": 777,
+   "radius": 25,
+   "limit": 3,
+   "surface": "plaza",
+   "street": "Phố Thanh Niên",
+   "snapM": 4.2
+  }
+ ],
+ "places_rows": [
+  {
+   "id": "hs.k1.quang_truong_nha_hat",
+   "zone": "K1",
+   "x": -6,
+   "z": 57.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "square",
+   "name": {
+    "vi": "Quảng trường Nhà hát lớn",
+    "en": "Opera House square"
+   }
+  },
+  {
+   "id": "hs.k1.quan_hoa",
+   "zone": "K1",
+   "x": -36.5,
+   "z": 140,
+   "radius": 25,
+   "limit": 3,
+   "kind": "market",
+   "name": {
+    "vi": "Dãy Quán hoa",
+    "en": "Flower kiosk row"
+   }
+  },
+  {
+   "id": "hs.k1.tuong_le_chan",
+   "zone": "K1",
+   "x": -234,
+   "z": 196,
+   "radius": 25,
+   "limit": 3,
+   "kind": "square",
+   "name": {
+    "vi": "Tượng đài Lê Chân",
+    "en": "Lê Chân monument"
+   }
+  },
+  {
+   "id": "hs.k1.den_nghe",
+   "zone": "K1",
+   "x": -126,
+   "z": 332,
+   "radius": 25,
+   "limit": 3,
+   "kind": "temple",
+   "name": {
+    "vi": "Cổng Đền Nghè",
+    "en": "Đền Nghè gate"
+   }
+  },
+  {
+   "id": "hs.k1.rap_thang_tam",
+   "zone": "K1",
+   "x": 62,
+   "z": -18.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Rạp Tháng Tám",
+    "en": "Tháng Tám cinema"
+   }
+  },
+  {
+   "id": "hs.k2.nha_tho_lon",
+   "zone": "K2",
+   "x": -105,
+   "z": -322,
+   "radius": 25,
+   "limit": 3,
+   "kind": "square",
+   "name": {
+    "vi": "Sân Nhà thờ lớn",
+    "en": "Cathedral forecourt"
+   }
+  },
+  {
+   "id": "hs.k2.bao_tang",
+   "zone": "K2",
+   "x": 91,
+   "z": -469.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Bảo tàng Hải Phòng",
+    "en": "Hải Phòng museum"
+   }
+  },
+  {
+   "id": "hs.k2.buu_dien",
+   "zone": "K2",
+   "x": -18,
+   "z": -681,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Bưu điện thành phố",
+    "en": "City post office"
+   }
+  },
+  {
+   "id": "hs.k2.hoang_van_thu",
+   "zone": "K2",
+   "x": -43.5,
+   "z": -560,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Hoàng Văn Thụ",
+    "en": "Hoàng Văn Thụ street"
+   }
+  },
+  {
+   "id": "hs.k2.dien_bien_phu",
+   "zone": "K2",
+   "x": 250,
+   "z": -464,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Điện Biên Phủ",
+    "en": "Điện Biên Phủ street"
+   }
+  },
+  {
+   "id": "hs.k3.cho_sat_cong_bac",
+   "zone": "K3",
+   "x": -1142.5,
+   "z": 112.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "market",
+   "name": {
+    "vi": "Cổng chợ Sắt (Tam Bạc)",
+    "en": "Iron Market gate (Tam Bạc side)"
+   }
+  },
+  {
+   "id": "hs.k3.cho_sat_cong_nam",
+   "zone": "K3",
+   "x": -1131,
+   "z": 277,
+   "radius": 25,
+   "limit": 3,
+   "kind": "market",
+   "name": {
+    "vi": "Cổng chợ Sắt (Quang Trung)",
+    "en": "Iron Market gate (Quang Trung side)"
+   }
+  },
+  {
+   "id": "hs.k3.ho_tam_bac",
+   "zone": "K3",
+   "x": -860,
+   "z": 330,
+   "radius": 25,
+   "limit": 3,
+   "kind": "lake",
+   "name": {
+    "vi": "Bờ hồ Tam Bạc",
+    "en": "Tam Bạc lake bank"
+   }
+  },
+  {
+   "id": "hs.k3.den_tam_ky",
+   "zone": "K3",
+   "x": -1280,
+   "z": 330,
+   "radius": 25,
+   "limit": 3,
+   "kind": "temple",
+   "name": {
+    "vi": "Đền Tam Kỳ",
+    "en": "Tam Kỳ temple"
+   }
+  },
+  {
+   "id": "hs.k3.truong_tran_phu",
+   "zone": "K3",
+   "x": -700,
+   "z": 313.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "school",
+   "name": {
+    "vi": "Cổng trường Trần Phú",
+    "en": "Trần Phú school gate"
+   }
+  },
+  {
+   "id": "hs.k4.ben_binh",
+   "zone": "K4",
+   "x": -235,
+   "z": -948.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "pier",
+   "name": {
+    "vi": "Bến Bính",
+    "en": "Bến Bính landing"
+   }
+  },
+  {
+   "id": "hs.k4.pho_ben_binh",
+   "zone": "K4",
+   "x": -195.5,
+   "z": -760,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Bến Bính",
+    "en": "Bến Bính street"
+   }
+  },
+  {
+   "id": "hs.k4.cu_chinh_lan",
+   "zone": "K4",
+   "x": -327,
+   "z": -774.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Cù Chính Lan",
+    "en": "Cù Chính Lan street"
+   }
+  },
+  {
+   "id": "hs.k4.tam_bac_ben_song",
+   "zone": "K4",
+   "x": -468.5,
+   "z": -815.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Tam Bạc (bến sông)",
+    "en": "Tam Bạc street (riverside)"
+   }
+  },
+  {
+   "id": "hs.k4.ha_ly",
+   "zone": "K4",
+   "x": -830,
+   "z": -481.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Hạ Lý – Bạch Đằng",
+    "en": "Hạ Lý – Bạch Đằng"
+   }
+  },
+  {
+   "id": "hs.k5.ga_hai_phong",
+   "zone": "K5",
+   "x": 600,
+   "z": 130,
+   "radius": 25,
+   "limit": 3,
+   "kind": "station",
+   "name": {
+    "vi": "Sân Ga Hải Phòng",
+    "en": "Railway station forecourt"
+   }
+  },
+  {
+   "id": "hs.k5.ga_phia_nam",
+   "zone": "K5",
+   "x": 447.5,
+   "z": 199,
+   "radius": 25,
+   "limit": 3,
+   "kind": "station",
+   "name": {
+    "vi": "Phố Ga (đầu ga)",
+    "en": "Station street"
+   }
+  },
+  {
+   "id": "hs.k5.nha_ken",
+   "zone": "K5",
+   "x": 470,
+   "z": -120,
+   "radius": 25,
+   "limit": 3,
+   "kind": "square",
+   "name": {
+    "vi": "Vườn hoa Nhà Kèn",
+    "en": "Bandstand garden"
+   }
+  },
+  {
+   "id": "hs.k5.le_loi",
+   "zone": "K5",
+   "x": 798.5,
+   "z": 228.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Lê Lợi",
+    "en": "Lê Lợi street"
+   }
+  },
+  {
+   "id": "hs.k5.pham_ngu_lao",
+   "zone": "K5",
+   "x": 467,
+   "z": 33,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Phạm Ngũ Lão",
+    "en": "Phạm Ngũ Lão street"
+   }
+  },
+  {
+   "id": "hs.k6.cong_cang",
+   "zone": "K6",
+   "x": 690,
+   "z": -870,
+   "radius": 25,
+   "limit": 3,
+   "kind": "port",
+   "name": {
+    "vi": "Cổng cảng Hoàng Diệu",
+    "en": "Hoàng Diệu port gate"
+   }
+  },
+  {
+   "id": "hs.k6.hoang_dieu",
+   "zone": "K6",
+   "x": 450,
+   "z": -827,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Hoàng Diệu",
+    "en": "Hoàng Diệu street"
+   }
+  },
+  {
+   "id": "hs.k6.le_thanh_tong",
+   "zone": "K6",
+   "x": 960,
+   "z": -945.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "port",
+   "name": {
+    "vi": "Đường Lê Thánh Tông",
+    "en": "Lê Thánh Tông road"
+   }
+  },
+  {
+   "id": "hs.k6.minh_khai",
+   "zone": "K6",
+   "x": 338,
+   "z": -643,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Minh Khai",
+    "en": "Minh Khai street"
+   }
+  },
+  {
+   "id": "hs.k6.tran_khanh_du",
+   "zone": "K6",
+   "x": 1144.5,
+   "z": -700,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Trần Khánh Dư",
+    "en": "Trần Khánh Dư street"
+   }
+  },
+  {
+   "id": "hs.k7.chua_du_hang",
+   "zone": "K7",
+   "x": -560,
+   "z": 1060,
+   "radius": 25,
+   "limit": 3,
+   "kind": "temple",
+   "name": {
+    "vi": "Cổng chùa Dư Hàng",
+    "en": "Dư Hàng pagoda gate"
+   }
+  },
+  {
+   "id": "hs.k7.dinh_hang_kenh",
+   "zone": "K7",
+   "x": 250,
+   "z": 1219.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "temple",
+   "name": {
+    "vi": "Đình Hàng Kênh",
+    "en": "Hàng Kênh communal house"
+   }
+  },
+  {
+   "id": "hs.k7.du_hang",
+   "zone": "K7",
+   "x": -273.5,
+   "z": 1047,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Dư Hàng",
+    "en": "Dư Hàng street"
+   }
+  },
+  {
+   "id": "hs.k7.ho_sen",
+   "zone": "K7",
+   "x": -60,
+   "z": 900,
+   "radius": 25,
+   "limit": 3,
+   "kind": "lake",
+   "name": {
+    "vi": "Hồ Sen",
+    "en": "Lotus lake"
+   }
+  },
+  {
+   "id": "hs.k7.hang_kenh",
+   "zone": "K7",
+   "x": 345,
+   "z": 883,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Hàng Kênh",
+    "en": "Hàng Kênh street"
+   }
+  },
+  {
+   "id": "hs.k8.cong_viet_tiep",
+   "zone": "K8",
+   "x": 925,
+   "z": 1058.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "hospital",
+   "name": {
+    "vi": "Cổng bệnh viện Việt Tiệp",
+    "en": "Việt Tiệp hospital gate"
+   }
+  },
+  {
+   "id": "hs.k8.viet_tiep_phia_san",
+   "zone": "K8",
+   "x": 990,
+   "z": 960,
+   "radius": 25,
+   "limit": 3,
+   "kind": "hospital",
+   "name": {
+    "vi": "Việt Tiệp (phía sân vận động)",
+    "en": "Việt Tiệp (stadium side)"
+   }
+  },
+  {
+   "id": "hs.k8.san_lach_tray",
+   "zone": "K8",
+   "x": 784,
+   "z": 870,
+   "radius": 25,
+   "limit": 3,
+   "kind": "square",
+   "name": {
+    "vi": "Sân vận động Lạch Tray",
+    "en": "Lạch Tray stadium"
+   }
+  },
+  {
+   "id": "hs.k8.lach_tray",
+   "zone": "K8",
+   "x": 643,
+   "z": 755.5,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Lạch Tray",
+    "en": "Lạch Tray street"
+   }
+  },
+  {
+   "id": "hs.k8.thanh_nien",
+   "zone": "K8",
+   "x": 1103,
+   "z": 777,
+   "radius": 25,
+   "limit": 3,
+   "kind": "street",
+   "name": {
+    "vi": "Phố Thanh Niên",
+    "en": "Thanh Niên street"
+   }
+  }
+ ]
+}

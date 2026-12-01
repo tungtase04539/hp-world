@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+const mode = process.env.NX79_CHILD_MODE;
+assert.equal(process.env.NODE_OPTIONS, undefined, 'NODE_OPTIONS must be scrubbed');
+for (const key of Object.keys(process.env)) if (key.startsWith('NODE_TEST_')) assert.ok(['NODE_TEST_CONTEXT', 'NODE_TEST_WORKER_ID'].includes(key), key);
+assert.equal(process.execArgv.some(arg => /test-(?:name|skip)-pattern|test-only/.test(arg)), false, 'test filters must be scrubbed');
+if (mode === 'early') process.exit(7);
+if (mode === 'empty') process.exit(0);
+test('NX79 owned child assertion', () => assert.equal(mode === 'assertion' ? 1 : 2, 2, 'substantive child assertion'));
+if (mode === 'late') process.once('beforeExit', () => { process.exitCode = 9; });

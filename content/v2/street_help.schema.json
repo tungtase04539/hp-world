@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Street help policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "rows"],
+  "properties": {
+    "schema": {"const": "street-help-policy/1"},
+    "rows": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "prefixItems": [
+        {"const": {"eventType": "xe_chet_may", "zone": "K2", "leadNpcId": "npc.n18_chu_tam", "action": "repair_vehicle"}},
+        {"const": {"eventType": "xe_chet_may", "zone": "K5", "leadNpcId": "npc.n45_anh_dat", "action": "repair_vehicle"}}
+      ],
+      "items": false
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "tests/ld_queue_server.test.mjs",
+  "interrupt": "client-world",
+  "barrier": "first real WORLD received on an owned client",
+  "freshAfter": true
+}

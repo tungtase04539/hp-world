@@ -1,0 +1,753 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n43_chi_binh",
+  "row": 43,
+  "name": {
+    "vi": "Chị Bình",
+    "en": "Bình"
+  },
+  "zone": "K5",
+  "kept": true,
+  "role": {
+    "vi": "Điều phối giao hàng",
+    "en": "Delivery dispatcher"
+  },
+  "roleTag": "dieu_phoi_giao_hang",
+  "jobLink": "giao_hang",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Bình gọn gàng, hay kiểm lại thông tin và nói dứt khoát. Chị kiên nhẫn với người mới, không bắt ai chạy ẩu cho kịp đơn.",
+    "en": "Bình is organised, checks details, and speaks decisively. She is patient with newcomers and never asks riders to take risks for speed."
+  },
+  "bio": {
+    "vi": "Chị điều phối giao hàng quanh ga và sống cùng em gái. Chị thích thấy người học nghề tự tìm được đường giao rõ ràng, an toàn.",
+    "en": "She coordinates deliveries around the station and lives with her younger sister. She enjoys seeing new couriers learn clear, safe routes."
+  },
+  "legacyHint": "js/npc_talk_data.js: STORY_ROLES.binh_giao; js/shared/quest3_catalog.js: binh_giao",
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Điểm điều phối giao hàng",
+          "en": "Delivery dispatch point"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "bút chì gỗ",
+      "en": "wooden pencils"
+    },
+    {
+      "tag": "tao_gion",
+      "giftKind": "fruit",
+      "vi": "táo giòn",
+      "en": "crisp apples"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "giay_thom",
+      "giftKind": "household",
+      "vi": "giấy thơm nồng",
+      "en": "strongly scented paper"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Quen người dẫn đường nhiều kinh nghiệm quanh ga.",
+      "en": "Knows an experienced driver who helps newcomers around the station."
+    },
+    {
+      "npc": "n42_anh_hien",
+      "vi": "Trao đổi về việc chuẩn bị cho người mới lái.",
+      "en": "Discusses preparation for new drivers with him."
+    },
+    {
+      "npc": "n41_co_man",
+      "vi": "Thường hỏi cô tin phố gần ga.",
+      "en": "Often asks her for station-area news."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Hết ca điều phối, sáng mai nhận việc tiếp.",
+    "en": "Dispatch is closed; deliveries resume tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n43_chi_binh.d01",
+      "vi": "Em tới sớm, chị đang xếp thứ tự các chuyến.",
+      "en": "You are early. I am ordering the deliveries for the day.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n43_chi_binh.d02",
+      "vi": "Chào em, điểm nhận hàng vẫn ở cạnh ga.",
+      "en": "Hello! The pickup point is still by the station.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n43_chi_binh.d03",
+      "vi": "Tối rồi, xong chuyến nào báo chị chuyến ấy.",
+      "en": "It is evening. Let me know as each delivery is done.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n43_chi_binh.d04",
+      "vi": "Có đơn mới, nhưng mình xem kỹ trước đã.",
+      "en": "There is a new delivery, but let us check the details first.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n43_chi_binh.d05",
+      "vi": "Xong việc thì nghỉ nhé, mai còn sức chạy.",
+      "en": "Rest after work so you are ready for tomorrow.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n43_chi_binh.d06",
+      "vi": "Chị chốt sổ đây, em về cẩn thận.",
+      "en": "I am closing the log. Take care going home.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n43_chi_binh.d07",
+      "vi": "Trước ga hay đông lúc khách xuống tàu, để ý người băng qua.",
+      "en": "The station gets crowded when passengers arrive; watch for crossings.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n43_chi_binh.d08",
+      "vi": "Phố Lương Khánh Thiện dễ ùn lúc tan tầm, đi thong thả thôi.",
+      "en": "Lương Khánh Thiện can clog up after work; take it easy.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n43_chi_binh.d09",
+      "vi": "Hỏi tin gần ga, Cô Mận biết nhiều chuyến khách qua lại.",
+      "en": "For station-area news, ask Cô Mận about the passenger traffic.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n43_chi_binh.d10",
+      "vi": "Mưa rào đến rồi, che hàng trước khi rời điểm nhận.",
+      "en": "A shower is starting. Cover the goods before leaving pickup.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n43_chi_binh.d11",
+      "vi": "Xe chết máy ở lề kìa, em tránh chỗ xe đang qua.",
+      "en": "A vehicle has stalled at the roadside. Keep clear of traffic.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "xe_chet_may"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d12",
+      "vi": "Chị so địa chỉ trên kiện với phiếu trước khi giao.",
+      "en": "I check the address on the parcel against the delivery slip.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n43_chi_binh.d13",
+      "vi": "Đồ dễ vỡ để riêng, đừng ép dưới kiện nặng.",
+      "en": "Keep fragile goods separate, not under heavy parcels.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n43_chi_binh.d14",
+      "vi": "Gặp địa chỉ chưa rõ thì dừng xe rồi liên hệ lại.",
+      "en": "If an address is unclear, stop safely before checking it.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n43_chi_binh.d15",
+      "vi": "Mưa ngấm hộp giấy nhanh lắm, mình bọc kín nhé.",
+      "en": "Rain soaks cardboard quickly. Let us wrap it securely.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d16",
+      "vi": "Đường ướt thì chừa khoảng cách, đừng hối chuyến.",
+      "en": "Leave extra distance on wet roads; do not rush a delivery.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n43_chi_binh.d17",
+      "vi": "Nắng gắt, chai nước nên để chỗ dễ lấy lúc nghỉ.",
+      "en": "In strong sun, keep water handy for your break.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d18",
+      "vi": "Gió làm tấm phủ lật lên, chị buộc lại hàng đây.",
+      "en": "The wind lifted the cover. I will tie it down again.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d19",
+      "vi": "Em vừa xong việc cảng, nhớ nghỉ trước khi nhận thêm đơn.",
+      "en": "Just finished at the port? Rest before accepting another delivery.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n43_chi_binh.d20",
+      "vi": "Mùi bếp còn vương trên áo, em đã ăn sau ca chưa?",
+      "en": "I can still smell the kitchen on your clothes. Did you eat after your shift?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n43_chi_binh.d21",
+      "vi": "Chuyến xe vừa rồi ổn chứ? Kể chị nghe lúc đã dừng.",
+      "en": "How was that drive? Tell me once you have stopped.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n43_chi_binh.d22",
+      "vi": "Cuốn sổ nhận hàng phải để chỗ không bị ướt.",
+      "en": "The pickup log needs to stay somewhere dry.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n43_chi_binh.d23",
+      "vi": "Chị thích kiện nào cũng có nhãn dễ đọc.",
+      "en": "I like every parcel to have a readable label.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n43_chi_binh.d24",
+      "vi": "Có khách ghi thiếu tên phố, chị hỏi lại chứ không đoán.",
+      "en": "If a customer omits a street name, I ask rather than guess.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n43_chi_binh.d25",
+      "vi": "Em gái chị thỉnh thoảng giúp bọc lại giấy ở nhà.",
+      "en": "My younger sister sometimes helps me wrap paper at home.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n43_chi_binh.d26",
+      "vi": "Một chuyến gọn gàng bắt đầu từ khâu nhận hàng.",
+      "en": "A smooth delivery starts with accepting the goods carefully.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d27",
+      "vi": "Đơn nhiều thì chia thứ tự, không phải vội thêm.",
+      "en": "When orders pile up, organise them instead of rushing.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d28",
+      "vi": "Chị cất bút vào túi, khỏi rơi giữa đống phiếu.",
+      "en": "I put my pen in my pocket so it does not get lost among the slips.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d29",
+      "vi": "Người giao hàng cũng cần có lúc ngồi xuống ăn.",
+      "en": "Couriers need a chance to sit down and eat too.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n43_chi_binh.d30",
+      "vi": "Góc chờ này để trống cho người có hành lý đi qua.",
+      "en": "Keep this waiting area clear for people carrying luggage.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n43_chi_binh.r01",
+        "vi": "Gói nào em nhận cũng kiểm kỹ, chị nhớ mà.",
+        "en": "You check every parcel you accept. I remember that.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n43_chi_binh.r02",
+        "vi": "Lần tới em đến điểm nhận, chị sẽ nhận ra ngay.",
+        "en": "I will recognise you at the pickup point next time.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n43_chi_binh.r03",
+        "vi": "Em biết hỏi lại khi thiếu thông tin, tốt đấy.",
+        "en": "You ask when information is missing. That is good.",
+        "voiceRole": "f_adult",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n43_chi_binh.r04",
+        "vi": "Quen rồi, chị giúp em xem lại địa chỉ khó đọc.",
+        "en": "Now we know each other, I can help read a tricky address.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n43_chi_binh.r05",
+        "vi": "Chị giữ hộ gói nhỏ trong lúc em sắp xếp xe.",
+        "en": "I can hold that small parcel while you organise the vehicle.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n43_chi_binh.r06",
+        "vi": "Nếu cần một tay bọc hàng, cứ nhờ chị.",
+        "en": "If you need a hand wrapping a parcel, just ask.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n43_chi_binh.r07",
+        "vi": "Thân nhau thế này, hết ca mình hẹn uống nước nhé.",
+        "en": "Now we are friends, let us meet for a drink after work.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n43_chi_binh.r08",
+        "vi": "Nhắn chị trước lúc ghé, chị sắp được giờ nghỉ.",
+        "en": "Message before you visit and I can arrange a break.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n43_chi_binh.r09",
+        "vi": "Có chuyện ở chuyến giao muốn kể, em cứ nhắn.",
+        "en": "If you want to talk about a delivery, send me a message.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n43_chi_binh.r10",
+        "vi": "Tri kỷ mở quầy thì chị qua phụ sắp đơn hàng.",
+        "en": "If my closest friend opens a shop, I will help organise its orders.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n43_chi_binh.r11",
+        "vi": "Chị tặng em cuốn sổ bìa cứng để ghi chuyến.",
+        "en": "I would like you to have this hardback delivery notebook.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n43_chi_binh.r12",
+        "vi": "Cửa hàng cần người kiểm hàng, chị sẵn lòng phụ.",
+        "en": "If the shop needs someone to check stock, I am happy to help.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n43_chi_binh.g01",
+        "vi": "Bút chì này viết lên phiếu rõ lắm, cảm ơn em.",
+        "en": "These pencils make clear marks on the slips. Thank you!",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n43_chi_binh.g02",
+        "vi": "Táo giòn thế này chị mang về chia với em gái.",
+        "en": "I will take these crisp apples home to share with my sister.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n43_chi_binh.g03",
+        "vi": "Chị nhận món quà rồi, cảm ơn em đã nghĩ tới.",
+        "en": "I have your gift. Thank you for thinking of me.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n43_chi_binh.g04",
+        "vi": "Mùi này hơi nồng với chị, nhưng chị quý tấm lòng em.",
+        "en": "That scent is a little strong for me, but I appreciate the thought.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2124,
+    "estSec": 141.6,
+    "writtenBy": "G13a3"
+  }
+}

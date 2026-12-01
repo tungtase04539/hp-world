@@ -1,0 +1,150 @@
+1|Ơ kìa!|Hey, watch out!
+2|Chậm thôi!|Slow down!
+3|Có sao không?|Are you hurt?
+4|Người ổn chứ?|Are you all right?
+5|Cho tôi qua với.|Let me through, please.
+6|Nhường chút nhá.|A little room, please.
+7|Còi vừa thôi.|Easy on the horn.
+8|Nghe rồi mà.|I heard you.
+9|Xe kìa!|Watch out, a vehicle!
+10|Coi chừng xe!|Watch out for traffic!
+11|Phóng khiếp thế!|Going so fast!
+12|Đừng còi nữa mà.|Please stop honking.
+13|Nhường tôi một nối.|A little room for me.
+14|Suýt nữa!|That was close!
+15|Cho mình nhờ tí.|Let me squeeze past.
+16|Mình qua với nhá.|Let me through, please.
+17|Xe dừng kìa!|The vehicle stopped!
+18|Sát quá!|Too close!
+19|Giời ơi, xe!|Good heavens, a vehicle!
+20|Phóng gì khiếp thế!|Why go so fast!
+21|Đông thế lày.|So crowded here.
+22|Kín cả lối rồi.|The way's blocked.
+23|Ơ, xe qua kìa!|Oh, a vehicle passing!
+24|Bắn nước rồi kìa!|You're splashing water!
+25|Sát lề nhá.|Pull in by the curb.
+26|Tấp vào đây.|Pull in here.
+27|Đi trước đi.|Go first.
+28|Qua đi nhá.|Go ahead.
+29|Khoan lùi!|Don't back up yet!
+30|Đằng sau có người!|Someone's behind you!
+31|Ui da!|Ow!
+32|Đau chỗ lào không?|Does it hurt anywhere?
+33|Đi đâu đấy?|Where are you off to?
+34|Lạc đường à?|Lost your way?
+35|Ăn gì chưa?|Have you eaten?
+36|Dậy sớm thế?|Up early?
+37|Nghỉ chân một nát nhé.|Rest your feet a moment.
+38|Nắng thế, không đội mũ à?|No hat in this sun?
+39|Ra sông hóng gió à?|Off to the river for a breeze?
+40|Đi chợ về đấy à?|Back from the market?
+41|Ăn cơm chưa?|Had dinner yet?
+42|Về à? Cẩn thận nhá.|Going home? Take care.
+43|Vẫn khoẻ chứ?|Still keeping well?
+44|Lâu rồi mới gặp nhể.|Haven't seen you in a while.
+45|Cứ hỏi đi, biết thì tôi chỉ cho.|Ask away, I'll help if I know.
+46|Tìm chỗ nào thế? Đưa tôi xem nào.|Where are you looking for? Let me see.
+47|Ngồi nghỉ một tí nhé.|Sit and rest a moment.
+48|Ghế trống đây, ngồi cho đỡ mỏi.|Here's a free seat, rest your feet.
+49|Nghe rồi nhá, đợi tôi một tí.|I heard you, give me a moment.
+50|À, ra thế. Để tôi xem nào.|Oh, I see. Let me have a look.
+51|Cứ xem thong thả, ưng cái nào chưa?|Take your time looking, found one you like?
+52|Chưa ưng thì xem thêm, tôi đợi được.|Keep looking if you like, I can wait.
+53|Mai nại ghé nhá, mình chuyện tiếp.|Come by again tomorrow, we'll chat some more.
+54|Ừ, về nhá. Đi đường cẩn thận.|All right, see you. Take care on the way.
+55|Có chuyện gì vui à? Kể nghe với.|Got some good news? Tell me about it.
+56|Cười tươi thế, có tin gì vui hử?|You're smiling, any good news?
+57|Tìm người quen à? Tôi gọi giúp cho.|Looking for someone? I'll help call them.
+58|Tìm ai đấy? Lói tôi nghe xem.|Who are you looking for? Tell me.
+59|Chuyện ấy tôi chưa rõ. Để hỏi hộ nhá.|I'm not sure about that. Let me ask for you.
+60|Đợi tí, chuyện này tôi hỏi lại đã.|Give me a moment, I'll check on that.
+61|Bạn giúp đúng lúc đấy. Cảm ơn nhá.|You helped at just the right time. Thank you.
+62|Đỡ hẳn rồi, cảm ơn bạn nhiều.|That's a big help, thank you.
+63|Trà lóng đây.|Hot tea here.
+64|Trà vừa pha, mời vào ngồi.|Fresh tea, come sit down.
+65|Phở mới đây.|Fresh pho here.
+66|Phở lóng hổi đây.|Piping hot pho here.
+67|Đi đâu, tôi chở cho.|Tell me where, I'll take you.
+68|Cần xe thì gọi tôi nhá.|Call me if you need a ride.
+69|Hàng gói khô rồi nhá.|Your parcel's wrapped to stay dry.
+70|Buộc chắc rồi, cầm nhá.|Tied securely, here you go.
+71|Góc lày chụp đẹp đấy.|This is a nice photo spot.
+72|Tôi chụp giúp cho.|I'll take your photo.
+73|Ven sông lối này nhá.|This way to the riverside.
+74|Xem phố à? Tôi chỉ cho.|Looking around? I'll show you.
+75|Ghé nghỉ chân đã.|Come rest your feet.
+76|Có lước đây, mời ngồi.|Water here, come sit down.
+77|Dây câu sẵn rồi.|The fishing line's ready.
+78|Chỗ kia khô hơn đấy.|That spot is drier.
+79|Nghe đàn một tí nhá.|Stay for a little tune.
+80|Ngồi nghỉ, nghe đàn nhá.|Rest and listen to a tune.
+81|Xe về ga đây.|Ride to the station here.
+82|Về ga à? Xe sẵn đây.|Station? My ride is ready.
+83|Lại mưa rồi.|Raining again.
+84|Mưa to rồi, vào trú thôi.|Heavy rain, let's take cover.
+85|Lắng lên rồi.|The sun's out.
+86|Hửng rồi nhể.|It's clearing up.
+87|Gió sông mạnh khiếp.|Such a strong river wind.
+88|Ô sắp bay kìa!|The umbrella's blowing away!
+89|Sương dày thế.|Such thick fog.
+90|Thấy đường không đấy?|Can you see the road?
+91|Nạnh quá.|So cold.
+92|Có mang áo không?|Did you bring a jacket?
+93|Nóng nhể.|Hot, isn't it.
+94|Oi quá, nghỉ một nát đã.|So muggy, let me rest.
+95|Phố nên đèn rồi.|The streetlights are on.
+96|Sáng đèn rồi nhể.|The lights are on now.
+97|Sấm kìa!|Thunder!
+98|Vào trú thôi, sấm đấy!|Let's take cover, it's thundering!
+99|Ngớt rồi, dưng mà vẫn trơn.|Easing off, but still slippery.
+100|Tạnh rồi, đường còn ướt đấy.|Rain's stopped, the road's still wet.
+101|Bóng đèn dưới nước đẹp nhể.|Lovely lights reflected in the water.
+102|Chụp bóng đèn dưới nước không?|Fancy a photo of those reflections?
+103|Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.|Help me with a delivery? Take this parcel to the meeting point.
+104|Nhờ bạn giao gói này tới điểm hẹn nhá.|Please take this parcel to the meeting point.
+105|Đúng hàng rồi, cảm ơn bạn nhá.|That's the right parcel, thank you.
+106|Tôi nhận đủ rồi, cảm ơn nhiều.|I've got everything, thank you.
+107|Tiền công đây, bạn đếm lại nhá.|Here's your pay, please count it.
+108|Xong rồi, gửi bạn tiền công nhá.|All done, here's your pay.
+109|Ừ, làm quen tay rồi đấy.|Yes, you're getting the hang of it.
+110|Chắc tay hơn hôm trước rồi nhỉ.|You're steadier than last time.
+111|Chưa tiện à? Thế nhận việc sau, có sao đâu.|Not convenient? Take the job later, no trouble.
+112|Cứ thong thả, lúc nào tiện thì nhận.|Take your time, accept it when you're ready.
+113|Mưa rồi, che gói hàng giúp tôi nhá.|It's raining, please cover the parcel.
+114|Gói này kỵ nước, bạn che kỹ hộ tôi.|Keep this parcel dry, please cover it well.
+115|Đến nơi nhớ hỏi đúng người nhận nhá.|When you arrive, check you have the right recipient.
+116|Bạn giao đúng điểm hẹn nhá. Tôi đợi ở đây.|Please deliver to the meeting point. I'll wait here.
+117|Cứ làm từ từ, tôi đợi được, đừng cuống.|Take your time, I can wait, no rush.
+118|Làm từ từ thôi, chắc tay là được.|Take your time, just keep it steady.
+119|Mình ra khỏi khu tàu trước nhé. Rồi hẵng ra phố.|Let's leave the train area first. Then head into town.
+120|Ra khỏi khu tàu rồi, mình ra phố nhé.|We're clear of the train area, let's head into town.
+121|Thích dáng nào thì chọn nhé. Sau vẫn sửa được mà.|Pick whichever look you like. You can change it later.
+122|Chọn xong rồi à? Thế mình đi nhé.|Finished choosing? Let's go then.
+123|Mình tới vạch kia nhé. Rồi thử chạy một đoạn xem.|Let's go to that line. Then try a short run.
+124|Qua vạch cuối rồi đấy, nghỉ tí đã.|Past the last line, take a breather.
+125|Ngước lên xem, thấy bảng ga trên kia không?|Look up, can you see the station sign?
+126|Thấy bảng ga rồi nhỉ, mình đi tiếp nhé.|You can see the station sign now, let's carry on.
+127|Mở bản đồ ra xem nhé. Đánh dấu chỗ Cô Mận ấy.|Let's open the map. Put a marker where Co Man is.
+128|Ừ, đúng chỗ Cô Mận rồi đấy.|Yes, that's where Co Man is.
+129|Ra nói chuyện với Cô Mận nhé. Rồi ngồi ghế đá nghỉ.|Go talk to Co Man. Then rest on the stone bench.
+130|Nói chuyện rồi, ngồi nghỉ rồi, đỡ mỏi chưa?|Had a chat and a rest, feeling better?
+131|Thử vẫy tay chào người ta xem.|Try giving them a wave.
+132|Ừ, vẫy thế là người ta thấy rồi.|Yes, they can see your wave now.
+133|Đạp xe qua hai mốc kia, theo thứ tự nhé.|Cycle past those two markers in order.
+134|Qua đủ hai mốc rồi, ổn rồi đấy.|You've passed both markers, that's good.
+135|Mình thử đi số tám, qua chỗ hẹp nhé. Rồi trả lời mấy câu an toàn.|Let's try a figure eight and the narrow stretch. Then answer the safety questions.
+136|Đi được rồi, trả lời cũng đúng rồi đấy.|You managed the ride and got the answers right.
+137|Đi xe máy chậm thôi nhé. Tới ô kia thì dừng.|Ride the motorbike slowly. Stop inside that box.
+138|Dừng đúng trong ô rồi, được rồi đấy.|You've stopped inside the box, that's good.
+139|Tiện thì nhận đơn đầu, mình mang đi giao nhé.|When you're ready, let's take and deliver the first order.
+140|Giao xong đơn đầu rồi, cảm ơn bạn nhé.|First order delivered, thank you.
+141|Có phiếu nhập môn rồi. Mang đổi bát phở ăn nhé.|You've got the starter voucher. Exchange it for a bowl of pho.
+142|Đổi phiếu ăn phở rồi, no chưa?|You've used the voucher for pho, had enough to eat?
+143|Muốn bắt chuyện thì dùng câu mẫu an toàn nhé. Hoặc ra nói với Chị Yến.|To start a chat, use a safe preset phrase. Or talk to Chi Yen.
+144|Chào hỏi xong rồi, mình đi tiếp nhé.|You've finished saying hello, let's carry on.
+145|Ra ga đóng dấu trước nhé. Rồi mở hộ chiếu xem.|Get your station stamp first. Then open your passport.
+146|Có dấu ga rồi. Xem còn chỗ nào chưa đi nhé.|You've got the station stamp. Let's see where else to visit.
+147|Phố lên đèn rồi, mình đi một vòng nhé.|The streetlights are on, let's take a walk.
+148|Chiếc ô còn đây, người quen sắp tới rồi.|The umbrella's still here, our friend is coming soon.
+149|Xong việc rồi, ngồi chill một tí nhá.|Work's done, let's chill a while.
+150|Mai gặp ở góc phố nhá, rảnh thì ghé.|See you at the corner tomorrow, drop by if you're free.

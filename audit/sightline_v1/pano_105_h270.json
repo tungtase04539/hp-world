@@ -1,0 +1,28 @@
+{
+ "id": "pano_105_h270",
+ "x": -377.7,
+ "z": -258.3,
+ "near": {
+  "d": 4.81,
+  "name": "fab#17816",
+  "kind": "fab",
+  "b": 17816,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.95,
+  "off": 20,
+  "el": -3,
+  "fpAt": 17816,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Real centre band is filled by a white shop-house facade (No.34) about 5 m away, matching the game blocker.",
+ "usd": 0.0010620719999999998
+}

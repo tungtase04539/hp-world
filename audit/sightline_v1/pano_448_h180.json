@@ -1,0 +1,28 @@
+{
+ "id": "pano_448_h180",
+ "x": -862.5,
+ "z": 161.6,
+ "near": {
+  "d": 5.81,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.22,
+  "off": -6,
+  "el": 10,
+  "fpAt": 4325,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Shop-house facades and awnings with signs fill the centre band about 5-6 m away.",
+ "usd": 0.0008283720000000001
+}

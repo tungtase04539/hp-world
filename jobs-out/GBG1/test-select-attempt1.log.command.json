@@ -1,0 +1,23 @@
+{
+  "cmd": "node",
+  "args": [
+    "tools/qa/gpulock.mjs",
+    "run",
+    "--gpu",
+    "dgpu",
+    "--",
+    "node",
+    "C:/Users/Admin/hp-world-work/box-attach/primer/test_select.mjs",
+    "--base",
+    "noibo",
+    "--run",
+    "--concurrency",
+    "1"
+  ],
+  "startedAt": "2026-11-10T05:31:49.481Z",
+  "finishedAt": "2026-11-10T05:35:57.254Z",
+  "timeoutMs": 1200000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

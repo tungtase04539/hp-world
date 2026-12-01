@@ -1,0 +1,28 @@
+{
+ "id": "pano_330_h135",
+ "x": -143.9,
+ "z": -868.6,
+ "near": {
+  "d": 1.27,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.42,
+  "off": 20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Real shows open elevated roadway curving ahead; low side barrier and glass railing to the right, no overhead deck.",
+ "usd": 0.0024498719999999996
+}

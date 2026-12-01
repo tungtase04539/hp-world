@@ -81,9 +81,10 @@ export class Track {
     out.vx = vx; out.vz = vz; out.vy = clamp((this.y[b] - this.y[a]) / dt * 1000, -10, 10);
     return out;
   }
-  // Thêm mẫu. Trả 0 = nhận, 1 = NHẢY (đệm xoá), −1 = cũ/lặp (bỏ).
+  // Thêm mẫu. Trả 0 = nhận, 1 = NHẢY (đệm xoá), −1 = không hợp lệ/cũ (bỏ).
   push(t, x, y, z, yaw, spd, st) {
-    if (!(t === t) || !Number.isFinite(x) || !Number.isFinite(z)) return -1;
+    if (!Number.isFinite(t) || !Number.isFinite(x) || !Number.isFinite(y) ||
+      !Number.isFinite(z) || !Number.isFinite(yaw) || !Number.isFinite(spd)) return -1;
     if (this.n === 0) { this._append(t, x, y, z, yaw, spd, st); this._ts = t; this.snapped = true; return 1; }
     // lt = giờ TICK của mẫu trước (cũ/lặp/khoảng trống tính theo nó); lte = thời điểm HIỆU DỤNG của nó (trục vẽ)
     const L = this._k(this.n - 1), lt = this._ts, lte = this.t[L];
@@ -192,7 +193,10 @@ export class Track {
       this.ox *= k; this.oy *= k; this.oz *= k; this.oyaw *= k;
       if (Math.abs(this.ox) + Math.abs(this.oz) < 1e-4) { this.ox = this.oz = 0; }
     }
-    if (Math.hypot(this.ox, this.oz) > INTERP.SNAP_M) { this.ox = this.oy = this.oz = this.oyaw = 0; this.snapped = true; }
+    // Math.hypot creates an arguments array in the hot render path on the
+    // supported V8 builds.  Keep this equivalent two-component length check
+    // allocation-free.
+    if (Math.sqrt(this.ox * this.ox + this.oz * this.oz) > INTERP.SNAP_M) { this.ox = this.oy = this.oz = this.oyaw = 0; this.snapped = true; }
     out.x += this.ox; out.y += this.oy; out.z += this.oz; out.yaw = wrapAngle(out.yaw + this.oyaw);
     out.renderT = T; out.delay = this.delay;
     out.snapped = this.snapped; this.snapped = false;

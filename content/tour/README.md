@@ -1,0 +1,14 @@
+# TOUR-STAMPS integration contract
+
+- Phone app: `tour-stamps`, registered once by `installTourStamps(gameCtx)` after the phone shell.
+- Catalog version 1: `stamps.json` and `facts.json`, accompanied by JSON Schema 2020-12 files. IDs must be unique. CONTENT owns final editorial text; current text is original sample copy. The source portal is an editorial starting point, not a claim of a page-level historical citation.
+- IDs follow TOUR_NOTES: `stamp.opera`, `stamp.breakfast`, `stamp.quanhoa`, `stamp.lechan`, `stamp.tambac`, `stamp.chosat`, `stamp.port`. Breakfast uses landmarkId `opera`; the others use the corresponding real landmark ID.
+- Window events: `hp3d:stamp` `{id}`; emit `hp3d:stamp-added` `{id,total}` only after durable solo storage or successful server ACK. Repeated known IDs receive the same ACK so story replay can continue, without adding a second stamp. Errors offer a notification retry. Unknown IDs never enter storage.
+- `manual:true` (Quán Hoa) defers the first ACK until the player presses its enabled stamp button after the source event; replay of an already collected stamp ACKs immediately. `displayOrder` keeps the album in route order, `awardOrder` records story order, and `returnToOpera` labels the two finale stamps. Facts use the twelve `fact.*` IDs from TOUR_NOTES; repeated sample text is for CONTENT to replace.
+- `hp3d:fact-card` `{id}` queues known cards. A button or Escape closes the modal and emits `hp3d:fact-card-closed` `{id}`. Repeated IDs already queued/open are coalesced. Unknown IDs are ignored.
+- API: authenticated GET `/v1/tour/stamps` returns `{stamps:[id]}`. POST accepts only `{id}` and returns the same snapshot. This is souvenir progress, not proof of proximity, quest completion or reward eligibility. Body 256 bytes; per-account rate 2/s, burst 12; active accounts aged 12+ follow existing resident API eligibility.
+- Forward migration 196 creates `tour_stamps` with account cascade erasure. Supabase schema security is applied by the existing migration runner. Docker includes the catalog; deploy/migration not performed by this package.
+- Solo key: `hp3d.tour.stamps.solo.v1`. Online and solo are never merged; online responses from a changed identity are rejected. The current public privacy copy includes this key.
+- All drawings are original geometric SVG paths; no downloaded illustrations, fonts, or photographs.
+
+QA: `node --test tests/tour_stamps.test.mjs server/test/tour_stamps.test.js`; browser `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/tour_stamps.sh`; diag same command with `diag` argument (port 11044). Browser ports 11040-11043. Evidence outside worktree at `../tour/TOUR-STAMPS/`. The public solo functional server substitutes the same PUBLIC_SOLO_SITE constant used by the Pages build and uses worktree code plus pinned release asset fallback; it is not a published build.

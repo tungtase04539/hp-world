@@ -1,0 +1,12 @@
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ mandatory content has no frontage requirement, and all leased fronts leave story/jobs/party APIs usable (2476.7833ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ disposable capacity 2: burst and two tabs preserve cap, reconnect preserves session and durable balance/progress (2361.8814ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6462.6466

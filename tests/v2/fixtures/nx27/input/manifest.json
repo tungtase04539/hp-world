@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "design": "D7",
+  "sourceNoibo": "44e739d9",
+  "verifiedNoibo": "9e3d9735f3efd56f689c813ed0f0176a835cdd14",
+  "fronts": 120,
+  "hotspots": 40,
+  "files": [
+    {
+      "name": "fronts.json",
+      "source": "C:/Users/Admin/hp-world-work/design/gameplay-v2/design/D7/data/fronts.json",
+      "bytes": 156306,
+      "sha256": "d5ac03ca8f5b6981283e3633aa313c25d228217272465fbcb424b520320ffcb7"
+    },
+    {
+      "name": "cart_hotspots.json",
+      "source": "C:/Users/Admin/hp-world-work/design/gameplay-v2/design/D7/data/cart_hotspots.json",
+      "bytes": 21548,
+      "sha256": "881a379fffb2a6a4168d61bf76c0944e03cc23c57b851f686196a9b308a7bacd"
+    },
+    {
+      "name": "design_excerpt.md",
+      "bytes": 6586,
+      "sha256": "ce4b84cf8557a71b8826d202946e335a0742f8144f39303b10bf947379d25018",
+      "source": "C:/Users/Admin/hp-world-work/design/gameplay-v2/design/D7/SPEC.md",
+      "sourceSha256": "39ae67d0ef31f5b7bf6ea35925229b9594e66ae018167fc1e302240a6952ebe6",
+      "lineRanges": [
+        [
+          28,
+          30
+        ],
+        [
+          34,
+          72
+        ]
+      ]
+    }
+  ]
+}

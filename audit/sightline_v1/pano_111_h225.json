@@ -1,0 +1,28 @@
+{
+ "id": "pano_111_h225",
+ "x": -894.8,
+ "z": -100.5,
+ "near": {
+  "d": 4.64,
+  "name": "fab#19384",
+  "kind": "fab",
+  "b": 19384,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.96,
+  "off": -20,
+  "el": -3,
+  "fpAt": 19384,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 4.6,
+ "confidence": 0.82,
+ "note": "Real centre band shows a nearby closed shopfront/building facade at about 4–5 m, with street and sidewalk to the right.",
+ "usd": 0.0026925720000000003
+}

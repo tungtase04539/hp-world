@@ -1,0 +1,329 @@
+{
+  "format": "so16.frames/1",
+  "version": 1,
+  "size": 240,
+  "note": "window is transparent; use as CSS border-image (no fill keyword) or 9-slice drawImage over the photo on canvas",
+  "d3Defaults": {
+    "khung_ban_go": "polaroid",
+    "khung_ban_den": "polaroid",
+    "khung_treo_s": "vien_kem",
+    "khung_treo_m": "vien_kem",
+    "khung_treo_l": "vien_kem",
+    "khung_vang_co": "vien_trang",
+    "khung_tre": "vien_kem",
+    "bang_ghim_anh": "polaroid",
+    "missionPhoto": "tem",
+    "fishRecord": "ca_ky_luc",
+    "congTrinhPrint": "tranh_cong_trinh"
+  },
+  "frames": {
+    "vien_kem": {
+      "vi": "Viền kem",
+      "en": "Cream mat",
+      "file": "assets/v2/d6/frames/vien_kem.svg",
+      "size": 240,
+      "border": {
+        "t": 26,
+        "r": 26,
+        "b": 26,
+        "l": 26
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/vien_kem.svg) 26 26 26 26 / 13px 13px 13px 13px stretch",
+      "slice": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "default wall print",
+      "unlock": {
+        "kind": "free"
+      }
+    },
+    "vien_trang": {
+      "vi": "Viền trắng rộng",
+      "en": "Gallery white",
+      "file": "assets/v2/d6/frames/vien_trang.svg",
+      "size": 240,
+      "border": {
+        "t": 30,
+        "r": 30,
+        "b": 44,
+        "l": 30
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/vien_trang.svg) 30 30 44 30 / 15px 15px 22px 15px stretch",
+      "slice": [
+        30,
+        30,
+        44,
+        30
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "gallery frames (khung mạ vàng)",
+      "unlock": {
+        "kind": "free"
+      }
+    },
+    "polaroid": {
+      "vi": "Ảnh lấy liền",
+      "en": "Instant print",
+      "file": "assets/v2/d6/frames/polaroid.svg",
+      "size": 240,
+      "border": {
+        "t": 16,
+        "r": 16,
+        "b": 54,
+        "l": 16
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/polaroid.svg) 16 16 54 16 / 8px 8px 27px 8px stretch",
+      "slice": [
+        16,
+        16,
+        54,
+        16
+      ],
+      "repeat": "stretch",
+      "caption": "bottom",
+      "use": "desk frames, pinboard, album \"Đang treo\" tab",
+      "unlock": {
+        "kind": "free"
+      }
+    },
+    "tem": {
+      "vi": "Tem đề chụp",
+      "en": "Mission stamp",
+      "file": "assets/v2/d6/frames/tem.svg",
+      "size": 240,
+      "border": {
+        "t": 24,
+        "r": 24,
+        "b": 24,
+        "l": 24
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/tem.svg) 24 24 24 24 / 12px 12px 12px 12px round",
+      "slice": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "repeat": "round",
+      "caption": null,
+      "use": "photo-mission photos (auto), Sổ \"Ảnh\" page",
+      "unlock": {
+        "kind": "auto",
+        "when": "photo mission passed"
+      }
+    },
+    "phim": {
+      "vi": "Dải phim",
+      "en": "Film strip",
+      "file": "assets/v2/d6/frames/phim.svg",
+      "size": 240,
+      "border": {
+        "t": 30,
+        "r": 10,
+        "b": 30,
+        "l": 10
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/phim.svg) 30 10 30 10 / 15px 5px 15px 5px round",
+      "slice": [
+        30,
+        10,
+        30,
+        10
+      ],
+      "repeat": "round",
+      "caption": null,
+      "use": "night / rain photos",
+      "unlock": {
+        "kind": "free"
+      }
+    },
+    "go_cham": {
+      "vi": "Gỗ chạm mây",
+      "en": "Carved wood",
+      "file": "assets/v2/d6/frames/go_cham.svg",
+      "size": 240,
+      "border": {
+        "t": 30,
+        "r": 30,
+        "b": 30,
+        "l": 30
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/go_cham.svg) 30 30 30 30 / 15px 15px 15px 15px stretch",
+      "slice": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "temple / communal-house photos",
+      "unlock": {
+        "kind": "proposal",
+        "note": "G16: Công trình page milestone or shop item"
+      }
+    },
+    "tranh_cong_trinh": {
+      "vi": "Bản in công trình",
+      "en": "Architectural print",
+      "file": "assets/v2/d6/frames/tranh_cong_trinh.svg",
+      "size": 240,
+      "border": {
+        "t": 18,
+        "r": 18,
+        "b": 46,
+        "l": 18
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/tranh_cong_trinh.svg) 18 18 46 18 / 9px 9px 23px 9px stretch",
+      "slice": [
+        18,
+        18,
+        46,
+        18
+      ],
+      "repeat": "stretch",
+      "caption": "title-block",
+      "use": "Công trình reward decor print (GDD §11) — wraps elev/<subject>.svg",
+      "unlock": {
+        "kind": "gdd",
+        "ref": "GDD §11 Công trình: Mẫu trang trí \"tranh công trình\""
+      }
+    },
+    "ca_ky_luc": {
+      "vi": "Khung cá kỷ lục",
+      "en": "Record-catch frame",
+      "file": "assets/v2/d6/frames/ca_ky_luc.svg",
+      "size": 240,
+      "border": {
+        "t": 28,
+        "r": 28,
+        "b": 52,
+        "l": 28
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/ca_ky_luc.svg) 28 28 52 28 / 14px 14px 26px 14px stretch",
+      "slice": [
+        28,
+        28,
+        52,
+        28
+      ],
+      "repeat": "stretch",
+      "caption": "plaque",
+      "use": "fish catch photos + record plaque (GDD §11 Cá reward)",
+      "unlock": {
+        "kind": "gdd",
+        "ref": "GDD §11 Cá: Khung ảnh cá"
+      }
+    },
+    "danh_hieu": {
+      "vi": "Khung danh hiệu",
+      "en": "Title certificate",
+      "file": "assets/v2/d6/frames/danh_hieu.svg",
+      "size": 240,
+      "border": {
+        "t": 34,
+        "r": 30,
+        "b": 30,
+        "l": 30
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/danh_hieu.svg) 34 30 30 30 / 17px 15px 15px 15px stretch",
+      "slice": [
+        34,
+        30,
+        30,
+        30
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "Địa danh milestone titles (display only)",
+      "unlock": {
+        "kind": "proposal",
+        "note": "GDD reward is the title itself; this frame displays it"
+      }
+    },
+    "hoa_phuong": {
+      "vi": "Viền hoa phượng (hè)",
+      "en": "Phượng border (summer)",
+      "file": "assets/v2/d6/frames/hoa_phuong.svg",
+      "size": 240,
+      "border": {
+        "t": 30,
+        "r": 30,
+        "b": 30,
+        "l": 30
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/hoa_phuong.svg) 30 30 30 30 / 15px 15px 15px 15px stretch",
+      "slice": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "seasonal border, summer",
+      "unlock": {
+        "kind": "proposal",
+        "note": "tie to the 10 legacy phượng flowers (rare page) — G16 decides"
+      }
+    },
+    "la_bang": {
+      "vi": "Viền lá bàng (đông)",
+      "en": "Bàng-leaf border (winter)",
+      "file": "assets/v2/d6/frames/la_bang.svg",
+      "size": 240,
+      "border": {
+        "t": 30,
+        "r": 30,
+        "b": 30,
+        "l": 30
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/la_bang.svg) 30 30 30 30 / 15px 15px 15px 15px stretch",
+      "slice": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "seasonal border, winter",
+      "unlock": {
+        "kind": "proposal",
+        "note": "seasonal, real Vietnamese calendar (GQ6) — G16 decides"
+      }
+    },
+    "cang_dem": {
+      "vi": "Viền cảng đêm",
+      "en": "Harbour night",
+      "file": "assets/v2/d6/frames/cang_dem.svg",
+      "size": 240,
+      "border": {
+        "t": 28,
+        "r": 28,
+        "b": 28,
+        "l": 28
+      },
+      "cssBorderImage": "url(assets/v2/d6/frames/cang_dem.svg) 28 28 28 28 / 14px 14px 14px 14px stretch",
+      "slice": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "repeat": "stretch",
+      "caption": null,
+      "use": "night photos",
+      "unlock": {
+        "kind": "proposal",
+        "note": "G16 decides"
+      }
+    }
+  }
+}

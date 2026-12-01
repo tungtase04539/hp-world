@@ -1,0 +1,28 @@
+{
+ "id": "pano_480_h135",
+ "x": -11.7,
+ "z": 780.3,
+ "near": {
+  "d": 4.73,
+  "name": "fab#32037",
+  "kind": "fab",
+  "b": 32037,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.95,
+  "off": 20,
+  "el": -3,
+  "fpAt": 32037,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.9,
+ "note": "Real centre band is filled by nearby shopfront facades and shutters at about 4–5 m.",
+ "usd": 0.001087272
+}

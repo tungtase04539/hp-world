@@ -1,0 +1,28 @@
+{
+ "id": "pano_147_h270",
+ "x": -581.1,
+ "z": 323.2,
+ "near": {
+  "d": 4.41,
+  "name": "fab#25321",
+  "kind": "fab",
+  "b": 25321,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.97,
+  "off": -8,
+  "el": -3,
+  "fpAt": 25321,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.92,
+ "note": "WinMart+ shop front fills centre band ~4-5 m ahead; sidewalk of shophouse street.",
+ "usd": 0.000794172
+}

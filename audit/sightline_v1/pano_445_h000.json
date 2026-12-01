@@ -1,0 +1,28 @@
+{
+ "id": "pano_445_h000",
+ "x": -659.6,
+ "z": -127.4,
+ "near": {
+  "d": 7.53,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.53,
+  "off": 8,
+  "el": 10,
+  "fpAt": 3047,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7.5,
+ "confidence": 0.86,
+ "note": "Real shows shop-house facades and gated entrances filling the centre band at close range.",
+ "usd": 0.001217172
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_248_h000",
+ "x": -588.5,
+ "z": 904.3,
+ "near": {
+  "d": 4.38,
+  "name": "fab#33545",
+  "kind": "fab",
+  "b": 33545,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.97,
+  "off": -20,
+  "el": -3,
+  "fpAt": 33545,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.9,
+ "note": "Real centre band shows a tiled shopfront and shuttered doorway with mannequins, about 4-5 m away.",
+ "usd": 0.001262772
+}

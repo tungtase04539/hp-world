@@ -1,0 +1,15 @@
+{
+  "cmd": "node",
+  "args": [
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "tests/gfx_gbg1_gpu.test.mjs"
+  ],
+  "startedAt": "2026-11-10T03:42:38.254Z",
+  "finishedAt": "2026-11-10T03:42:38.766Z",
+  "timeoutMs": 60000,
+  "timedOut": false,
+  "code": 0,
+  "signal": null
+}

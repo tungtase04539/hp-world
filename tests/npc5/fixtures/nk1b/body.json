@@ -1,0 +1,19 @@
+{
+  "schema": "npc5-tiny-fixture/1",
+  "crownM": 1.75,
+  "segments": 8,
+  "rings": [
+    { "y": 0.85, "radiusX": 0.15, "radiusZ": 0.09, "joint": "Hips" },
+    { "y": 0.95, "radiusX": 0.15, "radiusZ": 0.09, "joint": "Hips" },
+    { "y": 1.05, "radiusX": 0.13, "radiusZ": 0.08, "joint": "Spine02" },
+    { "y": 1.25, "radiusX": 0.16, "radiusZ": 0.10, "joint": "Spine" },
+    { "y": 1.345, "radiusX": 0.19, "radiusZ": 0.09, "joint": "LeftShoulder" },
+    { "y": 1.40, "radiusX": 0.07, "radiusZ": 0.06, "joint": "Spine" },
+    { "y": 1.46, "radiusX": 0.05, "radiusZ": 0.05, "joint": "neck" },
+    { "y": 1.56, "radiusX": 0.07, "radiusZ": 0.07, "joint": "Head" },
+    { "y": 1.60, "radiusX": 0.08, "radiusZ": 0.08, "joint": "Head" },
+    { "y": 1.75, "radiusX": 0.04, "radiusZ": 0.04, "joint": "Head" }
+  ],
+  "parents": [null, 0, 1, 2, 3, 0, 5, 6, 7, 0, 9, 10, 11, 12, 13, 14, 11, 16, 17, 17, 11, 20, 21, 22],
+  "coincidentSubparts": [[0.035, 1.599, 0.09], [0.035, 1.599, 0.09], [0.0, 1.539, 0.10], [0.0, 1.539, 0.10]]
+}

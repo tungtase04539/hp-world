@@ -1,0 +1,4 @@
+(node:51264) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"tier":3,"startedAt":"2026-11-10T10:14:47.424Z","finishedAt":"2026-11-10T10:14:47.896Z","status":1,"signal":null,"timeoutMs":4800000,"recipeSha256":"a18ef20ee2d669732fc665d59ed5674764816207baf67437e43c6a0efddbfa71"}
+{"tier":1,"startedAt":"2026-11-10T10:14:47.900Z","finishedAt":"2026-11-10T10:14:49.978Z","status":1,"signal":null,"timeoutMs":4800000,"recipeSha256":"b9ccedc79eef52d8743b25d1280c294a96acc8a8bbd2a2138fccf716c13c2550"}

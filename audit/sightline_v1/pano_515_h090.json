@@ -1,0 +1,28 @@
+{
+ "id": "pano_515_h090",
+ "x": 475.9,
+ "z": -547.8,
+ "near": {
+  "d": 7.51,
+  "name": "#Box:c9a860:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.73,
+  "off": -2,
+  "el": 4,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.82,
+ "note": "Ornate anchor-patterned boundary wall on stone base fills centre band about 8 m away; towers behind.",
+ "usd": 0.000997572
+}

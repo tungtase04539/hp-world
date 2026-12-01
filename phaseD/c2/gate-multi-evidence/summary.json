@@ -1,0 +1,130 @@
+{
+  "status": "NO-GO-ONLINE",
+  "base": "dfd3d3ed",
+  "verifiedAt": "2026-10-26T09:34:02.955148+00:00",
+  "pages": {
+    "pass": 41,
+    "fail": 0
+  },
+  "wave7": {
+    "pass": 42,
+    "fail": 0,
+    "skip": 1
+  },
+  "talentGroupUiUnit": {
+    "pass": 59,
+    "fail": 0
+  },
+  "privateGroupHttp": {
+    "pass": 1,
+    "fail": 0
+  },
+  "server": {
+    "total": 827,
+    "pass": 823,
+    "fail": 1,
+    "skip": 3,
+    "failure": "SO-9 owner scripts"
+  },
+  "net": {
+    "total": 457,
+    "pass": 454,
+    "fail": 2,
+    "skip": 1,
+    "failures": [
+      "roadprobe 2 microseconds budget under concurrent load",
+      "D16 40 stalled vehicles"
+    ]
+  },
+  "roadprobeRerun": {
+    "pass": 12,
+    "fail": 0
+  },
+  "diag": {
+    "liteJsErrors": 0,
+    "fullJsErrors": 0,
+    "gpu": "RTX 4060",
+    "tier": [
+      1,
+      3
+    ],
+    "functionalOnly": true
+  },
+  "uiFixture": {
+    "result": {
+      "resumed": true,
+      "sameRequest": true,
+      "calls": 3,
+      "unmounted": true
+    },
+    "errors": [],
+    "method": "integrated production UI with explicit transport fixture; not online reward acceptance"
+  },
+  "compose": {
+    "status": "PASS",
+    "cleaned": true,
+    "checks": {
+      "connected4": true,
+      "googleFixtureKeepsAccount": true,
+      "accountsSurviveRestart": 4,
+      "interiorSpawnFixture": {
+        "id": "rb-20832",
+        "x": -22.69653904544685,
+        "z": -36.520835751735994
+      }
+    },
+    "currentMigration": 200,
+    "transport": "uws",
+    "fixtureIdentity": true
+  },
+  "browser": [
+    {
+      "client": 1,
+      "mobileViewport": false,
+      "connected": true,
+      "peers": 3,
+      "errors": [],
+      "sharedInterior": {
+        "players": 4,
+        "roomId": "c3ebc398-e8f2-4626-afc5-2b094e58d417",
+        "method": "real browser room adapter; returning-character doorway fixture, not a continuous walk"
+      },
+      "reconnected": true,
+      "reloadOnline": true
+    },
+    {
+      "client": 2,
+      "mobileViewport": false,
+      "connected": true,
+      "peers": 3,
+      "errors": []
+    },
+    {
+      "client": 3,
+      "mobileViewport": true,
+      "connected": true,
+      "peers": 3,
+      "errors": []
+    },
+    {
+      "client": 4,
+      "mobileViewport": true,
+      "connected": true,
+      "peers": 3,
+      "errors": []
+    }
+  ],
+  "cleanup": {
+    "labelledContainers": 0,
+    "labelledVolumes": 0,
+    "listeners11360to11379": 0,
+    "ownedBrowserServerProcesses": 0,
+    "scratchDirectories": 0
+  },
+  "remaining": [
+    "production group source/inventory/guild/canJoin adapters and D4 picker",
+    "four Experience types with real co-players gameplay acceptance",
+    "bidirectional SFU audio acceptance",
+    "D16 net gate owned by traffic package"
+  ]
+}

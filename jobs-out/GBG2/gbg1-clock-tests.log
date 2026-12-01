@@ -1,0 +1,14 @@
+✔ GBG1 hardware matrix fails closed without timing, counts or hardware (0.7924ms)
+✔ GBG1 hardware matrix requires the gpulock CLI before allocating a browser (0.6501ms)
+✔ Windows audit retains a proven child type when CIM loses its command line at exit (0.6572ms)
+✔ Windows audit retains GPU and utility identities at exit but counts unknown new children (0.2699ms)
+✔ Windows audit preserves FAIL after a transient unknown child disappears (1.5352ms)
+✔ street slice clock excludes a 65s yield and rejects synchronous work over 300ms (84.8353ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.1163

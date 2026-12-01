@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bàn bếp NX65</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<link rel="stylesheet" href="/css/v2/kit.css" data-v2kit><link rel="stylesheet" href="/css/v2/food.css" data-food-css>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7f0e2;color:#2a1b17;font-family:sans-serif}
+#render,#hud{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+</head><body><canvas id="render"></canvas><main id="hud"></main>
+<script type="module">
+import * as THREE from 'three';
+import {createFoodPresentation} from '/js/jobs4/food/presentation.js';
+import {createV2Kit} from '/js/ui/v2kit.js';
+
+const read=async name=>{const r=await fetch('/content/v2/'+name+'.json');if(!r.ok)throw Error('table '+name);return r.json();};
+const [look,economy,ranks]=await Promise.all([read('jobs_food_look'),read('economy'),read('ranks')]);
+const root=document.getElementById('hud'),renderer=new THREE.WebGLRenderer({canvas:document.getElementById('render'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight,false);renderer.setClearColor('#f7f0e2');renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.01,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x826643,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(2,5,4);scene.add(sun);
+// A small procedural host floor remains after the food owner leaves.
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0xc8bca6,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.01;scene.add(floor);
+const grid=new THREE.GridHelper(12,24,0x8b7d67,0xb5a68c);scene.add(grid);
+const kit=createV2Kit({doc:document,tables:{economy,ranks},lang:'vi',tier:1});
+const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=String(gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
+let presentation=null,now=0,savedView=null,original=null;
+const cameraValues=()=>({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,aspect:camera.aspect,view:camera.view?{...camera.view}:null,up:camera.up.toArray(),zoom:camera.zoom});
+const draw=()=>renderer.render(scene,camera);
+function snapshot(){return {camera:cameraValues(),original,projection:camera.projectionMatrix.toArray(),world:camera.matrixWorld.toArray(),work:presentation?.layout?.work?{...presentation.layout.work}:null,
+  accessibility:presentation?.state.accessibility,now,gpu,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,foodOwners:scene.children.filter(o=>o.name==='food-presentation').length,hudChildren:root.childElementCount};}
+function begin(reducedMotion=false){
+  presentation?.dispose();now=0;savedView=null;camera.view=null;camera.fov=50;camera.aspect=innerWidth/innerHeight;camera.zoom=1;camera.up.set(0,1,0);camera.position.set(5,6,7);camera.lookAt(0,.85,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();draw();original=cameraValues();
+  presentation=createFoodPresentation({root,scene,camera,renderer,look,profile:'T1',kit,clock:{now:()=>now},onAction:()=>{}});
+  if(!presentation.ok)throw Error(presentation.code);
+  presentation.setState({jobId:'banh_da_cua',stationId:'noi_rieu',orderId:'o1',cueId:'c1',stageId:'noi_tang',quality:1.12,remainingMs:61000,
+    gauges:[{id:'rieu',kind:'G2',value:3,min:0,max:4,target:3,word:'Nổi tảng'}],controls:[{id:'work',kind:'work',label:'Giữ để vớt',enabled:true},{id:'R1',kind:'btn',label:'Ra bát',enabled:true}],
+    detail:{noi_rieu:{state:'cooking'}},accessibility:{leftHanded:false,tapToHold:false,reducedMotion}});
+  if(!presentation.setStation('noi_rieu').ok)throw Error('station');
+  const serving=presentation.addServing('banh_da_cua','kheo');if(serving?.ok===false)throw Error(serving.code);
+  presentation.setOrders([{id:'o1',foodId:'banh_da_cua',seat:'B1',wait:.6}]);presentation.update(now);draw();return snapshot();
+}
+function advance(value){now=value;presentation.update(now);draw();return snapshot();}
+function openTray(){savedView=camera.view?{...camera.view}:null;camera.setViewOffset(innerWidth,innerHeight,0,-260,innerWidth,innerHeight);draw();return snapshot();}
+function closeTray(){const v=savedView;if(v?.enabled)camera.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);else camera.clearViewOffset();savedView=null;draw();return snapshot();}
+function takeover(){camera.position.set(6,4,5);camera.lookAt(0,.85,0);camera.fov=67;camera.setViewOffset(1024,768,73,41,901,607);camera.aspect=1.73;camera.updateProjectionMatrix();camera.updateMatrixWorld();draw();return snapshot();}
+function dispose(){presentation.dispose();presentation.dispose();draw();return snapshot();}
+function cleanup(){presentation?.dispose();presentation=null;floor.geometry.dispose();floor.material.dispose();grid.geometry.dispose();grid.material.dispose();renderer.dispose();return {hudChildren:root.childElementCount,foodOwners:scene.children.filter(o=>o.name==='food-presentation').length};}
+window.nx65={ready:true,camera,renderer,get presentation(){return presentation;},begin,advance,openTray,closeTray,takeover,dispose,snapshot,cleanup};
+</script></body></html>

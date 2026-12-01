@@ -1,0 +1,28 @@
+{
+ "id": "pano_399_h135",
+ "x": 251.7,
+ "z": 63.9,
+ "near": {
+  "d": 5.32,
+  "name": "#Plane:2f5a8a:4",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.92,
+  "off": 16,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.7,
+ "note": "REAL centre shows shop fronts and a black gate about 9 m away; closer tree/display boards are non-structural.",
+ "usd": 0.015432372
+}

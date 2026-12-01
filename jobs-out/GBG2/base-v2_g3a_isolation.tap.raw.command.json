@@ -1,0 +1,18 @@
+{
+  "cmd": "C:\\Program Files\\nodejs\\node.exe",
+  "args": [
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "--test-timeout=120000",
+    "--test-reporter=tap",
+    "tests/v2/g3a_isolation.test.mjs"
+  ],
+  "startedAt": "2026-11-10T10:59:33.054Z",
+  "finishedAt": "2026-11-10T10:59:35.724Z",
+  "timeoutMs": 360000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

@@ -1,0 +1,23 @@
+[
+  {"name":"guarded unknown J11 addition","selector":"#phone.phoneNative[data-phone-layout=portrait] .nx22-new","ok":true},
+  {"name":"all is alternatives guarded","selector":":is(#phone.phoneNative[data-phone-layout=portrait],body.touch:not(.touch-pc)) .nx22-is-safe","ok":true},
+  {"name":"all where alternatives guarded","selector":":where(#phone.phoneNative[data-phone-layout=portrait],body.touch:not(.touch-pc)) .nx22-where-safe","ok":true},
+  {"name":"guard assembled through alternatives","selector":"#phone.phoneNative:is([data-phone-layout=portrait],[data-phone-layout=\"portrait\"]) .nx22-assembled","ok":true},
+  {"name":"comments and quoted commas","selector":"body/**/.touch:not(/* comma , */.touch-pc) :is(.nx22-comment,[data-note=\"a,b/* literal */\"])","ok":true},
+  {"name":"mixed guarded and unguarded list","selector":"#phone.phoneNative[data-phone-layout=portrait] .nx22-safe, .nx22-desktop","ok":false,"rule":".nx22-desktop"},
+  {"name":"guard only inside not","selector":":not(#phone.phoneNative[data-phone-layout=portrait]) .nx22-not","ok":false,"rule":".nx22-not"},
+  {"name":"one is alternative leaks","selector":":is(#phone.phoneNative[data-phone-layout=portrait],.nx22-desktop) .nx22-is-leak","ok":false,"rule":".nx22-is-leak"},
+  {"name":"one where alternative leaks","selector":":where(body.touch:not(.touch-pc),.nx22-desktop) .nx22-where-leak","ok":false,"rule":".nx22-where-leak"},
+  {"name":"guard only in quoted attribute","selector":"[data-note=\"body.touch:not(.touch-pc),#phone.phoneNative[data-phone-layout=portrait]\"] .nx22-string","ok":false,"rule":".nx22-string"},
+  {"name":"guard only in comment","selector":"/* body.touch:not(.touch-pc), portrait */ .nx22-comment-leak","ok":false,"rule":".nx22-comment-leak"},
+  {"name":"guard only inside has","selector":".nx22-has:has(#phone.phoneNative[data-phone-layout=portrait])","ok":false,"rule":".nx22-has"},
+  {"name":"touch guard has wrong element","selector":"main.touch:not(.touch-pc) .nx22-main","ok":false,"rule":".nx22-main"},
+  {"name":"portrait tokens split across ancestors","selector":"#phone .phoneNative[data-phone-layout=portrait] .nx22-split","ok":false,"rule":".nx22-split"},
+  {"name":"one exclusion alternative leaks","selector":"body.touch:is(:not(.touch-pc),.nx22-desktop) .nx22-partial","ok":false,"rule":".nx22-partial"},
+  {"name":"sibling escapes portrait subtree","selector":"#phone.phoneNative[data-phone-layout=portrait] + .nx22-sibling","ok":false,"rule":".nx22-sibling"},
+  {"name":"explicit desktop HUD stays forbidden","selector":"body.touch:not(.touch-pc).hud-pc .nx22-hud","ok":false,"diagnostic":"J11 desktop HUD:","rule":".nx22-hud"},
+  {"name":"unsupported owned function is visible","selector":"#phone.phoneNative[data-phone-layout=portrait] .nx22-nth:nth-child(2n of .a,.b)","ok":false,"diagnostic":"J11 unsupported selector:","rule":":nth-child"},
+  {"name":"unsupported static pseudo is visible","selector":"#phone.phoneNative[data-phone-layout=portrait] .nx22-pseudo:nx22-unknown","ok":false,"diagnostic":"J11 unsupported selector:","rule":":nx22-unknown"},
+  {"name":"missing function arguments are visible","selector":"#phone.phoneNative[data-phone-layout=portrait] .nx22-args:is","ok":false,"diagnostic":"J11 syntax:","rule":"missing function arguments"},
+  {"name":"empty list member is visible","selector":"#phone.phoneNative[data-phone-layout=portrait] .nx22-empty,","ok":false,"diagnostic":"J11 syntax:","rule":"empty selector-list member"}
+]

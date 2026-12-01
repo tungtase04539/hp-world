@@ -1,0 +1,1194 @@
+{
+  "apiVersion": 1,
+  "catalogVersion": "talent-1",
+  "nodes": [
+    {
+      "id": "trade.t1",
+      "branchId": "trade",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Nhớ giá",
+        "en": "Know the prices"
+      },
+      "description": {
+        "vi": "Nhìn một lượt là nhớ giá vốn.",
+        "en": "Keep ingredient costs at hand."
+      },
+      "effects": [
+        {
+          "key": "trade.cost_preview_count",
+          "op": "set",
+          "value": 8,
+          "scope": "trade"
+        }
+      ]
+    },
+    {
+      "id": "trade.t2",
+      "branchId": "trade",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "trade.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Sắp hàng gọn",
+        "en": "A tidy counter"
+      },
+      "description": {
+        "vi": "Đỡ mất công tìm món khách gọi.",
+        "en": "Find orders faster."
+      },
+      "effects": [
+        {
+          "key": "trade.pack_seconds",
+          "op": "add_pct",
+          "value": -20,
+          "scope": "trade"
+        }
+      ]
+    },
+    {
+      "id": "trade.t3",
+      "branchId": "trade",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "trade.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Đủ phần đủ món",
+        "en": "Every portion ready"
+      },
+      "description": {
+        "vi": "Đếm trước phần cần cho buổi bán.",
+        "en": "Plan portions for a shift."
+      },
+      "effects": [
+        {
+          "key": "trade.plan_portions",
+          "op": "set",
+          "value": 10,
+          "scope": "trade"
+        }
+      ]
+    },
+    {
+      "id": "trade.t4",
+      "branchId": "trade",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "trade.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Khách quen ghé lại",
+        "en": "Familiar faces"
+      },
+      "description": {
+        "vi": "Nhớ đúng món người ta thường gọi.",
+        "en": "Remember a regular's order."
+      },
+      "effects": [
+        {
+          "key": "trade.order_hold_seconds",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "npc_order"
+        }
+      ]
+    },
+    {
+      "id": "trade.t5",
+      "branchId": "trade",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "trade.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Hai quán một tay",
+        "en": "Two counters, one owner"
+      },
+      "description": {
+        "vi": "Trông hai quán mà không lẫn đơn.",
+        "en": "Run two counters with one ledger."
+      },
+      "effects": [
+        {
+          "key": "role.trade",
+          "op": "unlock",
+          "value": "trade",
+          "scope": "role"
+        }
+      ],
+      "roleId": "trade"
+    },
+    {
+      "id": "drive.t1",
+      "branchId": "drive",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Thuộc đường",
+        "en": "Know the route"
+      },
+      "description": {
+        "vi": "Xem được chỗ đón trước khi đi.",
+        "en": "Preview the pickup."
+      },
+      "effects": [
+        {
+          "key": "drive.preview_stops",
+          "op": "set",
+          "value": 3,
+          "scope": "route"
+        }
+      ]
+    },
+    {
+      "id": "drive.t2",
+      "branchId": "drive",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "drive.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Dừng vừa chỗ",
+        "en": "A neat stop"
+      },
+      "description": {
+        "vi": "Đỗ sát hơn, khách lên dễ hơn.",
+        "en": "Make boarding easier."
+      },
+      "effects": [
+        {
+          "key": "drive.pickup_radius_m",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "pickup"
+        }
+      ]
+    },
+    {
+      "id": "drive.t3",
+      "branchId": "drive",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "drive.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Êm tay ga",
+        "en": "A steady throttle"
+      },
+      "description": {
+        "vi": "Qua khúc cua đỡ giật tay.",
+        "en": "Smooth out a turn."
+      },
+      "effects": [
+        {
+          "key": "drive.closed_course_stability_pct",
+          "op": "add_pct",
+          "value": 20,
+          "scope": "closed_course"
+        }
+      ]
+    },
+    {
+      "id": "drive.t4",
+      "branchId": "drive",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "drive.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Buộc hàng chắc",
+        "en": "Secure the load"
+      },
+      "description": {
+        "vi": "Đường gập ghềnh vẫn giữ được hàng.",
+        "en": "Keep cargo steady."
+      },
+      "effects": [
+        {
+          "key": "drive.cargo_threshold_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "cargo"
+        }
+      ]
+    },
+    {
+      "id": "drive.t5",
+      "branchId": "drive",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "drive.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Đầu tổ xe",
+        "en": "Ride coordinator"
+      },
+      "description": {
+        "vi": "Chia chuyến cho cả tổ.",
+        "en": "Dispatch a small riding team."
+      },
+      "effects": [
+        {
+          "key": "role.drive",
+          "op": "unlock",
+          "value": "drive",
+          "scope": "role"
+        }
+      ],
+      "roleId": "drive"
+    },
+    {
+      "id": "craft.t1",
+      "branchId": "craft",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Soạn sẵn đồ",
+        "en": "Mise en place"
+      },
+      "description": {
+        "vi": "Bày đủ thứ rồi mới bắt tay làm.",
+        "en": "Set out what the recipe needs."
+      },
+      "effects": [
+        {
+          "key": "craft.preview_steps",
+          "op": "set",
+          "value": 3,
+          "scope": "recipe"
+        }
+      ]
+    },
+    {
+      "id": "craft.t2",
+      "branchId": "craft",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "craft.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Đúng lửa",
+        "en": "Just enough heat"
+      },
+      "description": {
+        "vi": "Dễ bắt đúng lúc nhấc nồi.",
+        "en": "Catch the right cooking moment."
+      },
+      "effects": [
+        {
+          "key": "craft.cook_window_pct",
+          "op": "add_pct",
+          "value": 20,
+          "scope": "cooking"
+        }
+      ]
+    },
+    {
+      "id": "craft.t3",
+      "branchId": "craft",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "craft.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Khéo đường tay",
+        "en": "A careful hand"
+      },
+      "description": {
+        "vi": "Chỉnh món đồ vừa mắt hơn.",
+        "en": "Place each piece with care."
+      },
+      "effects": [
+        {
+          "key": "craft.tolerance_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "handcraft"
+        }
+      ]
+    },
+    {
+      "id": "craft.t4",
+      "branchId": "craft",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "craft.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Nấu liền tay",
+        "en": "Keep the stove going"
+      },
+      "description": {
+        "vi": "Chia thao tác để cả mẻ cùng nóng.",
+        "en": "Prepare a batch together."
+      },
+      "effects": [
+        {
+          "key": "craft.batch_size",
+          "op": "set",
+          "value": 5,
+          "scope": "cooking"
+        }
+      ]
+    },
+    {
+      "id": "craft.t5",
+      "branchId": "craft",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "craft.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Chủ bếp phố",
+        "en": "Neighborhood cook"
+      },
+      "description": {
+        "vi": "Nhận bữa đặt cho cả nhóm.",
+        "en": "Host a meal for a group."
+      },
+      "effects": [
+        {
+          "key": "role.craft",
+          "op": "unlock",
+          "value": "craft",
+          "scope": "role"
+        }
+      ],
+      "roleId": "craft"
+    },
+    {
+      "id": "social.t1",
+      "branchId": "social",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Nhớ lời hẹn",
+        "en": "Keep an appointment"
+      },
+      "description": {
+        "vi": "Ghi lại người và việc vừa hẹn.",
+        "en": "Keep track of a promise."
+      },
+      "effects": [
+        {
+          "key": "social.appointment_count",
+          "op": "set",
+          "value": 4,
+          "scope": "appointment"
+        }
+      ]
+    },
+    {
+      "id": "social.t2",
+      "branchId": "social",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "social.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Nói vừa ý",
+        "en": "Find the right words"
+      },
+      "description": {
+        "vi": "Có thêm lúc để cân nhắc câu trả lời.",
+        "en": "Take a moment before replying."
+      },
+      "effects": [
+        {
+          "key": "social.choice_window_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "timed_dialogue"
+        }
+      ]
+    },
+    {
+      "id": "social.t3",
+      "branchId": "social",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "social.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Mời cho đủ",
+        "en": "A place for everyone"
+      },
+      "description": {
+        "vi": "Xếp khách cho đủ bàn.",
+        "en": "Seat the guests together."
+      },
+      "effects": [
+        {
+          "key": "social.invitation_count",
+          "op": "set",
+          "value": 5,
+          "scope": "invitation"
+        }
+      ]
+    },
+    {
+      "id": "social.t4",
+      "branchId": "social",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "social.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Gỡ chuyện khó",
+        "en": "Ease a tense moment"
+      },
+      "description": {
+        "vi": "Nhớ một lời hẹn khi cuộc nói chuyện lỡ nhịp.",
+        "en": "Recover a missed cue."
+      },
+      "effects": [
+        {
+          "key": "social.retry_per_task",
+          "op": "set",
+          "value": 1,
+          "scope": "timed_dialogue"
+        }
+      ]
+    },
+    {
+      "id": "social.t5",
+      "branchId": "social",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "social.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Người đứng ra",
+        "en": "Community host"
+      },
+      "description": {
+        "vi": "Gọi người, chia việc, đón khách.",
+        "en": "Bring a small gathering together."
+      },
+      "effects": [
+        {
+          "key": "role.social",
+          "op": "unlock",
+          "value": "social",
+          "scope": "role"
+        }
+      ],
+      "roleId": "social"
+    },
+    {
+      "id": "river.t1",
+      "branchId": "river",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Nhìn con nước",
+        "en": "Read the water"
+      },
+      "description": {
+        "vi": "Biết chỗ nào được thả câu.",
+        "en": "Find a safe fishing spot."
+      },
+      "effects": [
+        {
+          "key": "river.spot_count",
+          "op": "set",
+          "value": 6,
+          "scope": "fishing"
+        }
+      ]
+    },
+    {
+      "id": "river.t2",
+      "branchId": "river",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "river.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Chắc tay cần",
+        "en": "Steady the rod"
+      },
+      "description": {
+        "vi": "Có thêm nhịp để giật cần.",
+        "en": "Give the hook a steadier pull."
+      },
+      "effects": [
+        {
+          "key": "river.reel_window_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "fishing"
+        }
+      ]
+    },
+    {
+      "id": "river.t3",
+      "branchId": "river",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "river.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Gỡ dây gọn",
+        "en": "Untangle the line"
+      },
+      "description": {
+        "vi": "Sửa dây đỡ mất thời gian.",
+        "en": "Reset a tangled line faster."
+      },
+      "effects": [
+        {
+          "key": "river.untangle_seconds",
+          "op": "set",
+          "value": 8,
+          "scope": "untangle"
+        }
+      ]
+    },
+    {
+      "id": "river.t4",
+      "branchId": "river",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "river.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Giữ mũi thuyền",
+        "en": "Hold the bow"
+      },
+      "description": {
+        "vi": "Chống gió lệch lúc cập bến.",
+        "en": "Hold a course while docking."
+      },
+      "effects": [
+        {
+          "key": "river.drift_reduction_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "rowing"
+        }
+      ]
+    },
+    {
+      "id": "river.t5",
+      "branchId": "river",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "river.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Chủ chuyến đò",
+        "en": "Ferry host"
+      },
+      "description": {
+        "vi": "Đón khách đi một đoạn sông.",
+        "en": "Take guests on a short river trip."
+      },
+      "effects": [
+        {
+          "key": "role.river",
+          "op": "unlock",
+          "value": "river",
+          "scope": "role"
+        }
+      ],
+      "roleId": "river"
+    },
+    {
+      "id": "heritage.t1",
+      "branchId": "heritage",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Nhớ ngõ quen",
+        "en": "Familiar lanes"
+      },
+      "description": {
+        "vi": "Ghi thêm một lối đi đã qua.",
+        "en": "Keep a few local routes."
+      },
+      "effects": [
+        {
+          "key": "heritage.saved_routes",
+          "op": "set",
+          "value": 4,
+          "scope": "walk_routes"
+        }
+      ]
+    },
+    {
+      "id": "heritage.t2",
+      "branchId": "heritage",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "heritage.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Đọc dấu cũ",
+        "en": "Read an old trace"
+      },
+      "description": {
+        "vi": "Nhìn rõ chi tiết trên trang sổ.",
+        "en": "Look closer at an old note."
+      },
+      "effects": [
+        {
+          "key": "heritage.clue_zoom_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "clue"
+        }
+      ]
+    },
+    {
+      "id": "heritage.t3",
+      "branchId": "heritage",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "heritage.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Kể đúng chỗ",
+        "en": "A story for this corner"
+      },
+      "description": {
+        "vi": "Chừa thời gian để khách nhìn quanh.",
+        "en": "Let the group take in a place."
+      },
+      "effects": [
+        {
+          "key": "heritage.checkpoint_window_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "tour"
+        }
+      ]
+    },
+    {
+      "id": "heritage.t4",
+      "branchId": "heritage",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "heritage.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Giữ nhịp đoàn",
+        "en": "Keep the group together"
+      },
+      "description": {
+        "vi": "Đếm người trước lúc rẽ ngõ.",
+        "en": "Check the group before a turn."
+      },
+      "effects": [
+        {
+          "key": "heritage.pause_seconds",
+          "op": "set",
+          "value": 60,
+          "scope": "tour"
+        }
+      ]
+    },
+    {
+      "id": "heritage.t5",
+      "branchId": "heritage",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "heritage.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Người dẫn phố",
+        "en": "Neighborhood guide"
+      },
+      "description": {
+        "vi": "Dẫn người khác qua những chỗ mình biết.",
+        "en": "Lead a walk through familiar streets."
+      },
+      "effects": [
+        {
+          "key": "role.heritage",
+          "op": "unlock",
+          "value": "heritage",
+          "scope": "role"
+        }
+      ],
+      "roleId": "heritage"
+    },
+    {
+      "id": "sport.t1",
+      "branchId": "sport",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Vào nhịp",
+        "en": "Find the rhythm"
+      },
+      "description": {
+        "vi": "Nghe rõ nhịp rồi mới bước.",
+        "en": "Settle into the beat."
+      },
+      "effects": [
+        {
+          "key": "sport.rhythm_window_pct",
+          "op": "add_pct",
+          "value": 20,
+          "scope": "rhythm"
+        }
+      ]
+    },
+    {
+      "id": "sport.t2",
+      "branchId": "sport",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "sport.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Đỡ cầu chắc",
+        "en": "A steady return"
+      },
+      "description": {
+        "vi": "Canh chân đỡ cầu đỡ vội hơn.",
+        "en": "Time a steadier return."
+      },
+      "effects": [
+        {
+          "key": "sport.shuttle_window_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "shuttle"
+        }
+      ]
+    },
+    {
+      "id": "sport.t3",
+      "branchId": "sport",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "sport.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Nghĩ thêm chút",
+        "en": "A little more time"
+      },
+      "description": {
+        "vi": "Có thêm lúc tính nước cờ.",
+        "en": "Take a little longer over a move."
+      },
+      "effects": [
+        {
+          "key": "sport.clock_pct",
+          "op": "add_pct",
+          "value": 20,
+          "scope": "chess"
+        }
+      ]
+    },
+    {
+      "id": "sport.t4",
+      "branchId": "sport",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "sport.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Ngẫm lại ván",
+        "en": "Review the game"
+      },
+      "description": {
+        "vi": "Xem lại chỗ mình vừa bỏ lỡ.",
+        "en": "Revisit a completed game."
+      },
+      "effects": [
+        {
+          "key": "sport.replay_count",
+          "op": "set",
+          "value": 10,
+          "scope": "chess"
+        }
+      ]
+    },
+    {
+      "id": "sport.t5",
+      "branchId": "sport",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "sport.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Người giữ sân",
+        "en": "Match host"
+      },
+      "description": {
+        "vi": "Dựng buổi tập và giải nhỏ.",
+        "en": "Organize a practice or a small cup."
+      },
+      "effects": [
+        {
+          "key": "role.sport",
+          "op": "unlock",
+          "value": "sport",
+          "scope": "role"
+        }
+      ],
+      "roleId": "sport"
+    },
+    {
+      "id": "arts.t1",
+      "branchId": "arts",
+      "tier": 1,
+      "cost": 1,
+      "minLevel": 1,
+      "requires": [],
+      "milestone": "talent.trial.chosen",
+      "name": {
+        "vi": "Thử âm",
+        "en": "Sound check"
+      },
+      "description": {
+        "vi": "Nghe thử trước khi bắt nhịp.",
+        "en": "Check a sound before the set."
+      },
+      "effects": [
+        {
+          "key": "arts.preview_count",
+          "op": "set",
+          "value": 4,
+          "scope": "performance"
+        }
+      ]
+    },
+    {
+      "id": "arts.t2",
+      "branchId": "arts",
+      "tier": 2,
+      "cost": 2,
+      "minLevel": 3,
+      "requires": [
+        "arts.t1"
+      ],
+      "milestone": "story.2.3.claimed",
+      "name": {
+        "vi": "Chắc phách",
+        "en": "Keep the beat"
+      },
+      "description": {
+        "vi": "Cả câu nhạc dễ vào nhịp hơn.",
+        "en": "Settle into a short phrase."
+      },
+      "effects": [
+        {
+          "key": "arts.beat_window_pct",
+          "op": "add_pct",
+          "value": 25,
+          "scope": "performance"
+        }
+      ]
+    },
+    {
+      "id": "arts.t3",
+      "branchId": "arts",
+      "tier": 3,
+      "cost": 2,
+      "minLevel": 5,
+      "requires": [
+        "arts.t2"
+      ],
+      "milestone": "story.3.3.claimed",
+      "name": {
+        "vi": "Đứng vừa khung",
+        "en": "Frame the group"
+      },
+      "description": {
+        "vi": "Xếp người cho bức ảnh chung.",
+        "en": "Arrange a group picture."
+      },
+      "effects": [
+        {
+          "key": "arts.pose_count",
+          "op": "set",
+          "value": 5,
+          "scope": "photo"
+        }
+      ]
+    },
+    {
+      "id": "arts.t4",
+      "branchId": "arts",
+      "tier": 4,
+      "cost": 2,
+      "minLevel": 8,
+      "requires": [
+        "arts.t3"
+      ],
+      "milestone": "story.4.3.claimed",
+      "name": {
+        "vi": "Đổi tiết mục",
+        "en": "A smooth change"
+      },
+      "description": {
+        "vi": "Chuyển bài đỡ ngắt quãng.",
+        "en": "Move smoothly to the next piece."
+      },
+      "effects": [
+        {
+          "key": "arts.transition_seconds",
+          "op": "set",
+          "value": 8,
+          "scope": "performance"
+        }
+      ]
+    },
+    {
+      "id": "arts.t5",
+      "branchId": "arts",
+      "tier": 5,
+      "cost": 3,
+      "minLevel": 10,
+      "requires": [
+        "arts.t4"
+      ],
+      "milestone": "story.6.3.claimed",
+      "name": {
+        "vi": "Chủ sân khấu nhỏ",
+        "en": "Street stage host"
+      },
+      "description": {
+        "vi": "Gom một buổi diễn ngay góc phố.",
+        "en": "Put on a short street set."
+      },
+      "effects": [
+        {
+          "key": "role.arts",
+          "op": "unlock",
+          "value": "arts",
+          "scope": "role"
+        }
+      ],
+      "roleId": "arts"
+    }
+  ],
+  "branches": [
+    {
+      "id": "trade",
+      "name": {
+        "vi": "Buôn bán",
+        "en": "Trade"
+      }
+    },
+    {
+      "id": "drive",
+      "name": {
+        "vi": "Tay lái",
+        "en": "Driving"
+      }
+    },
+    {
+      "id": "craft",
+      "name": {
+        "vi": "Bếp & khéo tay",
+        "en": "Cooking & crafts"
+      }
+    },
+    {
+      "id": "social",
+      "name": {
+        "vi": "Giao tế",
+        "en": "Social"
+      }
+    },
+    {
+      "id": "river",
+      "name": {
+        "vi": "Sông nước",
+        "en": "River life"
+      }
+    },
+    {
+      "id": "heritage",
+      "name": {
+        "vi": "Dân phố cổ",
+        "en": "Old neighborhood"
+      }
+    },
+    {
+      "id": "sport",
+      "name": {
+        "vi": "Thể thao & trí tuệ",
+        "en": "Sports & strategy"
+      }
+    },
+    {
+      "id": "arts",
+      "name": {
+        "vi": "Nghệ sĩ đường phố",
+        "en": "Street arts"
+      }
+    }
+  ],
+  "roles": [
+    {
+      "id": "trade",
+      "name": {
+        "vi": "Hai quán một tay",
+        "en": "Two counters, one owner"
+      }
+    },
+    {
+      "id": "drive",
+      "name": {
+        "vi": "Đầu tổ xe",
+        "en": "Ride coordinator"
+      }
+    },
+    {
+      "id": "craft",
+      "name": {
+        "vi": "Chủ bếp phố",
+        "en": "Neighborhood cook"
+      }
+    },
+    {
+      "id": "social",
+      "name": {
+        "vi": "Người đứng ra",
+        "en": "Community host"
+      }
+    },
+    {
+      "id": "river",
+      "name": {
+        "vi": "Chủ chuyến đò",
+        "en": "Ferry host"
+      }
+    },
+    {
+      "id": "heritage",
+      "name": {
+        "vi": "Người dẫn phố",
+        "en": "Neighborhood guide"
+      }
+    },
+    {
+      "id": "sport",
+      "name": {
+        "vi": "Người giữ sân",
+        "en": "Match host"
+      }
+    },
+    {
+      "id": "arts",
+      "name": {
+        "vi": "Chủ sân khấu nhỏ",
+        "en": "Street stage host"
+      }
+    }
+  ]
+}

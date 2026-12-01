@@ -1,0 +1,624 @@
+TAP version 13
+# Subtest: cup and strongest models are pure, localized, data-led and contain no financial keys
+ok 1 - cup and strongest models are pure, localized, data-led and contain no financial keys
+  ---
+  duration_ms: 13.89
+  type: 'test'
+  ...
+# Subtest: G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off parity
+    # Subtest: 390 px day
+        # Subtest: weekly named primary controls and D1 size
+        ok 1 - weekly named primary controls and D1 size
+          ---
+          duration_ms: 0.3938
+          type: 'test'
+          ...
+        # Subtest: weekly primary controls fill the card
+        ok 2 - weekly primary controls fill the card
+          ---
+          duration_ms: 0.1091
+          type: 'test'
+          ...
+        # Subtest: weekly disabled text contrast >=4.5
+        ok 3 - weekly disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0914
+          type: 'test'
+          ...
+        # Subtest: WeekStrip text stays on one line inside each day
+        ok 4 - WeekStrip text stays on one line inside each day
+          ---
+          duration_ms: 0.1142
+          type: 'test'
+          ...
+        # Subtest: disabled hover named primary controls and D1 size
+        ok 5 - disabled hover named primary controls and D1 size
+          ---
+          duration_ms: 0.2317
+          type: 'test'
+          ...
+        # Subtest: disabled hover primary controls fill the card
+        ok 6 - disabled hover primary controls fill the card
+          ---
+          duration_ms: 0.1043
+          type: 'test'
+          ...
+        # Subtest: disabled hover disabled text contrast >=4.5
+        ok 7 - disabled hover disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0875
+          type: 'test'
+          ...
+        # Subtest: named relay teams named primary controls and D1 size
+        ok 8 - named relay teams named primary controls and D1 size
+          ---
+          duration_ms: 0.2264
+          type: 'test'
+          ...
+        # Subtest: named relay teams primary controls fill the card
+        ok 9 - named relay teams primary controls fill the card
+          ---
+          duration_ms: 0.0826
+          type: 'test'
+          ...
+        # Subtest: named relay teams disabled text contrast >=4.5
+        ok 10 - named relay teams disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0401
+          type: 'test'
+          ...
+        # Subtest: relay named primary controls and D1 size
+        ok 11 - relay named primary controls and D1 size
+          ---
+          duration_ms: 0.2476
+          type: 'test'
+          ...
+        # Subtest: relay primary controls fill the card
+        ok 12 - relay primary controls fill the card
+          ---
+          duration_ms: 0.1308
+          type: 'test'
+          ...
+        # Subtest: relay disabled text contrast >=4.5
+        ok 13 - relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0401
+          type: 'test'
+          ...
+        # Subtest: relay disabled named primary controls and D1 size
+        ok 14 - relay disabled named primary controls and D1 size
+          ---
+          duration_ms: 0.1829
+          type: 'test'
+          ...
+        # Subtest: relay disabled primary controls fill the card
+        ok 15 - relay disabled primary controls fill the card
+          ---
+          duration_ms: 0.054
+          type: 'test'
+          ...
+        # Subtest: relay disabled disabled text contrast >=4.5
+        ok 16 - relay disabled disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0285
+          type: 'test'
+          ...
+        # Subtest: English actions named primary controls and D1 size
+        ok 17 - English actions named primary controls and D1 size
+          ---
+          duration_ms: 0.3427
+          type: 'test'
+          ...
+        # Subtest: English actions primary controls fill the card
+        ok 18 - English actions primary controls fill the card
+          ---
+          duration_ms: 0.0557
+          type: 'test'
+          ...
+        # Subtest: English actions disabled text contrast >=4.5
+        ok 19 - English actions disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0469
+          type: 'test'
+          ...
+        # Subtest: English relay named primary controls and D1 size
+        ok 20 - English relay named primary controls and D1 size
+          ---
+          duration_ms: 0.1972
+          type: 'test'
+          ...
+        # Subtest: English relay primary controls fill the card
+        ok 21 - English relay primary controls fill the card
+          ---
+          duration_ms: 0.0335
+          type: 'test'
+          ...
+        # Subtest: English relay disabled text contrast >=4.5
+        ok 22 - English relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0224
+          type: 'test'
+          ...
+        1..22
+    ok 1 - 390 px day
+      ---
+      duration_ms: 739.8454
+      type: 'test'
+      ...
+    # Subtest: 390 px night
+        # Subtest: weekly named primary controls and D1 size
+        ok 1 - weekly named primary controls and D1 size
+          ---
+          duration_ms: 0.2738
+          type: 'test'
+          ...
+        # Subtest: weekly primary controls fill the card
+        ok 2 - weekly primary controls fill the card
+          ---
+          duration_ms: 0.084
+          type: 'test'
+          ...
+        # Subtest: weekly disabled text contrast >=4.5
+        ok 3 - weekly disabled text contrast >=4.5
+          ---
+          duration_ms: 0.061
+          type: 'test'
+          ...
+        # Subtest: WeekStrip text stays on one line inside each day
+        ok 4 - WeekStrip text stays on one line inside each day
+          ---
+          duration_ms: 0.04
+          type: 'test'
+          ...
+        # Subtest: disabled hover named primary controls and D1 size
+        ok 5 - disabled hover named primary controls and D1 size
+          ---
+          duration_ms: 0.2875
+          type: 'test'
+          ...
+        # Subtest: disabled hover primary controls fill the card
+        ok 6 - disabled hover primary controls fill the card
+          ---
+          duration_ms: 0.0773
+          type: 'test'
+          ...
+        # Subtest: disabled hover disabled text contrast >=4.5
+        ok 7 - disabled hover disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0391
+          type: 'test'
+          ...
+        # Subtest: named relay teams named primary controls and D1 size
+        ok 8 - named relay teams named primary controls and D1 size
+          ---
+          duration_ms: 0.1743
+          type: 'test'
+          ...
+        # Subtest: named relay teams primary controls fill the card
+        ok 9 - named relay teams primary controls fill the card
+          ---
+          duration_ms: 0.0364
+          type: 'test'
+          ...
+        # Subtest: named relay teams disabled text contrast >=4.5
+        ok 10 - named relay teams disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0249
+          type: 'test'
+          ...
+        # Subtest: relay named primary controls and D1 size
+        ok 11 - relay named primary controls and D1 size
+          ---
+          duration_ms: 0.1572
+          type: 'test'
+          ...
+        # Subtest: relay primary controls fill the card
+        ok 12 - relay primary controls fill the card
+          ---
+          duration_ms: 0.0357
+          type: 'test'
+          ...
+        # Subtest: relay disabled text contrast >=4.5
+        ok 13 - relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0261
+          type: 'test'
+          ...
+        # Subtest: relay disabled named primary controls and D1 size
+        ok 14 - relay disabled named primary controls and D1 size
+          ---
+          duration_ms: 0.1776
+          type: 'test'
+          ...
+        # Subtest: relay disabled primary controls fill the card
+        ok 15 - relay disabled primary controls fill the card
+          ---
+          duration_ms: 0.0364
+          type: 'test'
+          ...
+        # Subtest: relay disabled disabled text contrast >=4.5
+        ok 16 - relay disabled disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0266
+          type: 'test'
+          ...
+        # Subtest: English actions named primary controls and D1 size
+        ok 17 - English actions named primary controls and D1 size
+          ---
+          duration_ms: 0.1634
+          type: 'test'
+          ...
+        # Subtest: English actions primary controls fill the card
+        ok 18 - English actions primary controls fill the card
+          ---
+          duration_ms: 0.0402
+          type: 'test'
+          ...
+        # Subtest: English actions disabled text contrast >=4.5
+        ok 19 - English actions disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0287
+          type: 'test'
+          ...
+        # Subtest: English relay named primary controls and D1 size
+        ok 20 - English relay named primary controls and D1 size
+          ---
+          duration_ms: 0.2044
+          type: 'test'
+          ...
+        # Subtest: English relay primary controls fill the card
+        ok 21 - English relay primary controls fill the card
+          ---
+          duration_ms: 0.0431
+          type: 'test'
+          ...
+        # Subtest: English relay disabled text contrast >=4.5
+        ok 22 - English relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0236
+          type: 'test'
+          ...
+        1..22
+    ok 2 - 390 px night
+      ---
+      duration_ms: 541.3262
+      type: 'test'
+      ...
+    # Subtest: 1280 px day
+        # Subtest: weekly named primary controls and D1 size
+        ok 1 - weekly named primary controls and D1 size
+          ---
+          duration_ms: 0.1704
+          type: 'test'
+          ...
+        # Subtest: weekly primary controls fill the card
+        ok 2 - weekly primary controls fill the card
+          ---
+          duration_ms: 0.0389
+          type: 'test'
+          ...
+        # Subtest: weekly disabled text contrast >=4.5
+        ok 3 - weekly disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0265
+          type: 'test'
+          ...
+        # Subtest: WeekStrip text stays on one line inside each day
+        ok 4 - WeekStrip text stays on one line inside each day
+          ---
+          duration_ms: 0.0569
+          type: 'test'
+          ...
+        # Subtest: disabled hover named primary controls and D1 size
+        ok 5 - disabled hover named primary controls and D1 size
+          ---
+          duration_ms: 0.1968
+          type: 'test'
+          ...
+        # Subtest: disabled hover primary controls fill the card
+        ok 6 - disabled hover primary controls fill the card
+          ---
+          duration_ms: 0.0416
+          type: 'test'
+          ...
+        # Subtest: disabled hover disabled text contrast >=4.5
+        ok 7 - disabled hover disabled text contrast >=4.5
+          ---
+          duration_ms: 0.031
+          type: 'test'
+          ...
+        # Subtest: named relay teams named primary controls and D1 size
+        ok 8 - named relay teams named primary controls and D1 size
+          ---
+          duration_ms: 0.1845
+          type: 'test'
+          ...
+        # Subtest: named relay teams primary controls fill the card
+        ok 9 - named relay teams primary controls fill the card
+          ---
+          duration_ms: 0.0445
+          type: 'test'
+          ...
+        # Subtest: named relay teams disabled text contrast >=4.5
+        ok 10 - named relay teams disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0279
+          type: 'test'
+          ...
+        # Subtest: relay named primary controls and D1 size
+        ok 11 - relay named primary controls and D1 size
+          ---
+          duration_ms: 0.2408
+          type: 'test'
+          ...
+        # Subtest: relay primary controls fill the card
+        ok 12 - relay primary controls fill the card
+          ---
+          duration_ms: 0.1072
+          type: 'test'
+          ...
+        # Subtest: relay disabled text contrast >=4.5
+        ok 13 - relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0327
+          type: 'test'
+          ...
+        # Subtest: relay disabled named primary controls and D1 size
+        ok 14 - relay disabled named primary controls and D1 size
+          ---
+          duration_ms: 0.1874
+          type: 'test'
+          ...
+        # Subtest: relay disabled primary controls fill the card
+        ok 15 - relay disabled primary controls fill the card
+          ---
+          duration_ms: 0.0413
+          type: 'test'
+          ...
+        # Subtest: relay disabled disabled text contrast >=4.5
+        ok 16 - relay disabled disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0642
+          type: 'test'
+          ...
+        # Subtest: English actions named primary controls and D1 size
+        ok 17 - English actions named primary controls and D1 size
+          ---
+          duration_ms: 0.1703
+          type: 'test'
+          ...
+        # Subtest: English actions primary controls fill the card
+        ok 18 - English actions primary controls fill the card
+          ---
+          duration_ms: 0.0807
+          type: 'test'
+          ...
+        # Subtest: English actions disabled text contrast >=4.5
+        ok 19 - English actions disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0309
+          type: 'test'
+          ...
+        # Subtest: English relay named primary controls and D1 size
+        ok 20 - English relay named primary controls and D1 size
+          ---
+          duration_ms: 0.1698
+          type: 'test'
+          ...
+        # Subtest: English relay primary controls fill the card
+        ok 21 - English relay primary controls fill the card
+          ---
+          duration_ms: 0.0378
+          type: 'test'
+          ...
+        # Subtest: English relay disabled text contrast >=4.5
+        ok 22 - English relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0267
+          type: 'test'
+          ...
+        1..22
+    ok 3 - 1280 px day
+      ---
+      duration_ms: 557.9254
+      type: 'test'
+      ...
+    # Subtest: 1280 px night
+        # Subtest: weekly named primary controls and D1 size
+        ok 1 - weekly named primary controls and D1 size
+          ---
+          duration_ms: 0.2204
+          type: 'test'
+          ...
+        # Subtest: weekly primary controls fill the card
+        ok 2 - weekly primary controls fill the card
+          ---
+          duration_ms: 0.1439
+          type: 'test'
+          ...
+        # Subtest: weekly disabled text contrast >=4.5
+        ok 3 - weekly disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0771
+          type: 'test'
+          ...
+        # Subtest: WeekStrip text stays on one line inside each day
+        ok 4 - WeekStrip text stays on one line inside each day
+          ---
+          duration_ms: 0.0807
+          type: 'test'
+          ...
+        # Subtest: disabled hover named primary controls and D1 size
+        ok 5 - disabled hover named primary controls and D1 size
+          ---
+          duration_ms: 0.1675
+          type: 'test'
+          ...
+        # Subtest: disabled hover primary controls fill the card
+        ok 6 - disabled hover primary controls fill the card
+          ---
+          duration_ms: 0.0413
+          type: 'test'
+          ...
+        # Subtest: disabled hover disabled text contrast >=4.5
+        ok 7 - disabled hover disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0298
+          type: 'test'
+          ...
+        # Subtest: named relay teams named primary controls and D1 size
+        ok 8 - named relay teams named primary controls and D1 size
+          ---
+          duration_ms: 0.162
+          type: 'test'
+          ...
+        # Subtest: named relay teams primary controls fill the card
+        ok 9 - named relay teams primary controls fill the card
+          ---
+          duration_ms: 0.043
+          type: 'test'
+          ...
+        # Subtest: named relay teams disabled text contrast >=4.5
+        ok 10 - named relay teams disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0253
+          type: 'test'
+          ...
+        # Subtest: relay named primary controls and D1 size
+        ok 11 - relay named primary controls and D1 size
+          ---
+          duration_ms: 0.1645
+          type: 'test'
+          ...
+        # Subtest: relay primary controls fill the card
+        ok 12 - relay primary controls fill the card
+          ---
+          duration_ms: 0.0318
+          type: 'test'
+          ...
+        # Subtest: relay disabled text contrast >=4.5
+        ok 13 - relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0228
+          type: 'test'
+          ...
+        # Subtest: relay disabled named primary controls and D1 size
+        ok 14 - relay disabled named primary controls and D1 size
+          ---
+          duration_ms: 0.142
+          type: 'test'
+          ...
+        # Subtest: relay disabled primary controls fill the card
+        ok 15 - relay disabled primary controls fill the card
+          ---
+          duration_ms: 0.0338
+          type: 'test'
+          ...
+        # Subtest: relay disabled disabled text contrast >=4.5
+        ok 16 - relay disabled disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0317
+          type: 'test'
+          ...
+        # Subtest: English actions named primary controls and D1 size
+        ok 17 - English actions named primary controls and D1 size
+          ---
+          duration_ms: 0.1982
+          type: 'test'
+          ...
+        # Subtest: English actions primary controls fill the card
+        ok 18 - English actions primary controls fill the card
+          ---
+          duration_ms: 0.0399
+          type: 'test'
+          ...
+        # Subtest: English actions disabled text contrast >=4.5
+        ok 19 - English actions disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0254
+          type: 'test'
+          ...
+        # Subtest: English relay named primary controls and D1 size
+        ok 20 - English relay named primary controls and D1 size
+          ---
+          duration_ms: 0.1553
+          type: 'test'
+          ...
+        # Subtest: English relay primary controls fill the card
+        ok 21 - English relay primary controls fill the card
+          ---
+          duration_ms: 0.0417
+          type: 'test'
+          ...
+        # Subtest: English relay disabled text contrast >=4.5
+        ok 22 - English relay disabled text contrast >=4.5
+          ---
+          duration_ms: 0.0267
+          type: 'test'
+          ...
+        1..22
+    ok 4 - 1280 px night
+      ---
+      duration_ms: 535.6006
+      type: 'test'
+      ...
+    1..4
+ok 2 - G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off parity
+  ---
+  duration_ms: 3511.3207
+  type: 'test'
+  ...
+# flag-off baseline: same session; 32 DOM measurements; no WebGL
+# Subtest: authenticated cup fetch follows the G2 injected-session boundary and refuses stale accounts
+ok 3 - authenticated cup fetch follows the G2 injected-session boundary and refuses stale accounts
+  ---
+  duration_ms: 0.7046
+  type: 'test'
+  ...
+# Subtest: one DOM-only page: flag off stays identical; enabled cups, ranking, gates, actions, polling and solo card
+ok 4 - one DOM-only page: flag off stays identical; enabled cups, ranking, gates, actions, polling and solo card
+  ---
+  duration_ms: 1929.1409
+  type: 'test'
+  ...
+# Subtest: G9 garage opens Fleet only after the resolved v2 flag; all legacy garage controls stay present without money calls
+ok 5 - G9 garage opens Fleet only after the resolved v2 flag; all legacy garage controls stay present without money calls
+  ---
+  duration_ms: 15.9572
+  type: 'test'
+  ...
+# Subtest: G9FU fleet phone entry mounts the real localized fleet app in the phone shell frame
+ok 6 - G9FU fleet phone entry mounts the real localized fleet app in the phone shell frame
+  ---
+  duration_ms: 2173.1831
+  type: 'test'
+  ...
+# Subtest: G9 phone QA runner fails loudly without CHROME_PATH before loading Playwright
+ok 7 - G9 phone QA runner fails loudly without CHROME_PATH before loading Playwright
+  ---
+  duration_ms: 806.6259
+  type: 'test'
+  ...
+# 390-vi-day: PASS, contrast min 5.829
+# 390-vi-night: PASS, contrast min 5.616
+# 390-en-day: PASS, contrast min 5.829
+# 390-en-night: PASS, contrast min 5.616
+# 960-vi-day: PASS, contrast min 5.829
+# 960-vi-night: PASS, contrast min 5.616
+# 960-en-day: PASS, contrast min 5.829
+# 960-en-night: PASS, contrast min 5.616
+# Subtest: G9 real Chromium Fleet phone: widths, contrast, populated desktop scroll, shell detents and transaction replay
+ok 8 - G9 real Chromium Fleet phone: widths, contrast, populated desktop scroll, shell detents and transaction replay
+  ---
+  duration_ms: 10001.2706
+  type: 'test'
+  ...
+1..8
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18896.1543

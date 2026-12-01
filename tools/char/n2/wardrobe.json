@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "method": "B",
+  "production_enabled": false,
+  "cosmetic_only": true,
+  "gameplay_modifiers": {},
+  "purchase_currency": "in_game_only",
+  "real_money_purchase": false,
+  "rarity_source": null,
+  "rarity_status": "awaiting_N3_spec",
+  "asset_commit": "5394109978bc780cf04b5a8e79acee4865b9ae86",
+  "source_snapshot": "A3 n2/source/manifest.json",
+  "rig": {
+    "joints": 24,
+    "clips_per_sex": 10
+  },
+  "outfits": [
+    {
+      "id": "n2_phuong_do",
+      "key": "phuong_do",
+      "name": {
+        "vi": "Phượng Đỏ",
+        "en": "Flamboyant Bloom"
+      },
+      "theme": "Hoa phượng đỏ, lá xanh, nền lụa đỏ",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/phuong_do_male.glb",
+          "lite": "assets_lite/n2/phuong_do_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/phuong_do_female.glb",
+          "lite": "assets_lite/n2/phuong_do_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_hai_dang",
+      "key": "hai_dang",
+      "name": {
+        "vi": "Hải Đăng",
+        "en": "Lighthouse"
+      },
+      "theme": "Ngà và xanh hải quân, viền sóng, họa tiết hải đăng",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/hai_dang_male.glb",
+          "lite": "assets_lite/n2/hai_dang_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/hai_dang_female.glb",
+          "lite": "assets_lite/n2/hai_dang_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_long_van",
+      "key": "long_van",
+      "name": {
+        "vi": "Long Vân",
+        "en": "Dragon Clouds"
+      },
+      "theme": "Ngọc nhạt, mây và đường thêu vàng",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/long_van_male.glb",
+          "lite": "assets_lite/n2/long_van_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/long_van_female.glb",
+          "lite": "assets_lite/n2/long_van_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_anh_trang_bien",
+      "key": "anh_trang_bien",
+      "name": {
+        "vi": "Ánh Trăng Biển",
+        "en": "Sea Moonlight"
+      },
+      "theme": "Xanh bạc, ánh trăng và sóng biển",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/anh_trang_bien_male.glb",
+          "lite": "assets_lite/n2/anh_trang_bien_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/anh_trang_bien_female.glb",
+          "lite": "assets_lite/n2/anh_trang_bien_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_pho_cang",
+      "key": "pho_cang",
+      "name": {
+        "vi": "Phố Cảng",
+        "en": "Port Streets"
+      },
+      "theme": "Đỏ gạch và than, vải kỹ thuật phố cảng",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/pho_cang_male.glb",
+          "lite": "assets_lite/n2/pho_cang_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/pho_cang_female.glb",
+          "lite": "assets_lite/n2/pho_cang_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_cong_so",
+      "key": "cong_so",
+      "name": {
+        "vi": "Công Sở",
+        "en": "Office"
+      },
+      "theme": "Be và xanh ghi, vải dệt công sở",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/cong_so_male.glb",
+          "lite": "assets_lite/n2/cong_so_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/cong_so_female.glb",
+          "lite": "assets_lite/n2/cong_so_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_tet",
+      "key": "tet",
+      "name": {
+        "vi": "Tết",
+        "en": "New Year"
+      },
+      "theme": "Đỏ và vàng, hoa văn lễ tết",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/tet_male.glb",
+          "lite": "assets_lite/n2/tet_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/tet_female.glb",
+          "lite": "assets_lite/n2/tet_female.glb"
+        }
+      }
+    },
+    {
+      "id": "n2_trung_thu",
+      "key": "trung_thu",
+      "name": {
+        "vi": "Trung Thu",
+        "en": "Mid Autumn"
+      },
+      "theme": "Vàng và xanh đêm, sao và trăng",
+      "rarity": null,
+      "price": null,
+      "wheel_weight": null,
+      "variants": {
+        "male": {
+          "full": "assets/n2/trung_thu_male.glb",
+          "lite": "assets_lite/n2/trung_thu_male.glb"
+        },
+        "female": {
+          "full": "assets/n2/trung_thu_female.glb",
+          "lite": "assets_lite/n2/trung_thu_female.glb"
+        }
+      }
+    }
+  ]
+}

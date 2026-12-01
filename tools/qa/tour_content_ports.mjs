@@ -1,0 +1,3 @@
+import {registerHooks} from 'node:module';
+// Sequential regression owns 16 ports starting at TOUR_TEST_PORT (default11083).
+registerHooks({load(url,context,next){const result=next(url,context);if(url.endsWith('/server/src/main.js'))result.source=String(result.source).replace('config = config || loadConfig({ env, envFile, overrides });',`ports={game:${Number(process.env.TOUR_TEST_PORT||11083)}+((globalThis.__tourContentPair=((globalThis.__tourContentPair??-1)+1)%8)*2),admin:${Number(process.env.TOUR_TEST_PORT||11083)+1}+globalThis.__tourContentPair*2};config = config || loadConfig({ env, envFile, overrides });`);return result;}});

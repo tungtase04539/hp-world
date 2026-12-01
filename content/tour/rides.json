@@ -1,0 +1,56 @@
+{
+  "rides": {
+    "TOUR_LC_LAKE": {
+      "driver": {
+        "vi": "Chú Lâm",
+        "en": "Uncle Lâm"
+      },
+      "subtitles": [
+        {
+          "at": 10,
+          "text": {
+            "vi": "Ở đây cứ đi bên phải, đi chậm thì không sao.",
+            "en": "Keep to the right here. Go slowly and you'll be fine."
+          }
+        },
+        {
+          "at": 50,
+          "text": {
+            "vi": "Hồ Tam Bạc với sông Tam Bạc là hai chỗ đấy. Hẹn ai thì nói rõ là hồ hay sông.",
+            "en": "Tam Bạc Lake and Tam Bạc River are two different places. When you arrange to meet someone, say which one."
+          }
+        }
+      ]
+    },
+    "TOUR_MKT_PORT": {
+      "driver": {
+        "vi": "Chú Lâm",
+        "en": "Uncle Lâm"
+      },
+      "subtitles": [
+        {
+          "at": 10,
+          "text": {
+            "vi": "Ra cảng thì đứng ngoài cổng thôi nhé. Bác Bảy hay ngồi ở bậc ngoài ấy.",
+            "en": "At the port, stay outside the gate. Uncle Bảy usually sits on the step out there."
+          }
+        }
+      ]
+    },
+    "TOUR_PORT_OPERA": {
+      "driver": {
+        "vi": "Bác Bảy",
+        "en": "Uncle Bảy"
+      },
+      "subtitles": [
+        {
+          "at": 10,
+          "text": {
+            "vi": "Ở lâu rồi sẽ quen đường. Có gì không biết thì cứ hỏi Linh.",
+            "en": "You'll learn your way round soon enough. Anything you don't know, ask Linh."
+          }
+        }
+      ]
+    }
+  }
+}

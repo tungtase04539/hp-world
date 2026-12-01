@@ -1,0 +1,4349 @@
+{
+  "method": "B",
+  "budget": {
+    "cap_including_pilot": 300,
+    "pilot": 23,
+    "new": 140,
+    "total": 163,
+    "image_usd": 0,
+    "uncertain": []
+  },
+  "asset_commit": "5394109978bc780cf04b5a8e79acee4865b9ae86",
+  "validation": [
+    {
+      "id": "n2_phuong_do",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/phuong_do_male.glb",
+      "bytes": 39470040,
+      "sha256": "f88a237d6557a6491ebc5f4d3e37624de894395b71764a9f29ba87a540bd158a",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_phuong_do",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/phuong_do_male.glb",
+      "bytes": 10727840,
+      "sha256": "06bc524e060685c4ab33d43509647e20b081c8a35a1bbaa792340e22944235a8",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_phuong_do",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/phuong_do_female.glb",
+      "bytes": 45129920,
+      "sha256": "d0dc2081ade6feb15df35bce37d2b017866c96380379dc9826d3c72fc734b8d8",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_phuong_do",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/phuong_do_female.glb",
+      "bytes": 12517224,
+      "sha256": "b15330979e33f7a22c3e47f4dc50952e30e71647665e9558d91cd2779dbfa268",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_hai_dang",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/hai_dang_male.glb",
+      "bytes": 40647396,
+      "sha256": "5057ebdf8e232c76aeafcc2aec955f83140baf409e30996525e5b55a2a17e9fa",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_hai_dang",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/hai_dang_male.glb",
+      "bytes": 10855564,
+      "sha256": "071779ce3fbfda71c42f05d985fcd907390bb5d2f6fe86926a84bfef0c5fdbf6",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_hai_dang",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/hai_dang_female.glb",
+      "bytes": 46829056,
+      "sha256": "1265356caa2a6c2652cc4ae0b86c282b7cbf2c9cf8947454fe8e8c2dbaa2f9e0",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_hai_dang",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/hai_dang_female.glb",
+      "bytes": 12781168,
+      "sha256": "02ff4794619a090c7fb26abd5572b46f56db79e3ab68d26db0eee76455405aa2",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_long_van",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/long_van_male.glb",
+      "bytes": 43790860,
+      "sha256": "af4547ad93be77c716e114fbce78049c1a8462229608083aa7f7a9b39feb0879",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_long_van",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/long_van_male.glb",
+      "bytes": 11189148,
+      "sha256": "3a8a979f2cba03ff44ff50034368c30babe6dc31567dd74f95d7f3c38a9e17ac",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_long_van",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/long_van_female.glb",
+      "bytes": 47408604,
+      "sha256": "d9560a021ecf61a3bb38f5e204b41c67f8961abe8f11bd7bca3ff27b31f69660",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_long_van",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/long_van_female.glb",
+      "bytes": 12968920,
+      "sha256": "e17ee0b0f3ecf994a7f112971ad51875a2513973b97de62013e597e35a3812c3",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_anh_trang_bien",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/anh_trang_bien_male.glb",
+      "bytes": 42093368,
+      "sha256": "4ed60a3984e6d73b15c82c33416db89fd9c00a11e99efa1c419a251229fb352c",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_anh_trang_bien",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/anh_trang_bien_male.glb",
+      "bytes": 11087028,
+      "sha256": "d63b81bf8c65df282786477dee7c35e81045461e731e2b5462e2b5908bf89239",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_anh_trang_bien",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/anh_trang_bien_female.glb",
+      "bytes": 48437336,
+      "sha256": "77f6175a46c91b88462f399a3c50e39733254df03a7385d2e27405d32ae3a84d",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_anh_trang_bien",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/anh_trang_bien_female.glb",
+      "bytes": 13010348,
+      "sha256": "81767204d524b016c3e1f8197f458a2b1fe13bff9d4b45a1180840c94095a59b",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_pho_cang",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/pho_cang_male.glb",
+      "bytes": 40527040,
+      "sha256": "cf2dddf60307ed670829c6d129bbaddbc734ff845ba79ed1de522993573ced4f",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_pho_cang",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/pho_cang_male.glb",
+      "bytes": 10736600,
+      "sha256": "0a4ba35420b4503bd6157821826ffbf31d20628538233c57faf8fecd68a70dc4",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_pho_cang",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/pho_cang_female.glb",
+      "bytes": 45172384,
+      "sha256": "0b97dd1003cbdba09abb3b80ea502151e2b3b5d678bac67f87587171f8d56c17",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_pho_cang",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/pho_cang_female.glb",
+      "bytes": 12537776,
+      "sha256": "5c7bada23336186adfd3da580572dd564d8f32ab95c43d8d1a718c8b24a65116",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_cong_so",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/cong_so_male.glb",
+      "bytes": 42892124,
+      "sha256": "3ed8be4e90fc8dbfdace0daacbc5de19eda33c355904c68cbe1a666be06a5c83",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_cong_so",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/cong_so_male.glb",
+      "bytes": 10841132,
+      "sha256": "0e5b7d353636c733b13301f6aeede3102d07949490f65761f023c25f0eb2474b",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_cong_so",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/cong_so_female.glb",
+      "bytes": 46271792,
+      "sha256": "744ac641f21cb000aec6f9a94b518759a8015daa8286a2c43577b730b5029991",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_cong_so",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/cong_so_female.glb",
+      "bytes": 12556916,
+      "sha256": "91c92ebafc7b30d9af1501d1455391b0a0227ba2a498977504cfd6a50f85ff56",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_tet",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/tet_male.glb",
+      "bytes": 40424652,
+      "sha256": "53db1fd9d515ca1759385c528ac78a66f14ea72e5b033faf2c3e6a7656bf5e3c",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_tet",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/tet_male.glb",
+      "bytes": 11044956,
+      "sha256": "8200abf4572c4afead206f44361be02af4ac087ede2a7a8687549a95a09ee45d",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_tet",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/tet_female.glb",
+      "bytes": 44121764,
+      "sha256": "37af0b7ebb64af86d22c705af5f3c4fa4c7a2efe9f35abd5ae4fa138dbcba784",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_tet",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/tet_female.glb",
+      "bytes": 12436944,
+      "sha256": "6772353ddbc5dfc940126caa53822f92dee67ff102dc3e352a944717f479ea52",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_trung_thu",
+      "sex": "male",
+      "tier": "full",
+      "path": "assets/n2/trung_thu_male.glb",
+      "bytes": 42439160,
+      "sha256": "350075f7b8d48b2b913b2617cf39d896a36fe263d8a09959c01a4b7c1c90d796",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_trung_thu",
+      "sex": "male",
+      "tier": "lite",
+      "path": "assets_lite/n2/trung_thu_male.glb",
+      "bytes": 11103004,
+      "sha256": "ce8f3d26615afab67878f995c3e1ea08c1cd7f02f4a9515ff3baa0e16dbe6a2b",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_trung_thu",
+      "sex": "female",
+      "tier": "full",
+      "path": "assets/n2/trung_thu_female.glb",
+      "bytes": 48017896,
+      "sha256": "7ae168b65e7915d6818f7406725f687ba6bc949926f8dfcfad78aa44ef4aad38",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    },
+    {
+      "id": "n2_trung_thu",
+      "sex": "female",
+      "tier": "lite",
+      "path": "assets_lite/n2/trung_thu_female.glb",
+      "bytes": 12899560,
+      "sha256": "af2363af072aa0523c8b8e2399ee24858739c342c6534445f5829d916d5c0a61",
+      "errors": 0,
+      "warnings": 0,
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "joints": 24,
+      "triangles": 29900
+    }
+  ],
+  "review": {
+    "full": {
+      "quality": "full",
+      "gpu": "dgpu",
+      "errors": [],
+      "outfits": [
+        {
+          "id": "phuong_do",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 248.19999980926514,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 92,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5999999046325684,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.665333333333333,
+            "frameMsP95": 16.800000000000182,
+            "cpuSubmitMsMean": 0.38133331934611003
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_phuong_do_dong_tac.mp4"
+        },
+        {
+          "id": "hai_dang",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 181.20000004768372,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 125.89999985694885,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.666666666666668,
+            "frameMsP95": 16.800000000000182,
+            "cpuSubmitMsMean": 0.35066665649414064
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_hai_dang_dong_tac.mp4"
+        },
+        {
+          "id": "long_van",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 127.59999990463257,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 93.59999990463257,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.668,
+            "frameMsP95": 17,
+            "cpuSubmitMsMean": 0.3546666653951009
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_long_van_dong_tac.mp4"
+        },
+        {
+          "id": "anh_trang_bien",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 110.59999990463257,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 99.5,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.666666666666668,
+            "frameMsP95": 16.799999999999727,
+            "cpuSubmitMsMean": 0.38533332506815593
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_anh_trang_bien_dong_tac.mp4"
+        },
+        {
+          "id": "pho_cang",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 195.59999990463257,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5999999046325684,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 196.29999995231628,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5999999046325684,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.668,
+            "frameMsP95": 16.800000000000182,
+            "cpuSubmitMsMean": 0.4066666603088379
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_pho_cang_dong_tac.mp4"
+        },
+        {
+          "id": "cong_so",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 129.69999980926514,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 107.20000004768372,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.668,
+            "frameMsP95": 16.90000000000009,
+            "cpuSubmitMsMean": 0.36799998601277667
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_cong_so_dong_tac.mp4"
+        },
+        {
+          "id": "tet",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 165.79999995231628,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 89.30000019073486,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.668000000000006,
+            "frameMsP95": 16.799999999999727,
+            "cpuSubmitMsMean": 0.3213333225250244
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_tet_dong_tac.mp4"
+        },
+        {
+          "id": "trung_thu",
+          "tier": 3,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 112.90000009536743,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 102.5,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 3,
+              "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 3,
+            "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.66533333333333,
+            "frameMsP95": 16.800000000000182,
+            "cpuSubmitMsMean": 0.36799999872843425
+          },
+          "video": "C:/Users/Admin/hp-world-work/char/n2_trung_thu_dong_tac.mp4"
+        }
+      ],
+      "teardown": {
+        "browserClosed": true,
+        "serverStopped": true
+      }
+    },
+    "lite": {
+      "quality": "lite",
+      "gpu": "igpu",
+      "errors": [],
+      "outfits": [
+        {
+          "id": "phuong_do",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 236.10000014305115,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.9000000953674316,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.6000001430511475,
+              "textures": 8
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.7000000476837158,
+              "textures": 8
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 33.5,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5999999046325684,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 15
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 15
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.666666666666668,
+            "frameMsP95": 16.799999999999727,
+            "cpuSubmitMsMean": 0.4266666603088379
+          }
+        },
+        {
+          "id": "hai_dang",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 27,
+              "textures": 10
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 10
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 10
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 10
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 10
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 23.399999856948853,
+              "textures": 17
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 17
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 17
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 17
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 17
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.666666666666668,
+            "frameMsP95": 16.800000000000182,
+            "cpuSubmitMsMean": 0.3506666628519694
+          }
+        },
+        {
+          "id": "long_van",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 28.100000143051147,
+              "textures": 12
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 12
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 12
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 12
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 12
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 24.800000190734863,
+              "textures": 19
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 19
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.5,
+              "textures": 19
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 19
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 19
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.668000000000006,
+            "frameMsP95": 16.80000000000109,
+            "cpuSubmitMsMean": 0.3280000019073486
+          }
+        },
+        {
+          "id": "anh_trang_bien",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 25.600000143051147,
+              "textures": 14
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 14
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.10000014305114746,
+              "textures": 14
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 14
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 14
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 23.800000190734863,
+              "textures": 21
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 21
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 21
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 21
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 21
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.666666666666668,
+            "frameMsP95": 16.80000000000109,
+            "cpuSubmitMsMean": 0.3466666571299235
+          }
+        },
+        {
+          "id": "pho_cang",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 33.200000047683716,
+              "textures": 16
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 16
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.09999990463256836,
+              "textures": 16
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 16
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 16
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 23.90000009536743,
+              "textures": 23
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 23
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 23
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 23
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 23
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.66533333333333,
+            "frameMsP95": 16.799999999999272,
+            "cpuSubmitMsMean": 0.31199999173482257
+          }
+        },
+        {
+          "id": "cong_so",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 24.899999856948853,
+              "textures": 18
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.39999985694885254,
+              "textures": 18
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 18
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 18
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 18
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 22.799999952316284,
+              "textures": 25
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 25
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 25
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 25
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 25
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.666666666666668,
+            "frameMsP95": 16.799999999999272,
+            "cpuSubmitMsMean": 0.32533331553141276
+          }
+        },
+        {
+          "id": "tet",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 32.59999990463257,
+              "textures": 20
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 20
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 20
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.09999990463256836,
+              "textures": 20
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.40000009536743164,
+              "textures": 20
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 28,
+              "textures": 27
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 27
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 27
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 27
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 27
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.665333333333354,
+            "frameMsP95": 16.700000000000728,
+            "cpuSubmitMsMean": 0.3146666749318441
+          }
+        },
+        {
+          "id": "trung_thu",
+          "tier": 1,
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "clips": [
+            {
+              "sex": "male",
+              "clips": [
+                {
+                  "name": "Walk",
+                  "duration": 4
+                },
+                {
+                  "name": "Pocket",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 6.208333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 10.708333015441895
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4.75
+                },
+                {
+                  "name": "Wave",
+                  "duration": 5.375
+                },
+                {
+                  "name": "WalkHappy",
+                  "duration": 10.708333015441895
+                }
+              ]
+            },
+            {
+              "sex": "female",
+              "clips": [
+                {
+                  "name": "HairTuck",
+                  "duration": 4
+                },
+                {
+                  "name": "SitDown",
+                  "duration": 4
+                },
+                {
+                  "name": "Phone",
+                  "duration": 4
+                },
+                {
+                  "name": "Run",
+                  "duration": 3
+                },
+                {
+                  "name": "Idle",
+                  "duration": 4
+                },
+                {
+                  "name": "Stand",
+                  "duration": 4.708333492279053
+                },
+                {
+                  "name": "Sit",
+                  "duration": 11.375
+                },
+                {
+                  "name": "Wave",
+                  "duration": 4.125
+                },
+                {
+                  "name": "Walk",
+                  "duration": 1
+                },
+                {
+                  "name": "WaveHello",
+                  "duration": 5.366666793823242
+                }
+              ]
+            }
+          ],
+          "frames": [
+            {
+              "sex": "male",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 40.700000047683716,
+              "textures": 22
+            },
+            {
+              "sex": "male",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 22
+            },
+            {
+              "sex": "male",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 22
+            },
+            {
+              "sex": "male",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.19999980926513672,
+              "textures": 22
+            },
+            {
+              "sex": "male",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 22
+            },
+            {
+              "sex": "female",
+              "view": "front",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 24.399999856948853,
+              "textures": 29
+            },
+            {
+              "sex": "female",
+              "view": "q34",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.3000001907348633,
+              "textures": 29
+            },
+            {
+              "sex": "female",
+              "view": "side",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.2999999523162842,
+              "textures": 29
+            },
+            {
+              "sex": "female",
+              "view": "back",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.20000004768371582,
+              "textures": 29
+            },
+            {
+              "sex": "female",
+              "view": "face",
+              "tier": 1,
+              "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+              "triangles": 29902,
+              "calls": 3,
+              "cpuSubmitMs": 0.10000014305114746,
+              "textures": 29
+            }
+          ],
+          "performance": {
+            "tier": 1,
+            "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "samples": 75,
+            "frameMsMean": 16.66799999999998,
+            "frameMsP95": 16.700000000000728,
+            "cpuSubmitMsMean": 0.33066664695739745
+          }
+        }
+      ],
+      "teardown": {
+        "browserClosed": true,
+        "serverStopped": true
+      }
+    }
+  },
+  "videos": [
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_phuong_do_dong_tac.mp4",
+      "bytes": 852321,
+      "sha256": "95eb866485cdcef7bd8a766921db6c0e5286c297f56057f7b44198852148c63b",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_hai_dang_dong_tac.mp4",
+      "bytes": 871031,
+      "sha256": "3a1572aaf59983435471dad36c046f2ac667e41e04eabf60c75b864ba5204c6a",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_long_van_dong_tac.mp4",
+      "bytes": 847369,
+      "sha256": "41c8e510d6e767bb99ff682ba39ee2a58f5422a1ecb6ed940c410e65ad60e500",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_anh_trang_bien_dong_tac.mp4",
+      "bytes": 876227,
+      "sha256": "c304914f82dc3e2288a35d2c0f6182de8d00f4bab4805d25aecfe0717b95ed48",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_pho_cang_dong_tac.mp4",
+      "bytes": 780975,
+      "sha256": "de0d9ebc39b734f685cac18f8c76e03ceb9716c0cceabf7b1c07dad053f62790",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_cong_so_dong_tac.mp4",
+      "bytes": 833449,
+      "sha256": "5fa3f9a3416464f23699ddd0dfad0c41b47cd6efe1af3fcabf96977288ea1fcb",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_tet_dong_tac.mp4",
+      "bytes": 942653,
+      "sha256": "a7439866def544de8d2659faffc677824ef2e986af8649b61d0d3a5890151923",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_trung_thu_dong_tac.mp4",
+      "bytes": 895872,
+      "sha256": "7f2088f4a6341f8401af2757795959de83b382d63409aa9e11ecfc1616e14517",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 720,
+      "duration": "6.000000",
+      "nb_frames": "72",
+      "distinct_source_frames": 72,
+      "clips": [
+        "Walk",
+        "Run",
+        "Wave"
+      ],
+      "sexes": [
+        "male",
+        "female"
+      ],
+      "decoded_without_errors": true
+    }
+  ],
+  "sources": [
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2\\male_N1.glb",
+      "bytes": 16550168,
+      "sha256": "746c8764fff40f05c592330238c896f7c7612f4dc47728a06097ea784c1b60f0"
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2\\female_N1.glb",
+      "bytes": 21528636,
+      "sha256": "2dde92292769191ecac233bfbbf6a7ff8d85430d5f4d5b3566c1d1f291c314ad"
+    }
+  ],
+  "contact_sheets": [
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_all_contact.jpg",
+      "bytes": 2010752,
+      "sha256": "06f2d0aebf828827f34e1390698ab8a200dbc146b654311831dc400b8bb45e87"
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_all_contact_lite.jpg",
+      "bytes": 1994522,
+      "sha256": "b457117a933ef4cbb357c43d299788bad2810414b2ac8786547e893154e69998"
+    }
+  ],
+  "diag": {
+    "full": {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_b2\\diag_full.log",
+      "bytes": 767,
+      "sha256": "682645f1b775904f168557b226076112e6df31b4fb948545f49d921adbbf37d1",
+      "text": "Phương tiện: boat -24 -1019 -3 false | motorbike 32 13 2 true | cyclo -220 174 2 true\nGiao thông: {\"near\":1,\"honk\":0,\"bikes\":235,\"cars\":30,\"walkers\":67,\"ms\":0.779,\"groups\":{\"bike_scooter\":113,\"bike_underbone\":89,\"bike_bigscooter\":33,\"car_sedan\":10,\"car_hatch\":7,\"car_suv\":3,\"car_mpv\":1,\"car_van\":4,\"car_truck\":5,\"walk_ped\":67,\"bike_far\":0,\"car_far\":0}} | bất biến: {\"vehicles\":265,\"walkers\":67,\"wrongSide\":0,\"offRoad\":0,\"wrongWay\":0,\"walkInBuilding\":0,\"walkOnRoad\":0,\"overlap\":1,\"outside\":0,\"parkHit\":0,\"underwater\":0,\"examples\":[[\"overlap\",259,110]]}\nNhiệm vụ: 0/10 · … · 0/23\ntier 3 | ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11) | hpReady 6305 ms | start 7114 ms\nTẤT CẢ THỰC THỂ OK — 0 lỗi JS\n"
+    },
+    "lite": {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_b2\\diag_lite.log",
+      "bytes": 746,
+      "sha256": "05fad2e7c8761ecc7c48703529a8f3c51e3af32908ae27ad4a1fd906dd1f82bb",
+      "text": "Phương tiện: boat -24 -1019 -3 false | motorbike 32 13 2 true | cyclo -220 174 2 true\nGiao thông: {\"near\":1,\"honk\":0,\"bikes\":130,\"cars\":17,\"walkers\":37,\"ms\":0.455,\"groups\":{\"bike_scooter\":62,\"bike_underbone\":46,\"bike_bigscooter\":22,\"car_sedan\":4,\"car_hatch\":2,\"car_suv\":4,\"car_mpv\":3,\"car_van\":2,\"car_truck\":2,\"walk_ped\":37,\"bike_far\":0,\"car_far\":0}} | bất biến: {\"vehicles\":147,\"walkers\":37,\"wrongSide\":0,\"offRoad\":0,\"wrongWay\":0,\"walkInBuilding\":0,\"walkOnRoad\":0,\"overlap\":0,\"outside\":0,\"parkHit\":0,\"underwater\":0,\"examples\":[]}\nNhiệm vụ: 0/10 · … · 0/23\ntier 1 | ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11) | hpReady 7177 ms | start 8547 ms\nTẤT CẢ THỰC THỂ OK — 0 lỗi JS\n"
+    }
+  },
+  "test_logs": {
+    "package_tests.log": {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_b2\\package_tests.log",
+      "bytes": 4852,
+      "sha256": "ec9c6072a37b2b29f595397294d4c146ec9be8ad734d14f1abf36cd3e637331a",
+      "summary": "it tet female assets_lite (2543.165ms)\r\n✔ B2 independent audit trung_thu male assets (738.1627ms)\r\n✔ B2 independent audit trung_thu male assets_lite (2345.601ms)\r\n✔ B2 independent audit trung_thu female assets (664.4458ms)\r\n✔ B2 independent audit trung_thu female assets_lite (2223.1517ms)\r\nℹ tests 36\r\nℹ suites 0\r\nℹ pass 36\r\nℹ fail 0\r\nℹ cancelled 0\r\nℹ skipped 0\r\nℹ todo 0\r\nℹ duration_ms 61332.2415\r\n"
+    },
+    "pages_wave7.log": {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_b2\\pages_wave7.log",
+      "bytes": 15322,
+      "sha256": "44d196f3d186de7bcc4117ea27ebf589caad08c3cf2b967fe5e6b1c0d803ce87",
+      "summary": " loại: FG1/FG2/FG4 (bán lẻ/kính) không có mô-đun quán; FG11 (quán ăn) toàn mô-đun quán (trừ quán mở) (0.6036ms)\r\n✔ S4 số mâu thuẫn chữ ↔ bộ trệt = 0 trên MỌI bộ (G*, GH, FG*): mô-đun nào cũng ra chữ hợp với chính nó (0.8887ms)\r\n✔ S5 dải biển trệt cao ≤ min(1,2 m; 0,3·tầng trệt) (0.2764ms)\r\nℹ tests 70\r\nℹ suites 0\r\nℹ pass 70\r\nℹ fail 0\r\nℹ cancelled 0\r\nℹ skipped 0\r\nℹ todo 0\r\nℹ duration_ms 44296.5512\r\n"
+    }
+  },
+  "disk_free_gib_at_report": 49.05833053588867
+}

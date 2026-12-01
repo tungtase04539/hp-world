@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const root='C:/Users/Admin/hp-world-work/phaseD/qa/ov9c/';
+const json=file=>{try{return JSON.parse(fs.readFileSync(root+file,'utf8').replace(/^\uFEFF/,''));}catch{return null;}};
+const log=file=>{try{return fs.readFileSync(root+file,'utf8');}catch{return '';}};
+const rows={at:new Date().toISOString(),gates:(json('gates/results.json')||[]).map(r=>({name:r.name,exit:r.exit,final:r.sourceSha===sha})),serverCases:(log('gates/server.log').match(/^✔/gm)||[]).length};
+rows.serverFailures=log('gates/server.log').split(/\r?\n/).filter(l=>/^✖|^# Fatal|^# Check failed/.test(l));
+rows.renderer=['solo','online'].flatMap(mode=>(json('browser/browser-'+mode+'.json')||[]).map(r=>({label:r.label,status:r.status||'RUNNING',apps:r.apps.length,rooms:r.rooms.length,js:r.pageErrors.length,failure:r.failure?.slice(0,400)})));
+rows.audio=['full-pc','lite-pc','lite-mobile'].map(mode=>{const r=json('browser/audio/'+mode+'/results.json');return {mode,pass:r?.pass,errors:r?.errors,peak:r?.peak};});
+rows.guide=(json('browser/guide/results.json')||[]).length;rows.guideSolo=(json('browser/guide-haiphong3d/results.json')||[]).length;
+rows.admin=json('browser/admin/result.json');rows.browserExits=log('browser/exits.txt').trim();
+console.log(JSON.stringify(rows));

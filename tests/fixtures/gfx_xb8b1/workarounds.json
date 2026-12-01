@@ -1,0 +1,844 @@
+{
+  "csvSha256": "83afe6992b938fa3234c1dce61eabf1274d7e52792be242fc70cc5359b1a7d92",
+  "attribution": "Overture Maps Foundation; OpenStreetMap contributors; Microsoft; Google Open Buildings",
+  "licenseReference": "content/cityx/OVERTURE_SOURCE.json",
+  "records": [
+    {
+      "csvLine": 13064,
+      "source": {
+        "id": "3524c100-6507-4b33-99cc-3a5f1ab85cbf",
+        "height": "",
+        "num_floors": "",
+        "class": "",
+        "subtype": "",
+        "src": "Microsoft ML Buildings",
+        "wkt": "POLYGON ((106.6741097 20.8432552, 106.6741125 20.8431187, 106.6741688 20.8431197, 106.674166 20.8432562, 106.6741097 20.8432552))"
+      },
+      "record": {
+        "src": "cityx",
+        "ring": "cityx",
+        "id": "cx:3524c100-6507-4b33-99cc-3a5f1ab85cbf:66839286d41cee2c:8b22ddc02dc7bf84",
+        "sourceId": "3524c100-6507-4b33-99cc-3a5f1ab85cbf",
+        "seed16": 32176,
+        "footprint": [
+          [
+            -802.05,
+            1575.45
+          ],
+          [
+            -801.77,
+            1590.2
+          ],
+          [
+            -795.92,
+            1590.09
+          ],
+          [
+            -796.2,
+            1575.64
+          ],
+          [
+            -802.05,
+            1575.45
+          ]
+        ],
+        "sourceFootprint": [
+          [
+            -802.06,
+            1575.1
+          ],
+          [
+            -801.77,
+            1590.2
+          ],
+          [
+            -795.92,
+            1590.09
+          ],
+          [
+            -796.21,
+            1574.99
+          ]
+        ],
+        "sourceWktSha256": "2e217e886053935d6ee6a6f5e9322d6e473e713c2d4d5281451f75047c598db2",
+        "sourceGeometrySha256": "66839286d41cee2c0ec4abd69c36864f4f82971c03b33c43f14249b54e242a4f",
+        "sourceHeight": null,
+        "sourceFloors": null,
+        "height": 13.8,
+        "floors": 4,
+        "tags": {
+          "class": null,
+          "subtype": null,
+          "building": null
+        },
+        "rb": null,
+        "wallColour": 14214096,
+        "lm": false,
+        "frenchQuarter": false,
+        "landuse": null,
+        "rowInfo": null,
+        "area": 85.3988000000827,
+        "width": 5.851033134310455,
+        "rectFill": 0.989277111362132,
+        "longSide": 14.753708045907615,
+        "cx": -798.9949954856237,
+        "cz": 1582.8461282354967,
+        "front": [
+          -802.05,
+          1575.45
+        ],
+        "frontEdge": 4,
+        "frontage": 0,
+        "streetKey": "way:885419546",
+        "streetClass": "h",
+        "frontDistance": 1.8506755523323102,
+        "along": 9.104943712072052,
+        "roadId": 885419546,
+        "edgeRoles": [
+          "side",
+          "side",
+          "side",
+          "side",
+          "front"
+        ],
+        "sourceExact": true,
+        "cells": [
+          "-2,3"
+        ],
+        "oldCode": 0,
+        "groundHeight": 1.8607314955819783,
+        "collision": [
+          [
+            [
+              -802.05,
+              1575.45
+            ],
+            [
+              -801.77,
+              1590.2
+            ],
+            [
+              -795.92,
+              1590.09
+            ],
+            [
+              -796.2,
+              1575.64
+            ],
+            [
+              -802.05,
+              1575.45
+            ]
+          ],
+          13.8,
+          0,
+          14214096,
+          9079428,
+          32176
+        ]
+      }
+    },
+    {
+      "csvLine": 16106,
+      "source": {
+        "id": "72b7ac3b-8868-405d-9195-efe6e01f42a1",
+        "height": "",
+        "num_floors": "",
+        "class": "",
+        "subtype": "",
+        "src": "Microsoft ML Buildings",
+        "wkt": "POLYGON ((106.6772441 20.8375524, 106.6772856 20.8375292, 106.6773352 20.8376068, 106.6772937 20.83763, 106.6772441 20.8375524))"
+      },
+      "record": {
+        "src": "cityx",
+        "ring": "cityx",
+        "id": "cx:72b7ac3b-8868-405d-9195-efe6e01f42a1:d39e6993b0299db0:8fda0c7b1c65ce62",
+        "sourceId": "72b7ac3b-8868-405d-9195-efe6e01f42a1",
+        "seed16": 22006,
+        "footprint": [
+          [
+            -470.85,
+            2197.11
+          ],
+          [
+            -476.01,
+            2205.69
+          ],
+          [
+            -471.69,
+            2208.25
+          ],
+          [
+            -466.62,
+            2199.82
+          ],
+          [
+            -466.66,
+            2199.6
+          ],
+          [
+            -470.85,
+            2197.11
+          ]
+        ],
+        "sourceFootprint": [
+          [
+            -476.01,
+            2205.69
+          ],
+          [
+            -471.69,
+            2208.25
+          ],
+          [
+            -466.53,
+            2199.67
+          ],
+          [
+            -470.85,
+            2197.11
+          ]
+        ],
+        "sourceWktSha256": "e44a6980083bc81250699864f81eb477526e29ee83182a98100cfb8210c1f679",
+        "sourceGeometrySha256": "d39e6993b0299db0bbee41fcfe2eea71acb1d6d88a0824c10844696523fe1e9d",
+        "sourceHeight": null,
+        "sourceFloors": null,
+        "height": 17.1,
+        "floors": 5,
+        "tags": {
+          "class": null,
+          "subtype": null,
+          "building": null
+        },
+        "rb": null,
+        "wallColour": 15780264,
+        "lm": false,
+        "frenchQuarter": false,
+        "landuse": null,
+        "rowInfo": null,
+        "area": 50.24799999996321,
+        "width": 5.021627502363344,
+        "rectFill": 0.9968753665531176,
+        "longSide": 10.037681744296606,
+        "cx": -471.2721296437539,
+        "cz": 2202.681939825685,
+        "front": [
+          -470.85,
+          2197.11
+        ],
+        "frontEdge": 5,
+        "frontage": 0,
+        "streetKey": "way:885419538",
+        "streetClass": "h",
+        "frontDistance": 1.848856304485027,
+        "along": 13.144891363917827,
+        "roadId": 885419538,
+        "edgeRoles": [
+          "side",
+          "side",
+          "side",
+          "side",
+          "side",
+          "front"
+        ],
+        "sourceExact": true,
+        "cells": [
+          "-2,4"
+        ],
+        "oldCode": 0,
+        "groundHeight": 2.28737080608354,
+        "collision": [
+          [
+            [
+              -470.85,
+              2197.11
+            ],
+            [
+              -476.01,
+              2205.69
+            ],
+            [
+              -471.69,
+              2208.25
+            ],
+            [
+              -466.62,
+              2199.82
+            ],
+            [
+              -466.66,
+              2199.6
+            ],
+            [
+              -470.85,
+              2197.11
+            ]
+          ],
+          17.1,
+          0,
+          15780264,
+          10197136,
+          22006
+        ]
+      }
+    },
+    {
+      "csvLine": 19950,
+      "source": {
+        "id": "e57a9fb3-bcee-4a8c-9dc3-cf55d4aa1186",
+        "height": "",
+        "num_floors": "",
+        "class": "",
+        "subtype": "",
+        "src": "Microsoft ML Buildings",
+        "wkt": "POLYGON ((106.6812339 20.8403777, 106.6812355 20.8402699, 106.681324 20.840271, 106.6813224 20.8403788, 106.6812339 20.8403777))"
+      },
+      "record": {
+        "src": "cityx",
+        "ring": "cityx",
+        "id": "cx:e57a9fb3-bcee-4a8c-9dc3-cf55d4aa1186:9c841a8578cf38a6:9161c6bbd0bbfadf",
+        "sourceId": "e57a9fb3-bcee-4a8c-9dc3-cf55d4aa1186",
+        "seed16": 10365,
+        "footprint": [
+          [
+            -57.75,
+            1893.24
+          ],
+          [
+            -59.5,
+            1905.18
+          ],
+          [
+            -51.6,
+            1905.08
+          ],
+          [
+            -51.76,
+            1893.16
+          ],
+          [
+            -57.75,
+            1893.24
+          ]
+        ],
+        "sourceFootprint": [
+          [
+            -60.97,
+            1893.28
+          ],
+          [
+            -60.8,
+            1905.2
+          ],
+          [
+            -51.6,
+            1905.08
+          ],
+          [
+            -51.76,
+            1893.16
+          ]
+        ],
+        "sourceWktSha256": "eaa1e5faa6a398cae8e2d1922d7fded5b1e68c52add1e2381d33c3817f97dc47",
+        "sourceGeometrySha256": "9c841a8578cf38a6d8736f60924a1438f2661407c6264ef1ccfa0b1322d9516a",
+        "sourceHeight": null,
+        "sourceFloors": null,
+        "height": 17.1,
+        "floors": 5,
+        "tags": {
+          "class": null,
+          "subtype": null,
+          "building": null
+        },
+        "rb": null,
+        "wallColour": 15255946,
+        "lm": false,
+        "frenchQuarter": false,
+        "landuse": null,
+        "rowInfo": null,
+        "area": 82.78230000000622,
+        "width": 7.801988892623854,
+        "rectFill": 0.8789422831904173,
+        "longSide": 11.921070293798948,
+        "cx": -55.17049225498538,
+        "cz": 1899.4384561030981,
+        "front": [
+          -57.75,
+          1893.24
+        ],
+        "frontEdge": 4,
+        "frontage": 0,
+        "streetKey": "way:242927206",
+        "streetClass": "r",
+        "frontDistance": 5.103929858452209,
+        "along": 190.65824690257475,
+        "roadId": 242927206,
+        "edgeRoles": [
+          "side",
+          "side",
+          "side",
+          "side",
+          "front"
+        ],
+        "sourceExact": true,
+        "cells": [
+          "-1,4"
+        ],
+        "oldCode": 0,
+        "groundHeight": 2.100116161346434,
+        "collision": [
+          [
+            [
+              -57.75,
+              1893.24
+            ],
+            [
+              -59.5,
+              1905.18
+            ],
+            [
+              -51.6,
+              1905.08
+            ],
+            [
+              -51.76,
+              1893.16
+            ],
+            [
+              -57.75,
+              1893.24
+            ]
+          ],
+          17.1,
+          0,
+          15255946,
+          5204821,
+          10365
+        ]
+      }
+    },
+    {
+      "csvLine": 67614,
+      "source": {
+        "id": "1a96fe66-5b88-439f-a555-11914c80fa91",
+        "height": "",
+        "num_floors": "",
+        "class": "",
+        "subtype": "",
+        "src": "Microsoft ML Buildings",
+        "wkt": "POLYGON ((106.7042086 20.8585909, 106.7042713 20.8585813, 106.7042848 20.8586581, 106.7042221 20.8586677, 106.7042086 20.8585909))"
+      },
+      "record": {
+        "src": "cityx",
+        "ring": "cityx",
+        "id": "cx:1a96fe66-5b88-439f-a555-11914c80fa91:ed94ebeb195fc7cf:b3bdcdac674c8558",
+        "sourceId": "1a96fe66-5b88-439f-a555-11914c80fa91",
+        "seed16": 55849,
+        "footprint": [
+          [
+            2332.57,
+            -121.51
+          ],
+          [
+            2336.61,
+            -126.28
+          ],
+          [
+            2336.61,
+            -126.28
+          ],
+          [
+            2336.9,
+            -128.06
+          ],
+          [
+            2330.38,
+            -129.12
+          ],
+          [
+            2329.38,
+            -123.05
+          ]
+        ],
+        "sourceFootprint": [
+          [
+            2328.98,
+            -120.63
+          ],
+          [
+            2335.5,
+            -119.56
+          ],
+          [
+            2336.9,
+            -128.06
+          ],
+          [
+            2330.38,
+            -129.12
+          ]
+        ],
+        "sourceWktSha256": "4d8ab9e62a02e2095d374390c4875952b05d1faf0784c0e5fe6dcf66c7ac9094",
+        "sourceGeometrySha256": "ed94ebeb195fc7cff10440f968e73848532706557f9ca43d138024999b318588",
+        "sourceHeight": null,
+        "sourceFloors": null,
+        "height": 13.8,
+        "floors": 4,
+        "tags": {
+          "class": null,
+          "subtype": null,
+          "building": null
+        },
+        "rb": null,
+        "wallColour": 16118246,
+        "lm": false,
+        "frenchQuarter": false,
+        "landuse": null,
+        "rowInfo": null,
+        "area": 37.00350000002072,
+        "width": 6.589499930531929,
+        "rectFill": 0.7812663637575287,
+        "longSide": 7.166739887478229,
+        "cx": 2332.7382966066234,
+        "cz": -125.68401575074239,
+        "front": [
+          2336.61,
+          -126.28
+        ],
+        "frontEdge": 1,
+        "frontage": 0,
+        "streetKey": "way:1190964351",
+        "streetClass": "h",
+        "frontDistance": 1.8677526602842853,
+        "along": 40.50688961030337,
+        "roadId": 1190964351,
+        "edgeRoles": [
+          "side",
+          "front",
+          "side",
+          "side",
+          "side",
+          "side"
+        ],
+        "sourceExact": true,
+        "cells": [
+          "5,-1"
+        ],
+        "oldCode": 0,
+        "groundHeight": 2.015,
+        "collision": [
+          [
+            [
+              2332.57,
+              -121.51
+            ],
+            [
+              2336.61,
+              -126.28
+            ],
+            [
+              2336.61,
+              -126.28
+            ],
+            [
+              2336.9,
+              -128.06
+            ],
+            [
+              2330.38,
+              -129.12
+            ],
+            [
+              2329.38,
+              -123.05
+            ]
+          ],
+          13.8,
+          0,
+          16118246,
+          8014394,
+          55849
+        ]
+      }
+    },
+    {
+      "csvLine": 71161,
+      "source": {
+        "id": "cd632a6a-65a3-44fa-abf8-bac07b996255",
+        "height": "",
+        "num_floors": "",
+        "class": "",
+        "subtype": "",
+        "src": "Microsoft ML Buildings",
+        "wkt": "POLYGON ((106.7099624 20.859601, 106.7100771 20.8595934, 106.7100799 20.8596299, 106.7099652 20.8596375, 106.7099624 20.859601))"
+      },
+      "record": {
+        "src": "cityx",
+        "ring": "cityx",
+        "id": "cx:cd632a6a-65a3-44fa-abf8-bac07b996255:b82f445a3dda5a06:faf426d6e3112d68",
+        "sourceId": "cd632a6a-65a3-44fa-abf8-bac07b996255",
+        "seed16": 2621,
+        "footprint": [
+          [
+            2939.37,
+            -235.54
+          ],
+          [
+            2927.81,
+            -236.35
+          ],
+          [
+            2927.52,
+            -232.32
+          ],
+          [
+            2939.45,
+            -231.48
+          ],
+          [
+            2939.45,
+            -231.48
+          ]
+        ],
+        "sourceFootprint": [
+          [
+            2927.52,
+            -232.32
+          ],
+          [
+            2939.45,
+            -231.48
+          ],
+          [
+            2939.74,
+            -235.51
+          ],
+          [
+            2927.81,
+            -236.35
+          ]
+        ],
+        "sourceWktSha256": "f678e66111f836778a3285717daf1e90c0cfe5e392dfcd943b7c28905eb23193",
+        "sourceGeometrySha256": "b82f445a3dda5a064b29be417e33d270667005b5e4060a4ff788f4ca4cf8f8d3",
+        "sourceHeight": null,
+        "sourceFloors": null,
+        "height": 13.8,
+        "floors": 4,
+        "tags": {
+          "class": null,
+          "subtype": null,
+          "building": null
+        },
+        "rb": null,
+        "wallColour": 15133164,
+        "lm": false,
+        "frenchQuarter": false,
+        "landuse": null,
+        "rowInfo": null,
+        "area": 47.59514999995008,
+        "width": 4.044354248005902,
+        "rectFill": 0.9840092539364772,
+        "longSide": 11.959535944173695,
+        "cx": 2933.5381928421543,
+        "cz": -233.9118099253945,
+        "front": [
+          2939.45,
+          -231.48
+        ],
+        "frontEdge": 3,
+        "frontage": 0,
+        "streetKey": "way:1339802713",
+        "streetClass": "h",
+        "frontDistance": 1.8500396144289963,
+        "along": 30.789924395762426,
+        "roadId": 1339802713,
+        "edgeRoles": [
+          "side",
+          "side",
+          "side",
+          "front",
+          "side"
+        ],
+        "sourceExact": true,
+        "cells": [
+          "6,-1"
+        ],
+        "oldCode": 0,
+        "groundHeight": 2.015,
+        "collision": [
+          [
+            [
+              2939.37,
+              -235.54
+            ],
+            [
+              2927.81,
+              -236.35
+            ],
+            [
+              2927.52,
+              -232.32
+            ],
+            [
+              2939.45,
+              -231.48
+            ],
+            [
+              2939.45,
+              -231.48
+            ]
+          ],
+          13.8,
+          0,
+          15133164,
+          8014394,
+          2621
+        ]
+      }
+    },
+    {
+      "csvLine": 76403,
+      "source": {
+        "id": "3b4a6cc4-8917-44af-b1e8-45b939f5d472",
+        "height": "",
+        "num_floors": "",
+        "class": "",
+        "subtype": "",
+        "src": "Google Open Buildings",
+        "wkt": "POLYGON ((106.7200987 20.8400299, 106.7201085 20.8400731, 106.7200429 20.8400863, 106.7200331 20.840043, 106.7200987 20.8400299))"
+      },
+      "record": {
+        "src": "cityx",
+        "ring": "cityx",
+        "id": "cx:3b4a6cc4-8917-44af-b1e8-45b939f5d472:49f8aad978a4ac79:7ee24bf00a75808d",
+        "sourceId": "3b4a6cc4-8917-44af-b1e8-45b939f5d472",
+        "seed16": 50469,
+        "footprint": [
+          [
+            3981.68,
+            1931.68
+          ],
+          [
+            3981.94,
+            1931.74
+          ],
+          [
+            3982.96,
+            1926.96
+          ],
+          [
+            3976.14,
+            1925.5
+          ],
+          [
+            3975.3,
+            1929.44
+          ],
+          [
+            3981.68,
+            1931.68
+          ]
+        ],
+        "sourceFootprint": [
+          [
+            3981.94,
+            1931.74
+          ],
+          [
+            3982.96,
+            1926.96
+          ],
+          [
+            3976.14,
+            1925.5
+          ],
+          [
+            3975.12,
+            1930.29
+          ]
+        ],
+        "sourceWktSha256": "330617abbebccdb9afb3cab88f0ada71156427bed698c74a621f1cdec2c758df",
+        "sourceGeometrySha256": "49f8aad978a4ac793fdfe80553add9efccc571172586d936ead8f3ae5aef4779",
+        "sourceHeight": null,
+        "sourceFloors": null,
+        "height": 17.1,
+        "floors": 5,
+        "tags": {
+          "class": null,
+          "subtype": null,
+          "building": null
+        },
+        "rb": null,
+        "wallColour": 14997156,
+        "lm": false,
+        "frenchQuarter": false,
+        "landuse": null,
+        "rowInfo": null,
+        "area": 31.190999999642372,
+        "width": 4.877514579829267,
+        "rectFill": 0.9145714579421483,
+        "longSide": 6.9777367616543415,
+        "cx": 3979.1945174078896,
+        "cz": 1928.4481905324392,
+        "front": [
+          3978.49,
+          1930.56
+        ],
+        "frontEdge": 4,
+        "frontage": 6.761804492884694,
+        "streetKey": "way:400103386",
+        "streetClass": "r",
+        "frontDistance": 5.103609377058704,
+        "along": 171.78789674012177,
+        "roadId": 400103386,
+        "edgeRoles": [
+          "side",
+          "side",
+          "side",
+          "side",
+          "front",
+          "side"
+        ],
+        "sourceExact": true,
+        "cells": [
+          "8,4"
+        ],
+        "oldCode": 0,
+        "groundHeight": 1.9687925477039154,
+        "collision": [
+          [
+            [
+              3981.68,
+              1931.68
+            ],
+            [
+              3981.94,
+              1931.74
+            ],
+            [
+              3982.96,
+              1926.96
+            ],
+            [
+              3976.14,
+              1925.5
+            ],
+            [
+              3975.3,
+              1929.44
+            ],
+            [
+              3981.68,
+              1931.68
+            ]
+          ],
+          17.1,
+          0,
+          14997156,
+          10197136,
+          50469
+        ]
+      }
+    }
+  ]
+}

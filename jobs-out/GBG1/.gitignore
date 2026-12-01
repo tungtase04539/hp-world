@@ -1,0 +1,10 @@
+/assets-cache/
+/base/
+/deps/
+/deps-webpush/
+/street-attempt*/
+/street-audit-attempt/
+/identity-attempt/
+/selected-tmp-*/
+**/*.png
+*.tar

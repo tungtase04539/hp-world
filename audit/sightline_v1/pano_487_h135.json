@@ -1,0 +1,28 @@
+{
+ "id": "pano_487_h135",
+ "x": 735.9,
+ "z": 461.5,
+ "near": {
+  "d": 4.52,
+  "name": "fab#5958",
+  "kind": "fab",
+  "b": 5958,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.96,
+  "off": -20,
+  "el": -3,
+  "fpAt": 5958,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.7,
+ "note": "Shopfronts with glass windows and plant run diagonally past camera; street with motorbikes recedes right of centre.",
+ "usd": 0.0017295720000000002
+}

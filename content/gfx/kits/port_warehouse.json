@@ -1,0 +1,1165 @@
+{
+ "family": "port_warehouse",
+ "id": 6,
+ "version": 1,
+ "name_vi": "Nhà xưởng / kho cảng + bãi",
+ "maps_from": {
+  "STYLE": [
+   "SHED"
+  ],
+  "RS": [],
+  "overture": "≥ 1,200 m², rectangularity ≥ 0.85, or building=warehouse/industrial/shed; port/industrial landuse → yard dressing"
+ },
+ "subtypes": {
+  "portal_shed": {
+   "w": 0.45,
+   "span": [
+    18,
+    36
+   ],
+   "eave": [
+    7,
+    11
+   ],
+   "note": "modern steel portal frame, trapezoid cladding, block plinth"
+  },
+  "old_shed": {
+   "w": 0.2,
+   "span": [
+    12,
+    24
+   ],
+   "eave": [
+    5,
+    8
+   ],
+   "note": "older corrugated shed, rusty, patched"
+  },
+  "brick_store": {
+   "w": 0.12,
+   "span": [
+    12,
+    20
+   ],
+   "eave": [
+    6,
+    9
+   ],
+   "note": "French-era brick warehouse with pilasters + monitor (clerestory) roof; HĐ port core only"
+  },
+  "multi_span": {
+   "w": 0.1,
+   "span": [
+    36,
+    72
+   ],
+   "eave": [
+    8,
+    12
+   ],
+   "note": "2–3 gable spans side by side, valley gutters, or sawtooth (0.3)"
+  },
+  "open_shed": {
+   "w": 0.08,
+   "span": [
+    12,
+    30
+   ],
+   "eave": [
+    6,
+    9
+   ],
+   "note": "roof on columns, no walls (or one back wall); goods/containers under"
+  },
+  "cold_box": {
+   "w": 0.05,
+   "span": [
+    20,
+    40
+   ],
+   "eave": [
+    9,
+    12
+   ],
+   "note": "insulated white panel box, small doors + dock"
+  }
+ },
+ "dims": {
+  "bayL": {
+   "values": [
+    6,
+    7.5
+   ],
+   "note": "structural bay along the length; facade length / bayL"
+  },
+  "pitch": {
+   "range": [
+    6,
+    15
+   ],
+   "unit": "deg"
+  },
+  "plinth": {
+   "range": [
+    1,
+    1.5
+   ],
+   "note": "concrete block plinth under cladding"
+  },
+  "overhang": {
+   "range": [
+    0.3,
+    0.8
+   ]
+  },
+  "dockH": {
+   "values": [
+    0,
+    1.2
+   ],
+   "note": "loading dock platform height when dock = true"
+  }
+ },
+ "bay_grammar": {
+  "long_face": "END_BAY · (WALL_BAY | DOOR_BAY | VENT_BAY)×n · END_BAY; door bays: count = clamp(round(n × doorRatio), 1, n−1), never adjacent unless dockRow",
+  "gable": "GABLE_WALL (plinth + cladding + triangle) with 0–2 doors + louvre at apex; office ANNEX attached at one gable (P 0.35)",
+  "roof": "gable | mono | sawtooth | monitor (brick_store) + ridge vent + skylight strips + turbine vents + gutter/downpipes every 2 bays",
+  "yard": "apron 12–30 m in front of door face; fence + gate on the street edge; container stacks on free yard polygons; floodlight masts every 40–60 m"
+ },
+ "params": {
+  "subtype": {
+   "dist": "discrete",
+   "from": "subtypes.w",
+   "override": "brick_store only inside the Hoàng Diệu port polygon (XB1 region tag)"
+  },
+  "cladMat": {
+   "dist": "by_subtype",
+   "portal_shed": {
+    "f6.trap": 0.7,
+    "f6.block": 0.2,
+    "f6.precast": 0.1
+   },
+   "old_shed": {
+    "f6.corr_rust": 0.6,
+    "f6.trap": 0.25,
+    "f6.block": 0.15
+   },
+   "brick_store": {
+    "f6.brick": 1
+   },
+   "multi_span": {
+    "f6.trap": 0.6,
+    "f6.precast": 0.25,
+    "f6.corr_rust": 0.15
+   },
+   "open_shed": {
+    "none": 1
+   },
+   "cold_box": {
+    "f6.acp_white": 1
+   }
+  },
+  "cladTint": {
+   "dist": "palette",
+   "palette": "f6.clad",
+   "note": "only for f6.trap / f6.block"
+  },
+  "roofMat": {
+   "dist": "by_subtype",
+   "portal_shed": {
+    "f6.roof_galv": 0.6,
+    "f6.roof_rust": 0.15,
+    "f6.roof_paint": 0.25
+   },
+   "old_shed": {
+    "f6.roof_rust": 0.75,
+    "f6.roof_galv": 0.25
+   },
+   "brick_store": {
+    "f6.roof_rust": 0.5,
+    "f6.roof_paint": 0.5
+   },
+   "default": {
+    "f6.roof_galv": 0.5,
+    "f6.roof_rust": 0.3,
+    "f6.roof_paint": 0.2
+   }
+  },
+  "roofTint": {
+   "dist": "palette",
+   "palette": "f6.roof",
+   "note": "only for f6.roof_paint"
+  },
+  "roofForm": {
+   "dist": "by_subtype",
+   "multi_span": {
+    "gable_x2": 0.4,
+    "gable_x3": 0.3,
+    "sawtooth": 0.3
+   },
+   "brick_store": {
+    "monitor": 0.7,
+    "gable": 0.3
+   },
+   "default": {
+    "gable": 0.8,
+    "mono": 0.2
+   }
+  },
+  "doorRatio": {
+   "dist": "uniform",
+   "min": 0.2,
+   "max": 0.6
+  },
+  "doorType": {
+   "dist": "per_door",
+   "values": {
+    "roller_galv": 0.4,
+    "roller_paint": 0.25,
+    "sliding": 0.25,
+    "hinged": 0.1
+   },
+   "atlas": "f6_trim_doors 2×2 (cells 0–3 in that order)"
+  },
+  "doorOpen": {
+   "dist": "per_door",
+   "p": "hours 6–18: 0.5, else 0.1",
+   "note": "open door shows f6_night_interior cell at night, dark interior gradient by day"
+  },
+  "dock": {
+   "dist": "bernoulli",
+   "p": 0.35,
+   "note": "continuous 1.2 m platform + rubber bumpers + canopy 3 m"
+  },
+  "skylights": {
+   "dist": "discrete",
+   "values": {
+    "none": 0.3,
+    "strips": 0.5,
+    "ridge_band": 0.2
+   }
+  },
+  "vents": {
+   "dist": "discrete",
+   "values": {
+    "none": 0.2,
+    "wall_louvre": 0.4,
+    "turbines": 0.25,
+    "ridge_vent": 0.15
+   }
+  },
+  "annex": {
+   "dist": "bernoulli",
+   "p": 0.35,
+   "note": "2-storey office box 6–12 m × 6 m, render paint f4.paint palette, aluminium windows (f5_trim_apartment cell 0)"
+  },
+  "age": {
+   "dist": "by_subtype",
+   "portal_shed": {
+    "0": 0.3,
+    "1": 0.5,
+    "2": 0.2
+   },
+   "old_shed": {
+    "2": 0.4,
+    "3": 0.6
+   },
+   "brick_store": {
+    "2": 0.5,
+    "3": 0.5
+   },
+   "default": {
+    "1": 0.5,
+    "2": 0.5
+   }
+  },
+  "yard": {
+   "dist": "bernoulli",
+   "p": "port/industrial landuse: 0.9; else 0.3"
+  },
+  "yardSurface": {
+   "dist": "discrete",
+   "values": {
+    "f6.yard_concrete": 0.5,
+    "f6.yard_pavers": 0.25,
+    "f6.yard_asphalt": 0.25
+   }
+  },
+  "stackHeight": {
+   "dist": "discrete",
+   "values": {
+    "1": 0.15,
+    "2": 0.35,
+    "3": 0.35,
+    "4": 0.15
+   },
+   "note": "per container row; port core (HĐ, Chùa Vẽ) skews to 3–4"
+  },
+  "containerMix": {
+   "dist": "discrete",
+   "values": {
+    "40ft": 0.6,
+    "20ft": 0.3,
+    "40hc": 0.1
+   }
+  },
+  "containerColour": {
+   "dist": "palette",
+   "palette": "f6.container",
+   "note": "per box; 12 % rusty variant (f6.container_rust); never two identical colours stacked directly (re-roll once)"
+  },
+  "fence": {
+   "dist": "discrete",
+   "values": {
+    "precast_wall": 0.4,
+    "mesh_on_posts": 0.35,
+    "block_wall": 0.25
+   },
+   "note": "h 2.2–2.8 m; top: barbed wire card on 40 %"
+  }
+ },
+ "palette": {
+  "f6.clad": [
+   {
+    "c": "#A9B7BF",
+    "w": 0.25,
+    "n": "grey-blue"
+   },
+   {
+    "c": "#7FA3B8",
+    "w": 0.2,
+    "n": "sky blue faded"
+   },
+   {
+    "c": "#C9CCC8",
+    "w": 0.2,
+    "n": "light grey"
+   },
+   {
+    "c": "#DCD3BE",
+    "w": 0.1,
+    "n": "cream"
+   },
+   {
+    "c": "#8FA88E",
+    "w": 0.1,
+    "n": "faded green"
+   },
+   {
+    "c": "#B98C6E",
+    "w": 0.05,
+    "n": "oxide red faded"
+   },
+   {
+    "c": "#5F7F9F",
+    "w": 0.1,
+    "n": "port blue"
+   }
+  ],
+  "f6.roof": [
+   {
+    "c": "#6F8FA8"
+   },
+   {
+    "c": "#9B5446"
+   },
+   {
+    "c": "#7D8F7C"
+   },
+   {
+    "c": "#B8BCBD"
+   }
+  ],
+  "f6.container": [
+   {
+    "c": "#A9473A",
+    "w": 0.18,
+    "n": "faded red"
+   },
+   {
+    "c": "#36628A",
+    "w": 0.14,
+    "n": "blue"
+   },
+   {
+    "c": "#2F6B55",
+    "w": 0.12,
+    "n": "green"
+   },
+   {
+    "c": "#C9C8C2",
+    "w": 0.12,
+    "n": "light grey"
+   },
+   {
+    "c": "#7A4C3A",
+    "w": 0.1,
+    "n": "brown"
+   },
+   {
+    "c": "#D29A3A",
+    "w": 0.07,
+    "n": "ochre"
+   },
+   {
+    "c": "#6E7C83",
+    "w": 0.1,
+    "n": "slate"
+   },
+   {
+    "c": "#E3E1D8",
+    "w": 0.05,
+    "n": "white"
+   },
+   {
+    "c": "#B4603B",
+    "w": 0.07,
+    "n": "orange-brown"
+   },
+   {
+    "c": "#4E5E6C",
+    "w": 0.05,
+    "n": "dark blue-grey"
+   }
+  ],
+  "note": "containers are GENERIC colours only — no line logos, no lettering, no code numbers (rule: no real brands)."
+ },
+ "modules": {
+  "WALL_BAY": {
+   "vars": {
+    "L": "$bayL",
+    "E": "$eave",
+    "pl": "$plinth"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      "pl/2",
+      0.05
+     ],
+     "s": [
+      "L",
+      "pl",
+      0.1
+     ],
+     "m": "f6.block"
+    },
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      "pl+(E-pl)/2",
+      0
+     ],
+     "s": [
+      "L",
+      "E-pl"
+     ],
+     "m": "$cladMat"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      "E/2",
+      0.12
+     ],
+     "s": [
+      0.06,
+      "E",
+      0.12
+     ],
+     "m": "f6.trim.flash",
+     "tier": "FULL",
+     "note": "column cover / corner flashing"
+    },
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      "E-1.1",
+      0.02
+     ],
+     "s": [
+      2.4,
+      0.9
+     ],
+     "m": "f6.trim.parts",
+     "cell": 0,
+     "if": "vent_wall_louvre"
+    },
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      "E-0.6",
+      0.01
+     ],
+     "s": [
+      "L",
+      0.8
+     ],
+     "m": "f6.trim.parts",
+     "cell": 2,
+     "if": "skylight_ridge_band"
+    }
+   ],
+   "tris": 24
+  },
+  "DOOR_BAY": {
+   "vars": {
+    "L": "$bayL",
+    "E": "$eave",
+    "dw": "4.0..min(6, L-1.2)",
+    "dh": "min(5.5, E-1.5)"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      "dh/2",
+      0
+     ],
+     "s": [
+      "dw",
+      "dh"
+     ],
+     "m": "f6.trim.doors",
+     "cell": "$doorCell",
+     "note": "door image (if open: interior gradient/night cell behind at −0.6)"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      "dh+0.25",
+      0.25
+     ],
+     "s": [
+      "dw+0.3",
+      0.5,
+      0.5
+     ],
+     "m": "f6.metal",
+     "if": "door_roller",
+     "note": "roller hood box"
+    },
+    {
+     "t": "c",
+     "p": [
+      "L/2-dw/2-0.4",
+      0.5,
+      0.4
+     ],
+     "s": [
+      0.12,
+      0.12,
+      1
+     ],
+     "m": "f6.bollard",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "c",
+     "p": [
+      "L/2+dw/2+0.4",
+      0.5,
+      0.4
+     ],
+     "s": [
+      0.12,
+      0.12,
+      1
+     ],
+     "m": "f6.bollard",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      "dh+1.2",
+      0.3
+     ],
+     "s": [
+      0.5,
+      0.3
+     ],
+     "m": "f6.trim.parts",
+     "cell": 5,
+     "note": "floodlight over door (emissive at night)"
+    }
+   ],
+   "wall": "cladding fills around the door (assembler cuts the wall quad into 3 strips)",
+   "tris": 60
+  },
+  "DOCK": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      0.6,
+      1.5
+     ],
+     "s": [
+      "L",
+      1.2,
+      3
+     ],
+     "m": "f6.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      "E*0.55",
+      2
+     ],
+     "s": [
+      "L",
+      0.12,
+      4
+     ],
+     "m": "f6.metal",
+     "note": "canopy"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2-1.5",
+      0.8,
+      3.05
+     ],
+     "s": [
+      0.25,
+      0.4,
+      0.12
+     ],
+     "m": "f6.rubber"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2+1.5",
+      0.8,
+      3.05
+     ],
+     "s": [
+      0.25,
+      0.4,
+      0.12
+     ],
+     "m": "f6.rubber"
+    }
+   ],
+   "tris": 48
+  },
+  "BRICK_BAY": {
+   "vars": {
+    "L": "$bayL",
+    "E": "$eave"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      "E/2",
+      0.15
+     ],
+     "s": [
+      0.6,
+      "E",
+      0.3
+     ],
+     "m": "f6.brick"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      "E-0.3",
+      0.08
+     ],
+     "s": [
+      "L",
+      0.6,
+      0.16
+     ],
+     "m": "f6.brick",
+     "note": "cornice band"
+    },
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      2.2,
+      -0.2
+     ],
+     "s": [
+      3.2,
+      4.4
+     ],
+     "m": "f6.trim.doors",
+     "cell": 3,
+     "if": "brick_door"
+    },
+    {
+     "t": "p",
+     "p": [
+      "L/2",
+      "E-2.2",
+      -0.15
+     ],
+     "s": [
+      1.6,
+      1.6
+     ],
+     "m": "f4.trim.windows",
+     "cell": 2,
+     "if": "brick_window"
+    }
+   ],
+   "tris": 40,
+   "note": "segmental arch over door/windows: FULL = 6-segment arc of boxes, MOBILE/LITE = texture only"
+  },
+  "GABLE_WALL": {
+   "parts": [],
+   "note": "assembler builds the gable pentagon from span/pitch; louvre (f6.trim.parts cell 0) at apex − 1.5 m; 0–2 doors from DOOR_BAY",
+   "tris": 6
+  },
+  "OPEN_BAY": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      "E/2",
+      0
+     ],
+     "s": [
+      0.3,
+      "E",
+      0.3
+     ],
+     "m": "f6.steel"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      "E-0.25",
+      0
+     ],
+     "s": [
+      "L",
+      0.5,
+      0.25
+     ],
+     "m": "f6.steel"
+    }
+   ],
+   "tris": 24
+  },
+  "ANNEX": {
+   "floors": 2,
+   "floorH": 3.3,
+   "wall": "f4.wall (paint f4.paint)",
+   "windows": "f5.trim.apt cell 0 every 2.4 m",
+   "roof": "flat + parapet 0.6 | tôn mono",
+   "tris": 300
+  }
+ },
+ "roof": {
+  "gable": {
+   "parts": "two planes with roofMat; ridge cap b 0.4 × 0.1; gutters b 0.2 × 0.2 along eaves; downpipes c r 0.05 every 2 bays (FULL/MOBILE)"
+  },
+  "mono": {
+   "parts": "one plane; high side gets a flashing band"
+  },
+  "sawtooth": {
+   "parts": "n × (steep glazed face 60° with f6.trim.parts cell 2 + shallow roofMat plane 20°), n = span / 8 m"
+  },
+  "monitor": {
+   "parts": "main gable + raised clerestory box (width span × 0.3, height 1.8 m) with louvre strip f6.trim.parts cell 0 + its own small gable"
+  },
+  "ridge_vent": {
+   "parts": "continuous b 0.6 × 0.3 along ridge"
+  },
+  "turbines": {
+   "count": "bays / 2",
+   "c": [
+    0.3,
+    0.3,
+    0.5
+   ],
+   "card_far": "f6.trim.parts cell 1"
+  },
+  "skylight_strips": {
+   "parts": "roof planes get 1 translucent strip (f6.trim.parts cell 2) every 2nd bay, emissive-from-inside at night if lit (P 0.3)"
+  }
+ },
+ "yard": {
+  "CONTAINER_20": {
+   "size": [
+    6.06,
+    2.59,
+    2.44
+   ],
+   "parts": "box; sides f6.container (tint), ends f6.container_doors cell (one end), FULL: corner castings 8 tiny boxes",
+   "tris": "12 (LITE) / 108 (FULL)"
+  },
+  "CONTAINER_40": {
+   "size": [
+    12.19,
+    2.59,
+    2.44
+   ],
+   "tris": "12 / 108"
+  },
+  "CONTAINER_40HC": {
+   "size": [
+    12.19,
+    2.9,
+    2.44
+   ],
+   "tris": "12 / 108"
+  },
+  "stack_rules": "rows aligned to the yard OBB, 0.3 m gap along a row, 1.2 m gap between rows (lanes 12 m every 4 rows for reach stackers), stack 1–4, ragged ends (each column height − randInt(0,1) at ends), 5 % slight yaw jitter ±1.5° on top tier only",
+  "FENCE": {
+   "precast_wall": "panels 3 m × 2.4 m f6.precast + posts",
+   "mesh_on_posts": "posts c every 3 m + alpha mesh plane (XD3 fence mesh) ",
+   "block_wall": "f6.block 2.2 m + coping"
+  },
+  "GATE": {
+   "width": "8–12 m",
+   "parts": "two sliding steel gates (f4.trim.cage cell 3 tinted) + guard hut 2.5 × 2.5 × 2.6 m (f4.wall paint + small window) + barrier arm"
+  },
+  "FLOODMAST": {
+   "h": "20–30 m",
+   "parts": "c r 0.25→0.15 + head frame 2 × 1 m with 4–8 lamp quads",
+   "night": "LED 5000 K, intensity class XD1 \"flood\"; light pool decal radius 25 m on the yard (no real light per mast on T2M/T1)"
+  },
+  "PALLETS": {
+   "size": [
+    1.2,
+    0.15,
+    1
+   ],
+   "stacks": "1–8",
+   "note": "outside door bays P 0.4"
+  },
+  "MARKINGS": {
+   "note": "yellow/white painted lane lines + bay grid (procedural, decal shader) — no letters, no numbers"
+  },
+  "decals": {
+   "oil": "f6_decal_oil density 1 per 80 m² of apron",
+   "rust": "f6_decal_rust_streaks under eaves of age ≥ 2"
+  }
+ },
+ "night": {
+  "shed": "open doors: interior cell from f6_night_interior (sodium 0.5 / LED 0.35 / dim 0.15); closed: dark; 1 floodlight above each door bay on 18:00–06:00 (P 0.8)",
+  "annex": "office windows lit 18–20 h P 0.4, guard hut always lit (warm)",
+  "yard": "floodmasts on 18:00–06:00 always (port works 24 h); skylight glow P 0.3"
+ },
+ "lod": {
+  "lod0_tris_cap": 12000,
+  "yard_tris_cap": 15000,
+  "lod1": "card per wall + roof planes kept (cheap) + container stacks merged per row into one box with tiled side texture",
+  "lod2": "box + roof colour; container rows as boxes",
+  "tiers": {
+   "FULL": "container corner castings, gutters, downpipes, turbines geometry",
+   "MOBILE": "containers 12-tri boxes, turbines as cards",
+   "LITE": "containers merged per stack column, no gutters, no bollards"
+  }
+ },
+ "signature": [
+  "subtype",
+  "cladMat",
+  "cladTint",
+  "roofMat",
+  "roofForm",
+  "doorPattern(hash)",
+  "dock",
+  "skylights",
+  "vents",
+  "annex",
+  "age",
+  "yardLayout(hash)"
+ ],
+ "neighbour_rule": "XB1: within 60 m along the same street, signatures must differ AND the Hamming distance over the first 8 fields must be ≥ 3; else re-roll (max 8 tries, then accept the best and log)",
+ "materials": {
+  "f4.trim.windows": {
+   "class": "trim",
+   "tex": "f4_trim_windows",
+   "grid": [
+    4,
+    4
+   ],
+   "rough": 0.7,
+   "emissive_night": "f4_night_windows (same grid; light state per flat)",
+   "day_inside": "f4_day_windows"
+  },
+  "f6.trap": {
+   "class": "metal_sheet",
+   "tex": "f6_tole_trapezoid",
+   "tile": [
+    4,
+    4
+   ],
+   "tint": "$cladTint",
+   "rough": 0.5,
+   "metal": 0.35,
+   "normal": {
+    "from": "height",
+    "radius_px": 10,
+    "strength": 1,
+    "note": "ribs: derive from luminance + a procedural trapezoid profile 0.25 m (more reliable than the image)"
+   }
+  },
+  "f6.corr_rust": {
+   "class": "metal_sheet",
+   "tex": "f6_tole_corrugated_rusty",
+   "tile": [
+    4,
+    4
+   ],
+   "rough": 0.7,
+   "metal": 0.3,
+   "normal": {
+    "procedural": "sine corrugation 76 mm pitch, 18 mm depth"
+   }
+  },
+  "f6.brick": {
+   "class": "brick",
+   "tex": "f6_brick_warehouse",
+   "tile": [
+    3,
+    3
+   ],
+   "rough": 0.85,
+   "normal": {
+    "from": "height",
+    "radius_px": 4,
+    "strength": 0.9
+   }
+  },
+  "f6.block": {
+   "class": "masonry",
+   "tex": "f6_block_painted",
+   "tile": [
+    3,
+    3
+   ],
+   "tint": "$cladTint",
+   "rough": 0.88
+  },
+  "f6.precast": {
+   "class": "concrete",
+   "tex": "f6_concrete_precast",
+   "tile": [
+    6,
+    6
+   ],
+   "rough": 0.9
+  },
+  "f6.acp_white": {
+   "class": "metal_panel",
+   "tex": "f5_wall_acp",
+   "tile": [
+    3.6,
+    4.8
+   ],
+   "tint": "#ECECE8",
+   "rough": 0.4,
+   "metal": 0.3
+  },
+  "f6.roof_galv": {
+   "class": "roof_sheet",
+   "tex": "f6_roof_galv",
+   "tile": [
+    4,
+    4
+   ],
+   "rough": 0.45,
+   "metal": 0.8,
+   "normal": {
+    "procedural": "corrugation along slope"
+   }
+  },
+  "f6.roof_rust": {
+   "class": "roof_sheet",
+   "tex": "f6_roof_rusty",
+   "tile": [
+    4,
+    4
+   ],
+   "rough": 0.75,
+   "metal": 0.3
+  },
+  "f6.roof_paint": {
+   "class": "roof_sheet",
+   "tex": "f6_roof_galv",
+   "tile": [
+    4,
+    4
+   ],
+   "tint": "$roofTint",
+   "rough": 0.55,
+   "metal": 0.2
+  },
+  "f6.container": {
+   "class": "metal_sheet",
+   "tex": "f6_container_ribs",
+   "tile": [
+    2.4,
+    2.4
+   ],
+   "tint": "$containerColour",
+   "rough": 0.55,
+   "metal": 0.3,
+   "normal": {
+    "procedural": "trapezoid ribs 0.28 m pitch"
+   }
+  },
+  "f6.container_rust": {
+   "class": "metal_sheet",
+   "tex": "f6_container_rusty",
+   "tile": [
+    2.4,
+    2.4
+   ],
+   "rough": 0.7,
+   "metal": 0.3
+  },
+  "f6.container_doors": {
+   "class": "trim",
+   "tex": "f6_container_doors",
+   "grid": [
+    2,
+    2
+   ],
+   "tint": "cell 0 only ($containerColour); cells 1–3 as painted"
+  },
+  "f6.trim.doors": {
+   "class": "trim",
+   "tex": "f6_trim_doors",
+   "grid": [
+    2,
+    2
+   ],
+   "rough": 0.5,
+   "metal": 0.4
+  },
+  "f6.trim.parts": {
+   "class": "cutout",
+   "tex": "f6_trim_parts",
+   "grid": [
+    3,
+    3
+   ],
+   "alpha": "png alpha"
+  },
+  "f6.trim.flash": {
+   "class": "metal",
+   "tint": "$cladTint",
+   "rough": 0.5,
+   "metal": 0.4
+  },
+  "f6.metal": {
+   "class": "metal",
+   "tint": "#8D959A",
+   "rough": 0.5,
+   "metal": 0.8
+  },
+  "f6.steel": {
+   "class": "metal",
+   "tint": "#5F6B72",
+   "rough": 0.55,
+   "metal": 0.8
+  },
+  "f6.concrete": {
+   "class": "concrete",
+   "tex": "f6_concrete_precast",
+   "tile": [
+    6,
+    6
+   ],
+   "rough": 0.9
+  },
+  "f6.bollard": {
+   "class": "paint",
+   "tint": "#E0B23A",
+   "rough": 0.6,
+   "note": "yellow; black bands procedural"
+  },
+  "f6.rubber": {
+   "class": "flat",
+   "tint": "#1E1E1E",
+   "rough": 0.95
+  },
+  "f6.yard_concrete": {
+   "class": "ground",
+   "tex": "f6_yard_concrete",
+   "tile": [
+    10,
+    10
+   ],
+   "rough": 0.9
+  },
+  "f6.yard_pavers": {
+   "class": "ground",
+   "tex": "f6_yard_pavers",
+   "tile": [
+    3,
+    3
+   ],
+   "rough": 0.88,
+   "normal": {
+    "from": "height",
+    "radius_px": 3,
+    "strength": 0.7
+   }
+  },
+  "f6.yard_asphalt": {
+   "class": "ground",
+   "tex": "f6_yard_asphalt",
+   "tile": [
+    8,
+    8
+   ],
+   "rough": 0.92
+  },
+  "f6.night_interior": {
+   "class": "emissive",
+   "tex": "f6_night_interior",
+   "grid": [
+    2,
+    2
+   ]
+  },
+  "f6.decal.oil": {
+   "class": "decal",
+   "tex": "f6_decal_oil",
+   "size": [
+    3,
+    3
+   ],
+   "blend": "multiply",
+   "wet": "roughness 0.25 inside the stain"
+  },
+  "f6.decal.rust": {
+   "class": "decal",
+   "tex": "f6_decal_rust_streaks",
+   "size": [
+    2,
+    2.5
+   ],
+   "blend": "multiply"
+  }
+ }
+}

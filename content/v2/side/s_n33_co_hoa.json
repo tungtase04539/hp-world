@@ -1,0 +1,724 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n33_co_hoa",
+  "owner": "n33_co_hoa",
+  "zone": "K4",
+  "title": {
+    "vi": "Chiếc phao trên bờ",
+    "en": "A Float Kept Ashore"
+  },
+  "premise": {
+    "vi": "Cô Hoà muốn sửa lại cách cất lưới để đồ nghề không lẫn với những vật cô giữ làm kỷ niệm.",
+    "en": "Hoà wants to reorganise her nets so working gear does not get mixed with her keepsakes."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n33_co_hoa",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n33_co_hoa.s1",
+      "title": {
+        "vi": "Phao nằm trong mẻ lưới",
+        "en": "A Float in the Net"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 15
+      },
+      "cast": [
+        "n33_co_hoa",
+        "n31_bac_hai"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l01",
+            "vi": "Cô vừa gỡ được chiếc phao gỗ ra khỏi đống lưới.",
+            "en": "I just untangled a wooden float from the pile of nets.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l02",
+            "vi": "Nó là phao cũ cô giữ lại, không còn dùng đánh lưới.",
+            "en": "It is an old float I kept, not one I use for fishing anymore.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l03",
+            "vi": "Cứ để lẫn thế này, cô lại phải tìm giữa đồ nghề.",
+            "en": "When I leave it mixed in, I have to search through the gear for it.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l04",
+            "vi": "Bác Hải, bác thấy cái hộp nông của cô đâu không?",
+            "en": "Hải, have you seen my shallow box?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l05",
+            "vi": "Hộp sạch ở trên kệ, tôi mang xuống cho.",
+            "en": "The clean box is on the shelf. I will bring it down.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l06",
+            "vi": "Cháu xem giúp cô chỗ đặt hộp có khô không nhé.",
+            "en": "Could you check that the place for the box is dry?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "bến Bính"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l07",
+            "vi": "Kệ trong hiên khô hơn chỗ sát bờ.",
+            "en": "The shelf under the awning is drier than the spot near the bank.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l08",
+            "vi": "Chiếc phao này gắn với lần cô học vá lưới.",
+            "en": "This float reminds me of when I learned to mend nets.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l09",
+            "vi": "Cô từng buộc nút sai, gỡ mãi mới ra.",
+            "en": "I tied a knot incorrectly once and took ages to undo it.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l10",
+            "vi": "Sai thì gỡ, không cần giấu mối dây.",
+            "en": "If a knot is wrong, undo it. There is no need to hide it.",
+            "voiceRole": "m_elder",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l11",
+            "vi": "Đúng thế. Cô muốn đồ dùng và đồ nhớ có chỗ riêng.",
+            "en": "Exactly. I want separate places for working gear and keepsakes.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s1.l12",
+            "vi": "Cháu thử phụ một ca nghề sông rồi xem lưới cần để đâu.",
+            "en": "Try a river-fishing shift, then we can see where the nets should go.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n33_co_hoa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n33_co_hoa.s2",
+      "title": {
+        "vi": "Gỡ nút cho gọn",
+        "en": "Untangling the Knot"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 15
+      },
+      "cast": [
+        "n33_co_hoa",
+        "n31_bac_hai"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l01",
+            "vi": "Trước khi làm, mình kiểm tra chỗ đứng trên bờ.",
+            "en": "Before starting, let us check our footing on shore.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l02",
+            "vi": "Cô giữ lưới trên nền khô, không kéo người sát nước.",
+            "en": "I keep the net on dry ground, away from the water’s edge.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l03",
+            "vi": "Dây rối thì dừng lại gỡ, đừng giật mạnh.",
+            "en": "If the line tangles, stop and undo it rather than pulling hard.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l04",
+            "vi": "Bác Hải giữ hộ khoảng lối đi phía ngoài.",
+            "en": "Hải will help keep the outside path clear.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l05",
+            "vi": "Cháu nhận ca học việc nghề sông trước nhé.",
+            "en": "Please take an apprentice river-fishing shift first.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l06",
+            "vi": "Xong ca mình cùng cất dây vào rổ riêng.",
+            "en": "After the shift, we will put the line in its own basket.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "ngu_dan_song",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l07",
+            "vi": "Cuộn dây này đã khô, để cạnh rổ lưới được.",
+            "en": "This coil is dry, so it can go beside the net basket.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l08",
+            "vi": "Đồ còn ướt thì để thoáng cho khô trước.",
+            "en": "Leave wet gear somewhere airy to dry first.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l09",
+            "vi": "Phao kỷ niệm không bị lẫn vào cuộn mới nữa.",
+            "en": "The keepsake float will not get mixed into the new coil anymore.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l10",
+            "vi": "Tôi đặt hộp lên kệ, cô nhìn thử có với tới không.",
+            "en": "I will put the box on the shelf. Can you reach it there?",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l11",
+            "vi": "Vừa tay rồi, cảm ơn bác Hải.",
+            "en": "That is easy to reach. Thank you, Hải.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.9,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s2.l12",
+            "vi": "Cháu chụp góc kệ để cô nhớ cách xếp nhé.",
+            "en": "Could you photograph the shelf so I remember the arrangement?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n33_co_hoa.s3",
+      "title": {
+        "vi": "Vật nhớ có chỗ riêng",
+        "en": "A Place for a Memory"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 15
+      },
+      "cast": [
+        "n33_co_hoa"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l01",
+            "vi": "Rổ lưới để dưới, hộp phao để trên kệ khô.",
+            "en": "The net basket goes below, and the float box on the dry shelf.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l02",
+            "vi": "Cháu chụp từ đây thì không vướng dây nào.",
+            "en": "You can photograph it from here without catching on any line.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l03",
+            "vi": "Hôm cô học vá, phao gỗ cứ lăn khỏi mép chiếu.",
+            "en": "When I learned to mend nets, the wooden float kept rolling off the mat.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l04",
+            "vi": "Cô đặt nó vào rổ rồi mới ngồi gỡ từng nút.",
+            "en": "I put it in a basket and sat down to undo each knot.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l05",
+            "vi": "Giờ cô vẫn thích làm từng việc chậm rãi.",
+            "en": "I still like doing things one step at a time.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l06",
+            "vi": "Nhưng chỗ để đồ thì nên tìm dễ hơn trước.",
+            "en": "But the gear should be easier to find than it was before.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hộp phao trên kệ khô",
+              "en": "The float box on a dry shelf"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l07",
+            "vi": "Cô đã giữ ảnh và kể lại chuyện của chiếc phao.",
+            "en": "I have kept the photo and told the float’s story.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l08",
+            "vi": "Cô gửi cháu chiếc phao gỗ này làm kỷ niệm.",
+            "en": "I would like you to have this wooden float as a keepsake.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l09",
+            "vi": "Đừng mang nó thay phao an toàn khi ra nước nhé.",
+            "en": "Please do not use it as safety equipment on the water.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l10",
+            "vi": "Rổ lưới mới giờ không còn lẫn kỷ vật nữa.",
+            "en": "The working net basket no longer has a keepsake mixed in.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n33_co_hoa.s3.l11",
+            "vi": "Cảm ơn cháu đã giúp cô sắp lại góc nghề.",
+            "en": "Thank you for helping me organise my work corner.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n33_co_hoa"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n33_co_hoa",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r11_phao_luoi_go"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1493,
+    "estSec": 99.7,
+    "writtenBy": "G13c"
+  }
+}

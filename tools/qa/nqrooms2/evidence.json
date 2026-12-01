@@ -1,0 +1,694 @@
+{
+  "runtime": "72e725c626625645277db5e378a30132814c9bd9",
+  "shippable": "65612e2bbdb96a9f6f44dd66c52f92c989e741ab",
+  "boots": [
+    {
+      "kind": "base",
+      "run": 1,
+      "tier": 3,
+      "time": "day",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "base",
+      "run": 1,
+      "tier": 3,
+      "time": "night",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "base",
+      "run": 1,
+      "tier": 1,
+      "time": "day",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "base",
+      "run": 1,
+      "tier": 1,
+      "time": "night",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "candidate",
+      "run": 1,
+      "tier": 3,
+      "time": "day",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "candidate",
+      "run": 1,
+      "tier": 3,
+      "time": "night",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "candidate",
+      "run": 1,
+      "tier": 1,
+      "time": "day",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "candidate",
+      "run": 1,
+      "tier": 1,
+      "time": "night",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 78
+    },
+    {
+      "kind": "base",
+      "run": 2,
+      "tier": 3,
+      "time": "day",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 2,
+      "tier": 3,
+      "time": "night",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 2,
+      "tier": 1,
+      "time": "day",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 2,
+      "tier": 1,
+      "time": "night",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 2,
+      "tier": 3,
+      "time": "day",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 2,
+      "tier": 3,
+      "time": "night",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 2,
+      "tier": 1,
+      "time": "day",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 2,
+      "tier": 1,
+      "time": "night",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 3,
+      "tier": 3,
+      "time": "day",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 3,
+      "tier": 3,
+      "time": "night",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 3,
+      "tier": 1,
+      "time": "day",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "base",
+      "run": 3,
+      "tier": 1,
+      "time": "night",
+      "sha": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 3,
+      "tier": 3,
+      "time": "day",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 3,
+      "tier": 3,
+      "time": "night",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 3,
+      "tier": 1,
+      "time": "day",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    },
+    {
+      "kind": "candidate",
+      "run": 3,
+      "tier": 1,
+      "time": "night",
+      "sha": "72e725c626625645277db5e378a30132814c9bd9",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+      "shots": 2
+    }
+  ],
+  "timing": {
+    "method": "EXT_disjoint_timer_query_webgl2; one query encloses all render passes per frame; 30 warmup + 150 measured frames; three paired boots; traffic off",
+    "methodCorrection": "The original per-render sum is retained in legacyPassSum. ANGLE Metal pass queries share command-buffer intervals, so summing them overcounts GPU time. Compare rooms2_frame_base/candidate_capture.json and per-pass receipts.",
+    "table": [
+      {
+        "tier": 3,
+        "time": "day",
+        "camera": "yard_west",
+        "base": [
+          2.202749,
+          2.342083,
+          2.189458
+        ],
+        "candidate": [
+          2.383749,
+          2.378958,
+          2.418541
+        ],
+        "baseMedian": 2.202749,
+        "candidateMedian": 2.383749,
+        "delta": 0.18100000000000005,
+        "baseSpread": [
+          2.189458,
+          2.342083
+        ],
+        "candidateSpread": [
+          2.378958,
+          2.418541
+        ],
+        "baseFrameCalls": [
+          308,
+          308,
+          308
+        ],
+        "candidateFrameCalls": [
+          308,
+          308,
+          308
+        ],
+        "legacyPassSum": {
+          "base": [
+            7.835372,
+            8.33558,
+            7.794748
+          ],
+          "candidate": [
+            8.035205,
+            7.978705,
+            8.064039000000001
+          ]
+        }
+      },
+      {
+        "tier": 3,
+        "time": "day",
+        "camera": "D7_veranda_0",
+        "base": [
+          3.254041,
+          3.609,
+          3.100749
+        ],
+        "candidate": [
+          3.386124,
+          3.2745,
+          3.653541
+        ],
+        "baseMedian": 3.254041,
+        "candidateMedian": 3.386124,
+        "delta": 0.13208300000000017,
+        "baseSpread": [
+          3.100749,
+          3.609
+        ],
+        "candidateSpread": [
+          3.2745,
+          3.653541
+        ],
+        "baseFrameCalls": [
+          465,
+          465,
+          465
+        ],
+        "candidateFrameCalls": [
+          465,
+          465,
+          465
+        ],
+        "legacyPassSum": {
+          "base": [
+            12.387747,
+            12.729207,
+            12.276204
+          ],
+          "candidate": [
+            12.756494999999997,
+            12.403914,
+            14.346705
+          ]
+        }
+      },
+      {
+        "tier": 3,
+        "time": "night",
+        "camera": "yard_west",
+        "base": [
+          4.879041,
+          3.703249,
+          3.719541
+        ],
+        "candidate": [
+          3.650583,
+          3.704874,
+          3.699624
+        ],
+        "baseMedian": 3.719541,
+        "candidateMedian": 3.699624,
+        "delta": -0.019916999999999963,
+        "baseSpread": [
+          3.703249,
+          4.879041
+        ],
+        "candidateSpread": [
+          3.650583,
+          3.704874
+        ],
+        "baseFrameCalls": [
+          331,
+          331,
+          331
+        ],
+        "candidateFrameCalls": [
+          331,
+          331,
+          331
+        ],
+        "legacyPassSum": {
+          "base": [
+            21.699155999999995,
+            20.031905000000002,
+            20.086865999999997
+          ],
+          "candidate": [
+            20.317243,
+            20.226864000000003,
+            20.038530000000005
+          ]
+        }
+      },
+      {
+        "tier": 3,
+        "time": "night",
+        "camera": "D7_veranda_0",
+        "base": [
+          6.262666,
+          5.084791,
+          5.255999
+        ],
+        "candidate": [
+          5.308833,
+          5.210125,
+          5.284999
+        ],
+        "baseMedian": 5.255999,
+        "candidateMedian": 5.284999,
+        "delta": 0.028999999999999915,
+        "baseSpread": [
+          5.084791,
+          6.262666
+        ],
+        "candidateSpread": [
+          5.210125,
+          5.308833
+        ],
+        "baseFrameCalls": [
+          488,
+          488,
+          488
+        ],
+        "candidateFrameCalls": [
+          488,
+          488,
+          488
+        ],
+        "legacyPassSum": {
+          "base": [
+            38.17224,
+            30.259075000000003,
+            31.436279999999996
+          ],
+          "candidate": [
+            31.104201000000003,
+            31.096072,
+            31.237657000000002
+          ]
+        }
+      },
+      {
+        "tier": 1,
+        "time": "day",
+        "camera": "yard_west",
+        "base": [
+          0.862249,
+          0.862833,
+          0.86525
+        ],
+        "candidate": [
+          0.879374,
+          0.888208,
+          0.876124
+        ],
+        "baseMedian": 0.862833,
+        "candidateMedian": 0.879374,
+        "delta": 0.016541000000000028,
+        "baseSpread": [
+          0.862249,
+          0.86525
+        ],
+        "candidateSpread": [
+          0.876124,
+          0.888208
+        ],
+        "baseFrameCalls": [
+          340,
+          340,
+          340
+        ],
+        "candidateFrameCalls": [
+          340,
+          340,
+          340
+        ],
+        "legacyPassSum": {
+          "base": [
+            0.867541,
+            0.8625,
+            0.861624
+          ],
+          "candidate": [
+            0.912375,
+            0.884625,
+            0.876749
+          ]
+        }
+      },
+      {
+        "tier": 1,
+        "time": "day",
+        "camera": "D7_veranda_0",
+        "base": [
+          1.215458,
+          1.209458,
+          1.203374
+        ],
+        "candidate": [
+          1.221499,
+          1.239791,
+          1.223708
+        ],
+        "baseMedian": 1.209458,
+        "candidateMedian": 1.223708,
+        "delta": 0.014250000000000096,
+        "baseSpread": [
+          1.203374,
+          1.215458
+        ],
+        "candidateSpread": [
+          1.221499,
+          1.239791
+        ],
+        "baseFrameCalls": [
+          521,
+          521,
+          521
+        ],
+        "candidateFrameCalls": [
+          521,
+          521,
+          521
+        ],
+        "legacyPassSum": {
+          "base": [
+            1.216291,
+            1.208791,
+            1.20175
+          ],
+          "candidate": [
+            1.220916,
+            1.223666,
+            1.221333
+          ]
+        }
+      },
+      {
+        "tier": 1,
+        "time": "night",
+        "camera": "yard_west",
+        "base": [
+          0.869166,
+          0.872083,
+          1.073999
+        ],
+        "candidate": [
+          0.880958,
+          0.990166,
+          0.879624
+        ],
+        "baseMedian": 0.872083,
+        "candidateMedian": 0.880958,
+        "delta": 0.008874999999999966,
+        "baseSpread": [
+          0.869166,
+          1.073999
+        ],
+        "candidateSpread": [
+          0.879624,
+          0.990166
+        ],
+        "baseFrameCalls": [
+          350,
+          350,
+          350
+        ],
+        "candidateFrameCalls": [
+          350,
+          350,
+          350
+        ],
+        "legacyPassSum": {
+          "base": [
+            0.875416,
+            0.870791,
+            1.038791
+          ],
+          "candidate": [
+            0.884083,
+            0.988624,
+            0.877333
+          ]
+        }
+      },
+      {
+        "tier": 1,
+        "time": "night",
+        "camera": "D7_veranda_0",
+        "base": [
+          1.220958,
+          1.214416,
+          1.423124
+        ],
+        "candidate": [
+          1.232666,
+          1.464333,
+          1.230666
+        ],
+        "baseMedian": 1.220958,
+        "candidateMedian": 1.232666,
+        "delta": 0.011708000000000052,
+        "baseSpread": [
+          1.214416,
+          1.423124
+        ],
+        "candidateSpread": [
+          1.230666,
+          1.464333
+        ],
+        "baseFrameCalls": [
+          531,
+          531,
+          531
+        ],
+        "candidateFrameCalls": [
+          531,
+          531,
+          531
+        ],
+        "legacyPassSum": {
+          "base": [
+            1.221125,
+            1.213291,
+            1.43125
+          ],
+          "candidate": [
+            1.230999,
+            1.458499,
+            1.227583
+          ]
+        }
+      }
+    ]
+  },
+  "colour": [
+    {
+      "camera": "N047",
+      "time": "day",
+      "T3": [
+        16.0,
+        52.0,
+        42.0
+      ],
+      "T1": [
+        18.0,
+        48.0,
+        38.0
+      ],
+      "delta": [
+        2.0,
+        -4.0,
+        -4.0
+      ],
+      "pass": true
+    },
+    {
+      "camera": "colour_D6",
+      "time": "day",
+      "T3": [
+        14.0,
+        50.0,
+        40.0
+      ],
+      "T1": [
+        13.0,
+        49.0,
+        35.0
+      ],
+      "delta": [
+        -1.0,
+        -1.0,
+        -5.0
+      ],
+      "pass": true
+    },
+    {
+      "camera": "N047",
+      "time": "night",
+      "T3": [
+        12.0,
+        23.0,
+        17.0
+      ],
+      "T1": [
+        13.0,
+        17.0,
+        16.0
+      ],
+      "delta": [
+        1.0,
+        -6.0,
+        -1.0
+      ],
+      "pass": true
+    },
+    {
+      "camera": "colour_D6",
+      "time": "night",
+      "T3": [
+        13.5,
+        28.5,
+        22.5
+      ],
+      "T1": [
+        13.0,
+        28.0,
+        21.0
+      ],
+      "delta": [
+        -0.5,
+        -0.5,
+        -1.5
+      ],
+      "pass": true
+    }
+  ]
+}

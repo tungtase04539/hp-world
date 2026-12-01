@@ -1,0 +1,392 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "tube_new",
+  "familyNo": 1,
+  "source": {
+    "file": "tube_new.json",
+    "sha256": "ba61d61ac6fc06c75b5183ca6189fc3ef62900a636cbf364ddf9f47a66ed5bc0"
+  },
+  "generated": true,
+  "rngMode": "seq",
+  "params": {
+    "floors": {
+      "type": "choice",
+      "values": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "weights": [
+        0.1,
+        0.35,
+        0.35,
+        0.2
+      ]
+    },
+    "groundH": {
+      "type": "range",
+      "min": 3.8,
+      "max": 4.6,
+      "mode": 4.2,
+      "q": 0.1,
+      "sig": false
+    },
+    "storeyH": {
+      "type": "range",
+      "min": 3.3,
+      "max": 3.7,
+      "mode": 3.4,
+      "q": 0.1,
+      "sig": false
+    },
+    "groundUse": {
+      "type": "choice",
+      "values": [
+        "home",
+        "shop",
+        "office",
+        "vacant"
+      ],
+      "weights": [
+        0.35,
+        0.45,
+        0.15,
+        0.05
+      ]
+    },
+    "front": {
+      "type": "choice",
+      "values": [
+        "glass",
+        "shutter_half",
+        "shutter_grey",
+        "shutter_white"
+      ],
+      "weights": [
+        0.45,
+        0.2,
+        0.2,
+        0.15
+      ],
+      "tex": {
+        "glass": "tn_front_glass",
+        "shutter_half": "tn_front_shutter",
+        "shutter_grey": "t9_front_shutter_grey",
+        "shutter_white": "t9_front_shutter_white"
+      }
+    },
+    "archetype": {
+      "type": "choice",
+      "values": [
+        "frame",
+        "louvre",
+        "stone_grid",
+        "balcony_stack",
+        "offset_box",
+        "double_height"
+      ],
+      "weights": [
+        0.22,
+        0.18,
+        0.16,
+        0.2,
+        0.14,
+        0.1
+      ],
+      "note": "facade composition — see SPEC §1c"
+    },
+    "paint": {
+      "type": "choice",
+      "values": [
+        "p.acp_white",
+        "p.acp_champ",
+        "p.acp_graph",
+        "p.granite",
+        "p.sand",
+        "p.smooth"
+      ],
+      "weights": [
+        0.22,
+        0.12,
+        0.14,
+        0.16,
+        0.14,
+        0.22
+      ]
+    },
+    "paint2": {
+      "type": "choice",
+      "values": [
+        "p.slats",
+        "p.granite",
+        "p.acp_graph",
+        "p.acp_white",
+        "p.sand"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.2,
+        0.2,
+        0.15
+      ]
+    },
+    "hueJit": {
+      "type": "range",
+      "min": -6,
+      "max": 6,
+      "mode": 0,
+      "q": 1,
+      "sigBucket": 4
+    },
+    "valJit": {
+      "type": "range",
+      "min": -0.08,
+      "max": 0.08,
+      "mode": 0,
+      "q": 0.01,
+      "sigBucket": 0.05
+    },
+    "age": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.45,
+        0.45,
+        0.1
+      ]
+    },
+    "glazing": {
+      "type": "choice",
+      "values": [
+        "tn_glazing/slide_grey",
+        "tn_glazing/fixed_black",
+        "tn_glazing/curtain_white",
+        "tn_glazing/transom"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.25,
+        0.2
+      ]
+    },
+    "screen": {
+      "type": "choice",
+      "values": [
+        "none",
+        "tn_glazing/louvre_wood",
+        "tn_glazing/perforated"
+      ],
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    "railing": {
+      "type": "choice",
+      "values": [
+        "tn_railings/glass",
+        "tn_railings/flatbar_black",
+        "tn_railings/horizontal_black",
+        "tn_railings/inox_cable"
+      ],
+      "weights": [
+        0.4,
+        0.25,
+        0.2,
+        0.15
+      ]
+    },
+    "balconyDepth": {
+      "type": "range",
+      "min": 0.8,
+      "max": 1.4,
+      "mode": 1.1,
+      "q": 0.1,
+      "sigBucket": 0.3
+    },
+    "setbackTop": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.45,
+        0.4,
+        0.15
+      ],
+      "note": "number of top floors set back 1.5–3 m (terrace with planters)"
+    },
+    "topper": {
+      "type": "choice",
+      "values": [
+        "flat_parapet",
+        "pergola",
+        "terrace_garden",
+        "roof_slab_overhang",
+        "mini_mansard"
+      ],
+      "weights": [
+        0.2,
+        0.25,
+        0.25,
+        0.2,
+        0.1
+      ]
+    },
+    "clutterTank": {
+      "type": "choice",
+      "values": [
+        "tank_h_inox",
+        "tank_v_inox",
+        "two_tanks",
+        "hidden"
+      ],
+      "weights": [
+        0.35,
+        0.25,
+        0.15,
+        0.25
+      ]
+    },
+    "clutterSolar": {
+      "type": "bool",
+      "p": 0.3
+    },
+    "clutterPots": {
+      "type": "bool",
+      "p": 0.55
+    },
+    "balconyClutter": {
+      "type": "choice",
+      "values": [
+        "none",
+        "plants",
+        "laundry",
+        "plants+laundry"
+      ],
+      "weights": [
+        0.35,
+        0.35,
+        0.15,
+        0.15
+      ]
+    },
+    "ac": {
+      "type": "choice",
+      "values": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weights": [
+        0.15,
+        0.35,
+        0.35,
+        0.15
+      ]
+    },
+    "awning": {
+      "type": "choice",
+      "values": [
+        "none",
+        "retractable",
+        "glass_canopy"
+      ],
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ],
+      "when": {
+        "groundUse": [
+          "shop",
+          "office"
+        ]
+      }
+    }
+  },
+  "sigKeys": [
+    "floors",
+    "groundUse",
+    "front",
+    "archetype",
+    "paint",
+    "paint2",
+    "hueJit",
+    "valJit",
+    "age",
+    "glazing",
+    "screen",
+    "railing",
+    "balconyDepth",
+    "setbackTop",
+    "topper",
+    "clutterTank",
+    "clutterSolar",
+    "clutterPots",
+    "balconyClutter",
+    "ac",
+    "awning"
+  ],
+  "neighbour": {
+    "keys": [
+      "floors",
+      "archetype",
+      "paint",
+      "paint2",
+      "glazing",
+      "screen",
+      "railing",
+      "setbackTop",
+      "topper",
+      "front"
+    ],
+    "minDistance": 4,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "rb": {
+      "style": [
+        "TUBE",
+        "MODERN(RS)"
+      ],
+      "when": "RS.MODERN → tube_new; STYLE.TUBE floors ≥ 6 → tube_new; floors 4–5 → 25 %"
+    },
+    "footprint": {
+      "frontage": [
+        3.5,
+        8
+      ],
+      "depth": [
+        10,
+        30
+      ]
+    }
+  },
+  "unmapped": [],
+  "neighbourKeys": [
+    "floors",
+    "archetype",
+    "paint",
+    "paint2",
+    "glazing",
+    "screen",
+    "railing",
+    "setbackTop",
+    "topper",
+    "front"
+  ],
+  "minNeighbourDistance": 4
+}

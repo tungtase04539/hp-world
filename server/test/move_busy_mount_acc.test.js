@@ -49,7 +49,8 @@ test('honest E-spam on a busy shared cyclo: 10 attempts in 10 s → 0 CORRECT, 0
     const B = await player(s, 'Chu', O.x + 4.5, O.z - 1);
     const A = await player(s, 'Khach', O.x, O.z);
     B.c.action(1, ACTION.MOUNT, REF);
-    assert.deepEqual((await B.c.wait((m) => m.op === S2C.EVENT)).args, [1, ACTION_RESULT.OK]);
+    // D0-5: READY now also sends EVENT CHAT_MODE — target the ACTION_RESULT itself
+    assert.deepEqual((await B.c.wait((m) => m.op === S2C.EVENT && m.type === EVENT.ACTION_RESULT)).args, [1, ACTION_RESULT.OK]);
     const k = rig(s);
     const V = { x: O.x + 4.5, z: O.z };          // the parked cyclo (B holds the claim)
     const D = { x: V.x, z: V.z + 0.8 };          // free spot beside it where the client force-dismounts
@@ -109,7 +110,8 @@ test('cheat guards: spoofing a busy cyclo (with or without ACTION MOUNT) and far
     const E = await player(s, 'Gian2', O.x, O.z + 20);
     const F = await player(s, 'Gian3', O.x, O.z + 30);
     B.c.action(1, ACTION.MOUNT, REF);
-    assert.deepEqual((await B.c.wait((m) => m.op === S2C.EVENT)).args, [1, ACTION_RESULT.OK]);
+    // D0-5: READY now also sends EVENT CHAT_MODE — target the ACTION_RESULT itself
+    assert.deepEqual((await B.c.wait((m) => m.op === S2C.EVENT && m.type === EVENT.ACTION_RESULT)).args, [1, ACTION_RESULT.OK]);
     const k = rig(s);
 
     // C (one ACTION MOUNT → BUSY) and E (no ACTION) keep sending CYCLO ref 5 for 5 s while moving 10 m/s

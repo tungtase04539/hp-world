@@ -1,0 +1,7 @@
+/* Bánh mì que: dải gauge dọc xuống 2 hàng (nhãn dài hàng 1, than + phủ đều hàng 2), không sửa G4b hud. */
+[data-g4d-mi-gauges="true"] .food-frame[data-layout="port"] .food-gauges { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:2px 8px; }
+[data-g4d-mi-gauges="true"] .food-frame[data-layout="port"] .food-gauge { grid-template-rows:14px 5px; row-gap:2px; align-content:center; }
+[data-g4d-mi-gauges="true"] .food-frame[data-layout="port"] .food-gauge[data-gauge-id="pips"] { grid-column:1 / -1; }
+[data-g4d-mi-gauges="true"] .food-frame[data-layout="port"] .food-gauge-word { line-height:14px; }
+[data-g4d-mi-gauges="true"] .food-frame[data-layout="port"] .food-gauge-track { height:5px; }
+[data-g4d-mi-gauges="true"] .food-frame[data-layout="port"] .food-gauge-track::after { height:9px; top:-3px; }

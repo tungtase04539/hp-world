@@ -1,0 +1,18 @@
+#settingsDialog.pc-kit{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));padding:0;border:0;background:var(--pc-color-deep);color:var(--pc-color-cream);overflow:auto;overscroll-behavior:contain}
+#settingsDialog .graphics-panel{position:relative;padding:var(--pc-space-4);background:var(--pc-color-deep)}
+#settingsDialog .graphics-close{float:right;margin-inline-start:8px}
+#settingsDialog #graphicsTitle{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:1.2rem}
+#settingsDialog #graphicsTitle small{font-size:.7em;font-weight:400;color:var(--pc-color-muted)}
+#settingsDialog .graphics-art{float:right;width:72px;height:72px;object-fit:contain;margin:0 0 8px 12px}
+#settingsDialog #graphicsSettings{display:grid;gap:12px;clear:both}
+#settingsDialog .graphics-note{margin:0;font-size:.875rem}
+#settingsDialog .gpu-name{overflow-wrap:anywhere}
+.quality-row{display:none}
+@media(max-height:500px){#settingsDialog.pc-kit{max-height:calc(100dvh - 12px)}}
+#bootTip.pc-kit{margin:8px auto 0;max-width:min(560px,86vw);font-size:.875rem;line-height:1.45;color:var(--pc-color-cream);text-align:center;min-height:20px}
+#devicePhoneButton{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:24;pointer-events:auto;background:var(--pc-color-deep);color:var(--pc-color-cream)}
+#devicePhoneDialog{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));overflow:auto;padding:0;border:0;background:var(--pc-color-deep)}
+#devicePhoneDialog .device-phone-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#devicePhoneDialog .device-phone-actions .pc-btn{white-space:normal;text-align:left;min-height:52px}
+#devicePhoneDialog [aria-pressed=true]{background:var(--pc-color-red)}
+#devicePhoneDialog::backdrop{background:rgba(0,0,0,.7)}

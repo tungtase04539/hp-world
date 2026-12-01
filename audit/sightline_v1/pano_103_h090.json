@@ -1,0 +1,28 @@
+{
+ "id": "pano_103_h090",
+ "x": -370.5,
+ "z": -365.8,
+ "near": {
+  "d": 6.83,
+  "name": "fab#1704",
+  "kind": "fab",
+  "b": 1704,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.84,
+  "off": -6,
+  "el": -3,
+  "fpAt": 1704,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.92,
+ "note": "Building facades with metal gates and blue awning fill the centre band; tree and awning are foreground clutter.",
+ "usd": 0.001023672
+}

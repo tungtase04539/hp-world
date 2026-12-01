@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>NX134 two-defect keyboard fixture</title>
+<style>
+body { background: white; color: black; font: 18px sans-serif; }
+button { min-width: 80px; min-height: 44px; margin: 12px; }
+button:focus-visible { outline: 3px solid black; outline-offset: 3px; }
+</style>
+<main id="fixture">
+  <button id="unnamed" type="button"><svg aria-hidden="true" width="16" height="16"><rect width="16" height="16"></rect></svg></button>
+  <div id="trap" role="group" aria-label="Trapped actions">
+    <button id="trap-a" type="button">First action</button>
+    <button id="trap-b" type="button">Second action</button>
+  </div>
+</main>
+<script>
+const trap = document.getElementById('trap');
+trap.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); }
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    document.getElementById(document.activeElement.id === 'trap-a' ? 'trap-b' : 'trap-a').focus();
+  }
+});
+</script>
+</html>

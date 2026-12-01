@@ -1,0 +1,6897 @@
+[
+  {
+    "assetId": "retake_casual_len_hp_voice_001_6cd934c2",
+    "text": "Ơ kìa!",
+    "transcript": "Ơ kìa",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ơ",
+        "start": 0.0,
+        "end": 0.82
+      },
+      {
+        "word": " kìa",
+        "start": 0.82,
+        "end": 1.18
+      }
+    ],
+    "source": "hp_voice_001",
+    "taskId": "4c919ecc-f9c9-4b4e-ab7c-855087458452"
+  },
+  {
+    "assetId": "casual_len_hp_voice_002_5cd376c5",
+    "text": "Chậm thôi!",
+    "transcript": "Chum Toy",
+    "wer": 1.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chum",
+        "start": 0.0,
+        "end": 0.6
+      },
+      {
+        "word": " Toy",
+        "start": 0.6,
+        "end": 0.86
+      }
+    ],
+    "source": "hp_voice_002",
+    "taskId": "05cc8160-04c4-4022-9b2c-0e6af53ac31c"
+  },
+  {
+    "assetId": "casual_len_hp_voice_003_f218512e",
+    "text": "Có sao không?",
+    "transcript": "Có sao không?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Có",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " sao",
+        "start": 0.42,
+        "end": 0.64
+      },
+      {
+        "word": " không?",
+        "start": 0.64,
+        "end": 0.88
+      }
+    ],
+    "source": "hp_voice_003",
+    "taskId": "da0788d1-219b-41c5-bd65-283f181410f4"
+  },
+  {
+    "assetId": "casual_len_hp_voice_004_58294c04",
+    "text": "Người ổn chứ?",
+    "transcript": "Người ổn chứ?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Người",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " ổn",
+        "start": 0.56,
+        "end": 0.98
+      },
+      {
+        "word": " chứ?",
+        "start": 0.98,
+        "end": 1.18
+      }
+    ],
+    "source": "hp_voice_004",
+    "taskId": "aa589f2b-c259-417c-8674-829fa06efe81"
+  },
+  {
+    "assetId": "casual_len_hp_voice_005_f4b01df7",
+    "text": "Cho tôi qua với.",
+    "transcript": "Cho tôi qua với...",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cho",
+        "start": 0.0,
+        "end": 0.4
+      },
+      {
+        "word": " tôi",
+        "start": 0.4,
+        "end": 0.62
+      },
+      {
+        "word": " qua",
+        "start": 0.62,
+        "end": 0.88
+      },
+      {
+        "word": " với...",
+        "start": 0.88,
+        "end": 1.56
+      }
+    ],
+    "source": "hp_voice_005",
+    "taskId": "be36d86a-dc94-4387-8b95-1bc2ea62d034"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_006_56381235",
+    "text": "Nhường chút nhá.",
+    "transcript": "Nhường chút nha!",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nhường",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " chút",
+        "start": 0.52,
+        "end": 0.74
+      },
+      {
+        "word": " nha!",
+        "start": 0.74,
+        "end": 0.98
+      }
+    ],
+    "source": "hp_voice_006",
+    "taskId": "1d55a9bc-fd1d-4aa5-8d54-fa5e62f012c6"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_007_75fc023f",
+    "text": "Còi vừa thôi.",
+    "transcript": "Coi vừa thôi!",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Coi",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " vừa",
+        "start": 0.56,
+        "end": 0.76
+      },
+      {
+        "word": " thôi!",
+        "start": 0.76,
+        "end": 1.1
+      }
+    ],
+    "source": "hp_voice_007",
+    "taskId": "14457336-ca83-4ff2-9c19-076f2a79826d"
+  },
+  {
+    "assetId": "casual_len_hp_voice_008_ad86dfe0",
+    "text": "Nghe rồi mà.",
+    "transcript": "Nghe rồi mà!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nghe",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " rồi",
+        "start": 0.56,
+        "end": 0.76
+      },
+      {
+        "word": " mà!",
+        "start": 0.76,
+        "end": 1.06
+      }
+    ],
+    "source": "hp_voice_008",
+    "taskId": "2e1a36fb-473a-4611-9c07-f08a0b61e32a"
+  },
+  {
+    "assetId": "casual_len_hp_voice_009_c0495b9e",
+    "text": "Xe kìa!",
+    "transcript": "Sẽ kia.",
+    "wer": 1.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sẽ",
+        "start": 0.0,
+        "end": 0.74
+      },
+      {
+        "word": " kia.",
+        "start": 0.74,
+        "end": 1.08
+      }
+    ],
+    "source": "hp_voice_009",
+    "taskId": "947d65c2-9fda-4d24-b9c1-5fb0f2ab3944"
+  },
+  {
+    "assetId": "casual_len_hp_voice_010_071fdf21",
+    "text": "Coi chừng xe!",
+    "transcript": "Coi chừng xe!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Coi",
+        "start": 0.0,
+        "end": 0.7
+      },
+      {
+        "word": " chừng",
+        "start": 0.7,
+        "end": 0.86
+      },
+      {
+        "word": " xe!",
+        "start": 0.86,
+        "end": 1.2
+      }
+    ],
+    "source": "hp_voice_010",
+    "taskId": "2c7fa7b0-83ab-4174-83c4-f279f138ec55"
+  },
+  {
+    "assetId": "casual_len_hp_voice_011_75d6d89e",
+    "text": "Phóng khiếp thế!",
+    "transcript": "Phong khiếp thế?",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Phong",
+        "start": 0.0,
+        "end": 0.74
+      },
+      {
+        "word": " khiếp",
+        "start": 0.74,
+        "end": 1.08
+      },
+      {
+        "word": " thế?",
+        "start": 1.08,
+        "end": 1.24
+      }
+    ],
+    "source": "hp_voice_011",
+    "taskId": "29937b78-d427-42e3-8ded-faaa5496958b"
+  },
+  {
+    "assetId": "casual_len_hp_voice_012_2bbfbf32",
+    "text": "Đừng còi nữa mà.",
+    "transcript": "Đừng coi nữa mà!",
+    "wer": 0.25,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đừng",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " coi",
+        "start": 0.44,
+        "end": 0.74
+      },
+      {
+        "word": " nữa",
+        "start": 0.74,
+        "end": 0.92
+      },
+      {
+        "word": " mà!",
+        "start": 0.92,
+        "end": 1.22
+      }
+    ],
+    "source": "hp_voice_012",
+    "taskId": "e9725a8f-b1ba-4955-8a78-031c5f9ec624"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_013_eca39151",
+    "text": "Nhường tôi một nối.",
+    "transcript": "Nhường tôi một nối",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nhường",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " tôi",
+        "start": 0.56,
+        "end": 0.86
+      },
+      {
+        "word": " một",
+        "start": 0.86,
+        "end": 1.18
+      },
+      {
+        "word": " nối",
+        "start": 1.18,
+        "end": 1.4
+      }
+    ],
+    "source": "hp_voice_013",
+    "taskId": "3b588776-0795-4bf2-9909-02e53d1afa96"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_014_3c27f8f2",
+    "text": "[startled] Suýt nữa!",
+    "transcript": "Suýt nữa!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Suýt",
+        "start": 0.0,
+        "end": 0.78
+      },
+      {
+        "word": " nữa!",
+        "start": 0.78,
+        "end": 0.96
+      }
+    ],
+    "source": "hp_voice_014",
+    "taskId": "bd097f33-4a35-43aa-b8bb-71708abdfd5a"
+  },
+  {
+    "assetId": "casual_len_hp_voice_015_dd27ccc2",
+    "text": "Cho mình nhờ tí.",
+    "transcript": "Cho mình nhờ tí.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cho",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " mình",
+        "start": 0.46,
+        "end": 0.6
+      },
+      {
+        "word": " nhờ",
+        "start": 0.6,
+        "end": 0.84
+      },
+      {
+        "word": " tí.",
+        "start": 0.84,
+        "end": 1.08
+      }
+    ],
+    "source": "hp_voice_015",
+    "taskId": "ad560d55-5c26-4214-9059-dae54f3b7e00"
+  },
+  {
+    "assetId": "casual_len_hp_voice_016_64bcac34",
+    "text": "Mình qua với nhá.",
+    "transcript": "Mình qua với nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mình",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " qua",
+        "start": 0.46,
+        "end": 0.68
+      },
+      {
+        "word": " với",
+        "start": 0.68,
+        "end": 0.82
+      },
+      {
+        "word": " nhá!",
+        "start": 0.82,
+        "end": 1.1
+      }
+    ],
+    "source": "hp_voice_016",
+    "taskId": "d67bf303-1391-4630-9456-dd47bf05c149"
+  },
+  {
+    "assetId": "casual_len_hp_voice_017_c3c595e3",
+    "text": "Xe dừng kìa!",
+    "transcript": "Xe rừng kia",
+    "wer": 0.6666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Xe",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " rừng",
+        "start": 0.5,
+        "end": 0.76
+      },
+      {
+        "word": " kia",
+        "start": 0.76,
+        "end": 1.14
+      }
+    ],
+    "source": "hp_voice_017",
+    "taskId": "cd3f1257-1f5d-4d71-852b-1f8f82744f10"
+  },
+  {
+    "assetId": "casual_len_hp_voice_018_f1fadccc",
+    "text": "Sát quá!",
+    "transcript": "Sát quá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sát",
+        "start": 0.0,
+        "end": 0.68
+      },
+      {
+        "word": " quá!",
+        "start": 0.68,
+        "end": 0.98
+      }
+    ],
+    "source": "hp_voice_018",
+    "taskId": "c05f4b91-2afb-49b5-b8ba-16d2499b125c"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_019_f6adabab",
+    "text": "Giời ơi, xe!",
+    "transcript": "Rồi ơi xe!",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Rồi",
+        "start": 0.0,
+        "end": 0.72
+      },
+      {
+        "word": " ơi",
+        "start": 0.72,
+        "end": 1.04
+      },
+      {
+        "word": " xe!",
+        "start": 1.04,
+        "end": 1.22
+      }
+    ],
+    "source": "hp_voice_019",
+    "taskId": "adaa10a2-e558-4111-8e8d-cd5cc3f037a6"
+  },
+  {
+    "assetId": "casual_len_hp_voice_020_568203aa",
+    "text": "Phóng gì khiếp thế!",
+    "transcript": "Phong gì khiếp thế?",
+    "wer": 0.25,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Phong",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " gì",
+        "start": 0.58,
+        "end": 0.9
+      },
+      {
+        "word": " khiếp",
+        "start": 0.9,
+        "end": 1.28
+      },
+      {
+        "word": " thế?",
+        "start": 1.28,
+        "end": 1.46
+      }
+    ],
+    "source": "hp_voice_020",
+    "taskId": "d3b35fdf-7a2f-40e1-818f-ae81fd6dfb81"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_021_c56a4af4",
+    "text": "Đông thế lày.",
+    "transcript": "Đông thế lại",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đông",
+        "start": 0.0,
+        "end": 0.6
+      },
+      {
+        "word": " thế",
+        "start": 0.6,
+        "end": 0.88
+      },
+      {
+        "word": " lại",
+        "start": 0.88,
+        "end": 1.16
+      }
+    ],
+    "source": "hp_voice_021",
+    "taskId": "70da07a9-bcf5-4b18-8371-062ca5596942"
+  },
+  {
+    "assetId": "casual_len_hp_voice_022_5607d60d",
+    "text": "Kín cả lối rồi.",
+    "transcript": "Kiên cả lối rồi!",
+    "wer": 0.25,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Kiên",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " cả",
+        "start": 0.58,
+        "end": 0.8
+      },
+      {
+        "word": " lối",
+        "start": 0.8,
+        "end": 1.0
+      },
+      {
+        "word": " rồi!",
+        "start": 1.0,
+        "end": 1.26
+      }
+    ],
+    "source": "hp_voice_022",
+    "taskId": "3cca0ed8-feb0-48a3-a1c5-17ce0f8a0cb0"
+  },
+  {
+    "assetId": "casual_len_hp_voice_023_90fe1ce3",
+    "text": "Ơ, xe qua kìa!",
+    "transcript": "Ơ, xe qua kìa!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ơ,",
+        "start": 0.0,
+        "end": 0.86
+      },
+      {
+        "word": " xe",
+        "start": 1.02,
+        "end": 1.1
+      },
+      {
+        "word": " qua",
+        "start": 1.1,
+        "end": 1.3
+      },
+      {
+        "word": " kìa!",
+        "start": 1.3,
+        "end": 1.66
+      }
+    ],
+    "source": "hp_voice_023",
+    "taskId": "d6bed0b1-409f-4cb5-8ae6-61910e2f3e22"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_024_8fb1bcbb",
+    "text": "Bắn nước rồi kìa!",
+    "transcript": "Bắn nước rồi kìa!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Bắn",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " nước",
+        "start": 0.42,
+        "end": 0.6
+      },
+      {
+        "word": " rồi",
+        "start": 0.6,
+        "end": 0.78
+      },
+      {
+        "word": " kìa!",
+        "start": 0.78,
+        "end": 1.18
+      }
+    ],
+    "source": "hp_voice_024",
+    "taskId": "03d3c65f-6214-4dab-a736-ace7d7381524"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_025_2f4e5c1d",
+    "text": "Sát lề nhá.",
+    "transcript": "Sát lê nhá!",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sát",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "word": " lê",
+        "start": 0.66,
+        "end": 0.9
+      },
+      {
+        "word": " nhá!",
+        "start": 0.9,
+        "end": 1.2
+      }
+    ],
+    "source": "hp_voice_025",
+    "taskId": "5a9e224f-d052-42f6-b281-4f46c629e54d"
+  },
+  {
+    "assetId": "casual_len_hp_voice_026_1edddb60",
+    "text": "Tấp vào đây.",
+    "transcript": "Tấp vào đây",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tấp",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " vào",
+        "start": 0.44,
+        "end": 0.72
+      },
+      {
+        "word": " đây",
+        "start": 0.72,
+        "end": 0.9
+      }
+    ],
+    "source": "hp_voice_026",
+    "taskId": "c922a00b-dbc3-445c-92b9-00cb06f762bd"
+  },
+  {
+    "assetId": "casual_len_hp_voice_027_30cb3567",
+    "text": "Đi trước đi.",
+    "transcript": "Đi trước đi!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đi",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " trước",
+        "start": 0.46,
+        "end": 0.66
+      },
+      {
+        "word": " đi!",
+        "start": 0.66,
+        "end": 0.88
+      }
+    ],
+    "source": "hp_voice_027",
+    "taskId": "59b8c7cb-36e7-476e-bd75-2a464982fabb"
+  },
+  {
+    "assetId": "casual_len_hp_voice_028_309a2b73",
+    "text": "Qua đi nhá.",
+    "transcript": "Qua đi nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Qua",
+        "start": 0.0,
+        "end": 0.7
+      },
+      {
+        "word": " đi",
+        "start": 0.7,
+        "end": 0.84
+      },
+      {
+        "word": " nhé!",
+        "start": 0.84,
+        "end": 1.06
+      }
+    ],
+    "source": "hp_voice_028",
+    "taskId": "9fa45c30-dc55-46db-8de0-16fb26f93929"
+  },
+  {
+    "assetId": "casual_len_hp_voice_029_501623f3",
+    "text": "[startled] Khoan lùi!",
+    "transcript": "Quan Lui",
+    "wer": 1.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Quan",
+        "start": 0.0,
+        "end": 0.74
+      },
+      {
+        "word": " Lui",
+        "start": 0.74,
+        "end": 1.14
+      }
+    ],
+    "source": "hp_voice_029",
+    "taskId": "e567dc56-4412-4ce1-84b4-240ef6cb4e22"
+  },
+  {
+    "assetId": "casual_len_hp_voice_030_d89217a3",
+    "text": "[startled] Đằng sau có người!",
+    "transcript": "Đằng sau có người",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đằng",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " sau",
+        "start": 0.58,
+        "end": 0.88
+      },
+      {
+        "word": " có",
+        "start": 0.88,
+        "end": 1.16
+      },
+      {
+        "word": " người",
+        "start": 1.16,
+        "end": 1.44
+      }
+    ],
+    "source": "hp_voice_030",
+    "taskId": "478306dd-d11d-40fc-9556-8b66c20e3c30"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_031_42dd87a6",
+    "text": "Ui da!",
+    "transcript": "Ui đạp",
+    "wer": 0.5,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ui",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " đạp",
+        "start": 0.58,
+        "end": 0.78
+      }
+    ],
+    "source": "hp_voice_031",
+    "taskId": "520f89ac-a9d8-4f4a-af9b-9c24721f3cd7"
+  },
+  {
+    "assetId": "casual_len_hp_voice_032_a9d3dba7",
+    "text": "Đau chỗ lào không?",
+    "transcript": "Đau chỗ lào không?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đau",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " chỗ",
+        "start": 0.54,
+        "end": 0.82
+      },
+      {
+        "word": " lào",
+        "start": 0.82,
+        "end": 1.08
+      },
+      {
+        "word": " không?",
+        "start": 1.08,
+        "end": 1.34
+      }
+    ],
+    "source": "hp_voice_032",
+    "taskId": "6ccd0574-db90-455e-a944-5075676bfacb"
+  },
+  {
+    "assetId": "casual_len_hp_voice_033_737979ed",
+    "text": "Đi đâu đấy?",
+    "transcript": "Đi đâu đấy?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đi",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " đâu",
+        "start": 0.44,
+        "end": 0.58
+      },
+      {
+        "word": " đấy?",
+        "start": 0.58,
+        "end": 0.78
+      }
+    ],
+    "source": "hp_voice_033",
+    "taskId": "3bc28a1b-feef-4d36-b36e-6f7982332c7d"
+  },
+  {
+    "assetId": "casual_len_hp_voice_034_8ca11da5",
+    "text": "Lạc đường à?",
+    "transcript": "Lạc đường à!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Lạc",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " đường",
+        "start": 0.5,
+        "end": 0.66
+      },
+      {
+        "word": " à!",
+        "start": 0.66,
+        "end": 0.9
+      }
+    ],
+    "source": "hp_voice_034",
+    "taskId": "510d037a-cd91-44d5-8a58-3320e19f8a6f"
+  },
+  {
+    "assetId": "casual_len_hp_voice_035_3c31b36d",
+    "text": "[curious] Ăn gì chưa?",
+    "transcript": "Ăn gì chưa?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ăn",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " gì",
+        "start": 0.52,
+        "end": 0.7
+      },
+      {
+        "word": " chưa?",
+        "start": 0.7,
+        "end": 1.04
+      }
+    ],
+    "source": "hp_voice_035",
+    "taskId": "a41e88a2-7809-4805-a72a-3e9940d73708"
+  },
+  {
+    "assetId": "casual_len_hp_voice_036_f015d471",
+    "text": "Dậy sớm thế?",
+    "transcript": "Dậy sớm thế!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Dậy",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " sớm",
+        "start": 0.54,
+        "end": 0.94
+      },
+      {
+        "word": " thế!",
+        "start": 0.94,
+        "end": 1.18
+      }
+    ],
+    "source": "hp_voice_036",
+    "taskId": "b99b98cd-e8ef-4312-ae58-c667d1097992"
+  },
+  {
+    "assetId": "casual_len_hp_voice_037_4038c467",
+    "text": "Nghỉ chân một nát nhé.",
+    "transcript": "Nghỉ chân một nát nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nghỉ",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " chân",
+        "start": 0.54,
+        "end": 0.8
+      },
+      {
+        "word": " một",
+        "start": 0.8,
+        "end": 1.06
+      },
+      {
+        "word": " nát",
+        "start": 1.06,
+        "end": 1.32
+      },
+      {
+        "word": " nhé!",
+        "start": 1.32,
+        "end": 1.54
+      }
+    ],
+    "source": "hp_voice_037",
+    "taskId": "6c935d11-c636-493b-9ad4-7daab088b0d8"
+  },
+  {
+    "assetId": "casual_len_hp_voice_038_3c7f159e",
+    "text": "Nắng thế, không đội mũ à?",
+    "transcript": "Nắng thế, không đổi mũ à!",
+    "wer": 0.16666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nắng",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " thế,",
+        "start": 0.56,
+        "end": 1.0
+      },
+      {
+        "word": " không",
+        "start": 1.4,
+        "end": 1.52
+      },
+      {
+        "word": " đổi",
+        "start": 1.52,
+        "end": 1.76
+      },
+      {
+        "word": " mũ",
+        "start": 1.76,
+        "end": 2.0
+      },
+      {
+        "word": " à!",
+        "start": 2.0,
+        "end": 2.18
+      }
+    ],
+    "source": "hp_voice_038",
+    "taskId": "35252ec3-571e-4f6d-9dce-62be8c0a4af5"
+  },
+  {
+    "assetId": "casual_len_hp_voice_039_d29e30c2",
+    "text": "Ra sông hóng gió à?",
+    "transcript": "Ra xung hóng gió à!",
+    "wer": 0.2,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ra",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " xung",
+        "start": 0.5,
+        "end": 0.76
+      },
+      {
+        "word": " hóng",
+        "start": 0.76,
+        "end": 1.04
+      },
+      {
+        "word": " gió",
+        "start": 1.04,
+        "end": 1.32
+      },
+      {
+        "word": " à!",
+        "start": 1.32,
+        "end": 1.48
+      }
+    ],
+    "source": "hp_voice_039",
+    "taskId": "d6f03bbb-a58a-407d-82c2-2665906ec324"
+  },
+  {
+    "assetId": "casual_len_hp_voice_040_529490d3",
+    "text": "Đi chợ về đấy à?",
+    "transcript": "Đi chợ về đấy à!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đi",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " chợ",
+        "start": 0.52,
+        "end": 0.78
+      },
+      {
+        "word": " về",
+        "start": 0.78,
+        "end": 0.98
+      },
+      {
+        "word": " đấy",
+        "start": 0.98,
+        "end": 1.1
+      },
+      {
+        "word": " à!",
+        "start": 1.1,
+        "end": 1.36
+      }
+    ],
+    "source": "hp_voice_040",
+    "taskId": "6fe57c65-c8b6-4524-8d69-d3c6339e55c7"
+  },
+  {
+    "assetId": "casual_len_hp_voice_041_b01976fd",
+    "text": "Ăn cơm chưa?",
+    "transcript": "Ăn cơm chưa?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ăn",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " cơm",
+        "start": 0.42,
+        "end": 0.68
+      },
+      {
+        "word": " chưa?",
+        "start": 0.68,
+        "end": 0.86
+      }
+    ],
+    "source": "hp_voice_041",
+    "taskId": "7459524c-c600-4e3f-ba3a-1a739db883a3"
+  },
+  {
+    "assetId": "casual_len_hp_voice_042_82e1c9ef",
+    "text": "Về à? Cẩn thận nhá.",
+    "transcript": "Về cẩn thận nhá!",
+    "wer": 0.2,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Về",
+        "start": 0.0,
+        "end": 0.98
+      },
+      {
+        "word": " cẩn",
+        "start": 0.98,
+        "end": 1.48
+      },
+      {
+        "word": " thận",
+        "start": 1.48,
+        "end": 1.62
+      },
+      {
+        "word": " nhá!",
+        "start": 1.62,
+        "end": 1.88
+      }
+    ],
+    "source": "hp_voice_042",
+    "taskId": "09c3fe6f-1db8-457f-8d05-05f69da04154"
+  },
+  {
+    "assetId": "casual_len_hp_voice_043_34f77877",
+    "text": "Vẫn khoẻ chứ?",
+    "transcript": "Vẫn khỏe chứ!",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Vẫn",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " khỏe",
+        "start": 0.52,
+        "end": 0.92
+      },
+      {
+        "word": " chứ!",
+        "start": 0.92,
+        "end": 1.18
+      }
+    ],
+    "source": "hp_voice_043",
+    "taskId": "bcf3f320-78a5-4f9a-b6f4-6062c000ee1b"
+  },
+  {
+    "assetId": "casual_len_hp_voice_044_2a25cc70",
+    "text": "Lâu rồi mới gặp nhể.",
+    "transcript": "Lâu rồi mới gặp nhẹ",
+    "wer": 0.2,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Lâu",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " rồi",
+        "start": 0.52,
+        "end": 0.84
+      },
+      {
+        "word": " mới",
+        "start": 0.84,
+        "end": 1.08
+      },
+      {
+        "word": " gặp",
+        "start": 1.08,
+        "end": 1.42
+      },
+      {
+        "word": " nhẹ",
+        "start": 1.42,
+        "end": 1.64
+      }
+    ],
+    "source": "hp_voice_044",
+    "taskId": "2c25eb29-1d18-4aca-90ce-566aafbb2190"
+  },
+  {
+    "assetId": "casual_len_hp_voice_045_ec1f4b68",
+    "text": "Cứ hỏi đi, biết thì tôi chỉ cho.",
+    "transcript": "Cứ hỏi đi, biết thì tôi chỉ cho.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cứ",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " hỏi",
+        "start": 0.58,
+        "end": 0.76
+      },
+      {
+        "word": " đi,",
+        "start": 0.76,
+        "end": 1.2
+      },
+      {
+        "word": " biết",
+        "start": 1.38,
+        "end": 1.52
+      },
+      {
+        "word": " thì",
+        "start": 1.52,
+        "end": 1.7
+      },
+      {
+        "word": " tôi",
+        "start": 1.7,
+        "end": 1.9
+      },
+      {
+        "word": " chỉ",
+        "start": 1.9,
+        "end": 2.14
+      },
+      {
+        "word": " cho.",
+        "start": 2.14,
+        "end": 2.4
+      }
+    ],
+    "source": "hp_voice_045",
+    "taskId": "78d6563e-746d-45b1-8951-ab3e1db28c4c"
+  },
+  {
+    "assetId": "casual_len_hp_voice_046_4b3c2afb",
+    "text": "Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "transcript": "Tìm chỗ nào thế, đưa tôi xem nào.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tìm",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " chỗ",
+        "start": 0.54,
+        "end": 0.7
+      },
+      {
+        "word": " nào",
+        "start": 0.7,
+        "end": 0.94
+      },
+      {
+        "word": " thế,",
+        "start": 0.94,
+        "end": 1.26
+      },
+      {
+        "word": " đưa",
+        "start": 1.52,
+        "end": 1.6
+      },
+      {
+        "word": " tôi",
+        "start": 1.6,
+        "end": 1.74
+      },
+      {
+        "word": " xem",
+        "start": 1.74,
+        "end": 1.92
+      },
+      {
+        "word": " nào.",
+        "start": 1.92,
+        "end": 2.18
+      }
+    ],
+    "source": "hp_voice_046",
+    "taskId": "1c3b4dc9-cb5d-4285-aca0-e3a7a608dddf"
+  },
+  {
+    "assetId": "casual_len_hp_voice_047_6d3eed25",
+    "text": "Ngồi nghỉ một tí nhé.",
+    "transcript": "Ngồi nghỉ một tí nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ngồi",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " nghỉ",
+        "start": 0.56,
+        "end": 0.8
+      },
+      {
+        "word": " một",
+        "start": 0.8,
+        "end": 1.06
+      },
+      {
+        "word": " tí",
+        "start": 1.06,
+        "end": 1.24
+      },
+      {
+        "word": " nhé!",
+        "start": 1.24,
+        "end": 1.5
+      }
+    ],
+    "source": "hp_voice_047",
+    "taskId": "cbd7278b-b784-4ea6-a854-8c4597a1678f"
+  },
+  {
+    "assetId": "casual_len_hp_voice_048_c2d1e78b",
+    "text": "Ghế trống đây, ngồi cho đỡ mỏi.",
+    "transcript": "ghế trong đây, ngồi cho đỡ mỏi.",
+    "wer": 0.14285714285714285,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " ghế",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " trong",
+        "start": 0.58,
+        "end": 0.84
+      },
+      {
+        "word": " đây,",
+        "start": 0.84,
+        "end": 1.28
+      },
+      {
+        "word": " ngồi",
+        "start": 1.6,
+        "end": 1.72
+      },
+      {
+        "word": " cho",
+        "start": 1.72,
+        "end": 1.88
+      },
+      {
+        "word": " đỡ",
+        "start": 1.88,
+        "end": 2.12
+      },
+      {
+        "word": " mỏi.",
+        "start": 2.12,
+        "end": 2.34
+      }
+    ],
+    "source": "hp_voice_048",
+    "taskId": "f4882410-0d4b-4122-b965-60d0af828fff"
+  },
+  {
+    "assetId": "casual_len_hp_voice_049_f1e48f28",
+    "text": "Nghe rồi nhá, đợi tôi một tí.",
+    "transcript": "Nghe rồi nhá, đợi tôi một tí!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nghe",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " rồi",
+        "start": 0.48,
+        "end": 0.66
+      },
+      {
+        "word": " nhá,",
+        "start": 0.66,
+        "end": 1.18
+      },
+      {
+        "word": " đợi",
+        "start": 1.4,
+        "end": 1.62
+      },
+      {
+        "word": " tôi",
+        "start": 1.62,
+        "end": 1.82
+      },
+      {
+        "word": " một",
+        "start": 1.82,
+        "end": 2.1
+      },
+      {
+        "word": " tí!",
+        "start": 2.1,
+        "end": 2.34
+      }
+    ],
+    "source": "hp_voice_049",
+    "taskId": "01962cc1-cd4a-42ac-b72b-f93c51689d80"
+  },
+  {
+    "assetId": "casual_len_hp_voice_050_8527ee01",
+    "text": "À, ra thế. Để tôi xem nào.",
+    "transcript": "Dạ thế, để tôi xem nào",
+    "wer": 0.2857142857142857,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Dạ",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "word": " thế,",
+        "start": 0.66,
+        "end": 1.06
+      },
+      {
+        "word": " để",
+        "start": 1.38,
+        "end": 1.52
+      },
+      {
+        "word": " tôi",
+        "start": 1.52,
+        "end": 1.72
+      },
+      {
+        "word": " xem",
+        "start": 1.72,
+        "end": 1.98
+      },
+      {
+        "word": " nào",
+        "start": 1.98,
+        "end": 2.28
+      }
+    ],
+    "source": "hp_voice_050",
+    "taskId": "63d3a529-a393-4e18-9f26-93ef6879ffc0"
+  },
+  {
+    "assetId": "casual_len_hp_voice_051_09bafb4d",
+    "text": "Cứ xem thong thả, ưng cái nào chưa?",
+    "transcript": "Cứ xem thông thả, ưng cái nào chưa.",
+    "wer": 0.125,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cứ",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " xem",
+        "start": 0.48,
+        "end": 0.76
+      },
+      {
+        "word": " thông",
+        "start": 0.76,
+        "end": 1.06
+      },
+      {
+        "word": " thả,",
+        "start": 1.06,
+        "end": 1.58
+      },
+      {
+        "word": " ưng",
+        "start": 1.78,
+        "end": 1.98
+      },
+      {
+        "word": " cái",
+        "start": 1.98,
+        "end": 2.14
+      },
+      {
+        "word": " nào",
+        "start": 2.14,
+        "end": 2.34
+      },
+      {
+        "word": " chưa.",
+        "start": 2.34,
+        "end": 2.64
+      }
+    ],
+    "source": "hp_voice_051",
+    "taskId": "9b2c69b6-10db-4806-926a-6dd46110aaec"
+  },
+  {
+    "assetId": "casual_len_hp_voice_052_6e04af80",
+    "text": "Chưa ưng thì xem thêm, tôi đợi được.",
+    "transcript": "Chứ ưng thì xem thêm. Tôi đợi được.",
+    "wer": 0.125,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chứ",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " ưng",
+        "start": 0.42,
+        "end": 0.62
+      },
+      {
+        "word": " thì",
+        "start": 0.62,
+        "end": 0.86
+      },
+      {
+        "word": " xem",
+        "start": 0.86,
+        "end": 1.06
+      },
+      {
+        "word": " thêm.",
+        "start": 1.06,
+        "end": 1.56
+      },
+      {
+        "word": " Tôi",
+        "start": 1.8,
+        "end": 1.9
+      },
+      {
+        "word": " đợi",
+        "start": 1.9,
+        "end": 2.18
+      },
+      {
+        "word": " được.",
+        "start": 2.18,
+        "end": 2.34
+      }
+    ],
+    "source": "hp_voice_052",
+    "taskId": "9173dd80-f150-4edc-816b-9a0664a3b4de"
+  },
+  {
+    "assetId": "casual_len_hp_voice_053_dc55c376",
+    "text": "Mai nại ghé nhá, mình chuyện tiếp.",
+    "transcript": "Mai này ghé nhé! Mình chuyển tiếp!",
+    "wer": 0.2857142857142857,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mai",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " này",
+        "start": 0.52,
+        "end": 0.72
+      },
+      {
+        "word": " ghé",
+        "start": 0.72,
+        "end": 0.96
+      },
+      {
+        "word": " nhé!",
+        "start": 0.96,
+        "end": 1.46
+      },
+      {
+        "word": " Mình",
+        "start": 1.62,
+        "end": 1.82
+      },
+      {
+        "word": " chuyển",
+        "start": 1.82,
+        "end": 2.16
+      },
+      {
+        "word": " tiếp!",
+        "start": 2.16,
+        "end": 2.32
+      }
+    ],
+    "source": "hp_voice_053",
+    "taskId": "0ac6c770-8b04-4f47-9819-f50a01a24099"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_054_253b53dd",
+    "text": "[warmly] Ừ, về nhá. Đi đường cẩn thận.",
+    "transcript": "Về nhá! Đi đường cẩn thận!",
+    "wer": 0.14285714285714285,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Về",
+        "start": 0.0,
+        "end": 0.62
+      },
+      {
+        "word": " nhá!",
+        "start": 0.62,
+        "end": 1.2
+      },
+      {
+        "word": " Đi",
+        "start": 1.5,
+        "end": 1.66
+      },
+      {
+        "word": " đường",
+        "start": 1.66,
+        "end": 1.9
+      },
+      {
+        "word": " cẩn",
+        "start": 1.9,
+        "end": 2.3
+      },
+      {
+        "word": " thận!",
+        "start": 2.3,
+        "end": 2.44
+      }
+    ],
+    "source": "hp_voice_054",
+    "taskId": "dc9f0edc-8a92-48d7-afad-efd6043eb40f"
+  },
+  {
+    "assetId": "casual_len_hp_voice_055_5d79382c",
+    "text": "Có chuyện gì vui à? Kể nghe với.",
+    "transcript": "Có chuyện gì vui à? Kể nghe với!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Có",
+        "start": 0.0,
+        "end": 0.38
+      },
+      {
+        "word": " chuyện",
+        "start": 0.38,
+        "end": 0.6
+      },
+      {
+        "word": " gì",
+        "start": 0.6,
+        "end": 0.74
+      },
+      {
+        "word": " vui",
+        "start": 0.74,
+        "end": 0.98
+      },
+      {
+        "word": " à?",
+        "start": 0.98,
+        "end": 1.38
+      },
+      {
+        "word": " Kể",
+        "start": 1.62,
+        "end": 1.74
+      },
+      {
+        "word": " nghe",
+        "start": 1.74,
+        "end": 2.02
+      },
+      {
+        "word": " với!",
+        "start": 2.02,
+        "end": 2.24
+      }
+    ],
+    "source": "hp_voice_055",
+    "taskId": "cba1bcb6-ae31-4e05-a1fd-39b65aa99f26"
+  },
+  {
+    "assetId": "casual_len_hp_voice_056_faff8117",
+    "text": "Cười tươi thế, có tin gì vui hử?",
+    "transcript": "Cười tươi thế, có tin gì vui hử?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cười",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " tươi",
+        "start": 0.44,
+        "end": 0.76
+      },
+      {
+        "word": " thế,",
+        "start": 0.76,
+        "end": 1.04
+      },
+      {
+        "word": " có",
+        "start": 1.36,
+        "end": 1.44
+      },
+      {
+        "word": " tin",
+        "start": 1.44,
+        "end": 1.62
+      },
+      {
+        "word": " gì",
+        "start": 1.62,
+        "end": 1.8
+      },
+      {
+        "word": " vui",
+        "start": 1.8,
+        "end": 2.04
+      },
+      {
+        "word": " hử?",
+        "start": 2.04,
+        "end": 2.24
+      }
+    ],
+    "source": "hp_voice_056",
+    "taskId": "736a3f2c-852b-4fc8-ba12-4b0bde920289"
+  },
+  {
+    "assetId": "casual_len_hp_voice_057_0b7a577c",
+    "text": "Tìm người quen à? Tôi gọi giúp cho.",
+    "transcript": "Tìm người quen à, tôi gọi giúp cho.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tìm",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " người",
+        "start": 0.46,
+        "end": 0.7
+      },
+      {
+        "word": " quen",
+        "start": 0.7,
+        "end": 1.0
+      },
+      {
+        "word": " à,",
+        "start": 1.0,
+        "end": 1.52
+      },
+      {
+        "word": " tôi",
+        "start": 1.96,
+        "end": 2.1
+      },
+      {
+        "word": " gọi",
+        "start": 2.1,
+        "end": 2.36
+      },
+      {
+        "word": " giúp",
+        "start": 2.36,
+        "end": 2.58
+      },
+      {
+        "word": " cho.",
+        "start": 2.58,
+        "end": 2.88
+      }
+    ],
+    "source": "hp_voice_057",
+    "taskId": "a95a32de-17c4-4a87-8671-a5e3ac4a10ae"
+  },
+  {
+    "assetId": "casual_len_hp_voice_058_4ce73a91",
+    "text": "Tìm ai đấy? Lói tôi nghe xem.",
+    "transcript": "Tìm ai đấy? Lói tôi nghe xem!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tìm",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " ai",
+        "start": 0.52,
+        "end": 0.74
+      },
+      {
+        "word": " đấy?",
+        "start": 0.74,
+        "end": 1.04
+      },
+      {
+        "word": " Lói",
+        "start": 1.52,
+        "end": 1.78
+      },
+      {
+        "word": " tôi",
+        "start": 1.78,
+        "end": 1.94
+      },
+      {
+        "word": " nghe",
+        "start": 1.94,
+        "end": 2.28
+      },
+      {
+        "word": " xem!",
+        "start": 2.28,
+        "end": 2.46
+      }
+    ],
+    "source": "hp_voice_058",
+    "taskId": "396991ba-508d-475e-be24-1a10e1741221"
+  },
+  {
+    "assetId": "casual_len_hp_voice_059_e5cb5041",
+    "text": "Chuyện ấy tôi chưa rõ. Để hỏi hộ nhá.",
+    "transcript": "Chuyện ấy tôi chưa rõ, để hỏi hộ nha.",
+    "wer": 0.1111111111111111,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chuyện",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " ấy",
+        "start": 0.52,
+        "end": 0.76
+      },
+      {
+        "word": " tôi",
+        "start": 0.76,
+        "end": 0.9
+      },
+      {
+        "word": " chưa",
+        "start": 0.9,
+        "end": 1.1
+      },
+      {
+        "word": " rõ,",
+        "start": 1.1,
+        "end": 1.62
+      },
+      {
+        "word": " để",
+        "start": 1.84,
+        "end": 1.92
+      },
+      {
+        "word": " hỏi",
+        "start": 1.92,
+        "end": 2.1
+      },
+      {
+        "word": " hộ",
+        "start": 2.1,
+        "end": 2.26
+      },
+      {
+        "word": " nha.",
+        "start": 2.26,
+        "end": 2.52
+      }
+    ],
+    "source": "hp_voice_059",
+    "taskId": "085b0cc8-868e-4ffc-ba57-d20f432d8772"
+  },
+  {
+    "assetId": "casual_len_hp_voice_060_5c90c3ad",
+    "text": "Đợi tí, chuyện này tôi hỏi lại đã.",
+    "transcript": "Đợi tí, chuyện này tôi hỏi lại đã.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đợi",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " tí,",
+        "start": 0.56,
+        "end": 0.88
+      },
+      {
+        "word": " chuyện",
+        "start": 1.06,
+        "end": 1.22
+      },
+      {
+        "word": " này",
+        "start": 1.22,
+        "end": 1.38
+      },
+      {
+        "word": " tôi",
+        "start": 1.38,
+        "end": 1.56
+      },
+      {
+        "word": " hỏi",
+        "start": 1.56,
+        "end": 1.74
+      },
+      {
+        "word": " lại",
+        "start": 1.74,
+        "end": 1.94
+      },
+      {
+        "word": " đã.",
+        "start": 1.94,
+        "end": 2.1
+      }
+    ],
+    "source": "hp_voice_060",
+    "taskId": "4cdd9866-5d28-477a-9a70-220100037f59"
+  },
+  {
+    "assetId": "casual_len_hp_voice_061_2620b770",
+    "text": "Bạn giúp đúng lúc đấy. Cảm ơn nhá.",
+    "transcript": "Bạn giúp đúng lúc đấy! Cảm ơn nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Bạn",
+        "start": 0.0,
+        "end": 0.6
+      },
+      {
+        "word": " giúp",
+        "start": 0.6,
+        "end": 0.86
+      },
+      {
+        "word": " đúng",
+        "start": 0.86,
+        "end": 1.12
+      },
+      {
+        "word": " lúc",
+        "start": 1.12,
+        "end": 1.3
+      },
+      {
+        "word": " đấy!",
+        "start": 1.3,
+        "end": 1.58
+      },
+      {
+        "word": " Cảm",
+        "start": 2.0,
+        "end": 2.24
+      },
+      {
+        "word": " ơn",
+        "start": 2.24,
+        "end": 2.38
+      },
+      {
+        "word": " nhé!",
+        "start": 2.38,
+        "end": 2.6
+      }
+    ],
+    "source": "hp_voice_061",
+    "taskId": "b807f38c-a916-4d51-8320-5db4f84e781e"
+  },
+  {
+    "assetId": "casual_len_hp_voice_062_23b62d22",
+    "text": "Đỡ hẳn rồi, cảm ơn bạn nhiều.",
+    "transcript": "Đỡ hành rồi! Cảm ơn bạn nhiều!",
+    "wer": 0.14285714285714285,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đỡ",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " hành",
+        "start": 0.56,
+        "end": 0.8
+      },
+      {
+        "word": " rồi!",
+        "start": 0.8,
+        "end": 1.3
+      },
+      {
+        "word": " Cảm",
+        "start": 1.68,
+        "end": 1.84
+      },
+      {
+        "word": " ơn",
+        "start": 1.84,
+        "end": 1.94
+      },
+      {
+        "word": " bạn",
+        "start": 1.94,
+        "end": 2.16
+      },
+      {
+        "word": " nhiều!",
+        "start": 2.16,
+        "end": 2.46
+      }
+    ],
+    "source": "hp_voice_062",
+    "taskId": "3faafe1a-ec89-4400-9c55-77c5ebf05583"
+  },
+  {
+    "assetId": "casual_len_hp_voice_063_236b26e7",
+    "text": "Trà lóng đây.",
+    "transcript": "Chà lóng đây!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chà",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " lóng",
+        "start": 0.52,
+        "end": 0.78
+      },
+      {
+        "word": " đây!",
+        "start": 0.78,
+        "end": 0.98
+      }
+    ],
+    "source": "hp_voice_063",
+    "taskId": "dd66c1d3-73a4-474c-b423-fbe0c47aef9a"
+  },
+  {
+    "assetId": "casual_len_hp_voice_064_7172d9e4",
+    "text": "Trà vừa pha, mời vào ngồi.",
+    "transcript": "Chà vừa pha, mời vào ngồi!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chà",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " vừa",
+        "start": 0.56,
+        "end": 0.84
+      },
+      {
+        "word": " pha,",
+        "start": 0.84,
+        "end": 1.36
+      },
+      {
+        "word": " mời",
+        "start": 1.62,
+        "end": 1.78
+      },
+      {
+        "word": " vào",
+        "start": 1.78,
+        "end": 2.04
+      },
+      {
+        "word": " ngồi!",
+        "start": 2.04,
+        "end": 2.36
+      }
+    ],
+    "source": "hp_voice_064",
+    "taskId": "418a6475-0569-4f41-b2d5-226523271865"
+  },
+  {
+    "assetId": "casual_len_hp_voice_065_891e3f6b",
+    "text": "Phở mới đây.",
+    "transcript": "Phở mới đây.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Phở",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " mới",
+        "start": 0.56,
+        "end": 0.72
+      },
+      {
+        "word": " đây.",
+        "start": 0.72,
+        "end": 0.98
+      }
+    ],
+    "source": "hp_voice_065",
+    "taskId": "3adf08a2-d275-4479-9406-d6e7c08398b0"
+  },
+  {
+    "assetId": "casual_len_hp_voice_066_21375864",
+    "text": "Phở lóng hổi đây.",
+    "transcript": "Phở lóng hổi đây!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Phở",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " lóng",
+        "start": 0.48,
+        "end": 0.72
+      },
+      {
+        "word": " hổi",
+        "start": 0.72,
+        "end": 0.88
+      },
+      {
+        "word": " đây!",
+        "start": 0.88,
+        "end": 1.12
+      }
+    ],
+    "source": "hp_voice_066",
+    "taskId": "bb013b9d-2de7-4502-86ec-cc54be0894e1"
+  },
+  {
+    "assetId": "casual_len_hp_voice_067_dd59afdf",
+    "text": "Đi đâu, tôi chở cho.",
+    "transcript": "Đi đâu, tôi chờ cho",
+    "wer": 0.2,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đi",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " đâu,",
+        "start": 0.52,
+        "end": 0.8
+      },
+      {
+        "word": " tôi",
+        "start": 1.08,
+        "end": 1.22
+      },
+      {
+        "word": " chờ",
+        "start": 1.22,
+        "end": 1.5
+      },
+      {
+        "word": " cho",
+        "start": 1.5,
+        "end": 1.78
+      }
+    ],
+    "source": "hp_voice_067",
+    "taskId": "ff75ee75-8113-4c0b-a25f-1de144ec5dcd"
+  },
+  {
+    "assetId": "casual_len_hp_voice_068_a47d0206",
+    "text": "Cần xe thì gọi tôi nhá.",
+    "transcript": "Cần xe thì gọi tôi nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cần",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " xe",
+        "start": 0.44,
+        "end": 1.0
+      },
+      {
+        "word": " thì",
+        "start": 1.0,
+        "end": 1.22
+      },
+      {
+        "word": " gọi",
+        "start": 1.22,
+        "end": 1.48
+      },
+      {
+        "word": " tôi",
+        "start": 1.48,
+        "end": 1.74
+      },
+      {
+        "word": " nhá!",
+        "start": 1.74,
+        "end": 2.04
+      }
+    ],
+    "source": "hp_voice_068",
+    "taskId": "dfe31a47-ec06-4f61-bb9f-5e6e5d1701a8"
+  },
+  {
+    "assetId": "casual_len_hp_voice_069_eb27ce2e",
+    "text": "Hàng gói khô rồi nhá.",
+    "transcript": "Hàng gói khô rồi nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Hàng",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " gói",
+        "start": 0.48,
+        "end": 0.72
+      },
+      {
+        "word": " khô",
+        "start": 0.72,
+        "end": 0.94
+      },
+      {
+        "word": " rồi",
+        "start": 0.94,
+        "end": 1.12
+      },
+      {
+        "word": " nhá!",
+        "start": 1.12,
+        "end": 1.4
+      }
+    ],
+    "source": "hp_voice_069",
+    "taskId": "36a09126-c6a1-42e3-8e07-9a9201a32ada"
+  },
+  {
+    "assetId": "casual_len_hp_voice_070_eeb936aa",
+    "text": "Buộc chắc rồi, cầm nhá.",
+    "transcript": "Buộc chắc rồi, cầm nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Buộc",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " chắc",
+        "start": 0.42,
+        "end": 0.66
+      },
+      {
+        "word": " rồi,",
+        "start": 0.66,
+        "end": 1.0
+      },
+      {
+        "word": " cầm",
+        "start": 1.24,
+        "end": 1.4
+      },
+      {
+        "word": " nhá!",
+        "start": 1.4,
+        "end": 1.62
+      }
+    ],
+    "source": "hp_voice_070",
+    "taskId": "48b41812-64fd-465e-a4fd-dc7a05db4729"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_071_07f4fcf3",
+    "text": "Góc lày chụp đẹp đấy.",
+    "transcript": "Gốt lầy chụp đẹp đấy!",
+    "wer": 0.4,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Gốt",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " lầy",
+        "start": 0.52,
+        "end": 0.78
+      },
+      {
+        "word": " chụp",
+        "start": 0.78,
+        "end": 1.0
+      },
+      {
+        "word": " đẹp",
+        "start": 1.0,
+        "end": 1.24
+      },
+      {
+        "word": " đấy!",
+        "start": 1.24,
+        "end": 1.4
+      }
+    ],
+    "source": "hp_voice_071",
+    "taskId": "d04ec03e-2e05-41ac-ace0-1fc478770e12"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_072_cc4beca5",
+    "text": "Tôi chụp giúp cho.",
+    "transcript": "Tôi chụp giúp cho",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tôi",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " chụp",
+        "start": 0.46,
+        "end": 0.78
+      },
+      {
+        "word": " giúp",
+        "start": 0.78,
+        "end": 1.0
+      },
+      {
+        "word": " cho",
+        "start": 1.0,
+        "end": 1.26
+      }
+    ],
+    "source": "hp_voice_072",
+    "taskId": "3b7ee640-1128-4f90-b5c5-e2ee8b9475b2"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_073_48dcde90",
+    "text": "Ven sông lối này nhá.",
+    "transcript": "Ven sông lối này nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ven",
+        "start": 0.0,
+        "end": 0.8
+      },
+      {
+        "word": " sông",
+        "start": 0.8,
+        "end": 1.02
+      },
+      {
+        "word": " lối",
+        "start": 1.02,
+        "end": 1.2
+      },
+      {
+        "word": " này",
+        "start": 1.2,
+        "end": 1.42
+      },
+      {
+        "word": " nhé!",
+        "start": 1.42,
+        "end": 1.66
+      }
+    ],
+    "source": "hp_voice_073",
+    "taskId": "c4e949ab-7342-42b4-a9b7-1a7d80b8f123"
+  },
+  {
+    "assetId": "casual_len_hp_voice_074_1ccf5e79",
+    "text": "Xem phố à? Tôi chỉ cho.",
+    "transcript": "xem phố à, tôi chỉ cho",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " xem",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " phố",
+        "start": 0.54,
+        "end": 0.72
+      },
+      {
+        "word": " à,",
+        "start": 0.72,
+        "end": 1.08
+      },
+      {
+        "word": " tôi",
+        "start": 1.26,
+        "end": 1.38
+      },
+      {
+        "word": " chỉ",
+        "start": 1.38,
+        "end": 1.52
+      },
+      {
+        "word": " cho",
+        "start": 1.52,
+        "end": 1.76
+      }
+    ],
+    "source": "hp_voice_074",
+    "taskId": "0af2fa41-4a5d-4549-990f-3e3badf1aca7"
+  },
+  {
+    "assetId": "casual_len_hp_voice_075_792b9ef4",
+    "text": "Ghé nghỉ chân đã.",
+    "transcript": "Gây ní chân đá",
+    "wer": 0.75,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Gây",
+        "start": 0.0,
+        "end": 0.68
+      },
+      {
+        "word": " ní",
+        "start": 0.68,
+        "end": 0.9
+      },
+      {
+        "word": " chân",
+        "start": 0.9,
+        "end": 1.3
+      },
+      {
+        "word": " đá",
+        "start": 1.3,
+        "end": 1.56
+      }
+    ],
+    "source": "hp_voice_075",
+    "taskId": "dd16e0c0-4333-4ed9-afa1-5b2fe48483cb"
+  },
+  {
+    "assetId": "casual_len_hp_voice_076_4f71ac9d",
+    "text": "Có lước đây, mời ngồi.",
+    "transcript": "Có lước đây, mời ngồi.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Có",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " lước",
+        "start": 0.44,
+        "end": 0.62
+      },
+      {
+        "word": " đây,",
+        "start": 0.62,
+        "end": 1.12
+      },
+      {
+        "word": " mời",
+        "start": 1.5,
+        "end": 1.64
+      },
+      {
+        "word": " ngồi.",
+        "start": 1.64,
+        "end": 1.96
+      }
+    ],
+    "source": "hp_voice_076",
+    "taskId": "648d2f62-a40a-4db8-b1d1-e1482e8407a7"
+  },
+  {
+    "assetId": "casual_len_hp_voice_077_3d5458e8",
+    "text": "Dây câu sẵn rồi.",
+    "transcript": "Đây câu sẵn rồi",
+    "wer": 0.25,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đây",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " câu",
+        "start": 0.54,
+        "end": 0.82
+      },
+      {
+        "word": " sẵn",
+        "start": 0.82,
+        "end": 1.16
+      },
+      {
+        "word": " rồi",
+        "start": 1.16,
+        "end": 1.4
+      }
+    ],
+    "source": "hp_voice_077",
+    "taskId": "98ccd310-2cea-42a0-ba80-1818894d7507"
+  },
+  {
+    "assetId": "casual_len_hp_voice_078_409b229a",
+    "text": "Chỗ kia khô hơn đấy.",
+    "transcript": "Chỗ kia khô hơn đấy?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chỗ",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " kia",
+        "start": 0.5,
+        "end": 0.78
+      },
+      {
+        "word": " khô",
+        "start": 0.78,
+        "end": 1.08
+      },
+      {
+        "word": " hơn",
+        "start": 1.08,
+        "end": 1.32
+      },
+      {
+        "word": " đấy?",
+        "start": 1.32,
+        "end": 1.52
+      }
+    ],
+    "source": "hp_voice_078",
+    "taskId": "1b2fd36c-1629-4ae5-9ae6-fe2ab5c80738"
+  },
+  {
+    "assetId": "casual_len_hp_voice_079_c52b34ed",
+    "text": "Nghe đàn một tí nhá.",
+    "transcript": "Nghe đàn một tí nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nghe",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " đàn",
+        "start": 0.48,
+        "end": 0.82
+      },
+      {
+        "word": " một",
+        "start": 0.82,
+        "end": 1.1
+      },
+      {
+        "word": " tí",
+        "start": 1.1,
+        "end": 1.32
+      },
+      {
+        "word": " nhá!",
+        "start": 1.32,
+        "end": 1.58
+      }
+    ],
+    "source": "hp_voice_079",
+    "taskId": "99b60e7f-67f7-4f06-8f0f-ce6b46c03267"
+  },
+  {
+    "assetId": "casual_len_hp_voice_080_b4299a3f",
+    "text": "Ngồi nghỉ, nghe đàn nhá.",
+    "transcript": "Ngồi nghỉ, nghe đàn nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ngồi",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " nghỉ,",
+        "start": 0.54,
+        "end": 1.12
+      },
+      {
+        "word": " nghe",
+        "start": 1.48,
+        "end": 1.66
+      },
+      {
+        "word": " đàn",
+        "start": 1.66,
+        "end": 1.94
+      },
+      {
+        "word": " nhá!",
+        "start": 1.94,
+        "end": 2.28
+      }
+    ],
+    "source": "hp_voice_080",
+    "taskId": "808f2bed-3ac7-480d-83d3-1695df125216"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_081_0d525e51",
+    "text": "Xe về ga đây.",
+    "transcript": "Xê bê gá đây!",
+    "wer": 0.75,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Xê",
+        "start": 0.0,
+        "end": 0.76
+      },
+      {
+        "word": " bê",
+        "start": 0.76,
+        "end": 1.04
+      },
+      {
+        "word": " gá",
+        "start": 1.04,
+        "end": 1.26
+      },
+      {
+        "word": " đây!",
+        "start": 1.26,
+        "end": 1.48
+      }
+    ],
+    "source": "hp_voice_081",
+    "taskId": "4a814830-98f4-43d9-ae75-5d30cd21073c"
+  },
+  {
+    "assetId": "casual_len_hp_voice_082_a4b5e2bb",
+    "text": "Về ga à? Xe sẵn đây.",
+    "transcript": "Về ga à! Xe sẵn đây!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Về",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "word": " ga",
+        "start": 0.66,
+        "end": 1.0
+      },
+      {
+        "word": " à!",
+        "start": 1.0,
+        "end": 1.38
+      },
+      {
+        "word": " Xe",
+        "start": 1.68,
+        "end": 1.78
+      },
+      {
+        "word": " sẵn",
+        "start": 1.78,
+        "end": 2.14
+      },
+      {
+        "word": " đây!",
+        "start": 2.14,
+        "end": 2.3
+      }
+    ],
+    "source": "hp_voice_082",
+    "taskId": "4c5f9b1e-3eb6-474b-ab43-928671e10793"
+  },
+  {
+    "assetId": "casual_len_hp_voice_083_9c3e3ca5",
+    "text": "[sighs] Lại mưa rồi.",
+    "transcript": "Lại mưa rồi!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Lại",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " mưa",
+        "start": 0.52,
+        "end": 0.74
+      },
+      {
+        "word": " rồi!",
+        "start": 0.74,
+        "end": 1.0
+      }
+    ],
+    "source": "hp_voice_083",
+    "taskId": "a1b95c79-c3a2-4759-87bf-62471acb5c85"
+  },
+  {
+    "assetId": "casual_len_hp_voice_084_a748fad9",
+    "text": "Mưa to rồi, vào trú thôi.",
+    "transcript": "Mưa to rồi, vào chú thôi!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mưa",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " to",
+        "start": 0.44,
+        "end": 0.74
+      },
+      {
+        "word": " rồi,",
+        "start": 0.74,
+        "end": 1.08
+      },
+      {
+        "word": " vào",
+        "start": 1.56,
+        "end": 1.68
+      },
+      {
+        "word": " chú",
+        "start": 1.68,
+        "end": 1.98
+      },
+      {
+        "word": " thôi!",
+        "start": 1.98,
+        "end": 2.22
+      }
+    ],
+    "source": "hp_voice_084",
+    "taskId": "3cb8627e-b2d3-42df-b1ea-70995c380784"
+  },
+  {
+    "assetId": "casual_len_hp_voice_085_a2c90bdf",
+    "text": "Lắng lên rồi.",
+    "transcript": "Lắng lên rồi!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Lắng",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " lên",
+        "start": 0.54,
+        "end": 0.8
+      },
+      {
+        "word": " rồi!",
+        "start": 0.8,
+        "end": 1.1
+      }
+    ],
+    "source": "hp_voice_085",
+    "taskId": "8244ec9d-c3f1-4a51-92b9-47679c17610b"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_086_b8185800",
+    "text": "Hửng rồi nhể.",
+    "transcript": "Hừng rồi nghe!",
+    "wer": 0.6666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Hừng",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " rồi",
+        "start": 0.5,
+        "end": 0.82
+      },
+      {
+        "word": " nghe!",
+        "start": 0.82,
+        "end": 1.2
+      }
+    ],
+    "source": "hp_voice_086",
+    "taskId": "41571ec7-f0b0-4aab-b825-81b4a64f4f21"
+  },
+  {
+    "assetId": "casual_len_hp_voice_087_4f9d0a8c",
+    "text": "Gió sông mạnh khiếp.",
+    "transcript": "Gió sông mạnh khiếp",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Gió",
+        "start": 0.0,
+        "end": 0.64
+      },
+      {
+        "word": " sông",
+        "start": 0.64,
+        "end": 0.88
+      },
+      {
+        "word": " mạnh",
+        "start": 0.88,
+        "end": 1.14
+      },
+      {
+        "word": " khiếp",
+        "start": 1.14,
+        "end": 1.38
+      }
+    ],
+    "source": "hp_voice_087",
+    "taskId": "fcbcd28c-4c39-44b2-a543-3bcde34365b0"
+  },
+  {
+    "assetId": "casual_len_hp_voice_088_0eabc03a",
+    "text": "Ô sắp bay kìa!",
+    "transcript": "Sắp bay kìa!",
+    "wer": 0.25,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sắp",
+        "start": 0.0,
+        "end": 0.7
+      },
+      {
+        "word": " bay",
+        "start": 0.7,
+        "end": 0.88
+      },
+      {
+        "word": " kìa!",
+        "start": 0.88,
+        "end": 1.2
+      }
+    ],
+    "source": "hp_voice_088",
+    "taskId": "d693728f-7cb2-437b-b9fd-c7355d266ee6"
+  },
+  {
+    "assetId": "casual_len_hp_voice_089_6a658e63",
+    "text": "Sương dày thế.",
+    "transcript": "Sương giày thề",
+    "wer": 0.3333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sương",
+        "start": 0.0,
+        "end": 0.7
+      },
+      {
+        "word": " giày",
+        "start": 0.7,
+        "end": 1.02
+      },
+      {
+        "word": " thề",
+        "start": 1.02,
+        "end": 1.36
+      }
+    ],
+    "source": "hp_voice_089",
+    "taskId": "12e99f83-cdc4-4b84-93a0-4997bdbb66ec"
+  },
+  {
+    "assetId": "casual_len_hp_voice_090_227b9ce9",
+    "text": "Thấy đường không đấy?",
+    "transcript": "Thấy đường không đấy?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Thấy",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " đường",
+        "start": 0.42,
+        "end": 0.7
+      },
+      {
+        "word": " không",
+        "start": 0.7,
+        "end": 0.94
+      },
+      {
+        "word": " đấy?",
+        "start": 0.94,
+        "end": 1.08
+      }
+    ],
+    "source": "hp_voice_090",
+    "taskId": "33b1d0b4-68c3-4c4d-b648-c5532af9d674"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_091_b728fd42",
+    "text": "[sighs] Nạnh quá.",
+    "transcript": "Nành quá!",
+    "wer": 0.5,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nành",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " quá!",
+        "start": 0.56,
+        "end": 0.82
+      }
+    ],
+    "source": "hp_voice_091",
+    "taskId": "13ee826b-76d1-4300-a13d-67801f163e2e"
+  },
+  {
+    "assetId": "casual_len_hp_voice_092_a60cda1e",
+    "text": "Có mang áo không?",
+    "transcript": "Có mang áo không?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Có",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " mang",
+        "start": 0.48,
+        "end": 0.74
+      },
+      {
+        "word": " áo",
+        "start": 0.74,
+        "end": 1.02
+      },
+      {
+        "word": " không?",
+        "start": 1.02,
+        "end": 1.32
+      }
+    ],
+    "source": "hp_voice_092",
+    "taskId": "da3d95a3-3394-491a-9b57-df51651d6824"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_093_43a63305",
+    "text": "Nóng nhể.",
+    "transcript": "Nóng nhé!",
+    "wer": 0.5,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nóng",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "word": " nhé!",
+        "start": 0.66,
+        "end": 0.84
+      }
+    ],
+    "source": "hp_voice_093",
+    "taskId": "a9f4c878-286e-495f-8cf2-26480c1cda71"
+  },
+  {
+    "assetId": "casual_len_hp_voice_094_5d615e98",
+    "text": "Oi quá, nghỉ một nát đã.",
+    "transcript": "Ai quá, nghỉ một nát đã",
+    "wer": 0.16666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ai",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " quá,",
+        "start": 0.54,
+        "end": 1.04
+      },
+      {
+        "word": " nghỉ",
+        "start": 1.36,
+        "end": 1.5
+      },
+      {
+        "word": " một",
+        "start": 1.5,
+        "end": 1.78
+      },
+      {
+        "word": " nát",
+        "start": 1.78,
+        "end": 2.04
+      },
+      {
+        "word": " đã",
+        "start": 2.04,
+        "end": 2.22
+      }
+    ],
+    "source": "hp_voice_094",
+    "taskId": "a8576233-dbc8-447d-bf60-ea4d76627860"
+  },
+  {
+    "assetId": "casual_len_hp_voice_095_d8607e95",
+    "text": "Phố nên đèn rồi.",
+    "transcript": "Phố nên đèn rồi",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Phố",
+        "start": 0.0,
+        "end": 0.58
+      },
+      {
+        "word": " nên",
+        "start": 0.58,
+        "end": 0.82
+      },
+      {
+        "word": " đèn",
+        "start": 0.82,
+        "end": 1.1
+      },
+      {
+        "word": " rồi",
+        "start": 1.1,
+        "end": 1.44
+      }
+    ],
+    "source": "hp_voice_095",
+    "taskId": "8ddc2e62-b223-4d1d-937b-ec2f644bbc72"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_096_ade88090",
+    "text": "Sáng đèn rồi nhể.",
+    "transcript": "Sáng đen rồi nhé!",
+    "wer": 0.5,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sáng",
+        "start": 0.0,
+        "end": 0.6
+      },
+      {
+        "word": " đen",
+        "start": 0.6,
+        "end": 0.84
+      },
+      {
+        "word": " rồi",
+        "start": 0.84,
+        "end": 1.08
+      },
+      {
+        "word": " nhé!",
+        "start": 1.08,
+        "end": 1.52
+      }
+    ],
+    "source": "hp_voice_096",
+    "taskId": "0bbd9529-eca5-491d-9736-c4c38188fadc"
+  },
+  {
+    "assetId": "casual_len_hp_voice_097_b951abd7",
+    "text": "[startled] Sấm kìa!",
+    "transcript": "Sẵn kìa!",
+    "wer": 0.5,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Sẵn",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " kìa!",
+        "start": 0.54,
+        "end": 0.86
+      }
+    ],
+    "source": "hp_voice_097",
+    "taskId": "f9eccbed-1d65-4fda-9b37-e80bf7997681"
+  },
+  {
+    "assetId": "casual_len_hp_voice_098_5c625d6a",
+    "text": "Vào trú thôi, sấm đấy!",
+    "transcript": "Vào chủ thôi, sấm đấy!",
+    "wer": 0.2,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Vào",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " chủ",
+        "start": 0.5,
+        "end": 0.74
+      },
+      {
+        "word": " thôi,",
+        "start": 0.74,
+        "end": 1.22
+      },
+      {
+        "word": " sấm",
+        "start": 1.46,
+        "end": 1.64
+      },
+      {
+        "word": " đấy!",
+        "start": 1.64,
+        "end": 1.78
+      }
+    ],
+    "source": "hp_voice_098",
+    "taskId": "9fd69083-bb8b-4c82-959c-e697d28bfd5a"
+  },
+  {
+    "assetId": "casual_len_hp_voice_099_2c4de8ab",
+    "text": "Ngớt rồi, dưng mà vẫn trơn.",
+    "transcript": "Ngớt rồi! Dưng mà vẫn trơn!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ngớt",
+        "start": 0.0,
+        "end": 0.6
+      },
+      {
+        "word": " rồi!",
+        "start": 0.6,
+        "end": 0.9
+      },
+      {
+        "word": " Dưng",
+        "start": 1.2,
+        "end": 1.36
+      },
+      {
+        "word": " mà",
+        "start": 1.36,
+        "end": 1.52
+      },
+      {
+        "word": " vẫn",
+        "start": 1.52,
+        "end": 1.84
+      },
+      {
+        "word": " trơn!",
+        "start": 1.84,
+        "end": 2.08
+      }
+    ],
+    "source": "hp_voice_099",
+    "taskId": "dd371317-1666-4383-a168-815520c45c57"
+  },
+  {
+    "assetId": "casual_len_hp_voice_100_76e0a73e",
+    "text": "Tạnh rồi, đường còn ướt đấy.",
+    "transcript": "Tạch rồi! Đường còn ướt đấy!",
+    "wer": 0.16666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tạch",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " rồi!",
+        "start": 0.46,
+        "end": 0.98
+      },
+      {
+        "word": " Đường",
+        "start": 1.38,
+        "end": 1.54
+      },
+      {
+        "word": " còn",
+        "start": 1.54,
+        "end": 1.82
+      },
+      {
+        "word": " ướt",
+        "start": 1.82,
+        "end": 2.14
+      },
+      {
+        "word": " đấy!",
+        "start": 2.14,
+        "end": 2.32
+      }
+    ],
+    "source": "hp_voice_100",
+    "taskId": "49efdd3b-8ddb-4096-b884-7ab27b7e24ad"
+  },
+  {
+    "assetId": "casual_len_hp_voice_101_f06421de",
+    "text": "Bóng đèn dưới nước đẹp nhể.",
+    "transcript": "Bóng đèn dưới nước đẹp nhè",
+    "wer": 0.16666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Bóng",
+        "start": 0.0,
+        "end": 0.68
+      },
+      {
+        "word": " đèn",
+        "start": 0.68,
+        "end": 0.88
+      },
+      {
+        "word": " dưới",
+        "start": 0.88,
+        "end": 1.08
+      },
+      {
+        "word": " nước",
+        "start": 1.08,
+        "end": 1.2
+      },
+      {
+        "word": " đẹp",
+        "start": 1.2,
+        "end": 1.54
+      },
+      {
+        "word": " nhè",
+        "start": 1.54,
+        "end": 1.76
+      }
+    ],
+    "source": "hp_voice_101",
+    "taskId": "9af5bd70-ba3e-4ddc-8a34-5fb03ab06384"
+  },
+  {
+    "assetId": "casual_len_hp_voice_102_59c2d862",
+    "text": "Chụp bóng đèn dưới nước không?",
+    "transcript": "Chục bóng đèn dưới nước không?",
+    "wer": 0.16666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chục",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " bóng",
+        "start": 0.5,
+        "end": 0.76
+      },
+      {
+        "word": " đèn",
+        "start": 0.76,
+        "end": 0.88
+      },
+      {
+        "word": " dưới",
+        "start": 0.88,
+        "end": 1.1
+      },
+      {
+        "word": " nước",
+        "start": 1.1,
+        "end": 1.26
+      },
+      {
+        "word": " không?",
+        "start": 1.26,
+        "end": 1.5
+      }
+    ],
+    "source": "hp_voice_102",
+    "taskId": "ed49016c-d29a-4407-abfb-8de297094122"
+  },
+  {
+    "assetId": "casual_len_hp_voice_103_31fbc8bb",
+    "text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "transcript": "Giúp tôi một chuyến nhé, mang gói này tới điểm hẹn.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Giúp",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " tôi",
+        "start": 0.5,
+        "end": 0.72
+      },
+      {
+        "word": " một",
+        "start": 0.72,
+        "end": 0.96
+      },
+      {
+        "word": " chuyến",
+        "start": 0.96,
+        "end": 1.18
+      },
+      {
+        "word": " nhé,",
+        "start": 1.18,
+        "end": 1.72
+      },
+      {
+        "word": " mang",
+        "start": 1.96,
+        "end": 2.12
+      },
+      {
+        "word": " gói",
+        "start": 2.12,
+        "end": 2.38
+      },
+      {
+        "word": " này",
+        "start": 2.38,
+        "end": 2.58
+      },
+      {
+        "word": " tới",
+        "start": 2.58,
+        "end": 2.82
+      },
+      {
+        "word": " điểm",
+        "start": 2.82,
+        "end": 3.08
+      },
+      {
+        "word": " hẹn.",
+        "start": 3.08,
+        "end": 3.44
+      }
+    ],
+    "source": "hp_voice_103",
+    "taskId": "19517972-3235-4e1b-a28d-38dde56a2637"
+  },
+  {
+    "assetId": "casual_len_hp_voice_104_967ad93f",
+    "text": "Nhờ bạn giao gói này tới điểm hẹn nhá.",
+    "transcript": "Nhờ bạn giao gói này tới điểm hẹn nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nhờ",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " bạn",
+        "start": 0.42,
+        "end": 0.68
+      },
+      {
+        "word": " giao",
+        "start": 0.68,
+        "end": 0.96
+      },
+      {
+        "word": " gói",
+        "start": 0.96,
+        "end": 1.22
+      },
+      {
+        "word": " này",
+        "start": 1.22,
+        "end": 1.46
+      },
+      {
+        "word": " tới",
+        "start": 1.46,
+        "end": 1.68
+      },
+      {
+        "word": " điểm",
+        "start": 1.68,
+        "end": 1.9
+      },
+      {
+        "word": " hẹn",
+        "start": 1.9,
+        "end": 2.2
+      },
+      {
+        "word": " nhé!",
+        "start": 2.2,
+        "end": 2.36
+      }
+    ],
+    "source": "hp_voice_104",
+    "taskId": "a9687135-e1c0-41eb-a45e-8021ed325fb6"
+  },
+  {
+    "assetId": "casual_len_hp_voice_105_9c886a95",
+    "text": "Đúng hàng rồi, cảm ơn bạn nhá.",
+    "transcript": "Đúng hàng rồi! Cảm ơn bạn nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đúng",
+        "start": 0.0,
+        "end": 0.48
+      },
+      {
+        "word": " hàng",
+        "start": 0.48,
+        "end": 0.64
+      },
+      {
+        "word": " rồi!",
+        "start": 0.64,
+        "end": 0.98
+      },
+      {
+        "word": " Cảm",
+        "start": 1.32,
+        "end": 1.46
+      },
+      {
+        "word": " ơn",
+        "start": 1.46,
+        "end": 1.54
+      },
+      {
+        "word": " bạn",
+        "start": 1.54,
+        "end": 1.76
+      },
+      {
+        "word": " nhé!",
+        "start": 1.76,
+        "end": 2.02
+      }
+    ],
+    "source": "hp_voice_105",
+    "taskId": "f1628c0e-2f58-405d-b205-5d1f0c2ac774"
+  },
+  {
+    "assetId": "casual_len_hp_voice_106_c8556cfc",
+    "text": "Tôi nhận đủ rồi, cảm ơn nhiều.",
+    "transcript": "Tôi nhận đủ rồi. Cảm ơn nhiều.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tôi",
+        "start": 0.0,
+        "end": 0.4
+      },
+      {
+        "word": " nhận",
+        "start": 0.4,
+        "end": 0.62
+      },
+      {
+        "word": " đủ",
+        "start": 0.62,
+        "end": 0.84
+      },
+      {
+        "word": " rồi.",
+        "start": 0.84,
+        "end": 1.32
+      },
+      {
+        "word": " Cảm",
+        "start": 1.62,
+        "end": 1.78
+      },
+      {
+        "word": " ơn",
+        "start": 1.78,
+        "end": 1.92
+      },
+      {
+        "word": " nhiều.",
+        "start": 1.92,
+        "end": 2.14
+      }
+    ],
+    "source": "hp_voice_106",
+    "taskId": "3eebda05-0850-47ee-a50e-21f41a65753e"
+  },
+  {
+    "assetId": "casual_len_hp_voice_107_ce0dd471",
+    "text": "Tiền công đây, bạn đếm lại nhá.",
+    "transcript": "Tiền công đây, bạn đếm lại nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tiền",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " công",
+        "start": 0.42,
+        "end": 0.62
+      },
+      {
+        "word": " đây,",
+        "start": 0.62,
+        "end": 1.02
+      },
+      {
+        "word": " bạn",
+        "start": 1.3,
+        "end": 1.36
+      },
+      {
+        "word": " đếm",
+        "start": 1.36,
+        "end": 1.62
+      },
+      {
+        "word": " lại",
+        "start": 1.62,
+        "end": 1.74
+      },
+      {
+        "word": " nhá!",
+        "start": 1.74,
+        "end": 2.04
+      }
+    ],
+    "source": "hp_voice_107",
+    "taskId": "5d982a1f-3394-4cbe-a1cc-f662d58f11bc"
+  },
+  {
+    "assetId": "casual_len_hp_voice_108_978ddc5a",
+    "text": "Xong rồi, gửi bạn tiền công nhá.",
+    "transcript": "Xong rồi, gửi bạn tiền công nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Xong",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " rồi,",
+        "start": 0.52,
+        "end": 0.92
+      },
+      {
+        "word": " gửi",
+        "start": 1.26,
+        "end": 1.42
+      },
+      {
+        "word": " bạn",
+        "start": 1.42,
+        "end": 1.6
+      },
+      {
+        "word": " tiền",
+        "start": 1.6,
+        "end": 1.86
+      },
+      {
+        "word": " công",
+        "start": 1.86,
+        "end": 2.06
+      },
+      {
+        "word": " nhá!",
+        "start": 2.06,
+        "end": 2.42
+      }
+    ],
+    "source": "hp_voice_108",
+    "taskId": "18afc9b7-0aa0-4c2a-9db7-c3fad4de55b9"
+  },
+  {
+    "assetId": "casual_len_hp_voice_109_e2b5b085",
+    "text": "[warmly] Ừ, làm quen tay rồi đấy.",
+    "transcript": "Gừ! Làm quen tay rồi đấy!",
+    "wer": 0.16666666666666666,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Gừ!",
+        "start": 0.6399999999999999,
+        "end": 1.08
+      },
+      {
+        "word": " Làm",
+        "start": 1.42,
+        "end": 1.6
+      },
+      {
+        "word": " quen",
+        "start": 1.6,
+        "end": 1.82
+      },
+      {
+        "word": " tay",
+        "start": 1.82,
+        "end": 2.0
+      },
+      {
+        "word": " rồi",
+        "start": 2.0,
+        "end": 2.22
+      },
+      {
+        "word": " đấy!",
+        "start": 2.22,
+        "end": 2.42
+      }
+    ],
+    "source": "hp_voice_109",
+    "taskId": "3a533e3a-e0ef-429b-a9b8-5cf0692895e2"
+  },
+  {
+    "assetId": "casual_len_hp_voice_110_9b874b17",
+    "text": "Chắc tay hơn hôm trước rồi nhỉ.",
+    "transcript": "Chắc tay hơn hôm trước rồi nhỉ?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chắc",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " tay",
+        "start": 0.5,
+        "end": 0.68
+      },
+      {
+        "word": " hơn",
+        "start": 0.68,
+        "end": 0.84
+      },
+      {
+        "word": " hôm",
+        "start": 0.84,
+        "end": 1.04
+      },
+      {
+        "word": " trước",
+        "start": 1.04,
+        "end": 1.22
+      },
+      {
+        "word": " rồi",
+        "start": 1.22,
+        "end": 1.4
+      },
+      {
+        "word": " nhỉ?",
+        "start": 1.4,
+        "end": 1.64
+      }
+    ],
+    "source": "hp_voice_110",
+    "taskId": "61320a49-821c-4bb4-bd07-539f03faa466"
+  },
+  {
+    "assetId": "casual_len_hp_voice_111_fb0de9f8",
+    "text": "Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "transcript": "Chưa tiện à! Thế nhận việc sau, có sao đâu!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chưa",
+        "start": 0.0,
+        "end": 0.4
+      },
+      {
+        "word": " tiện",
+        "start": 0.4,
+        "end": 0.64
+      },
+      {
+        "word": " à!",
+        "start": 0.64,
+        "end": 1.1
+      },
+      {
+        "word": " Thế",
+        "start": 1.32,
+        "end": 1.38
+      },
+      {
+        "word": " nhận",
+        "start": 1.38,
+        "end": 1.6
+      },
+      {
+        "word": " việc",
+        "start": 1.6,
+        "end": 1.76
+      },
+      {
+        "word": " sau,",
+        "start": 1.76,
+        "end": 2.18
+      },
+      {
+        "word": " có",
+        "start": 2.48,
+        "end": 2.56
+      },
+      {
+        "word": " sao",
+        "start": 2.56,
+        "end": 2.76
+      },
+      {
+        "word": " đâu!",
+        "start": 2.76,
+        "end": 2.98
+      }
+    ],
+    "source": "hp_voice_111",
+    "taskId": "688e3ee2-e3bf-4793-8f2c-ed7c1b0d4bdb"
+  },
+  {
+    "assetId": "casual_len_hp_voice_112_c1c3fcc9",
+    "text": "Cứ thong thả, lúc nào tiện thì nhận.",
+    "transcript": "Cứ thông thả, lúc nào tiện thì nhận.",
+    "wer": 0.125,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cứ",
+        "start": 0.0,
+        "end": 0.38
+      },
+      {
+        "word": " thông",
+        "start": 0.38,
+        "end": 0.62
+      },
+      {
+        "word": " thả,",
+        "start": 0.62,
+        "end": 1.04
+      },
+      {
+        "word": " lúc",
+        "start": 1.32,
+        "end": 1.42
+      },
+      {
+        "word": " nào",
+        "start": 1.42,
+        "end": 1.62
+      },
+      {
+        "word": " tiện",
+        "start": 1.62,
+        "end": 1.88
+      },
+      {
+        "word": " thì",
+        "start": 1.88,
+        "end": 2.02
+      },
+      {
+        "word": " nhận.",
+        "start": 2.02,
+        "end": 2.22
+      }
+    ],
+    "source": "hp_voice_112",
+    "taskId": "f099f164-d21f-41ce-ae71-65c5db691603"
+  },
+  {
+    "assetId": "casual_len_hp_voice_113_3afd4301",
+    "text": "Mưa rồi, che gói hàng giúp tôi nhá.",
+    "transcript": "Mưa rồi, che gói hàng giúp tôi nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mưa",
+        "start": 0.0,
+        "end": 0.72
+      },
+      {
+        "word": " rồi,",
+        "start": 0.72,
+        "end": 1.02
+      },
+      {
+        "word": " che",
+        "start": 1.36,
+        "end": 1.52
+      },
+      {
+        "word": " gói",
+        "start": 1.52,
+        "end": 1.8
+      },
+      {
+        "word": " hàng",
+        "start": 1.8,
+        "end": 1.98
+      },
+      {
+        "word": " giúp",
+        "start": 1.98,
+        "end": 2.22
+      },
+      {
+        "word": " tôi",
+        "start": 2.22,
+        "end": 2.4
+      },
+      {
+        "word": " nhá!",
+        "start": 2.4,
+        "end": 2.62
+      }
+    ],
+    "source": "hp_voice_113",
+    "taskId": "1c75fcb6-35bf-420c-b6ed-c3a6266049cc"
+  },
+  {
+    "assetId": "casual_len_hp_voice_114_c6e33d8f",
+    "text": "Gói này kỵ nước, bạn che kỹ hộ tôi.",
+    "transcript": "Gói này kỹ nước, bạn che kỹ hộ tôi",
+    "wer": 0.1111111111111111,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Gói",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " này",
+        "start": 0.56,
+        "end": 0.74
+      },
+      {
+        "word": " kỹ",
+        "start": 0.74,
+        "end": 0.96
+      },
+      {
+        "word": " nước,",
+        "start": 0.96,
+        "end": 1.26
+      },
+      {
+        "word": " bạn",
+        "start": 1.54,
+        "end": 1.66
+      },
+      {
+        "word": " che",
+        "start": 1.66,
+        "end": 1.84
+      },
+      {
+        "word": " kỹ",
+        "start": 1.84,
+        "end": 2.04
+      },
+      {
+        "word": " hộ",
+        "start": 2.04,
+        "end": 2.2
+      },
+      {
+        "word": " tôi",
+        "start": 2.2,
+        "end": 2.46
+      }
+    ],
+    "source": "hp_voice_114",
+    "taskId": "68095fdf-dd7e-4fd2-b18b-beb017ce5967"
+  },
+  {
+    "assetId": "casual_len_hp_voice_115_d0837dde",
+    "text": "Đến nơi nhớ hỏi đúng người nhận nhá.",
+    "transcript": "Đến nơi nhớ hỏi đúng người nhận nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đến",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " nơi",
+        "start": 0.52,
+        "end": 0.74
+      },
+      {
+        "word": " nhớ",
+        "start": 0.74,
+        "end": 0.98
+      },
+      {
+        "word": " hỏi",
+        "start": 0.98,
+        "end": 1.16
+      },
+      {
+        "word": " đúng",
+        "start": 1.16,
+        "end": 1.34
+      },
+      {
+        "word": " người",
+        "start": 1.34,
+        "end": 1.56
+      },
+      {
+        "word": " nhận",
+        "start": 1.56,
+        "end": 1.74
+      },
+      {
+        "word": " nhé!",
+        "start": 1.74,
+        "end": 1.98
+      }
+    ],
+    "source": "hp_voice_115",
+    "taskId": "789b0052-aa32-4f0c-aa0a-dff2dfc07862"
+  },
+  {
+    "assetId": "casual_len_hp_voice_116_8b817cd0",
+    "text": "Bạn giao đúng điểm hẹn nhá. Tôi đợi ở đây.",
+    "transcript": "Bạn giao đúng điểm hẹn nhá, tôi đợi ở đây!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Bạn",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " giao",
+        "start": 0.44,
+        "end": 0.6
+      },
+      {
+        "word": " đúng",
+        "start": 0.6,
+        "end": 0.8
+      },
+      {
+        "word": " điểm",
+        "start": 0.8,
+        "end": 1.02
+      },
+      {
+        "word": " hẹn",
+        "start": 1.02,
+        "end": 1.3
+      },
+      {
+        "word": " nhá,",
+        "start": 1.3,
+        "end": 1.8
+      },
+      {
+        "word": " tôi",
+        "start": 1.98,
+        "end": 2.1
+      },
+      {
+        "word": " đợi",
+        "start": 2.1,
+        "end": 2.34
+      },
+      {
+        "word": " ở",
+        "start": 2.34,
+        "end": 2.46
+      },
+      {
+        "word": " đây!",
+        "start": 2.46,
+        "end": 2.58
+      }
+    ],
+    "source": "hp_voice_116",
+    "taskId": "095a5ef6-4362-445f-8d01-53526f81cd69"
+  },
+  {
+    "assetId": "casual_len_hp_voice_117_4e73d6dc",
+    "text": "Cứ làm từ từ, tôi đợi được, đừng cuống.",
+    "transcript": "Cứ làm từ từ, tôi đợi được, đừng cuốn",
+    "wer": 0.1111111111111111,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Cứ",
+        "start": 0.0,
+        "end": 0.4
+      },
+      {
+        "word": " làm",
+        "start": 0.4,
+        "end": 0.58
+      },
+      {
+        "word": " từ",
+        "start": 0.58,
+        "end": 0.82
+      },
+      {
+        "word": " từ,",
+        "start": 0.82,
+        "end": 1.2
+      },
+      {
+        "word": " tôi",
+        "start": 1.5,
+        "end": 1.62
+      },
+      {
+        "word": " đợi",
+        "start": 1.62,
+        "end": 1.86
+      },
+      {
+        "word": " được,",
+        "start": 1.86,
+        "end": 2.14
+      },
+      {
+        "word": " đừng",
+        "start": 2.44,
+        "end": 2.56
+      },
+      {
+        "word": " cuốn",
+        "start": 2.56,
+        "end": 2.86
+      }
+    ],
+    "source": "hp_voice_117",
+    "taskId": "973f3899-40a3-4a14-9681-d1d612bc4d20"
+  },
+  {
+    "assetId": "casual_len_hp_voice_118_40db4294",
+    "text": "Làm từ từ thôi, chắc tay là được.",
+    "transcript": "Làm từ từ thôi, chắc tay là được.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Làm",
+        "start": 0.0,
+        "end": 0.64
+      },
+      {
+        "word": " từ",
+        "start": 0.64,
+        "end": 0.82
+      },
+      {
+        "word": " từ",
+        "start": 0.82,
+        "end": 1.04
+      },
+      {
+        "word": " thôi,",
+        "start": 1.04,
+        "end": 1.38
+      },
+      {
+        "word": " chắc",
+        "start": 1.66,
+        "end": 1.72
+      },
+      {
+        "word": " tay",
+        "start": 1.72,
+        "end": 1.92
+      },
+      {
+        "word": " là",
+        "start": 1.92,
+        "end": 2.1
+      },
+      {
+        "word": " được.",
+        "start": 2.1,
+        "end": 2.26
+      }
+    ],
+    "source": "hp_voice_118",
+    "taskId": "176e0abd-0c59-496f-a477-49df7b7c8bbb"
+  },
+  {
+    "assetId": "casual_len_hp_voice_119_51f5fa25",
+    "text": "Mình ra khỏi khu tàu trước nhé. Rồi hẵng ra phố.",
+    "transcript": "Mình ra khỏi khu tàu trước nhé, rồi hẵng ra phố.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mình",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " ra",
+        "start": 0.42,
+        "end": 0.6
+      },
+      {
+        "word": " khỏi",
+        "start": 0.6,
+        "end": 0.78
+      },
+      {
+        "word": " khu",
+        "start": 0.78,
+        "end": 0.96
+      },
+      {
+        "word": " tàu",
+        "start": 0.96,
+        "end": 1.24
+      },
+      {
+        "word": " trước",
+        "start": 1.24,
+        "end": 1.4
+      },
+      {
+        "word": " nhé,",
+        "start": 1.4,
+        "end": 2.0
+      },
+      {
+        "word": " rồi",
+        "start": 2.22,
+        "end": 2.32
+      },
+      {
+        "word": " hẵng",
+        "start": 2.32,
+        "end": 2.56
+      },
+      {
+        "word": " ra",
+        "start": 2.56,
+        "end": 2.72
+      },
+      {
+        "word": " phố.",
+        "start": 2.72,
+        "end": 3.02
+      }
+    ],
+    "source": "hp_voice_119",
+    "taskId": "9245ffee-d157-49a6-9647-0fd5919e2981"
+  },
+  {
+    "assetId": "casual_len_hp_voice_120_57ebf33e",
+    "text": "Ra khỏi khu tàu rồi, mình ra phố nhé.",
+    "transcript": "Gia khỏi khu tàu rồi, mình ra phố nhé.",
+    "wer": 0.1111111111111111,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Gia",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " khỏi",
+        "start": 0.44,
+        "end": 0.58
+      },
+      {
+        "word": " khu",
+        "start": 0.58,
+        "end": 0.78
+      },
+      {
+        "word": " tàu",
+        "start": 0.78,
+        "end": 1.02
+      },
+      {
+        "word": " rồi,",
+        "start": 1.02,
+        "end": 1.34
+      },
+      {
+        "word": " mình",
+        "start": 1.62,
+        "end": 1.72
+      },
+      {
+        "word": " ra",
+        "start": 1.72,
+        "end": 1.9
+      },
+      {
+        "word": " phố",
+        "start": 1.9,
+        "end": 2.06
+      },
+      {
+        "word": " nhé.",
+        "start": 2.06,
+        "end": 2.38
+      }
+    ],
+    "source": "hp_voice_120",
+    "taskId": "102cc28e-97b7-4764-856d-b742d36134c5"
+  },
+  {
+    "assetId": "casual_len_hp_voice_121_8d0e2d8f",
+    "text": "Thích dáng nào thì chọn nhé. Sau vẫn sửa được mà.",
+    "transcript": "Thích dáng nào thì chọn nhé, sau vẫn sửa được mà!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Thích",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " dáng",
+        "start": 0.44,
+        "end": 0.72
+      },
+      {
+        "word": " nào",
+        "start": 0.72,
+        "end": 0.9
+      },
+      {
+        "word": " thì",
+        "start": 0.9,
+        "end": 1.18
+      },
+      {
+        "word": " chọn",
+        "start": 1.18,
+        "end": 1.36
+      },
+      {
+        "word": " nhé,",
+        "start": 1.36,
+        "end": 1.84
+      },
+      {
+        "word": " sau",
+        "start": 2.1,
+        "end": 2.2
+      },
+      {
+        "word": " vẫn",
+        "start": 2.2,
+        "end": 2.44
+      },
+      {
+        "word": " sửa",
+        "start": 2.44,
+        "end": 2.7
+      },
+      {
+        "word": " được",
+        "start": 2.7,
+        "end": 2.9
+      },
+      {
+        "word": " mà!",
+        "start": 2.9,
+        "end": 3.16
+      }
+    ],
+    "source": "hp_voice_121",
+    "taskId": "2613ff68-af44-48cb-93db-65a89fe1f4d9"
+  },
+  {
+    "assetId": "casual_len_hp_voice_122_23b3ba6b",
+    "text": "Chọn xong rồi à? Thế mình đi nhé.",
+    "transcript": "Chọn xong rồi à! Thế mình đi nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chọn",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " xong",
+        "start": 0.5,
+        "end": 0.8
+      },
+      {
+        "word": " rồi",
+        "start": 0.8,
+        "end": 1.04
+      },
+      {
+        "word": " à!",
+        "start": 1.04,
+        "end": 1.46
+      },
+      {
+        "word": " Thế",
+        "start": 1.72,
+        "end": 1.92
+      },
+      {
+        "word": " mình",
+        "start": 1.92,
+        "end": 2.14
+      },
+      {
+        "word": " đi",
+        "start": 2.14,
+        "end": 2.36
+      },
+      {
+        "word": " nhé!",
+        "start": 2.36,
+        "end": 2.62
+      }
+    ],
+    "source": "hp_voice_122",
+    "taskId": "cbce50f9-32c4-4a9d-9d99-e0eca7bd05fc"
+  },
+  {
+    "assetId": "casual_len_hp_voice_123_d3d3da79",
+    "text": "Mình tới vạch kia nhé. Rồi thử chạy một đoạn xem.",
+    "transcript": "Mình tới vạch kia nhé, rồi thử chạy một đoạn xem.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mình",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " tới",
+        "start": 0.42,
+        "end": 0.6
+      },
+      {
+        "word": " vạch",
+        "start": 0.6,
+        "end": 0.8
+      },
+      {
+        "word": " kia",
+        "start": 0.8,
+        "end": 0.94
+      },
+      {
+        "word": " nhé,",
+        "start": 0.94,
+        "end": 1.54
+      },
+      {
+        "word": " rồi",
+        "start": 1.74,
+        "end": 1.84
+      },
+      {
+        "word": " thử",
+        "start": 1.84,
+        "end": 2.02
+      },
+      {
+        "word": " chạy",
+        "start": 2.02,
+        "end": 2.22
+      },
+      {
+        "word": " một",
+        "start": 2.22,
+        "end": 2.36
+      },
+      {
+        "word": " đoạn",
+        "start": 2.36,
+        "end": 2.54
+      },
+      {
+        "word": " xem.",
+        "start": 2.54,
+        "end": 2.8
+      }
+    ],
+    "source": "hp_voice_123",
+    "taskId": "67a61dca-41c9-4e34-9ef6-6e468a206d05"
+  },
+  {
+    "assetId": "casual_len_hp_voice_124_539b3a97",
+    "text": "Qua vạch cuối rồi đấy, nghỉ tí đã.",
+    "transcript": "Qua vạch cuối rồi đấy, nghỉ tí đã.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Qua",
+        "start": 0.0,
+        "end": 0.38
+      },
+      {
+        "word": " vạch",
+        "start": 0.38,
+        "end": 0.62
+      },
+      {
+        "word": " cuối",
+        "start": 0.62,
+        "end": 0.78
+      },
+      {
+        "word": " rồi",
+        "start": 0.78,
+        "end": 0.96
+      },
+      {
+        "word": " đấy,",
+        "start": 0.96,
+        "end": 1.34
+      },
+      {
+        "word": " nghỉ",
+        "start": 1.56,
+        "end": 1.72
+      },
+      {
+        "word": " tí",
+        "start": 1.72,
+        "end": 1.88
+      },
+      {
+        "word": " đã.",
+        "start": 1.88,
+        "end": 2.06
+      }
+    ],
+    "source": "hp_voice_124",
+    "taskId": "faa3ba9c-78a2-4ceb-9ac9-44be5d3becb2"
+  },
+  {
+    "assetId": "casual_len_hp_voice_125_0ddee3a2",
+    "text": "Ngước lên xem, thấy bảng ga trên kia không?",
+    "transcript": "Ngước lên xem, thấy bảng ga trên kia không?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ngước",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " lên",
+        "start": 0.5,
+        "end": 0.76
+      },
+      {
+        "word": " xem,",
+        "start": 0.76,
+        "end": 1.2
+      },
+      {
+        "word": " thấy",
+        "start": 1.46,
+        "end": 1.56
+      },
+      {
+        "word": " bảng",
+        "start": 1.56,
+        "end": 1.8
+      },
+      {
+        "word": " ga",
+        "start": 1.8,
+        "end": 2.0
+      },
+      {
+        "word": " trên",
+        "start": 2.0,
+        "end": 2.22
+      },
+      {
+        "word": " kia",
+        "start": 2.22,
+        "end": 2.46
+      },
+      {
+        "word": " không?",
+        "start": 2.46,
+        "end": 2.7
+      }
+    ],
+    "source": "hp_voice_125",
+    "taskId": "f2a6c9ff-73cc-462a-ac61-45bdc86e78cc"
+  },
+  {
+    "assetId": "casual_len_hp_voice_126_7987645f",
+    "text": "Thấy bảng ga rồi nhỉ, mình đi tiếp nhé.",
+    "transcript": "Thấy bảng ga rồi nhỉ? Mình đi tiếp nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Thấy",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " bảng",
+        "start": 0.44,
+        "end": 0.64
+      },
+      {
+        "word": " ga",
+        "start": 0.64,
+        "end": 0.9
+      },
+      {
+        "word": " rồi",
+        "start": 0.9,
+        "end": 1.1
+      },
+      {
+        "word": " nhỉ?",
+        "start": 1.1,
+        "end": 1.44
+      },
+      {
+        "word": " Mình",
+        "start": 1.7,
+        "end": 1.84
+      },
+      {
+        "word": " đi",
+        "start": 1.84,
+        "end": 2.06
+      },
+      {
+        "word": " tiếp",
+        "start": 2.06,
+        "end": 2.28
+      },
+      {
+        "word": " nhé!",
+        "start": 2.28,
+        "end": 2.52
+      }
+    ],
+    "source": "hp_voice_126",
+    "taskId": "1dcc0620-0ff5-4e59-945c-038875781ace"
+  },
+  {
+    "assetId": "casual_len_hp_voice_127_aa25b1b8",
+    "text": "Mở bản đồ ra xem nhé. Đánh dấu chỗ Cô Mận ấy.",
+    "transcript": "Mở bản đồ ra xem nhé, đánh dấu chỗ cô mận ấy.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mở",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " bản",
+        "start": 0.42,
+        "end": 0.58
+      },
+      {
+        "word": " đồ",
+        "start": 0.58,
+        "end": 0.74
+      },
+      {
+        "word": " ra",
+        "start": 0.74,
+        "end": 0.94
+      },
+      {
+        "word": " xem",
+        "start": 0.94,
+        "end": 1.12
+      },
+      {
+        "word": " nhé,",
+        "start": 1.12,
+        "end": 1.72
+      },
+      {
+        "word": " đánh",
+        "start": 1.86,
+        "end": 2.0
+      },
+      {
+        "word": " dấu",
+        "start": 2.0,
+        "end": 2.16
+      },
+      {
+        "word": " chỗ",
+        "start": 2.16,
+        "end": 2.38
+      },
+      {
+        "word": " cô",
+        "start": 2.38,
+        "end": 2.54
+      },
+      {
+        "word": " mận",
+        "start": 2.54,
+        "end": 2.66
+      },
+      {
+        "word": " ấy.",
+        "start": 2.66,
+        "end": 2.88
+      }
+    ],
+    "source": "hp_voice_127",
+    "taskId": "4c008ae0-7203-441c-a544-9b34c9768a0a"
+  },
+  {
+    "assetId": "casual_len_hp_voice_128_8290f095",
+    "text": "Ừ, đúng chỗ Cô Mận rồi đấy.",
+    "transcript": "Ừ, đúng chỗ cô Mận rồi đấy!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ừ,",
+        "start": 0.0,
+        "end": 0.76
+      },
+      {
+        "word": " đúng",
+        "start": 1.0,
+        "end": 1.14
+      },
+      {
+        "word": " chỗ",
+        "start": 1.14,
+        "end": 1.38
+      },
+      {
+        "word": " cô",
+        "start": 1.38,
+        "end": 1.54
+      },
+      {
+        "word": " Mận",
+        "start": 1.54,
+        "end": 1.72
+      },
+      {
+        "word": " rồi",
+        "start": 1.72,
+        "end": 1.94
+      },
+      {
+        "word": " đấy!",
+        "start": 1.94,
+        "end": 2.1
+      }
+    ],
+    "source": "hp_voice_128",
+    "taskId": "c1456074-2533-4ddc-a5a6-58c7678b9c9d"
+  },
+  {
+    "assetId": "casual_len_hp_voice_129_4a1aa590",
+    "text": "Ra nói chuyện với Cô Mận nhé. Rồi ngồi ghế đá nghỉ.",
+    "transcript": "Ra nói chuyện với cô Mận nhé, rồi mồi ghế đá nghỉ.",
+    "wer": 0.08333333333333333,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ra",
+        "start": 0.0,
+        "end": 0.74
+      },
+      {
+        "word": " nói",
+        "start": 0.74,
+        "end": 0.96
+      },
+      {
+        "word": " chuyện",
+        "start": 0.96,
+        "end": 1.2
+      },
+      {
+        "word": " với",
+        "start": 1.2,
+        "end": 1.32
+      },
+      {
+        "word": " cô",
+        "start": 1.32,
+        "end": 1.5
+      },
+      {
+        "word": " Mận",
+        "start": 1.5,
+        "end": 1.7
+      },
+      {
+        "word": " nhé,",
+        "start": 1.7,
+        "end": 2.26
+      },
+      {
+        "word": " rồi",
+        "start": 2.4,
+        "end": 2.54
+      },
+      {
+        "word": " mồi",
+        "start": 2.54,
+        "end": 2.76
+      },
+      {
+        "word": " ghế",
+        "start": 2.76,
+        "end": 2.94
+      },
+      {
+        "word": " đá",
+        "start": 2.94,
+        "end": 3.12
+      },
+      {
+        "word": " nghỉ.",
+        "start": 3.12,
+        "end": 3.36
+      }
+    ],
+    "source": "hp_voice_129",
+    "taskId": "8ea97fa2-9ced-494b-a4fe-579bc8bda59e"
+  },
+  {
+    "assetId": "casual_len_hp_voice_130_83fc9b07",
+    "text": "Nói chuyện rồi, ngồi nghỉ rồi, đỡ mỏi chưa?",
+    "transcript": "Nói chuyện rồi, môi nghỉ rồi, đỡ mỏi chưa?",
+    "wer": 0.1111111111111111,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Nói",
+        "start": 0.0,
+        "end": 0.62
+      },
+      {
+        "word": " chuyện",
+        "start": 0.62,
+        "end": 0.88
+      },
+      {
+        "word": " rồi,",
+        "start": 0.88,
+        "end": 1.32
+      },
+      {
+        "word": " môi",
+        "start": 1.64,
+        "end": 1.78
+      },
+      {
+        "word": " nghỉ",
+        "start": 1.78,
+        "end": 2.06
+      },
+      {
+        "word": " rồi,",
+        "start": 2.06,
+        "end": 2.56
+      },
+      {
+        "word": " đỡ",
+        "start": 2.84,
+        "end": 2.98
+      },
+      {
+        "word": " mỏi",
+        "start": 2.98,
+        "end": 3.22
+      },
+      {
+        "word": " chưa?",
+        "start": 3.22,
+        "end": 3.52
+      }
+    ],
+    "source": "hp_voice_130",
+    "taskId": "cf263fc0-f1c3-4184-b8e2-75a2e753ceee"
+  },
+  {
+    "assetId": "casual_len_hp_voice_131_476cead5",
+    "text": "Thử vẫy tay chào người ta xem.",
+    "transcript": "Thử vẫy tay chào người ta xem!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Thử",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " vẫy",
+        "start": 0.46,
+        "end": 0.72
+      },
+      {
+        "word": " tay",
+        "start": 0.72,
+        "end": 0.88
+      },
+      {
+        "word": " chào",
+        "start": 0.88,
+        "end": 1.12
+      },
+      {
+        "word": " người",
+        "start": 1.12,
+        "end": 1.3
+      },
+      {
+        "word": " ta",
+        "start": 1.3,
+        "end": 1.52
+      },
+      {
+        "word": " xem!",
+        "start": 1.52,
+        "end": 1.7
+      }
+    ],
+    "source": "hp_voice_131",
+    "taskId": "d7c7e20e-1e44-43a8-b306-45f6da6226f7"
+  },
+  {
+    "assetId": "casual_len_hp_voice_132_5e3717fa",
+    "text": "Ừ, vẫy thế là người ta thấy rồi.",
+    "transcript": "Ừ, vậy thế là người ta thấy rồi.",
+    "wer": 0.125,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Ừ,",
+        "start": 0.4999999999999998,
+        "end": 0.8
+      },
+      {
+        "word": " vậy",
+        "start": 1.04,
+        "end": 1.16
+      },
+      {
+        "word": " thế",
+        "start": 1.16,
+        "end": 1.3
+      },
+      {
+        "word": " là",
+        "start": 1.3,
+        "end": 1.4
+      },
+      {
+        "word": " người",
+        "start": 1.4,
+        "end": 1.54
+      },
+      {
+        "word": " ta",
+        "start": 1.54,
+        "end": 1.68
+      },
+      {
+        "word": " thấy",
+        "start": 1.68,
+        "end": 1.84
+      },
+      {
+        "word": " rồi.",
+        "start": 1.84,
+        "end": 2.08
+      }
+    ],
+    "source": "hp_voice_132",
+    "taskId": "50d91bbf-fa3f-489e-976e-7feaeb638a5f"
+  },
+  {
+    "assetId": "casual_len_hp_voice_133_9ecc81dc",
+    "text": "Đạp xe qua hai mốc kia, theo thứ tự nhé.",
+    "transcript": "Đạp xe qua hai mốc kia theo thứ tự nhé.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đạp",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "word": " xe",
+        "start": 0.54,
+        "end": 0.9
+      },
+      {
+        "word": " qua",
+        "start": 0.9,
+        "end": 1.12
+      },
+      {
+        "word": " hai",
+        "start": 1.12,
+        "end": 1.36
+      },
+      {
+        "word": " mốc",
+        "start": 1.36,
+        "end": 1.58
+      },
+      {
+        "word": " kia",
+        "start": 1.58,
+        "end": 2.1
+      },
+      {
+        "word": " theo",
+        "start": 2.1,
+        "end": 2.44
+      },
+      {
+        "word": " thứ",
+        "start": 2.44,
+        "end": 2.64
+      },
+      {
+        "word": " tự",
+        "start": 2.64,
+        "end": 2.82
+      },
+      {
+        "word": " nhé.",
+        "start": 2.82,
+        "end": 3.1
+      }
+    ],
+    "source": "hp_voice_133",
+    "taskId": "7e382021-7020-4d69-be87-a019cc1cae3d"
+  },
+  {
+    "assetId": "retake_casual_len_hp_voice_134_d226c0e3",
+    "text": "Qua đủ hai mốc rồi, ổn rồi đấy.",
+    "transcript": "Qua đủ 2 mốc rồi, ổn rồi đấy!",
+    "wer": 0.125,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Qua",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " đủ",
+        "start": 0.46,
+        "end": 0.7
+      },
+      {
+        "word": " 2",
+        "start": 0.7,
+        "end": 0.9
+      },
+      {
+        "word": " mốc",
+        "start": 0.9,
+        "end": 1.1
+      },
+      {
+        "word": " rồi,",
+        "start": 1.1,
+        "end": 1.52
+      },
+      {
+        "word": " ổn",
+        "start": 1.86,
+        "end": 2.14
+      },
+      {
+        "word": " rồi",
+        "start": 2.14,
+        "end": 2.32
+      },
+      {
+        "word": " đấy!",
+        "start": 2.32,
+        "end": 2.5
+      }
+    ],
+    "source": "hp_voice_134",
+    "taskId": "ddfc3cf6-d71b-47e5-957d-e8decde0d78d"
+  },
+  {
+    "assetId": "casual_len_hp_voice_135_72a3616c",
+    "text": "Mình thử đi số tám, qua chỗ hẹp nhé. Rồi trả lời mấy câu an toàn.",
+    "transcript": "Mình thử đi số 8, qua chỗ hẹp nhé, rồi trả lời mấy câu an toàn.",
+    "wer": 0.0625,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Mình",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " thử",
+        "start": 0.42,
+        "end": 0.58
+      },
+      {
+        "word": " đi",
+        "start": 0.58,
+        "end": 0.7
+      },
+      {
+        "word": " số",
+        "start": 0.7,
+        "end": 0.86
+      },
+      {
+        "word": " 8,",
+        "start": 0.86,
+        "end": 1.42
+      },
+      {
+        "word": " qua",
+        "start": 1.58,
+        "end": 1.76
+      },
+      {
+        "word": " chỗ",
+        "start": 1.76,
+        "end": 1.94
+      },
+      {
+        "word": " hẹp",
+        "start": 1.94,
+        "end": 2.16
+      },
+      {
+        "word": " nhé,",
+        "start": 2.16,
+        "end": 2.7
+      },
+      {
+        "word": " rồi",
+        "start": 2.9,
+        "end": 3.02
+      },
+      {
+        "word": " trả",
+        "start": 3.02,
+        "end": 3.18
+      },
+      {
+        "word": " lời",
+        "start": 3.18,
+        "end": 3.34
+      },
+      {
+        "word": " mấy",
+        "start": 3.34,
+        "end": 3.52
+      },
+      {
+        "word": " câu",
+        "start": 3.52,
+        "end": 3.68
+      },
+      {
+        "word": " an",
+        "start": 3.68,
+        "end": 3.94
+      },
+      {
+        "word": " toàn.",
+        "start": 3.94,
+        "end": 4.2
+      }
+    ],
+    "source": "hp_voice_135",
+    "taskId": "2edb3472-34cb-4822-b1e0-7a622b3e777f"
+  },
+  {
+    "assetId": "casual_len_hp_voice_136_1aa09572",
+    "text": "Đi được rồi, trả lời cũng đúng rồi đấy.",
+    "transcript": "Đi được rồi, trả lời cũng đúng rồi đấy.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đi",
+        "start": 0.0,
+        "end": 0.4
+      },
+      {
+        "word": " được",
+        "start": 0.4,
+        "end": 0.62
+      },
+      {
+        "word": " rồi,",
+        "start": 0.62,
+        "end": 1.14
+      },
+      {
+        "word": " trả",
+        "start": 1.38,
+        "end": 1.52
+      },
+      {
+        "word": " lời",
+        "start": 1.52,
+        "end": 1.68
+      },
+      {
+        "word": " cũng",
+        "start": 1.68,
+        "end": 1.86
+      },
+      {
+        "word": " đúng",
+        "start": 1.86,
+        "end": 2.06
+      },
+      {
+        "word": " rồi",
+        "start": 2.06,
+        "end": 2.26
+      },
+      {
+        "word": " đấy.",
+        "start": 2.26,
+        "end": 2.42
+      }
+    ],
+    "source": "hp_voice_136",
+    "taskId": "0336131f-323b-461b-bbd4-081cfd72fd58"
+  },
+  {
+    "assetId": "casual_len_hp_voice_137_a395616b",
+    "text": "Đi xe máy chậm thôi nhé. Tới ô kia thì dừng.",
+    "transcript": "Đi xe máy chậm thôi nhé, tới ô kia thì dừng.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đi",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " xe",
+        "start": 0.46,
+        "end": 0.64
+      },
+      {
+        "word": " máy",
+        "start": 0.64,
+        "end": 0.92
+      },
+      {
+        "word": " chậm",
+        "start": 0.92,
+        "end": 1.14
+      },
+      {
+        "word": " thôi",
+        "start": 1.14,
+        "end": 1.38
+      },
+      {
+        "word": " nhé,",
+        "start": 1.38,
+        "end": 1.84
+      },
+      {
+        "word": " tới",
+        "start": 2.02,
+        "end": 2.12
+      },
+      {
+        "word": " ô",
+        "start": 2.12,
+        "end": 2.38
+      },
+      {
+        "word": " kia",
+        "start": 2.38,
+        "end": 2.6
+      },
+      {
+        "word": " thì",
+        "start": 2.6,
+        "end": 2.84
+      },
+      {
+        "word": " dừng.",
+        "start": 2.84,
+        "end": 3.1
+      }
+    ],
+    "source": "hp_voice_137",
+    "taskId": "b23c2013-f10b-4de6-a613-85f65a230189"
+  },
+  {
+    "assetId": "casual_len_hp_voice_138_188a7450",
+    "text": "Dừng đúng trong ô rồi, được rồi đấy.",
+    "transcript": "Dừng đúng trong ô rồi. Được rồi đấy.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Dừng",
+        "start": 0.0,
+        "end": 0.56
+      },
+      {
+        "word": " đúng",
+        "start": 0.56,
+        "end": 0.82
+      },
+      {
+        "word": " trong",
+        "start": 0.82,
+        "end": 1.0
+      },
+      {
+        "word": " ô",
+        "start": 1.0,
+        "end": 1.26
+      },
+      {
+        "word": " rồi.",
+        "start": 1.26,
+        "end": 1.7
+      },
+      {
+        "word": " Được",
+        "start": 1.96,
+        "end": 2.14
+      },
+      {
+        "word": " rồi",
+        "start": 2.14,
+        "end": 2.36
+      },
+      {
+        "word": " đấy.",
+        "start": 2.36,
+        "end": 2.54
+      }
+    ],
+    "source": "hp_voice_138",
+    "taskId": "1a23f528-143e-4793-b40f-26b342562b82"
+  },
+  {
+    "assetId": "casual_len_hp_voice_139_c6b3ea74",
+    "text": "Tiện thì nhận đơn đầu, mình mang đi giao nhé.",
+    "transcript": "Tiện thì nhận đơn đầu, mình mang đi dao nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Tiện",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " thì",
+        "start": 0.44,
+        "end": 0.6
+      },
+      {
+        "word": " nhận",
+        "start": 0.6,
+        "end": 0.76
+      },
+      {
+        "word": " đơn",
+        "start": 0.76,
+        "end": 0.9
+      },
+      {
+        "word": " đầu,",
+        "start": 0.9,
+        "end": 1.26
+      },
+      {
+        "word": " mình",
+        "start": 1.56,
+        "end": 1.66
+      },
+      {
+        "word": " mang",
+        "start": 1.66,
+        "end": 1.82
+      },
+      {
+        "word": " đi",
+        "start": 1.82,
+        "end": 1.98
+      },
+      {
+        "word": " dao",
+        "start": 1.98,
+        "end": 2.22
+      },
+      {
+        "word": " nhé!",
+        "start": 2.22,
+        "end": 2.42
+      }
+    ],
+    "source": "hp_voice_139",
+    "taskId": "f082dcde-48aa-4a04-95a8-f6caef0b6eac"
+  },
+  {
+    "assetId": "casual_len_hp_voice_140_34609044",
+    "text": "Giao xong đơn đầu rồi, cảm ơn bạn nhé.",
+    "transcript": "Giao xong đơn đầu rồi. Cảm ơn bạn nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Giao",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " xong",
+        "start": 0.44,
+        "end": 0.66
+      },
+      {
+        "word": " đơn",
+        "start": 0.66,
+        "end": 0.84
+      },
+      {
+        "word": " đầu",
+        "start": 0.84,
+        "end": 1.02
+      },
+      {
+        "word": " rồi.",
+        "start": 1.02,
+        "end": 1.36
+      },
+      {
+        "word": " Cảm",
+        "start": 1.68,
+        "end": 1.82
+      },
+      {
+        "word": " ơn",
+        "start": 1.82,
+        "end": 1.9
+      },
+      {
+        "word": " bạn",
+        "start": 1.9,
+        "end": 2.1
+      },
+      {
+        "word": " nhé!",
+        "start": 2.1,
+        "end": 2.44
+      }
+    ],
+    "source": "hp_voice_140",
+    "taskId": "04c6884d-bb92-4c2e-9505-56a02e53ed58"
+  },
+  {
+    "assetId": "casual_len_hp_voice_141_55e8e556",
+    "text": "Có phiếu nhập môn rồi. Mang đổi bát phở ăn nhé.",
+    "transcript": "Có phiếu nhập môn rồi, mang đổi bát phở ăn nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Có",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " phiếu",
+        "start": 0.44,
+        "end": 0.68
+      },
+      {
+        "word": " nhập",
+        "start": 0.68,
+        "end": 0.92
+      },
+      {
+        "word": " môn",
+        "start": 0.92,
+        "end": 1.14
+      },
+      {
+        "word": " rồi,",
+        "start": 1.14,
+        "end": 1.66
+      },
+      {
+        "word": " mang",
+        "start": 1.98,
+        "end": 2.12
+      },
+      {
+        "word": " đổi",
+        "start": 2.12,
+        "end": 2.32
+      },
+      {
+        "word": " bát",
+        "start": 2.32,
+        "end": 2.48
+      },
+      {
+        "word": " phở",
+        "start": 2.48,
+        "end": 2.68
+      },
+      {
+        "word": " ăn",
+        "start": 2.68,
+        "end": 2.88
+      },
+      {
+        "word": " nhé!",
+        "start": 2.88,
+        "end": 3.14
+      }
+    ],
+    "source": "hp_voice_141",
+    "taskId": "669b3a2c-2bf0-4b8a-94ac-9409407ab273"
+  },
+  {
+    "assetId": "casual_len_hp_voice_142_0f39e690",
+    "text": "Đổi phiếu ăn phở rồi, no chưa?",
+    "transcript": "Đổi phiếu ăn phở rồi, no chưa?",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Đổi",
+        "start": 0.0,
+        "end": 0.52
+      },
+      {
+        "word": " phiếu",
+        "start": 0.52,
+        "end": 0.78
+      },
+      {
+        "word": " ăn",
+        "start": 0.78,
+        "end": 1.0
+      },
+      {
+        "word": " phở",
+        "start": 1.0,
+        "end": 1.28
+      },
+      {
+        "word": " rồi,",
+        "start": 1.28,
+        "end": 1.72
+      },
+      {
+        "word": " no",
+        "start": 2.0,
+        "end": 2.16
+      },
+      {
+        "word": " chưa?",
+        "start": 2.16,
+        "end": 2.5
+      }
+    ],
+    "source": "hp_voice_142",
+    "taskId": "8091acd2-b1c1-43a5-a1cf-363d8b2de500"
+  },
+  {
+    "assetId": "casual_len_hp_voice_143_d4649251",
+    "text": "Muốn bắt chuyện thì dùng câu mẫu an toàn nhé. Hoặc ra nói với Chị Yến.",
+    "transcript": "Muốn bắt chuyện thì dùng câu mẫu an toàn nhé, hoặc ra nói với chị Yến.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Muốn",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " bắt",
+        "start": 0.42,
+        "end": 0.62
+      },
+      {
+        "word": " chuyện",
+        "start": 0.62,
+        "end": 0.94
+      },
+      {
+        "word": " thì",
+        "start": 0.94,
+        "end": 1.08
+      },
+      {
+        "word": " dùng",
+        "start": 1.08,
+        "end": 1.3
+      },
+      {
+        "word": " câu",
+        "start": 1.3,
+        "end": 1.48
+      },
+      {
+        "word": " mẫu",
+        "start": 1.48,
+        "end": 1.64
+      },
+      {
+        "word": " an",
+        "start": 1.64,
+        "end": 1.84
+      },
+      {
+        "word": " toàn",
+        "start": 1.84,
+        "end": 2.06
+      },
+      {
+        "word": " nhé,",
+        "start": 2.06,
+        "end": 2.66
+      },
+      {
+        "word": " hoặc",
+        "start": 2.78,
+        "end": 2.94
+      },
+      {
+        "word": " ra",
+        "start": 2.94,
+        "end": 3.14
+      },
+      {
+        "word": " nói",
+        "start": 3.14,
+        "end": 3.28
+      },
+      {
+        "word": " với",
+        "start": 3.28,
+        "end": 3.44
+      },
+      {
+        "word": " chị",
+        "start": 3.44,
+        "end": 3.6
+      },
+      {
+        "word": " Yến.",
+        "start": 3.6,
+        "end": 3.86
+      }
+    ],
+    "source": "hp_voice_143",
+    "taskId": "586b8ca9-48bd-48c3-a72d-f09271c692e4"
+  },
+  {
+    "assetId": "casual_len_hp_voice_144_19dc2021",
+    "text": "Chào hỏi xong rồi, mình đi tiếp nhé.",
+    "transcript": "Chào hỏi xong rồi, mình đi tiếp nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Chào",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " hỏi",
+        "start": 0.44,
+        "end": 0.58
+      },
+      {
+        "word": " xong",
+        "start": 0.58,
+        "end": 0.8
+      },
+      {
+        "word": " rồi,",
+        "start": 0.8,
+        "end": 1.12
+      },
+      {
+        "word": " mình",
+        "start": 1.42,
+        "end": 1.46
+      },
+      {
+        "word": " đi",
+        "start": 1.46,
+        "end": 1.6
+      },
+      {
+        "word": " tiếp",
+        "start": 1.6,
+        "end": 1.76
+      },
+      {
+        "word": " nhé!",
+        "start": 1.76,
+        "end": 2.02
+      }
+    ],
+    "source": "hp_voice_144",
+    "taskId": "48f4e166-e362-4c14-ab09-97eaa17247e2"
+  },
+  {
+    "assetId": "casual_len_hp_voice_145_e503a610",
+    "text": "Ra ga đóng dấu trước nhé. Rồi mở hộ chiếu xem.",
+    "transcript": "Saga đóng dấu trước nhé, rồi mở hộ chiếu xem.",
+    "wer": 0.18181818181818182,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Saga",
+        "start": 0.0,
+        "end": 0.72
+      },
+      {
+        "word": " đóng",
+        "start": 0.72,
+        "end": 1.02
+      },
+      {
+        "word": " dấu",
+        "start": 1.02,
+        "end": 1.2
+      },
+      {
+        "word": " trước",
+        "start": 1.2,
+        "end": 1.44
+      },
+      {
+        "word": " nhé,",
+        "start": 1.44,
+        "end": 2.02
+      },
+      {
+        "word": " rồi",
+        "start": 2.32,
+        "end": 2.58
+      },
+      {
+        "word": " mở",
+        "start": 2.58,
+        "end": 2.82
+      },
+      {
+        "word": " hộ",
+        "start": 2.82,
+        "end": 3.06
+      },
+      {
+        "word": " chiếu",
+        "start": 3.06,
+        "end": 3.28
+      },
+      {
+        "word": " xem.",
+        "start": 3.28,
+        "end": 3.6
+      }
+    ],
+    "source": "hp_voice_145",
+    "taskId": "56883f42-4da9-40a8-b23c-a004d5fa9081"
+  },
+  {
+    "assetId": "casual_len_hp_voice_146_9ff1747c",
+    "text": "Có dấu ga rồi. Xem còn chỗ nào chưa đi nhé.",
+    "transcript": "Có dấu ga rồi, xem còn chỗ nào chưa đi nhé.",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Có",
+        "start": 0.0,
+        "end": 0.42
+      },
+      {
+        "word": " dấu",
+        "start": 0.42,
+        "end": 0.64
+      },
+      {
+        "word": " ga",
+        "start": 0.64,
+        "end": 0.9
+      },
+      {
+        "word": " rồi,",
+        "start": 0.9,
+        "end": 1.34
+      },
+      {
+        "word": " xem",
+        "start": 1.66,
+        "end": 1.86
+      },
+      {
+        "word": " còn",
+        "start": 1.86,
+        "end": 2.06
+      },
+      {
+        "word": " chỗ",
+        "start": 2.06,
+        "end": 2.28
+      },
+      {
+        "word": " nào",
+        "start": 2.28,
+        "end": 2.48
+      },
+      {
+        "word": " chưa",
+        "start": 2.48,
+        "end": 2.7
+      },
+      {
+        "word": " đi",
+        "start": 2.7,
+        "end": 2.88
+      },
+      {
+        "word": " nhé.",
+        "start": 2.88,
+        "end": 3.14
+      }
+    ],
+    "source": "hp_voice_146",
+    "taskId": "308e780a-ee5c-4799-8388-81cd28a3f0c4"
+  },
+  {
+    "assetId": "casual_len_hp_voice_147_40c1f334",
+    "text": "Phố lên đèn rồi, mình đi một vòng nhé.",
+    "transcript": "Phố lên đèn rồi, mình đi một vòng nhé!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Phố",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " lên",
+        "start": 0.44,
+        "end": 0.64
+      },
+      {
+        "word": " đèn",
+        "start": 0.64,
+        "end": 0.86
+      },
+      {
+        "word": " rồi,",
+        "start": 0.86,
+        "end": 1.32
+      },
+      {
+        "word": " mình",
+        "start": 1.58,
+        "end": 1.68
+      },
+      {
+        "word": " đi",
+        "start": 1.68,
+        "end": 1.82
+      },
+      {
+        "word": " một",
+        "start": 1.82,
+        "end": 2.04
+      },
+      {
+        "word": " vòng",
+        "start": 2.04,
+        "end": 2.2
+      },
+      {
+        "word": " nhé!",
+        "start": 2.2,
+        "end": 2.5
+      }
+    ],
+    "source": "hp_voice_147",
+    "taskId": "5eaad392-b7f9-46f4-b641-944e8ab78a5f"
+  },
+  {
+    "assetId": "casual_len_hp_voice_148_6b1e509c",
+    "text": "[softly] Chiếc ô còn đây, người quen sắp tới rồi.",
+    "transcript": "Trước ô còn đây, người quen sắp tới rồi.",
+    "wer": 0.1111111111111111,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Trước",
+        "start": 0.0,
+        "end": 0.44
+      },
+      {
+        "word": " ô",
+        "start": 0.44,
+        "end": 0.7
+      },
+      {
+        "word": " còn",
+        "start": 0.7,
+        "end": 0.98
+      },
+      {
+        "word": " đây,",
+        "start": 0.98,
+        "end": 1.34
+      },
+      {
+        "word": " người",
+        "start": 1.64,
+        "end": 1.78
+      },
+      {
+        "word": " quen",
+        "start": 1.78,
+        "end": 2.06
+      },
+      {
+        "word": " sắp",
+        "start": 2.06,
+        "end": 2.32
+      },
+      {
+        "word": " tới",
+        "start": 2.32,
+        "end": 2.54
+      },
+      {
+        "word": " rồi.",
+        "start": 2.54,
+        "end": 2.84
+      }
+    ],
+    "source": "hp_voice_148",
+    "taskId": "4cabe510-4958-46a6-b30d-432865635837"
+  },
+  {
+    "assetId": "casual_len_hp_voice_149_aaf26088",
+    "text": "Xong việc rồi, ngồi chill một tí nhá.",
+    "transcript": "Xong việc rồi, ngồi chill một tí nhá!",
+    "wer": 0.0,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " Xong",
+        "start": 0.0,
+        "end": 0.5
+      },
+      {
+        "word": " việc",
+        "start": 0.5,
+        "end": 0.68
+      },
+      {
+        "word": " rồi,",
+        "start": 0.68,
+        "end": 1.12
+      },
+      {
+        "word": " ngồi",
+        "start": 1.4,
+        "end": 1.56
+      },
+      {
+        "word": " chill",
+        "start": 1.56,
+        "end": 1.78
+      },
+      {
+        "word": " một",
+        "start": 1.78,
+        "end": 2.04
+      },
+      {
+        "word": " tí",
+        "start": 2.04,
+        "end": 2.16
+      },
+      {
+        "word": " nhá!",
+        "start": 2.16,
+        "end": 2.4
+      }
+    ],
+    "source": "hp_voice_149",
+    "taskId": "fe03ba72-077e-4a08-9ddd-911ffaf09dad"
+  },
+  {
+    "assetId": "casual_len_hp_voice_150_a89b6a69",
+    "text": "Mai gặp ở góc phố nhá, rảnh thì ghé.",
+    "transcript": "May gặp ở góc phố nhé, dành thì ghé",
+    "wer": 0.2222222222222222,
+    "spoken_tags": [],
+    "device": "cpu",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null,
+    "words": [
+      {
+        "word": " May",
+        "start": 0.0,
+        "end": 0.46
+      },
+      {
+        "word": " gặp",
+        "start": 0.46,
+        "end": 0.72
+      },
+      {
+        "word": " ở",
+        "start": 0.72,
+        "end": 0.86
+      },
+      {
+        "word": " góc",
+        "start": 0.86,
+        "end": 1.06
+      },
+      {
+        "word": " phố",
+        "start": 1.06,
+        "end": 1.36
+      },
+      {
+        "word": " nhé,",
+        "start": 1.36,
+        "end": 1.8
+      },
+      {
+        "word": " dành",
+        "start": 2.0,
+        "end": 2.16
+      },
+      {
+        "word": " thì",
+        "start": 2.16,
+        "end": 2.42
+      },
+      {
+        "word": " ghé",
+        "start": 2.42,
+        "end": 2.7
+      }
+    ],
+    "source": "hp_voice_150",
+    "taskId": "5a0392ca-668a-42e2-acd0-a21c0707d2c9"
+  }
+]

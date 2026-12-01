@@ -1,0 +1,1823 @@
+{
+ "version": 1,
+ "frames": {
+  "band": {
+   "item": "sign_band",
+   "w_m": "bay width − 2×[0.05,0.25]",
+   "h_m": [
+    0.7,
+    1.4
+   ],
+   "y_center_m": "ground-floor head + h/2 + [0.05,0.3] (default 3.0-3.4)",
+   "depth_m": 0.08,
+   "max_lines": 2,
+   "substrate": [
+    "xd3_t_sign_alu",
+    0.55,
+    "xd3_t_sign_flex",
+    0.35,
+    "xd3_t_sign_tin_old",
+    0.1
+   ],
+   "night": "front-lit: 1-2 small lamp heads above (emit l.warm) on 40 % of bands; else unlit (light grid only)"
+  },
+  "blade": {
+   "item": "sign_blade",
+   "w_m": [
+    0.45,
+    0.8
+   ],
+   "h_m": [
+    1.6,
+    4.5
+   ],
+   "y_bottom_m": [
+    2.8,
+    3.4
+   ],
+   "out_m": [
+    0.35,
+    0.8
+   ],
+   "max_lines": 1,
+   "vertical_text": "stacked syllables top→bottom, one syllable per row (never rotated Latin)",
+   "substrate": [
+    "xd3_t_sign_alu",
+    0.6,
+    "xd3_t_sign_acrylic",
+    0.4
+   ],
+   "night": "acrylic → emissive face"
+  },
+  "lightbox": {
+   "item": "sign_lightbox",
+   "w_m": "bay width − [0.1,0.4]",
+   "h_m": [
+    0.6,
+    1.2
+   ],
+   "depth_m": 0.18,
+   "max_lines": 2,
+   "substrate": [
+    "xd3_t_sign_acrylic",
+    1
+   ],
+   "night": "emissive face (XD1 class shop 3000-6500 K) + LED border (xd3_t_ledborder) on 50 %; border chase animation off on T1"
+  },
+  "banner": {
+   "item": "sign_banner",
+   "w_m": [
+    3,
+    8
+   ],
+   "h_m": [
+    0.6,
+    0.9
+   ],
+   "y_center_m": [
+    3.6,
+    5.5
+   ],
+   "max_lines": 1,
+   "substrate": [
+    "xd3_t_banner_red",
+    1
+   ],
+   "note": "event banners: KHAI TRƯƠNG / GIẢM GIÁ / SALE-free generic words; ≤ 1 per 40 m"
+  },
+  "standee": {
+   "item": "sign_standee",
+   "w_m": 0.6,
+   "h_m": 1.1,
+   "max_lines": 3,
+   "substrate": [
+    "xd3_t_sign_flex",
+    1
+   ],
+   "note": "menu-style: primary word + 2 generic dish words, no prices"
+  },
+  "cube": {
+   "item": "sign_cube",
+   "w_m": 0.6,
+   "h_m": 0.6,
+   "max_lines": 2,
+   "substrate": [
+    "xd3_t_sign_acrylic",
+    1
+   ],
+   "night": "emissive"
+  },
+  "cart": {
+   "item": "cart_glass",
+   "w_m": 1,
+   "h_m": 0.25,
+   "max_lines": 1,
+   "substrate": [
+    "xd3_t_sign_flex",
+    1
+   ]
+  },
+  "kiosk": {
+   "item": "kiosk_steel",
+   "w_m": 1.5,
+   "h_m": 0.3,
+   "max_lines": 1,
+   "substrate": [
+    "xd3_t_sign_alu",
+    1
+   ]
+  },
+  "plate": {
+   "item": "sign_band",
+   "w_m": [
+    0.9,
+    1.6
+   ],
+   "h_m": [
+    0.3,
+    0.45
+   ],
+   "max_lines": 1,
+   "substrate": [
+    "xd3_t_wood_cart",
+    0.5,
+    "xd3_t_sign_alu",
+    0.5
+   ],
+   "note": "D8 player name plate \"Góc phố của <tên>\""
+  }
+ },
+ "palettes": {
+  "red_yellow": [
+   "#A81F17",
+   "#FFE14A",
+   "#7A140E"
+  ],
+  "yellow_red": [
+   "#F6C431",
+   "#8E1712",
+   "#7A140E"
+  ],
+  "blue_white": [
+   "#1F5FA8",
+   "#FFFFFF",
+   "#0E3566"
+  ],
+  "white_red": [
+   "#FBF8F1",
+   "#C2241B",
+   "#C2241B"
+  ],
+  "white_blue": [
+   "#FBF8F1",
+   "#1A4F9A",
+   "#1A4F9A"
+  ],
+  "green_white": [
+   "#1E7046",
+   "#FFFFFF",
+   "#0E3F25"
+  ],
+  "white_green": [
+   "#FBF8F1",
+   "#1B6B3F",
+   "#1B6B3F"
+  ],
+  "orange_white": [
+   "#C2501A",
+   "#FFFFFF",
+   "#6E2A0B"
+  ],
+  "teal_white": [
+   "#16676C",
+   "#FFFFFF",
+   "#0B3C3F"
+  ],
+  "black_gold": [
+   "#1D1A17",
+   "#E8C25A",
+   "#E8C25A"
+  ],
+  "pink_white": [
+   "#B23A6B",
+   "#FFFFFF",
+   "#6C1E3E"
+  ],
+  "navy_white": [
+   "#1D2C4A",
+   "#FFFFFF",
+   "#C9A04A"
+  ],
+  "cream_brown": [
+   "#EFE2C2",
+   "#5A3520",
+   "#8E2A1E"
+  ],
+  "purple_white": [
+   "#5B2E7A",
+   "#FFFFFF",
+   "#E8C25A"
+  ],
+  "white_black": [
+   "#FBF8F1",
+   "#1D1A17",
+   "#C2241B"
+  ]
+ },
+ "lettering": {
+  "fonts": {
+   "modern": {
+    "family": "Be Vietnam Pro",
+    "weight": 800,
+    "use": "retail, services, finance, office"
+   },
+   "friendly": {
+    "family": "Baloo 2",
+    "weight": 800,
+    "use": "food, cafe, sweets, toys"
+   },
+   "condensed": {
+    "family": "Saira Condensed",
+    "weight": 700,
+    "use": "auto/moto, electrics, tech, hardware"
+   },
+   "painted": {
+    "family": "Be Vietnam Pro",
+    "weight": 700,
+    "jitter": {
+     "rot_deg": 1.5,
+     "scale": 0.03,
+     "baseline_px": 1.5
+    },
+    "bleed_px": 0.8,
+    "use": "old streets, tin signs, carts, hand-made boards"
+   }
+  },
+  "bundled_subsets": [
+   "vietnamese",
+   "latin-ext",
+   "latin"
+  ],
+  "layout": {
+   "primary_height_frac": [
+    0.55,
+    0.7
+   ],
+   "secondary_height_frac": [
+    0.28,
+    0.35
+   ],
+   "line_height": 1.25,
+   "margin_x_frac": 0.06,
+   "letter_spacing_em": 0.02,
+   "max_chars_line": 18,
+   "fit": "shrink-to-fit width, never squash > 12 % horizontally; else drop secondary line; else use the next shorter word variant"
+  },
+  "case": "UPPERCASE for primary and secondary words (diacritics kept); name plate in sentence case",
+  "diacritics": "measure actual glyph bounds (canvas measureText actualBoundingBoxAscent) so stacked marks (Ể Ộ Ỗ Ữ) stay inside the frame; golden-shot check per XB5 merge",
+  "extras": {
+   "pictogram": "optional left/right glyph from PICTOS (simple vector shapes drawn in canvas, no text)",
+   "stripe": "accent stripe 6 % height top/bottom on 35 %",
+   "outline_px_per_m": 6,
+   "house_number": "optional \"SỐ <1-199>\" on 30 % of band signs, secondary size",
+   "forbidden": "no phone numbers (no digit run ≥ 4), no URLs, no business names, no brand words; words only from SIGN_WORDS + D8 plate"
+  },
+  "atlas": {
+   "band_px": {
+    "T3": [
+     1024,
+     256
+    ],
+    "T2": [
+     1024,
+     256
+    ],
+    "T2M": [
+     512,
+     128
+    ],
+    "T1": [
+     512,
+     128
+    ],
+    "T0": [
+     256,
+     64
+    ]
+   },
+   "page_px": 2048,
+   "format": "RGBA8 canvas → GPU directly (runtime words, no KTX2); T1/T0 mip-less 512 pages",
+   "worker": "existing js/shopsign_atlas_worker.js pattern (OffscreenCanvas), fallback main-thread idle slices ≤ 4 ms"
+  },
+  "aging": {
+   "dirt_overlay": "substrate map multiplies lettering; age 0-1 per building seed: fade fg saturation × (1 − 0.35 age), rust bleed only on tin",
+   "wet": "XB4d wetness darkens substrate, lettering unaffected (sealed)"
+  }
+ },
+ "pictos": [
+  "bowl",
+  "cup",
+  "glass_tea",
+  "baguette",
+  "crab",
+  "fish",
+  "shrimp",
+  "pot",
+  "cake",
+  "wrench",
+  "tyre",
+  "scooter",
+  "scissors",
+  "comb",
+  "shirt",
+  "shoe",
+  "phone",
+  "laptop",
+  "plug",
+  "cross_plus",
+  "tooth",
+  "glasses",
+  "ring",
+  "flower",
+  "book",
+  "camera",
+  "bed",
+  "key",
+  "bottle",
+  "bag",
+  "star",
+  "house",
+  "pen"
+ ],
+ "shop_types": {
+  "pho": {
+   "words": [
+    "PHỞ"
+   ],
+   "alt": [],
+   "sub": [
+    "BÒ - GÀ",
+    "GIA TRUYỀN",
+    "ĂN SÁNG"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.2,
+    "standee": 0.2
+   },
+   "pal": {
+    "red_yellow": 0.4,
+    "white_red": 0.3,
+    "yellow_red": 0.3
+   },
+   "font": "friendly",
+   "picto": "bowl",
+   "quan": "food_inox",
+   "spill": [
+    "table_mid_inox",
+    "bin_pedal",
+    "ice_box"
+   ],
+   "hours": "breakfast_lunch",
+   "night": "low"
+  },
+  "bun": {
+   "words": [
+    "BÚN"
+   ],
+   "alt": [],
+   "sub": [
+    "BÚN CHẢ",
+    "BÚN RIÊU",
+    "ĂN SÁNG"
+   ],
+   "frames": {
+    "band": 0.6,
+    "standee": 0.4
+   },
+   "pal": {
+    "yellow_red": 0.5,
+    "white_red": 0.5
+   },
+   "font": "friendly",
+   "picto": "bowl",
+   "quan": "food_inox",
+   "spill": [
+    "table_mid_inox",
+    "ice_box"
+   ],
+   "hours": "breakfast_lunch",
+   "night": "low"
+  },
+  "banh_da_cua": {
+   "words": [
+    "BÁNH ĐA CUA"
+   ],
+   "alt": [
+    "BÁNH ĐA"
+   ],
+   "sub": [
+    "ĐẶC SẢN",
+    "ĂN SÁNG"
+   ],
+   "frames": {
+    "band": 0.7,
+    "standee": 0.3
+   },
+   "pal": {
+    "red_yellow": 0.5,
+    "orange_white": 0.5
+   },
+   "font": "friendly",
+   "picto": "crab",
+   "quan": "food_inox",
+   "spill": [
+    "table_mid_inox",
+    "ice_box"
+   ],
+   "hours": "breakfast_lunch",
+   "night": "low"
+  },
+  "com": {
+   "words": [
+    "CƠM"
+   ],
+   "alt": [],
+   "sub": [
+    "CƠM BÌNH DÂN",
+    "CƠM VĂN PHÒNG"
+   ],
+   "frames": {
+    "band": 0.7,
+    "standee": 0.3
+   },
+   "pal": {
+    "yellow_red": 0.5,
+    "green_white": 0.5
+   },
+   "font": "friendly",
+   "picto": "bowl",
+   "quan": "food_inox",
+   "spill": [
+    "table_mid_inox"
+   ],
+   "hours": "lunch_dinner",
+   "night": "mid"
+  },
+  "quan_an": {
+   "words": [
+    "QUÁN ĂN"
+   ],
+   "alt": [],
+   "sub": [
+    "CƠM - PHỞ",
+    "ĐỒ NHẮM"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.3,
+    "banner": 0.1
+   },
+   "pal": {
+    "red_yellow": 0.4,
+    "white_red": 0.3,
+    "blue_white": 0.3
+   },
+   "font": "friendly",
+   "picto": "pot",
+   "quan": "nhau",
+   "spill": [
+    "ice_box",
+    "bin_pedal"
+   ],
+   "hours": "lunch_dinner",
+   "night": "high"
+  },
+  "hai_san": {
+   "words": [
+    "HẢI SẢN"
+   ],
+   "alt": [],
+   "sub": [
+    "TƯƠI SỐNG",
+    "NƯỚNG - HẤP"
+   ],
+   "frames": {
+    "band": 0.5,
+    "lightbox": 0.5
+   },
+   "pal": {
+    "blue_white": 0.6,
+    "teal_white": 0.4
+   },
+   "font": "friendly",
+   "picto": "shrimp",
+   "quan": "nhau",
+   "spill": [
+    "seafood_basins",
+    "ice_box"
+   ],
+   "hours": "dinner_late",
+   "night": "high"
+  },
+  "nuong": {
+   "words": [
+    "QUÁN NƯỚNG"
+   ],
+   "alt": [
+    "NƯỚNG"
+   ],
+   "sub": [
+    "ĐỒ NƯỚNG",
+    "LẨU"
+   ],
+   "frames": {
+    "band": 0.4,
+    "lightbox": 0.6
+   },
+   "pal": {
+    "orange_white": 0.5,
+    "red_yellow": 0.5
+   },
+   "font": "friendly",
+   "picto": "pot",
+   "quan": "nhau",
+   "spill": [
+    "ice_box"
+   ],
+   "decal": "xd3_d_food_grease",
+   "hours": "dinner_late",
+   "night": "high"
+  },
+  "lau": {
+   "words": [
+    "LẨU"
+   ],
+   "alt": [],
+   "sub": [
+    "LẨU CUA",
+    "LẨU CÁ"
+   ],
+   "frames": {
+    "band": 0.5,
+    "lightbox": 0.5
+   },
+   "pal": {
+    "red_yellow": 0.6,
+    "orange_white": 0.4
+   },
+   "font": "friendly",
+   "picto": "pot",
+   "quan": "nhau",
+   "spill": [
+    "ice_box"
+   ],
+   "hours": "dinner_late",
+   "night": "high"
+  },
+  "banh_mi": {
+   "words": [
+    "BÁNH MÌ"
+   ],
+   "alt": [],
+   "sub": [
+    "PATE",
+    "ĂN SÁNG"
+   ],
+   "frames": {
+    "cart": 0.7,
+    "band": 0.3
+   },
+   "pal": {
+    "yellow_red": 0.6,
+    "white_red": 0.4
+   },
+   "font": "painted",
+   "picto": "baguette",
+   "quan": null,
+   "spill": [
+    "cart_glass"
+   ],
+   "hours": "breakfast_lunch",
+   "night": "mid"
+  },
+  "ca_phe": {
+   "words": [
+    "CÀ PHÊ"
+   ],
+   "alt": [],
+   "sub": [
+    "GIẢI KHÁT",
+    "SINH TỐ"
+   ],
+   "frames": {
+    "band": 0.45,
+    "lightbox": 0.35,
+    "blade": 0.2
+   },
+   "pal": {
+    "cream_brown": 0.35,
+    "black_gold": 0.25,
+    "white_black": 0.2,
+    "teal_white": 0.2
+   },
+   "font": "modern",
+   "picto": "cup",
+   "quan": "cafe_lowback",
+   "spill": [
+    "plant_styro"
+   ],
+   "hours": "cafe",
+   "night": "mid"
+  },
+  "tra": {
+   "words": [
+    "TRÀ"
+   ],
+   "alt": [],
+   "sub": [
+    "TRÀ ĐÁ",
+    "TRÀ CHANH"
+   ],
+   "frames": {
+    "band": 0.3,
+    "standee": 0.7
+   },
+   "pal": {
+    "green_white": 0.6,
+    "white_green": 0.4
+   },
+   "font": "painted",
+   "picto": "glass_tea",
+   "quan": "tra_da",
+   "spill": [],
+   "hours": "tea",
+   "night": "mid"
+  },
+  "tra_sua": {
+   "words": [
+    "TRÀ SỮA"
+   ],
+   "alt": [],
+   "sub": [
+    "TRÂN CHÂU",
+    "ĐỒ UỐNG"
+   ],
+   "frames": {
+    "lightbox": 0.7,
+    "band": 0.3
+   },
+   "pal": {
+    "pink_white": 0.5,
+    "purple_white": 0.5
+   },
+   "font": "friendly",
+   "picto": "cup",
+   "quan": "cafe_lowback",
+   "spill": [],
+   "hours": "afternoon_evening",
+   "night": "high"
+  },
+  "giai_khat": {
+   "words": [
+    "GIẢI KHÁT"
+   ],
+   "alt": [],
+   "sub": [
+    "NƯỚC MÍA",
+    "SINH TỐ"
+   ],
+   "frames": {
+    "band": 0.5,
+    "standee": 0.5
+   },
+   "pal": {
+    "green_white": 0.5,
+    "orange_white": 0.5
+   },
+   "font": "friendly",
+   "picto": "glass_tea",
+   "quan": "tra_da",
+   "spill": [
+    "cart_sugarcane"
+   ],
+   "hours": "afternoon_evening",
+   "night": "mid"
+  },
+  "che": {
+   "words": [
+    "CHÈ"
+   ],
+   "alt": [],
+   "sub": [
+    "CHÈ - KEM",
+    "TÀO PHỚ"
+   ],
+   "frames": {
+    "band": 0.6,
+    "standee": 0.4
+   },
+   "pal": {
+    "pink_white": 0.5,
+    "yellow_red": 0.5
+   },
+   "font": "friendly",
+   "picto": "cup",
+   "quan": "tra_da",
+   "spill": [],
+   "hours": "afternoon_evening",
+   "night": "mid"
+  },
+  "banh": {
+   "words": [
+    "TIỆM BÁNH"
+   ],
+   "alt": [
+    "BÁNH"
+   ],
+   "sub": [
+    "BÁNH NGỌT",
+    "BÁNH SINH NHẬT"
+   ],
+   "frames": {
+    "band": 0.4,
+    "lightbox": 0.6
+   },
+   "pal": {
+    "cream_brown": 0.5,
+    "pink_white": 0.5
+   },
+   "font": "friendly",
+   "picto": "cake",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "bia": {
+   "words": [
+    "BIA RƯỢU"
+   ],
+   "alt": [
+    "BIA"
+   ],
+   "sub": [
+    "BIA TƯƠI",
+    "ĐỒ NHẮM"
+   ],
+   "frames": {
+    "band": 0.5,
+    "lightbox": 0.5
+   },
+   "pal": {
+    "yellow_red": 0.5,
+    "green_white": 0.5
+   },
+   "font": "condensed",
+   "picto": "bottle",
+   "quan": "nhau",
+   "spill": [
+    "ice_box",
+    "carton_stack"
+   ],
+   "hours": "dinner_late",
+   "night": "high"
+  },
+  "tap_hoa": {
+   "words": [
+    "TẠP HÓA"
+   ],
+   "alt": [],
+   "sub": [
+    "BÁN LẺ",
+    "HÀNG GIA DỤNG"
+   ],
+   "frames": {
+    "band": 0.8,
+    "lightbox": 0.2
+   },
+   "pal": {
+    "blue_white": 0.4,
+    "red_yellow": 0.3,
+    "white_red": 0.3
+   },
+   "font": "modern",
+   "picto": "bag",
+   "quan": null,
+   "spill": [
+    "goods_shelf",
+    "water_jugs",
+    "carton_stack"
+   ],
+   "hours": "shop_long",
+   "night": "mid"
+  },
+  "sieu_thi": {
+   "words": [
+    "SIÊU THỊ"
+   ],
+   "alt": [],
+   "sub": [
+    "MINI",
+    "TIỆN LỢI"
+   ],
+   "frames": {
+    "lightbox": 0.8,
+    "band": 0.2
+   },
+   "pal": {
+    "green_white": 0.4,
+    "blue_white": 0.3,
+    "orange_white": 0.3
+   },
+   "font": "modern",
+   "picto": "bag",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_long",
+   "night": "high"
+  },
+  "cua_hang": {
+   "words": [
+    "CỬA HÀNG"
+   ],
+   "alt": [],
+   "sub": [
+    "BÁN BUÔN - BÁN LẺ"
+   ],
+   "frames": {
+    "band": 0.8,
+    "lightbox": 0.2
+   },
+   "pal": {
+    "blue_white": 0.4,
+    "white_red": 0.3,
+    "red_yellow": 0.3
+   },
+   "font": "modern",
+   "picto": null,
+   "quan": null,
+   "spill": [
+    "carton_stack"
+   ],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "thoi_trang": {
+   "words": [
+    "THỜI TRANG"
+   ],
+   "alt": [
+    "QUẦN ÁO"
+   ],
+   "sub": [
+    "NAM - NỮ",
+    "TRẺ EM"
+   ],
+   "frames": {
+    "band": 0.5,
+    "lightbox": 0.4,
+    "blade": 0.1
+   },
+   "pal": {
+    "white_black": 0.4,
+    "pink_white": 0.3,
+    "navy_white": 0.3
+   },
+   "font": "modern",
+   "picto": "shirt",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_evening",
+   "night": "high"
+  },
+  "may_do": {
+   "words": [
+    "MAY ĐO"
+   ],
+   "alt": [],
+   "sub": [
+    "SỬA QUẦN ÁO"
+   ],
+   "frames": {
+    "band": 0.8,
+    "blade": 0.2
+   },
+   "pal": {
+    "cream_brown": 0.6,
+    "white_blue": 0.4
+   },
+   "font": "painted",
+   "picto": "scissors",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "giay_dep": {
+   "words": [
+    "GIÀY DÉP"
+   ],
+   "alt": [],
+   "sub": [
+    "TÚI XÁCH"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "white_black": 0.5,
+    "orange_white": 0.5
+   },
+   "font": "modern",
+   "picto": "shoe",
+   "quan": null,
+   "spill": [
+    "goods_shelf"
+   ],
+   "hours": "shop_evening",
+   "night": "mid"
+  },
+  "dien_thoai": {
+   "words": [
+    "ĐIỆN THOẠI"
+   ],
+   "alt": [],
+   "sub": [
+    "SỬA CHỮA",
+    "PHỤ KIỆN"
+   ],
+   "frames": {
+    "lightbox": 0.6,
+    "band": 0.4
+   },
+   "pal": {
+    "blue_white": 0.4,
+    "orange_white": 0.3,
+    "white_red": 0.3
+   },
+   "font": "condensed",
+   "picto": "phone",
+   "quan": null,
+   "spill": [
+    "sign_cube"
+   ],
+   "hours": "shop_evening",
+   "night": "high"
+  },
+  "may_tinh": {
+   "words": [
+    "MÁY TÍNH"
+   ],
+   "alt": [],
+   "sub": [
+    "LINH KIỆN",
+    "SỬA CHỮA"
+   ],
+   "frames": {
+    "lightbox": 0.6,
+    "band": 0.4
+   },
+   "pal": {
+    "navy_white": 0.5,
+    "blue_white": 0.5
+   },
+   "font": "condensed",
+   "picto": "laptop",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "dien_may": {
+   "words": [
+    "ĐIỆN MÁY"
+   ],
+   "alt": [],
+   "sub": [
+    "ĐIỆN LẠNH"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "blue_white": 0.5,
+    "red_yellow": 0.5
+   },
+   "font": "condensed",
+   "picto": "plug",
+   "quan": null,
+   "spill": [
+    "carton_stack"
+   ],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "dien_nuoc": {
+   "words": [
+    "ĐIỆN NƯỚC"
+   ],
+   "alt": [],
+   "sub": [
+    "VẬT TƯ"
+   ],
+   "frames": {
+    "band": 1
+   },
+   "pal": {
+    "blue_white": 0.5,
+    "yellow_red": 0.5
+   },
+   "font": "condensed",
+   "picto": "plug",
+   "quan": null,
+   "spill": [
+    "carton_stack"
+   ],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "sua_xe": {
+   "words": [
+    "SỬA XE"
+   ],
+   "alt": [],
+   "sub": [
+    "VÁ XE",
+    "THAY DẦU"
+   ],
+   "frames": {
+    "band": 0.4,
+    "standee": 0.6
+   },
+   "pal": {
+    "yellow_red": 0.5,
+    "white_red": 0.5
+   },
+   "font": "painted",
+   "picto": "wrench",
+   "quan": null,
+   "spill": [
+    "tyre_stack",
+    "compressor"
+   ],
+   "decal": "xd3_d_oil_drips",
+   "hours": "shop_long",
+   "night": "low"
+  },
+  "xe_may": {
+   "words": [
+    "XE MÁY"
+   ],
+   "alt": [],
+   "sub": [
+    "MUA BÁN - TRAO ĐỔI"
+   ],
+   "frames": {
+    "band": 0.7,
+    "lightbox": 0.3
+   },
+   "pal": {
+    "red_yellow": 0.5,
+    "blue_white": 0.5
+   },
+   "font": "condensed",
+   "picto": "scooter",
+   "quan": null,
+   "spill": [
+    "bikes_display"
+   ],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "lop_xe": {
+   "words": [
+    "LỐP XE"
+   ],
+   "alt": [],
+   "sub": [
+    "SĂM LỐP"
+   ],
+   "frames": {
+    "band": 1
+   },
+   "pal": {
+    "yellow_red": 0.6,
+    "white_black": 0.4
+   },
+   "font": "condensed",
+   "picto": "tyre",
+   "quan": null,
+   "spill": [
+    "tyre_stack"
+   ],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "salon": {
+   "words": [
+    "SALON TÓC"
+   ],
+   "alt": [
+    "CẮT TÓC"
+   ],
+   "sub": [
+    "GỘI ĐẦU",
+    "NAM - NỮ"
+   ],
+   "frames": {
+    "lightbox": 0.5,
+    "band": 0.3,
+    "cube": 0.2
+   },
+   "pal": {
+    "white_black": 0.4,
+    "purple_white": 0.3,
+    "pink_white": 0.3
+   },
+   "font": "modern",
+   "picto": "comb",
+   "quan": null,
+   "spill": [
+    "sign_cube"
+   ],
+   "hours": "shop_evening",
+   "night": "high"
+  },
+  "spa": {
+   "words": [
+    "MỸ PHẨM - SPA"
+   ],
+   "alt": [
+    "SPA"
+   ],
+   "sub": [
+    "CHĂM SÓC DA"
+   ],
+   "frames": {
+    "lightbox": 0.7,
+    "band": 0.3
+   },
+   "pal": {
+    "pink_white": 0.6,
+    "white_green": 0.4
+   },
+   "font": "modern",
+   "picto": "flower",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_evening",
+   "night": "high"
+  },
+  "nail": {
+   "words": [
+    "NAIL"
+   ],
+   "alt": [],
+   "sub": [
+    "LÀM MÓNG"
+   ],
+   "frames": {
+    "lightbox": 0.6,
+    "cube": 0.4
+   },
+   "pal": {
+    "pink_white": 0.7,
+    "purple_white": 0.3
+   },
+   "font": "friendly",
+   "picto": "star",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_evening",
+   "night": "high"
+  },
+  "nha_thuoc": {
+   "words": [
+    "NHÀ THUỐC"
+   ],
+   "alt": [],
+   "sub": [
+    "THUỐC TÂY"
+   ],
+   "frames": {
+    "lightbox": 0.7,
+    "band": 0.3
+   },
+   "pal": {
+    "white_green": 0.6,
+    "green_white": 0.4
+   },
+   "font": "modern",
+   "picto": "cross_plus",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_long",
+   "night": "high"
+  },
+  "phong_kham": {
+   "words": [
+    "PHÒNG KHÁM"
+   ],
+   "alt": [],
+   "sub": [
+    "ĐA KHOA"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "white_blue": 0.6,
+    "white_green": 0.4
+   },
+   "font": "modern",
+   "picto": "cross_plus",
+   "quan": null,
+   "spill": [],
+   "hours": "office",
+   "night": "mid"
+  },
+  "nha_khoa": {
+   "words": [
+    "NHA KHOA"
+   ],
+   "alt": [],
+   "sub": [
+    "RĂNG HÀM MẶT"
+   ],
+   "frames": {
+    "lightbox": 0.6,
+    "band": 0.4
+   },
+   "pal": {
+    "white_blue": 0.6,
+    "teal_white": 0.4
+   },
+   "font": "modern",
+   "picto": "tooth",
+   "quan": null,
+   "spill": [],
+   "hours": "office",
+   "night": "mid"
+  },
+  "kinh_mat": {
+   "words": [
+    "KÍNH MẮT"
+   ],
+   "alt": [],
+   "sub": [
+    "ĐO MẮT"
+   ],
+   "frames": {
+    "lightbox": 0.6,
+    "band": 0.4
+   },
+   "pal": {
+    "white_black": 0.5,
+    "navy_white": 0.5
+   },
+   "font": "modern",
+   "picto": "glasses",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_evening",
+   "night": "mid"
+  },
+  "vang_bac": {
+   "words": [
+    "VÀNG BẠC"
+   ],
+   "alt": [],
+   "sub": [
+    "ĐÁ QUÝ"
+   ],
+   "frames": {
+    "band": 0.5,
+    "lightbox": 0.5
+   },
+   "pal": {
+    "red_yellow": 0.5,
+    "black_gold": 0.5
+   },
+   "font": "modern",
+   "picto": "ring",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "hoa_tuoi": {
+   "words": [
+    "HOA TƯƠI"
+   ],
+   "alt": [],
+   "sub": [
+    "ĐIỆN HOA"
+   ],
+   "frames": {
+    "band": 0.6,
+    "standee": 0.4
+   },
+   "pal": {
+    "white_green": 0.5,
+    "pink_white": 0.5
+   },
+   "font": "friendly",
+   "picto": "flower",
+   "quan": null,
+   "spill": [
+    "flower_buckets"
+   ],
+   "hours": "shop_long",
+   "night": "low"
+  },
+  "nha_sach": {
+   "words": [
+    "NHÀ SÁCH"
+   ],
+   "alt": [],
+   "sub": [
+    "VĂN PHÒNG PHẨM"
+   ],
+   "frames": {
+    "band": 0.7,
+    "lightbox": 0.3
+   },
+   "pal": {
+    "blue_white": 0.5,
+    "green_white": 0.5
+   },
+   "font": "modern",
+   "picto": "book",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "tiem_anh": {
+   "words": [
+    "TIỆM ẢNH"
+   ],
+   "alt": [
+    "ẢNH"
+   ],
+   "sub": [
+    "CHỤP ẢNH - IN ẢNH"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "white_black": 0.5,
+    "teal_white": 0.5
+   },
+   "font": "modern",
+   "picto": "camera",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "mid"
+  },
+  "chan_ga": {
+   "words": [
+    "CHĂN GA GỐI ĐỆM"
+   ],
+   "alt": [
+    "CHĂN GA"
+   ],
+   "sub": [
+    "ĐỆM"
+   ],
+   "frames": {
+    "band": 0.8,
+    "lightbox": 0.2
+   },
+   "pal": {
+    "blue_white": 0.5,
+    "white_red": 0.5
+   },
+   "font": "modern",
+   "picto": "bed",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "noi_that": {
+   "words": [
+    "NỘI THẤT"
+   ],
+   "alt": [],
+   "sub": [
+    "BÀN GHẾ"
+   ],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "cream_brown": 0.6,
+    "white_black": 0.4
+   },
+   "font": "modern",
+   "picto": "house",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "vlxd": {
+   "words": [
+    "VẬT LIỆU XÂY DỰNG"
+   ],
+   "alt": [
+    "VẬT LIỆU"
+   ],
+   "sub": [
+    "SẮT THÉP",
+    "XI MĂNG"
+   ],
+   "frames": {
+    "band": 1
+   },
+   "pal": {
+    "blue_white": 0.5,
+    "red_yellow": 0.5
+   },
+   "font": "condensed",
+   "picto": null,
+   "quan": null,
+   "spill": [
+    "carton_stack"
+   ],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "do_tho": {
+   "words": [
+    "ĐỒ THỜ"
+   ],
+   "alt": [],
+   "sub": [
+    "HÀNG MÃ"
+   ],
+   "frames": {
+    "band": 1
+   },
+   "pal": {
+    "red_yellow": 1
+   },
+   "font": "painted",
+   "picto": null,
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "ngan_hang": {
+   "words": [
+    "NGÂN HÀNG"
+   ],
+   "alt": [],
+   "sub": [
+    "PHÒNG GIAO DỊCH"
+   ],
+   "frames": {
+    "lightbox": 0.8,
+    "band": 0.2
+   },
+   "pal": {
+    "navy_white": 0.5,
+    "teal_white": 0.3,
+    "green_white": 0.2
+   },
+   "font": "modern",
+   "picto": null,
+   "quan": null,
+   "spill": [
+    "bollard"
+   ],
+   "hours": "office",
+   "night": "mid",
+   "note": "generic word only, never a bank name or logo shape"
+  },
+  "van_phong": {
+   "words": [
+    "VĂN PHÒNG CÔNG TY"
+   ],
+   "alt": [
+    "VĂN PHÒNG"
+   ],
+   "sub": [],
+   "frames": {
+    "band": 0.7,
+    "lightbox": 0.3
+   },
+   "pal": {
+    "navy_white": 0.5,
+    "white_blue": 0.5
+   },
+   "font": "modern",
+   "picto": null,
+   "quan": null,
+   "spill": [],
+   "hours": "office",
+   "night": "low"
+  },
+  "khach_san": {
+   "words": [
+    "KHÁCH SẠN"
+   ],
+   "alt": [
+    "NHÀ NGHỈ"
+   ],
+   "sub": [],
+   "frames": {
+    "blade": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "navy_white": 0.4,
+    "red_yellow": 0.3,
+    "black_gold": 0.3
+   },
+   "font": "modern",
+   "picto": "key",
+   "quan": null,
+   "spill": [],
+   "hours": "always",
+   "night": "high"
+  },
+  "ngoai_ngu": {
+   "words": [
+    "TRUNG TÂM NGOẠI NGỮ"
+   ],
+   "alt": [
+    "NGOẠI NGỮ"
+   ],
+   "sub": [
+    "TIẾNG ANH"
+   ],
+   "frames": {
+    "band": 0.6,
+    "banner": 0.4
+   },
+   "pal": {
+    "blue_white": 0.5,
+    "orange_white": 0.5
+   },
+   "font": "modern",
+   "picto": "pen",
+   "quan": null,
+   "spill": [],
+   "hours": "afternoon_evening",
+   "night": "mid"
+  },
+  "karaoke": {
+   "words": [
+    "KARAOKE"
+   ],
+   "alt": [],
+   "sub": [],
+   "frames": {
+    "lightbox": 0.6,
+    "blade": 0.4
+   },
+   "pal": {
+    "purple_white": 0.6,
+    "black_gold": 0.4
+   },
+   "font": "friendly",
+   "picto": "star",
+   "quan": null,
+   "spill": [],
+   "hours": "dinner_late",
+   "night": "high"
+  },
+  "bia_billiard": {
+   "words": [
+    "BI-A"
+   ],
+   "alt": [],
+   "sub": [],
+   "frames": {
+    "band": 0.6,
+    "lightbox": 0.4
+   },
+   "pal": {
+    "green_white": 0.6,
+    "black_gold": 0.4
+   },
+   "font": "condensed",
+   "picto": null,
+   "quan": null,
+   "spill": [],
+   "hours": "dinner_late",
+   "night": "high"
+  },
+  "giat_la": {
+   "words": [
+    "GIẶT LÀ"
+   ],
+   "alt": [],
+   "sub": [
+    "GIẶT KHÔ"
+   ],
+   "frames": {
+    "band": 1
+   },
+   "pal": {
+    "white_blue": 0.6,
+    "teal_white": 0.4
+   },
+   "font": "modern",
+   "picto": "shirt",
+   "quan": null,
+   "spill": [],
+   "hours": "shop_day",
+   "night": "low"
+  },
+  "sap_cho": {
+   "words": [],
+   "alt": [],
+   "sub": [],
+   "frames": {},
+   "pal": {},
+   "font": "painted",
+   "picto": null,
+   "quan": null,
+   "spill": [
+    "stall_table_umb",
+    "ganh",
+    "seafood_basins"
+   ],
+   "hours": "morning_market",
+   "night": "none",
+   "note": "market stalls carry no sign; small cardboard price tags are text-free cards"
+  }
+ },
+ "d8_plate": {
+  "template": "Góc phố của {name}",
+  "frame": "plate",
+  "font": "painted",
+  "pal": [
+   "cream_brown",
+   "white_black",
+   "teal_white"
+  ],
+  "y_m": 2.4,
+  "beside": "right of the door at eye level, or under the band sign",
+  "fallback": "if name fails the filter → \"Góc phố\" only"
+ },
+ "words": [
+  "BI-A",
+  "BIA",
+  "BIA RƯỢU",
+  "BIA TƯƠI",
+  "BÀN GHẾ",
+  "BÁN BUÔN - BÁN LẺ",
+  "BÁN LẺ",
+  "BÁNH",
+  "BÁNH MÌ",
+  "BÁNH NGỌT",
+  "BÁNH SINH NHẬT",
+  "BÁNH ĐA",
+  "BÁNH ĐA CUA",
+  "BÒ - GÀ",
+  "BÚN",
+  "BÚN CHẢ",
+  "BÚN RIÊU",
+  "CHÈ",
+  "CHÈ - KEM",
+  "CHĂM SÓC DA",
+  "CHĂN GA",
+  "CHĂN GA GỐI ĐỆM",
+  "CHỤP ẢNH - IN ẢNH",
+  "CÀ PHÊ",
+  "CƠM",
+  "CƠM - PHỞ",
+  "CƠM BÌNH DÂN",
+  "CƠM VĂN PHÒNG",
+  "CẮT TÓC",
+  "CỬA HÀNG",
+  "GIA TRUYỀN",
+  "GIÀY DÉP",
+  "GIẢI KHÁT",
+  "GIẶT KHÔ",
+  "GIẶT LÀ",
+  "GỘI ĐẦU",
+  "HOA TƯƠI",
+  "HÀNG GIA DỤNG",
+  "HÀNG MÃ",
+  "HẢI SẢN",
+  "KARAOKE",
+  "KHÁCH SẠN",
+  "KÍNH MẮT",
+  "LINH KIỆN",
+  "LÀM MÓNG",
+  "LẨU",
+  "LẨU CUA",
+  "LẨU CÁ",
+  "LỐP XE",
+  "MAY ĐO",
+  "MINI",
+  "MUA BÁN - TRAO ĐỔI",
+  "MÁY TÍNH",
+  "MỸ PHẨM - SPA",
+  "NAIL",
+  "NAM - NỮ",
+  "NGOẠI NGỮ",
+  "NGÂN HÀNG",
+  "NHA KHOA",
+  "NHÀ NGHỈ",
+  "NHÀ SÁCH",
+  "NHÀ THUỐC",
+  "NƯỚC MÍA",
+  "NƯỚNG",
+  "NƯỚNG - HẤP",
+  "NỘI THẤT",
+  "PATE",
+  "PHÒNG GIAO DỊCH",
+  "PHÒNG KHÁM",
+  "PHỞ",
+  "PHỤ KIỆN",
+  "QUÁN NƯỚNG",
+  "QUÁN ĂN",
+  "QUẦN ÁO",
+  "RĂNG HÀM MẶT",
+  "SALON TÓC",
+  "SINH TỐ",
+  "SIÊU THỊ",
+  "SPA",
+  "SĂM LỐP",
+  "SẮT THÉP",
+  "SỬA CHỮA",
+  "SỬA QUẦN ÁO",
+  "SỬA XE",
+  "THAY DẦU",
+  "THUỐC TÂY",
+  "THỜI TRANG",
+  "TIẾNG ANH",
+  "TIỆM BÁNH",
+  "TIỆM ẢNH",
+  "TIỆN LỢI",
+  "TRUNG TÂM NGOẠI NGỮ",
+  "TRÀ",
+  "TRÀ CHANH",
+  "TRÀ SỮA",
+  "TRÀ ĐÁ",
+  "TRÂN CHÂU",
+  "TRẺ EM",
+  "TÀO PHỚ",
+  "TÚI XÁCH",
+  "TƯƠI SỐNG",
+  "TẠP HÓA",
+  "VÀNG BẠC",
+  "VÁ XE",
+  "VĂN PHÒNG",
+  "VĂN PHÒNG CÔNG TY",
+  "VĂN PHÒNG PHẨM",
+  "VẬT LIỆU",
+  "VẬT LIỆU XÂY DỰNG",
+  "VẬT TƯ",
+  "XE MÁY",
+  "XI MĂNG",
+  "ĂN SÁNG",
+  "ĐA KHOA",
+  "ĐIỆN HOA",
+  "ĐIỆN LẠNH",
+  "ĐIỆN MÁY",
+  "ĐIỆN NƯỚC",
+  "ĐIỆN THOẠI",
+  "ĐO MẮT",
+  "ĐÁ QUÝ",
+  "ĐẶC SẢN",
+  "ĐỆM",
+  "ĐỒ NHẮM",
+  "ĐỒ NƯỚNG",
+  "ĐỒ THỜ",
+  "ĐỒ UỐNG",
+  "ẢNH"
+ ],
+ "extra_words": [
+  "KHAI TRƯƠNG",
+  "GIẢM GIÁ",
+  "CHO THUÊ",
+  "MỞ CỬA",
+  "ĐANG MỞ",
+  "SỐ"
+ ],
+ "source": {
+  "package": "XD3",
+  "generated": "2026-11-05",
+  "sha256": {
+   "street_kit.json": "1979ee48daba85e54f7f211618e1f15ec2a0be2b4960cc2174994572d4a4302f",
+   "street_rules.json": "b6677af83283c7bd8976662f2aebd9f7f2e1c9f5b180b5d2d28a9414a56895f8",
+   "sign_system.json": "4d39a43d40e2def2f2aed18f7e54e86484ab5c394fc303612a6dff639026edd1"
+  }
+ }
+}

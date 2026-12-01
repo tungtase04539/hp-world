@@ -1,0 +1,19 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as THREE from '../lib/three.module.js';
+import {createGame as fixture} from './fixtures/j13a_standing_adapter.mjs';import {validateAdapter,createBoardHost,createBoardInput,initialGameChoice} from '../js/act3d/seat.js';
+import {createXqAdapter} from '../js/act3d/xq-game.js';import {createSeatState} from '../js/act3d/seat-state.js';
+const required=['setKind','setPose','baseYaw','heightOf','radiusOf','commit','dispose'];
+test('both adapters satisfy v1; a new major is refused',async()=>{const host={THREE,setPieces(){},now:()=>0},a=await fixture(host,{tableId:'x'});assert.equal(validateAdapter(a),a);const ps={apiVersion:1,capacity:32};for(const k of required)ps[k]=()=>{};const b=createXqAdapter(host,{tableId:'x'}, {points:[{id:'x'}],states:new Map(),options:{}},ps);assert.equal(validateAdapter(b),b);assert.throws(()=>validateAdapter({...a,apiVersion:2}),/board_api_version/);assert.throws(()=>validateAdapter({...a,pieceSet:{...a.pieceSet,apiVersion:2}}),/board_api_version/);a.dispose();});
+test('actual host call order: select, targets, move, animate, result',async()=>{const events=[],machine=createSeatState();for(const p of ['seating','loading','choosing','playing'])machine.transition(p);let game;
+ const board={setPieces:()=>events.push('setPieces'),select:()=>{},wiggle(){}},fx={run:async(kind,opts)=>{events.push(kind==='win'?'result':'animateMove');opts.onResult?.();}},hud={busy(){},status(){},showResult(){},announce(){},thinking(){}},life={boards:{get(){},set(){},record(){}},errorText:c=>c};
+ const host=createBoardHost({tier:0,lang:'vi',isTouch:()=>false,reducedMotion:()=>true,now:()=>0,life,board,fx,hud,sound:{play(){}},machine,getGame:()=>game});
+ for(const k of ['setPieces','animateMove','result','pickPromotion','status','announce','thinking','error','record','now'])assert.equal(typeof host[k],'function');assert.equal(host.apiVersion,1);assert.equal(host.store.apiVersion,1);
+ game=await fixture(host,{tableId:'x'});await game.start();const targets=game.targets,move=game.move;game.targets=c=>{events.push('targets');return targets(c);};game.move=(f,t)=>{events.push('move');return move(f,t);};const input=createBoardInput(()=>game,{select:c=>{if(c>=0)events.push('select');},marks(){},illegal(){}});await input.play(4,60);assert.deepEqual(events.filter(e=>e!=='setPieces'),['targets','select','move','animateMove','result']);game.dispose();
+});
+test('fixture exercises the host promotion contract, including cancellation',async()=>{
+ const choices=[],moves=[];let answer=null;const game=await fixture({THREE,setPieces(){},async pickPromotion(cell,variants){choices.push({cell,variants});return answer;},async animateMove(m){moves.push(m);}},{tableId:'x'});
+ await game.qaLoad({promotion:true});assert.equal((await game.move(0,48)).ok,false);assert.equal(moves.length,0);assert.equal(game.snapshot().pieces.find(p=>p.id==='fixture-0').cell,0);
+ answer='n';assert.equal((await game.move(0,48)).ok,true);assert.equal(choices[0].variants.length,4);assert.equal(moves[0].promote,'n');assert.equal(game.snapshot().pieces.find(p=>p.id==='fixture-0').kind,'n');game.dispose();
+});
+
+test('saved chess preference falls back at a human-occupied xiangqi table',()=>{assert.equal(initialGameChoice('chess',true,false),'xiangqi');assert.equal(initialGameChoice('chess',false,true),'xiangqi');assert.equal(initialGameChoice('chess',true,true),'chess');assert.equal(initialGameChoice('xiangqi',true,false),'xiangqi');assert.equal(initialGameChoice('fixture',false,true),'fixture');});
+test('instant authority reconcile clears an older effect before replacing slots',()=>{const events=[],board={setPieces:()=>events.push('pieces')},fx={stop:()=>events.push('stop')};const host=createBoardHost({life:{boards:{}},board,fx,getGame:()=>null});host.setPieces([],{instant:true});assert.deepEqual(events,['stop','pieces']);});

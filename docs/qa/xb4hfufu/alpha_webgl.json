@@ -1,0 +1,21 @@
+{
+  "before": 12,
+  "after": 7,
+  "channelDifferences": 0,
+  "maxDelta": 0,
+  "glError": 0,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "errors": [],
+  "scope": "192x96 isolated Three WebGL alpha parity, software only; installer function unchanged, unrelated game imports omitted by evidence HTTP fixture",
+  "sourceSha256": "50bc728e1d2d6e4cce614c644e19989ddd6aa62b5b0b20c82ca0085162da6ec2",
+  "script": "/work/evidence/xb4hfufu/alpha_webgl.mjs",
+  "cases": [
+    "opaque/fade Lambert",
+    "opaque/fade Phong",
+    "opaque/fade Standard",
+    "opaque/fade Physical",
+    "opaque/fade Basic",
+    "additive Basic",
+    "alphaToCoverage/alphaTest Lambert"
+  ]
+}

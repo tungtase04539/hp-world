@@ -1,0 +1,28 @@
+{
+ "id": "pano_363_h270",
+ "x": -219.1,
+ "z": -454.8,
+ "near": {
+  "d": 5.61,
+  "name": "fab#1386",
+  "kind": "fab",
+  "b": 1386,
+  "flags": "GOOGLE|PANO|LOT|EDIT",
+  "y": 1.91,
+  "off": -16,
+  "el": -3,
+  "fpAt": 1386,
+  "fpAtFlags": "GOOGLE|PANO|LOT|EDIT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "junction",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Corner shop-house facade only clips left edge; centre band shows open road continuing far past pole and parked bikes.",
+ "usd": 0.002677872
+}

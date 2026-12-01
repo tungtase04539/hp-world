@@ -1,0 +1,269 @@
+{
+  "schema": "nq.school_photos/1",
+  "cropBoxConvention": "[left, top, right, bottom], exclusive pixels AFTER rotation about the original centre on an unchanged 1600 x 1200 canvas; rotationDegreesCCW is counterclockwise; spriteBox is [left, top, width, height]",
+  "sprite": {
+    "file": "school_wall.jpg",
+    "size": [
+      306,
+      411
+    ],
+    "jpegQuality": 80,
+    "bytes": 37251,
+    "sha256": "c5f481697610c43006dfd0f1e8df1141ce1502af071223dc72fbb34a6fdacca5",
+    "encoder": "Chromium canvas JPEG quality 0.80; source crops composed in sRGB with CoreGraphics"
+  },
+  "files": [
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N037",
+      "originalFileName": "N037_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N037_original_nopeople.jpg",
+      "originalSha256": "1c58dd264ae9734f5201392e1b46be09802a33309700d545d9cde4a0ea1547b3",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 2,
+      "cropBox": [
+        555,
+        365,
+        744,
+        620
+      ],
+      "spriteBox": [
+        0,
+        0,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Clock gable and upper shutters only; event stage, slogans, parked vehicles and ground are below the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N038",
+      "originalFileName": "N038_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N038_original_nopeople.jpg",
+      "originalSha256": "b01bea7414afdc275b074b39360603b923bff783e657e4e9ed1b4645d3d87b3f",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 0,
+      "cropBox": [
+        485,
+        735,
+        800,
+        1160
+      ],
+      "spriteBox": [
+        102,
+        0,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Close courtyard garden and tree, with only the lower arcade behind; the full slogan band above is outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N039",
+      "originalFileName": "N039_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N039_original_nopeople.jpg",
+      "originalSha256": "526c7befa693ec3cba6148dd1d15f91217dc14f7160442e1707138d957c5acb2",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 5,
+      "cropBox": [
+        630,
+        520,
+        1008,
+        1030
+      ],
+      "spriteBox": [
+        204,
+        0,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Tree trunk and planted bed beside the arcade; the person/bust at the far-right window and parked car at the left are outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N040",
+      "originalFileName": "N040_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N040_original_nopeople.jpg",
+      "originalSha256": "615e391132809a25d2a2d7b0ac69aaa06a917fa0a6cf45dff90092b836816bd6",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 5,
+      "cropBox": [
+        470,
+        35,
+        974,
+        715
+      ],
+      "spriteBox": [
+        0,
+        137,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Climbing roses and upper corridor windows; the lower fire notice and the school badge to the left are outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N062",
+      "originalFileName": "N062_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N062_original_nopeople.jpg",
+      "originalSha256": "3c7f28db699a5bbcc7068cfd13a8e859a4a156f36b9bcf616ea4d76bbb2d05bb",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 5.5,
+      "cropBox": [
+        650,
+        245,
+        1154,
+        925
+      ],
+      "spriteBox": [
+        102,
+        137,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Upper and lower green shutters, doorway and cream pilasters; event banner to the left is outside the crop. Counterclockwise 5.5 degrees levels the central jambs. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N065",
+      "originalFileName": "N065_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N065_original_nopeople.jpg",
+      "originalSha256": "b71a7a852394da102138e45b53f9b098bf6d693a33cb8b01c04f588dc0c1e52c",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 0,
+      "cropBox": [
+        1020,
+        360,
+        1470,
+        967
+      ],
+      "spriteBox": [
+        204,
+        137,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Courtyard flame tree, planted bed and court; parked cars and small distant figure to the left are outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N070",
+      "originalFileName": "N070_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N070_original_nopeople.jpg",
+      "originalSha256": "5d86b35a61ab022370cb17241e4757267d0e18f0b029e2edfa018a016a2cfdaa",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": 2,
+      "cropBox": [
+        1200,
+        90,
+        1542,
+        552
+      ],
+      "spriteBox": [
+        0,
+        274,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Upper foreground arch and tree canopy; cars, plates, people and the trunk banner below/left are outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N104",
+      "originalFileName": "N104_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N104_original_nopeople.jpg",
+      "originalSha256": "3eb917198e4a0fcb6a259d54da1e7a92cb0fab9a28485d00bb236ffb22ea2d53",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": -7,
+      "cropBox": [
+        218,
+        100,
+        512,
+        497
+      ],
+      "spriteBox": [
+        102,
+        274,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Flag, sky and canopy only; courtyard traffic, far gate, wall slogan and ground are outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    },
+    {
+      "file": "school_wall.jpg",
+      "photoId": "N116",
+      "originalFileName": "N116_original_nopeople.jpg",
+      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/4_hanh_lang_lop_hoc/N116_original_nopeople.jpg",
+      "originalSha256": "68c75414b0e31316414fb32b06f831faf6de33fe6c368ec1f843deb3d7033cb2",
+      "originalSize": [
+        1600,
+        1200
+      ],
+      "rotationDegreesCCW": -4,
+      "cropBox": [
+        410,
+        50,
+        767,
+        532
+      ],
+      "spriteBox": [
+        204,
+        274,
+        102,
+        137
+      ],
+      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
+      "review": "Upper light-well opening, roof and plaster; stacked chairs, drum, framed print and lower storage are outside the crop. Visually inspected: no visible person, readable brand, licence plate or slogan."
+    }
+  ],
+  "notSelected": [
+    {
+      "photoId": "N042",
+      "reason": "Wish cards and notice boards would require a less informative crop; the tree/garden subjects are already represented."
+    },
+    {
+      "photoId": "N066",
+      "reason": "Overlaps the courtyard scene in N065; use a different subject for every frame."
+    },
+    {
+      "photoId": "N083",
+      "reason": "Parked motorcycles and plates occupy the lower courtyard; safer architectural subjects are available."
+    },
+    {
+      "photoId": "N106",
+      "reason": "Overlaps the flag/courtyard scene in N104; use the distinct light-well view instead."
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { TICK_HZ, SNAP_HZ, DAY_LENGTH, CAPACITY_DEFAULT } from '../../js/shared/constants.js';
 import { PROTO_VERSION } from '../../js/shared/protocol.js';
+import { NQYARD_EVENT } from '../../js/shared/spawns.js'; // SPAWN1
 
 export const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO_ROOT = path.resolve(SERVER_ROOT, '..');
@@ -175,9 +176,46 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
   };
   if (secrets.adminToken.length < 24) throw new Error('config: ADMIN_TOKEN must be ≥ 24 characters');
 
-  const dbUrl = g.str('DB_URL', '');
+  const dbUrlFile = g.str('DB_URL_FILE', '');
+  const dbUrl = dbUrlFile ? fs.readFileSync(dbUrlFile, 'utf8').trim() : g.str('DB_URL', '');
   const dbDriver = g.oneOf('DB_DRIVER', dbUrl ? 'pg' : 'pglite', ['pg', 'pglite']);
   if (dbDriver === 'pg' && !dbUrl) throw new Error('config: DB_DRIVER=pg needs DB_URL');
+
+  // ---- Đợt 1 trust ladder + social (§2.6) -------------------------------------------------------------------------
+  // Đợt 0 aliases: CHAT_FREE_* were the interim chat gate's keys. When an old .env sets one and the matching
+  // TRUST_L1_* is absent, the alias feeds LEVEL 1. Level 2 takes the alias in development/test (so bootCore()'s
+  // CHAT_FREE_* = 0 still grants full rights to the older chat tests) but max(alias, default) in production — an
+  // alias may only TIGHTEN level 2, never loosen it. An explicit TRUST_L2_* always wins.
+  const prod = nodeEnv === 'production';
+  const set = (k) => src[k] !== undefined && String(src[k]) !== '';
+  const aliasAgeH = g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720);
+  const aliasPlayS = g.int('CHAT_FREE_MIN_PLAY_S', 3600, 0, 864000);
+  const aliasCleanDays = g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90);
+  let usedAlias = false;
+  const l1AgeH = set('TRUST_L1_MIN_ACCOUNT_AGE_H') ? g.int('TRUST_L1_MIN_ACCOUNT_AGE_H', 24, 0, 720)
+    : set('CHAT_FREE_MIN_ACCOUNT_AGE_H') ? (usedAlias = true, aliasAgeH) : 24;
+  const l1PlayS = set('TRUST_L1_MIN_PLAY_S') ? g.int('TRUST_L1_MIN_PLAY_S', 3600, 0, 864000)
+    : set('CHAT_FREE_MIN_PLAY_S') ? (usedAlias = true, aliasPlayS) : 3600;
+  const l1CleanDays = set('TRUST_L1_CLEAN_DAYS') ? g.int('TRUST_L1_CLEAN_DAYS', 7, 0, 90)
+    : set('CHAT_FREE_CLEAN_DAYS') ? (usedAlias = true, aliasCleanDays) : 7;
+  // level 2: an alias present without TRUST_L2_* tightens (production) or is taken as-is (dev/test)
+  const l2 = (key, aliasKey, aliasVal, def, lo, hi) => {
+    if (set(key)) return g.int(key, def, lo, hi);
+    if (set(aliasKey)) { usedAlias = true; return prod ? Math.max(aliasVal, def) : aliasVal; }
+    return def;
+  };
+  const l2AgeH = l2('TRUST_L2_MIN_ACCOUNT_AGE_H', 'CHAT_FREE_MIN_ACCOUNT_AGE_H', aliasAgeH, 72, 0, 2160);
+  const l2PlayS = l2('TRUST_L2_MIN_PLAY_S', 'CHAT_FREE_MIN_PLAY_S', aliasPlayS, 7200, 0, 864000);
+  const l2CleanDays = l2('TRUST_L2_CLEAN_DAYS', 'CHAT_FREE_CLEAN_DAYS', aliasCleanDays, 14, 0, 180);
+  if (usedAlias) {
+    console.warn('config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; '
+      + 'hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).');
+  }
+
+  // Đợt 2 (DOT2_SPEC §2.7): the Google JWKS fetch is the only outbound URL; it must never fall back to http.
+  // GOOGLE_CLIENT_ID is PUBLIC (read from config, not a secret) and empty = Google switched off.
+  const googleJwksUrl = g.str('GOOGLE_JWKS_URL', 'https://www.googleapis.com/oauth2/v3/certs');
+  if (!googleJwksUrl.startsWith('https://')) throw new Error('config: GOOGLE_JWKS_URL must be https');
 
   const cfg = {
     version: VERSION,
@@ -200,12 +238,35 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     db: {
       driver: dbDriver,
       url: dbUrl,
+      urlFile: dbUrlFile,
+      schema: g.oneOf('DB_SCHEMA', 'public', ['public', 'game']),
+      requireSsl: g.str('DB_SCHEMA', 'public') === 'game',
+      caFile: g.str('DB_CA_FILE', ''),
+      migrate: g.bool('DB_MIGRATE', g.str('DB_SCHEMA', 'public') !== 'game'),
       pgliteDir: g.str('PGLITE_DIR', path.join(SERVER_ROOT, 'data', 'pglite')),   // 'memory' = in-process, volatile
-      poolMax: g.int('DB_POOL_MAX', 10, 1, 200),
+      poolMax: g.int('DB_POOL_MAX', g.str('DB_SCHEMA','public') === 'game' ? 12 : 10, 1, g.str('DB_SCHEMA','public') === 'game' ? 24 : 200),
+    },
+    storage: { driver: g.str('STORAGE_DRIVER', ''), s3File: g.str('SUPABASE_STORAGE_S3_FILE', ''), configFile: g.str('SUPABASE_CONFIG_FILE', ''), keyFile: g.str('SUPABASE_SERVICE_ROLE_FILE', ''), bucket: g.str('SUPABASE_PRIVATE_BUCKET', 'game-private') },
+    anticheat: {
+      enabled: g.bool('ANTICHEAT_LOG_ENABLED', false),
+      sampleMs: g.int('ANTICHEAT_SAMPLE_MS', 2000, 1000, 10000),
+      rawDays: g.int('ANTICHEAT_RAW_DAYS', 30, 1, 365),
+      scoreDays: g.int('ANTICHEAT_SCORE_DAYS', 180, 30, 730),
+      dbWarnBytes: g.int('ANTICHEAT_DB_WARN_BYTES', 6 * 1024 ** 3, 1, Number.MAX_SAFE_INTEGER),
+      storageWarnBytes: g.int('ANTICHEAT_STORAGE_WARN_BYTES', 80 * 1024 ** 3, 1, Number.MAX_SAFE_INTEGER),
+      bucket: g.str('ANTICHEAT_STORAGE_BUCKET', 'game-anticheat-private'),
+      incomeBaselinePerHour: g.int('ANTICHEAT_INCOME_BASELINE', 250000, 1, Number.MAX_SAFE_INTEGER),
+      queueMaxBytes: g.int('ANTICHEAT_QUEUE_MAX_BYTES', 256 * 1024 ** 2, 1024, 1024 ** 3),
     },
     secrets,
-    capacity: g.int('CAPACITY', CAPACITY_DEFAULT, 1, 100000),
+    demo: { public: g.bool('DEMO_PUBLIC', false), perIpDay: g.int('REGISTER_PER_IP_DAY', 10, 1, 1000), wsPerIp: g.int('WS_PER_IP', 64, 1, 1000), siteKey: g.str('TURNSTILE_SITE_KEY', ''), hostname: g.str('TURNSTILE_HOSTNAME', ''), via: g.str('TURNSTILE_VIA', '') },
+    capacity: g.int('CAPACITY', g.bool('DEMO_PUBLIC', false) ? 500 : CAPACITY_DEFAULT, 1, 100000),
+    nqClassPhoto: {enabled:g.bool('NQ_CLASSPHOTO_ENABLED', false)},
     inviteRequired: g.bool('INVITE_REQUIRED', true),
+    nqBoard: {enabled:g.bool('NQ_BOARD_ENABLED', false)},
+    nqLook: {enabled:g.bool('NQ_LOOK_ENABLED', false)},
+    nqId: {enabled:g.bool('NQ_ID_ENABLED', false), reportN:g.int('NQ_ID_REPORT_N', 3, 2)},
+    nqFlowers: {enabled:g.bool('NQ_FLOWERS_ENABLED', false)},
     dayEpoch: g.int('DAY_EPOCH', DEFAULT_DAY_EPOCH, 0, Number.MAX_SAFE_INTEGER),
     dayLength: g.int('DAY_LENGTH', DAY_LENGTH, 60, 86400),
     tickHz: g.int('TICK_HZ', TICK_HZ, 1, 120),
@@ -217,6 +278,107 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     logLevel: g.oneOf('LOG_LEVEL', nodeEnv === 'test' ? 'warn' : 'info', ['debug', 'info', 'warn', 'error', 'silent']),
     logFormat: g.oneOf('LOG_FORMAT', 'json', ['json', 'pretty']),
     dataDir: g.str('DATA_DIR', path.join(SERVER_ROOT, 'data')),
+    // 30 ngày, chủ dự án duyệt 31/10/2026. Explicit 0 disables the purge.
+    retention: { tombstoneDays: g.int('TOMBSTONE_PURGE_DAYS', 30, 0, 36500) },
+    alertJournal: {
+      opsLog: g.str('OPS_ALERT_LOG', ''),
+      durableSpool: g.bool('ALERT_DURABLE_SPOOL', nodeEnv !== 'test'),
+      storageMaxBytes: g.int('ALERT_STORAGE_MAX_BYTES', 10 * 1024 ** 3, 1, Number.MAX_SAFE_INTEGER),
+      dbMaxBytes: g.int('ALERT_DB_MAX_BYTES', 10 * 1024 ** 3, 1, Number.MAX_SAFE_INTEGER),
+    },
+    voice: { enabled: g.bool('HP_VOICE_ENABLED', true), localTest: g.bool('HP_VOICE_LOCAL_TEST', false), credentialsFile: g.str('HP_VOICE_CREDENTIALS', '/run/secrets/hp_voice_realtime.json') },
+    // Đợt 0 child-safety knobs (DOT0_SPEC §2.4). Later WPs add their keys to this same object.
+    // Dev/test accept a 1-second limit so a test can cross it quickly; production's stricter minimums are the real
+    // floor the owner must never go under by accident.
+    safety: {
+      playtimeEnforce: g.bool('PLAYTIME_ENFORCE', true),
+      minorDailyS: g.int('PLAYTIME_MINOR_DAILY_S', 3600, nodeEnv === 'production' ? 600 : 1, 86400),
+      reminderS: g.int('PLAYTIME_REMINDER_S', 1800, nodeEnv === 'production' ? 300 : 1, 86400),
+      warnBeforeS: g.int('PLAYTIME_WARN_BEFORE_S', 300, 0, 3600),
+      kickGraceMs: g.int('PLAYTIME_KICK_GRACE_MS', 3000, 0, 30000),
+      // D0-5 — the interim chat gate (§0.1, §2.2): who may type free text until the trust ladder of Đợt 1. The
+      // account-age key is read in HOURS (as named) and stored in SECONDS (what chatModeFor() expects).
+      chatFreeText: g.bool('CHAT_FREE_TEXT', true),                       // owner's emergency switch: off = preset only
+      chatFreeMinPlayS: g.int('CHAT_FREE_MIN_PLAY_S', 3600, 0, 864000),
+      chatFreeMinAccountAgeS: g.int('CHAT_FREE_MIN_ACCOUNT_AGE_H', 24, 0, 720) * 3600,
+      chatFreeCleanDays: g.int('CHAT_FREE_CLEAN_DAYS', 7, 0, 90),
+      // D0-7 — Điều 57 Nghị định 147 cấm mua bán vật phẩm giữa người chơi; chỉ bật lại khi luật sư cho phép.
+      tradeP2P: g.bool('TRADE_P2P', false), // Legacy switch still parses; no trade implementation exists.
+    },
+    // Đợt 1 D1-6a — thang tin cậy (§0.1, §2.2, §2.6). Shape = TRUST_DEFAULTS + the server-only keys.
+    trust: {
+      l1: { ageS: l1AgeH * 3600, playS: l1PlayS, cleanDays: l1CleanDays },
+      l2: { ageS: l2AgeH * 3600, playS: l2PlayS, cleanDays: l2CleanDays, reportDays: g.int('TRUST_L2_REPORT_DAYS', 30, 0, 365) },
+      inactiveDays: g.int('TRUST_INACTIVE_DAYS', 60, 7, 3650),
+      backlogOpenMax: g.int('TRUST_BACKLOG_OPEN_MAX', 150, 1, 100000),
+      backlogFactor: g.int('TRUST_BACKLOG_FACTOR', 2, 1, 10),
+      refreshS: g.int('TRUST_REFRESH_S', 60, prod ? 10 : 1, 600),
+      idleS: g.int('TRUST_IDLE_S', 120, 30, 900),
+    },
+    // Bạn bè / trà đá / mã trao tay / ghế đá / link hẹn (§2.6). Values are boot-time; the admin page overrides the
+    // FEATURE SWITCHES at runtime through app.get('trust').switch(name) (D1-6b).
+    social: {
+      teaRadiusM: g.int('SOCIAL_TEA_RADIUS_M', 6, 2, 20),
+      teaGapS: g.int('SOCIAL_TEA_GAP_S', 20, prod ? 5 : 0, 600),
+      teaPerDay: g.int('SOCIAL_TEA_PER_DAY', 20, 1, 200),
+      teaTtlS: g.int('SOCIAL_TEA_TTL_S', 60, 10, 600),
+      teaDeclineCooldownH: g.int('SOCIAL_TEA_DECLINE_COOLDOWN_H', 24, 0, 720),
+      friendsMax: g.int('SOCIAL_FRIENDS_MAX', 200, 1, 1000),
+      codeTtlS: g.int('SOCIAL_CODE_TTL_S', 600, 60, 3600),
+      codePerDay: g.int('SOCIAL_CODE_PER_DAY', 5, 1, 50),
+      codeFailsPerH: g.int('SOCIAL_CODE_FAILS_PER_H', 5, 1, 50),
+      codeMinorFriendsMax: g.int('SOCIAL_CODE_MINOR_FRIENDS_MAX', 5, 0, 50),
+      benchRadiusM: g.int('SOCIAL_BENCH_RADIUS_M', 3, 1, 10),
+      meetExactTtlS: g.int('MEET_EXACT_TTL_S', 7200, 600, 86400),
+      meetAreaTtlS: g.int('MEET_AREA_TTL_S', 604800, 3600, 2592000),
+      meetPerDay: g.int('MEET_CREATE_PER_DAY', 10, 1, 100),
+      reportPlayerPerH: g.int('REPORT_PLAYER_PER_H', 10, 1, 100),
+    },
+    // Công tắc từng tính năng (§0.1) — startup values; read the live value via app.get('trust').switch(name).
+    socialSwitches: {
+      tea: g.bool('SOCIAL_TEA', true),
+      codes: g.bool('SOCIAL_CODES', true),
+      dm: g.bool('SOCIAL_DM', true),
+      benchChat: g.bool('SOCIAL_BENCH_CHAT', true),
+      meetLinks: g.bool('MEET_LINKS', true),
+    },
+    // Đợt 2 (DOT2_SPEC §2.7). Behaviour lives in the later WPs; this WP only reads the keys.
+    google: { clientId: g.str('GOOGLE_CLIENT_ID', ''), jwksUrl: googleJwksUrl },
+    net: { workers: g.int('NET_WORKERS', 0, 0, 8), snapDelta: g.bool('SNAP_DELTA', true) },
+    channels: {
+      max: g.int('CHANNELS_MAX', 3, 1, 8),
+      softCap: g.int('CHANNEL_SOFT_CAP', 800, 2, 100000),
+      hotCell: g.int('CHANNEL_HOT_CELL', 150, 2, 100000),
+      closeBelow: g.int('CHANNEL_CLOSE_BELOW', 30, 0, 100000),
+      closeHoldS: g.int('CHANNEL_CLOSE_HOLD_S', 600, 1, 86400),
+    },
+    relocateRadiusM: g.int('RELOCATE_RADIUS_M', 60, 0, 200),
+    schoolSpawn: Object.freeze({...NQYARD_EVENT, enabled:g.bool('NQYARD_SPAWN_ENABLED', true)}), // SPAWN1: UTC+7 window, one operational switch.
+    badgesImport: g.bool('BADGES_IMPORT', true),
+    demoZaloUrl: g.str('DEMO_ZALO_URL', ''),
+    demoReportOnly: true,
+    demoDiscordUrl: g.str('DEMO_DISCORD_URL', ''),
+    telemetryBoot: g.bool('TELEMETRY_BOOT', true),
+    economy: {
+      demoStart: g.str('DEMO_START', ''),
+      demoEnd: g.str('DEMO_END', ''),
+    },
+    quest3: {
+      enabled: g.bool('QUEST3_ENABLED', false),
+      tradeP2P: false, // Đợt 3 jobs never use the legacy GIVE switch, including quán cóc.
+      dailyCount: g.int('QUEST3_DAILY_COUNT', 3, 1, 3),
+      weeklyCount: g.int('QUEST3_WEEKLY_COUNT', 2, 1, 2),
+      intentRate: g.int('QUEST3_INTENT_RATE', 10, 1, 10),
+      stampCount: g.int('QUEST3_STAMP_COUNT', 14, 14, 14),
+      startMoney: g.int('QUEST3_START_MONEY', 150000, 150000, 150000),
+      starterWage: g.int('QUEST3_STARTER_WAGE', 30000, 30000, 1500000),
+      jobDailyCap: g.int('QUEST3_JOB_DAILY_CAP', 1500000, 1, 3500000),
+      econRetentionDays: g.int('QUEST3_ECON_RETENTION_DAYS', 180, 1, 3650),
+      ticketEnabled: g.bool('QUEST3_TICKET_ENABLED', true),
+      xe2BikeSeatReady: g.bool('QUEST3_XE2_BIKE_SEAT_READY', false),
+      xe2CarSeatReady: g.bool('QUEST3_XE2_CAR_SEAT_READY', false),
+      dosonReady: g.bool('QUEST3_DOSON_READY', false),
+    },
   };
   return deepFreeze(cfg);
 }
@@ -231,5 +393,5 @@ export function publicConfig(cfg) {
   const { secrets, ...rest } = cfg;
   const red = {};
   for (const [k, v] of Object.entries(secrets)) red[k] = v ? '[set]' : '';
-  return { ...rest, secrets: red, db: { ...cfg.db, url: cfg.db.url ? cfg.db.url.replace(/\/\/([^:@/]+):[^@]*@/, '//$1:***@') : '' } };
+  return { ...rest, secrets: red, db: { ...cfg.db, url: cfg.db.url ? '[set]' : '' } };
 }

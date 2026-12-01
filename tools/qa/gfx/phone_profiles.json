@@ -1,0 +1,15 @@
+{
+  "iphone15promax-lan": {
+    "method": "device-lan", "viewport": {"width": 430, "height": 932}, "deviceScaleFactor": 3,
+    "url": "http://<host-lan-ip>:<port>/?qa=1&bench=1&timefreeze=1",
+    "note": "Real owner device over private LAN only; never a public deploy. Frame-time truth when no GPU timer is available."
+  },
+  "emu-mid-phone": {
+    "method": "emulation", "viewport": {"width": 390, "height": 844}, "deviceScaleFactor": 3, "cpuThrottle": 4, "hasTouch": true,
+    "note": "Regression signal only; never phone truth. Quality comes from tier."
+  },
+  "emu-budget-android": {
+    "method": "emulation", "viewport": {"width": 360, "height": 800}, "deviceScaleFactor": 2.625, "cpuThrottle": 6, "hasTouch": true,
+    "note": "Owner has no real Android device; budgets remain conservative. Regression signal only."
+  }
+}

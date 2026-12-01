@@ -1,0 +1,28 @@
+{
+ "id": "pano_178_h045",
+ "x": 156.4,
+ "z": 346.3,
+ "near": {
+  "d": 7.64,
+  "name": "fab#25562",
+  "kind": "fab",
+  "b": 25562,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.8,
+  "off": -2,
+  "el": -3,
+  "fpAt": 25562,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.92,
+ "note": "Shop fronts and jewelry store facade fill the centre band across the street at roughly 8 m.",
+ "usd": 0.000855372
+}

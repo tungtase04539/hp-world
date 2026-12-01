@@ -1,0 +1,28 @@
+{
+ "id": "pano_182_h270",
+ "x": -7.6,
+ "z": 183.2,
+ "near": {
+  "d": 5.77,
+  "name": "ln_mykingdom",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.9,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.78,
+ "note": "Sign-covered shop front fills left/centre of band at ~5-6 m; wide road junction opens beyond to the right.",
+ "usd": 0.001349772
+}

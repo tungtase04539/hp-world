@@ -1,0 +1,554 @@
+# J2FF — Vietnamese street names, independently compiled from general knowledge.
+# No third-party dataset was copied or downloaded. These are names, not addresses
+# or residents' personal data. This is a curated supplement, not a national census.
+# Anh Dũng is explicitly identified as a Hải Phòng street in the owner's J2FF brief;
+# it is outside the named roads in the current downtown mapdata snapshot.
+# Keep Vietnamese accents: generation also emits lower-case unaccented lookup keys,
+# while the original spellings distinguish e.g. Cô Bắc (street) from cô bác (family).
+# One full street name per line. Regenerate: node tools/gen_filter_streets.mjs
+An Dương Vương
+An Dương
+An Bình
+An Phú
+An Lạc
+An Thới
+Anh Dũng
+Âu Cơ
+Bà Triệu
+Bà Huyện Thanh Quan
+Bà Hom
+Bà Hạt
+Bà Lài
+Bà Điểm
+Bạch Đằng
+Bạch Mai
+Bạch Thái Bưởi
+Bắc Sơn
+Bắc Hải
+Bắc Cầu
+Bắc Hồng
+Bến Vân Đồn
+Bến Chương Dương
+Bến Bình Đông
+Bến Hàm Tử
+Bến Nghé
+Biên Hòa
+Bình Giã
+Bình Lợi
+Bình Long
+Bình Quới
+Bình Thới
+Bùi Bằng Đoàn
+Bùi Hữu Nghĩa
+Bùi Thị Xuân
+Bùi Thị Cội
+Bùi Viện
+Bùi Xương Trạch
+Bùi Xuân Phái
+Cách Mạng Tháng Tám
+Cao Bá Quát
+Cao Đạt
+Cao Lỗ
+Cao Thắng
+Cao Triều Phát
+Cao Văn Lầu
+Cao Xuân Dục
+Cao Xuân Huy
+Cát Linh
+Cầu Giấy
+Cầu Diễn
+Cầu Đất
+Cầu Gỗ
+Chi Lăng
+Châu Long
+Châu Văn Liêm
+Chế Lan Viên
+Chu Huy Mân
+Chu Mạnh Trinh
+Chu Văn An
+Chương Dương
+Cô Bắc
+Cô Giang
+Cổ Linh
+Cổ Loa
+Cổ Nhuế
+Cổ Bi
+Cống Quỳnh
+Cù Chính Lan
+Cù Lao
+Cửu Long
+Dã Tượng
+Dân Chủ
+Dịch Vọng
+Diên Hồng
+Diệp Minh Châu
+Doãn Kế Thiện
+Doãn Uẩn
+Duy Tân
+Dương Bá Trạc
+Dương Đình Nghệ
+Dương Đức Hiền
+Dương Khuê
+Dương Quảng Hàm
+Dương Tử Giang
+Dương Văn An
+Dương Văn Bé
+Dương Văn Dương
+Đại Cồ Việt
+Đại La
+Đặng Chất
+Đặng Dung
+Đặng Nguyên Cẩn
+Đặng Thái Mai
+Đặng Thùy Trâm
+Đặng Tiến Đông
+Đặng Trần Côn
+Đặng Văn Bi
+Đặng Văn Ngữ
+Đào Duy Anh
+Đào Duy Từ
+Đào Tấn
+Đào Trí
+Đề Thám
+Điện Biên Phủ
+Đinh Bộ Lĩnh
+Đinh Công Tráng
+Đinh Đức Thiện
+Đinh Lễ
+Đinh Liệt
+Đinh Núp
+Đinh Tiên Hoàng
+Đoàn Kết
+Đoàn Như Hài
+Đoàn Thị Điểm
+Đoàn Văn Bơ
+Đỗ Đức Dục
+Đỗ Mười
+Đỗ Quang
+Đỗ Quang Đẩu
+Đỗ Xuân Hợp
+Đội Cấn
+Đội Cung
+Đông Du
+Đông Kinh Nghĩa Thục
+Đồng Đen
+Đồng Khởi
+Đồng Nai
+Đống Đa
+Đức Giang
+Giải Phóng
+Giang Văn Minh
+Giảng Võ
+Giáp Bát
+Gò Dầu
+Hai Bà Trưng
+Hải Thượng Lãn Ông
+Hàm Long
+Hàm Nghi
+Hàm Tử
+Hàn Mặc Tử
+Hàn Thuyên
+Hàng Bạc
+Hàng Bài
+Hàng Bè
+Hàng Bông
+Hàng Buồm
+Hàng Chiếu
+Hàng Cót
+Hàng Đào
+Hàng Đậu
+Hàng Gai
+Hàng Giấy
+Hàng Kênh
+Hàng Mã
+Hàng Ngang
+Hàng Than
+Hàng Thiếc
+Hàng Trống
+Hậu Giang
+Hiền Vương
+Hòa Bình
+Hòa Hảo
+Hoàng Cầu
+Hoàng Diệu
+Hoàng Đạo Thúy
+Hoàng Hoa Thám
+Hoàng Hữu Nam
+Hoàng Minh Giám
+Hoàng Minh Thảo
+Hoàng Ngân
+Hoàng Quốc Việt
+Hoàng Sa
+Hoàng Sâm
+Hoàng Văn Thái
+Hoàng Văn Thụ
+Hồ Bá Kiện
+Hồ Biểu Chánh
+Hồ Đắc Di
+Hồ Đắc Hắc
+Hồ Hảo Hớn
+Hồ Học Lãm
+Hồ Nghinh
+Hồ Tùng Mậu
+Hồ Văn Huê
+Hồ Xuân Hương
+Hồng Bàng
+Hồng Hà
+Hồng Lạc
+Huỳnh Mẫn Đạt
+Huỳnh Tấn Phát
+Huỳnh Thúc Kháng
+Huỳnh Văn Bánh
+Hùng Vương
+Hưng Phú
+Hữu Nghị
+Ích Khiêm
+Kha Vạn Cân
+Khâm Thiên
+Khương Đình
+Kiều Mai
+Kim Đồng
+Kim Giang
+Kim Liên
+Kinh Dương Vương
+Ký Con
+Kỳ Đồng
+Lạc Long Quân
+Lạc Trung
+Lạch Tray
+La Thành
+Lã Xuân Oai
+Lâm Văn Bền
+Lam Sơn
+Láng Hạ
+Lãn Ông
+Lê Anh Xuân
+Lê Bình
+Lê Chân
+Lê Đại Hành
+Lê Đình Dương
+Lê Đình Lý
+Lê Duẩn
+Lê Đức Thọ
+Lê Hồng Phong
+Lê Hữu Trác
+Lê Lai
+Lê Lợi
+Lê Ngọc Hân
+Lê Niệm
+Lê Quang Đạo
+Lê Quang Định
+Lê Quang Sung
+Lê Quý Đôn
+Lê Sát
+Lê Thạch
+Lê Thái Tổ
+Lê Thánh Tông
+Lê Thị Hồng Gấm
+Lê Thị Riêng
+Lê Trọng Tấn
+Lê Trực
+Lê Văn Duyệt
+Lê Văn Hiến
+Lê Văn Hưu
+Lê Văn Lương
+Lê Văn Sỹ
+Lê Văn Thịnh
+Lê Văn Thiêm
+Lê Văn Thọ
+Lê Văn Việt
+Lê Vĩnh Hòa
+Liễu Giai
+Linh Đông
+Lĩnh Nam
+Long Biên
+Lương Định Của
+Lương Khánh Thiện
+Lương Ngọc Quyến
+Lương Nhữ Hộc
+Lương Thế Vinh
+Lương Văn Can
+Lý Chiêu Hoàng
+Lý Chính Thắng
+Lý Đạo Thành
+Lý Nam Đế
+Lý Quốc Sư
+Lý Thái Tổ
+Lý Thánh Tông
+Lý Thường Kiệt
+Lý Tự Trọng
+Mai Chí Thọ
+Mai Dịch
+Mai Hắc Đế
+Mai Thị Lựu
+Mai Thúc Loan
+Mai Xuân Thưởng
+Mạc Đĩnh Chi
+Mạc Thái Tổ
+Mạc Thị Bưởi
+Mễ Trì
+Mê Linh
+Minh Khai
+Nam Cao
+Nam Kỳ Khởi Nghĩa
+Nam Quốc Cang
+Nghĩa Tân
+Ngô Đức Kế
+Ngô Gia Tự
+Ngô Mây
+Ngô Quyền
+Ngô Sĩ Liên
+Ngô Tất Tố
+Ngô Thì Nhậm
+Ngô Thời Nhiệm
+Ngô Văn Năm
+Nguyễn An Ninh
+Nguyễn Bặc
+Nguyễn Biểu
+Nguyễn Bỉnh Khiêm
+Nguyễn Cảnh Chân
+Nguyễn Chí Thanh
+Nguyễn Công Hoan
+Nguyễn Công Trứ
+Nguyễn Cơ Thạch
+Nguyễn Cửu Vân
+Nguyễn Đình Chiểu
+Nguyễn Đình Chính
+Nguyễn Đình Thi
+Nguyễn Đình Toàn
+Nguyễn Du
+Nguyễn Duy
+Nguyễn Duy Dương
+Nguyễn Duy Hiệu
+Nguyễn Duy Trinh
+Nguyễn Đức Cảnh
+Nguyễn Đức Thuận
+Nguyễn Gia Thiều
+Nguyễn Giản Thanh
+Nguyễn Hiền
+Nguyễn Hồng Đào
+Nguyễn Huy Tưởng
+Nguyễn Hữu Cảnh
+Nguyễn Hữu Cầu
+Nguyễn Hữu Dật
+Nguyễn Hữu Huân
+Nguyễn Hữu Thọ
+Nguyễn Hữu Tiến
+Nguyễn Hữu Trí
+Nguyễn Hữu Tuệ
+Nguyễn Hữu Thận
+Nguyễn Khang
+Nguyễn Khắc Nhu
+Nguyễn Khánh Toàn
+Nguyễn Khoái
+Nguyễn Kiệm
+Nguyễn Kim
+Nguyễn Lâm
+Nguyễn Lương Bằng
+Nguyễn Ngọc Nại
+Nguyễn Ngọc Vũ
+Nguyễn Oanh
+Nguyễn Phong Sắc
+Nguyễn Phúc Chu
+Nguyễn Quý Đức
+Nguyễn Quyền
+Nguyễn Sơn
+Nguyễn Siêu
+Nguyễn Tất Thành
+Nguyễn Thái Bình
+Nguyễn Thái Học
+Nguyễn Thị Định
+Nguyễn Thị Minh Khai
+Nguyễn Thị Nhỏ
+Nguyễn Thiện Thuật
+Nguyễn Thượng Hiền
+Nguyễn Trãi
+Nguyễn Tri Phương
+Nguyễn Trọng Tuyển
+Nguyễn Trường Tộ
+Nguyễn Trung Ngạn
+Nguyễn Trung Trực
+Nguyễn Tư Giản
+Nguyễn Tuân
+Nguyễn Văn Cừ
+Nguyễn Văn Đậu
+Nguyễn Văn Giai
+Nguyễn Văn Huyên
+Nguyễn Văn Linh
+Nguyễn Văn Lượng
+Nguyễn Văn Nghi
+Nguyễn Văn Nguyễn
+Nguyễn Văn Quá
+Nguyễn Văn Thủ
+Nguyễn Văn Trỗi
+Nguyễn Văn Vĩnh
+Nguyễn Viết Xuân
+Nguyễn Xiển
+Nơ Trang Long
+Ô Chợ Dừa
+Ông Ích Đường
+Ông Ích Khiêm
+Phạm Cự Lượng
+Phạm Đình Hổ
+Phạm Hồng Thái
+Phạm Hùng
+Phạm Huy Thông
+Phạm Ngọc Thạch
+Phạm Ngũ Lão
+Phạm Phú Thứ
+Phạm Thái Bường
+Phạm Thế Hiển
+Phạm Tu
+Phạm Văn Bạch
+Phạm Văn Chiêu
+Phạm Văn Đồng
+Phạm Văn Hai
+Phạm Văn Nghị
+Phạm Văn Thuận
+Phạm Văn Xảo
+Phan Anh
+Phan Bội Châu
+Phan Chu Trinh
+Phan Đăng Lưu
+Phan Đình Giót
+Phan Đình Phùng
+Phan Huy Chú
+Phan Huy Ích
+Phan Kế Bính
+Phan Ngọc Hiển
+Phan Thanh
+Phan Văn Đạt
+Phan Văn Hân
+Phan Văn Trị
+Phó Đức Chính
+Phù Đổng Thiên Vương
+Phùng Chí Kiên
+Phùng Hưng
+Phương Mai
+Phước Long
+Quang Trung
+Quán Sứ
+Quán Thánh
+Quốc Hương
+Sư Vạn Hạnh
+Sơn Tây
+Tam Bạc
+Tản Đà
+Tạ Hiện
+Tạ Quang Bửu
+Tạ Thu Thâu
+Tân Hòa Đông
+Tân Kỳ Tân Quý
+Tân Sơn
+Tân Sơn Nhì
+Tân Thành
+Tân Thới Hiệp
+Tây Sơn
+Thái Hà
+Thái Phiên
+Thái Thịnh
+Thành Công
+Thành Thái
+Thanh Niên
+Thảo Điền
+Thế Lữ
+Thi Sách
+Thiên Hộ Dương
+Thích Quảng Đức
+Thụy Khuê
+Tô Hiến Thành
+Tô Hiệu
+Tô Ký
+Tô Ngọc Vân
+Tôn Đản
+Tôn Đức Thắng
+Tôn Thất Đạm
+Tôn Thất Hiệp
+Tôn Thất Thiệp
+Tôn Thất Thuyết
+Tôn Thất Tùng
+Tống Duy Tân
+Trần Bình
+Trần Bình Trọng
+Trần Cung
+Trần Cao Vân
+Trần Đăng Ninh
+Trần Đại Nghĩa
+Trần Đình Xu
+Trần Duy Hưng
+Trần Hưng Đạo
+Trần Huy Liệu
+Trần Khánh Dư
+Trần Khát Chân
+Trần Kiên
+Trần Não
+Trần Nhân Tông
+Trần Nhật Duật
+Trần Nguyên Đán
+Trần Nguyên Hãn
+Trần Phú
+Trần Quang Diệu
+Trần Quang Khải
+Trần Quốc Hoàn
+Trần Quốc Thảo
+Trần Quốc Toản
+Trần Quốc Tuấn
+Trần Tế Xương
+Trần Thái Tông
+Trần Thánh Tông
+Trần Thiện Chánh
+Trần Thủ Độ
+Trần Văn Đang
+Trần Văn Giàu
+Trần Văn Kỷ
+Trần Xuân Soạn
+Trần Xuân Hòa
+Triệu Quốc Đạt
+Trịnh Công Sơn
+Trịnh Đình Thảo
+Trịnh Hoài Đức
+Trịnh Văn Bô
+Trương Công Định
+Trương Định
+Trương Hán Siêu
+Trương Quốc Dung
+Trương Vĩnh Ký
+Trường Chinh
+Trường Sa
+Trưng Nhị
+Trưng Trắc
+Vạn Bảo
+Vạn Kiếp
+Vạn Phúc
+Vạn Phước
+Vạn Tượng
+Văn Cao
+Văn Miếu
+Vĩnh Hưng
+Vĩnh Khánh
+Vĩnh Viễn
+Võ Chí Công
+Võ Duy Ninh
+Võ Nguyên Giáp
+Võ Oanh
+Võ Thị Sáu
+Võ Văn Dũng
+Võ Văn Kiệt
+Võ Văn Ngân
+Võ Văn Tần
+Vũ Hữu
+Vũ Ngọc Phan
+Vũ Phạm Hàm
+Vũ Tông Phan
+Vũ Trọng Phụng
+Vũ Trọng Khánh
+Vương Thừa Vũ
+Xô Viết Nghệ Tĩnh
+Xuân Diệu
+Xuân Hồng
+Yên Bái
+Yên Lãng
+Yên Ninh
+Yên Phụ
+Yên Thế
+Yết Kiêu

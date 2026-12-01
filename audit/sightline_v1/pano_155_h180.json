@@ -1,0 +1,28 @@
+{
+ "id": "pano_155_h180",
+ "x": 414.2,
+ "z": -449.5,
+ "near": {
+  "d": 7.15,
+  "name": "fab#1477",
+  "kind": "fab",
+  "b": 1477,
+  "flags": "GOOGLE|PANO",
+  "y": 1.83,
+  "off": -12,
+  "el": -3,
+  "fpAt": 1477,
+  "fpAtFlags": "GOOGLE|PANO"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.8,
+ "note": "Tiled forecourt facing shuttered shopfront of Quang Hai company building, facade ~6 m ahead",
+ "usd": 0.0010479719999999999
+}

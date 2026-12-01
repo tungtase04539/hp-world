@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+source "${HPW_ENV_SH:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/env.sh}" || exit 1
+[ "${BASH_VERSINFO[0]}" -ge 4 ] || exec "$HPW_BASH" "$0" "$@"
+set -uo pipefail
+cd "${HPW_WORK}/phaseC/wt"
+out="${HPW_CFONTS_OUT:-${HPW_WORK}/phaseD/cfonts-diag}"
+mkdir -p "$out"
+python -u -c 'import http.server,sys; p=int(sys.argv[1]); s=http.server.ThreadingHTTPServer(("127.0.0.1",p),http.server.SimpleHTTPRequestHandler); s.serve_forever()' 15230 >"$out/http.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+python -c 'import time,urllib.request; u="http://127.0.0.1:15230/index.html"; [urllib.request.urlopen(u) for _ in range(1)]' || exit 1
+status=0
+node tools/diag.mjs --port 15230 --quality lite >"$out/diag-lite.log" 2>&1 || status=1
+node tools/diag.mjs --port 15230 --quality full >"$out/diag-full.log" 2>&1 || status=1
+printf 'status=%s\n' "$status" >"$out/status.txt"
+exit "$status"

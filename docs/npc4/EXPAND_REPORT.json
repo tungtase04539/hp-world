@@ -1,0 +1,409 @@
+{
+  "date": "2026-10-24",
+  "stage": "B4 QA integration, production disabled",
+  "bases": 8,
+  "roles": 40,
+  "presetCandidates": 160,
+  "humanApproved": 0,
+  "spend": {
+    "meshy": 156,
+    "meshyCap": 300,
+    "imagesUsd": 0.09096,
+    "imagesCapUsd": 4,
+    "unresolved": 0
+  },
+  "assets": {
+    "sha": "f61725749d67c352b62bc02e674064be9f69eaac",
+    "pushed": false,
+    "files": 112,
+    "bytes": 165024440,
+    "glbValidation": {
+      "files": 96,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "baseDetails": [
+    {
+      "id": "P1",
+      "nearTriangles": 6746,
+      "liteTriangles": 1850,
+      "bones": 24,
+      "clips": [
+        "Serve",
+        "Wave",
+        "Walk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "P2",
+      "nearTriangles": 6606,
+      "liteTriangles": 1849,
+      "bones": 24,
+      "clips": [
+        "Deliver",
+        "Carry",
+        "Phone",
+        "Sit",
+        "Walk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "P3",
+      "nearTriangles": 6778,
+      "liteTriangles": 1849,
+      "bones": 24,
+      "clips": [
+        "Walk",
+        "Wave",
+        "Carry",
+        "Idle"
+      ]
+    },
+    {
+      "id": "P4",
+      "nearTriangles": 6700,
+      "liteTriangles": 1850,
+      "bones": 24,
+      "clips": [
+        "Exercise",
+        "ElderWalk",
+        "Rest"
+      ]
+    },
+    {
+      "id": "P5",
+      "nearTriangles": 6750,
+      "liteTriangles": 1850,
+      "bones": 24,
+      "clips": [
+        "StudentWalk",
+        "Wave",
+        "Walk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "P6",
+      "nearTriangles": 6742,
+      "liteTriangles": 1850,
+      "bones": 24,
+      "clips": [
+        "Guitar",
+        "Wave",
+        "Sit",
+        "Walk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "P7",
+      "nearTriangles": 6629,
+      "liteTriangles": 1850,
+      "bones": 24,
+      "clips": [
+        "Exercise",
+        "Rest",
+        "Wave",
+        "ElderWalk",
+        "Idle"
+      ]
+    },
+    {
+      "id": "P8",
+      "nearTriangles": 6496,
+      "liteTriangles": 1850,
+      "bones": 24,
+      "clips": [
+        "StudentWalk",
+        "Phone",
+        "Wave",
+        "Walk",
+        "Idle"
+      ]
+    }
+  ],
+  "limitations": [
+    "Presets are candidates; no five-person blind recognition is claimed.",
+    "Commute is a safe local activity loop around a job anchor; no travel between districts.",
+    "Far LOD is a self-authored silhouette impostor; it is not an eight-view Meshy bake.",
+    "B3 recorded greetings are connected behind local audioPilot=1. The 80 occupational lines remain text plus future clip IDs; they are not claimed as recordings.",
+    "No production rollout, push or deployment.",
+    "Actual GPU screenshot coverage is TIER 1 and 3; TIER 2 has the separate endurance run. TIER 0 is policy-tested, not hardware-certified."
+  ],
+  "dgpu": {
+    "tier": 3,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "sourceHash": "59edec3a450af29cf268a732e2eda8db04dae0a21011959b93f5d097fa5b6425",
+    "views": 8,
+    "errors": [],
+    "p95Range": [
+      3.5,
+      8.899999856948853
+    ],
+    "clockMode": "uncapped rAF; GPU vsync and frame limit disabled",
+    "machineCpuBefore": [
+      36.15552176236078,
+      29.973023448848313,
+      37.221233811907815
+    ],
+    "npcCpuP95Range": [
+      0.20000004768371582,
+      0.7000000476837158
+    ],
+    "pairedFrameP95DeltaMs": [
+      {
+        "view": "station_morning",
+        "deltas": [
+          -1.3000001907348633,
+          1.2000000476837158
+        ]
+      },
+      {
+        "view": "market_morning",
+        "deltas": [
+          -1.5,
+          0.9000000953674316
+        ]
+      },
+      {
+        "view": "lake_morning",
+        "deltas": [
+          2.799999952316284,
+          -2.999999761581421
+        ]
+      },
+      {
+        "view": "quanhoa_day",
+        "deltas": [
+          0.20000004768371582,
+          3.5
+        ]
+      },
+      {
+        "view": "opera_evening",
+        "deltas": [
+          2.500000238418579,
+          3.1000001430511475
+        ]
+      },
+      {
+        "view": "lake_evening",
+        "deltas": [
+          2.499999761581421,
+          -0.20000028610229492
+        ]
+      },
+      {
+        "view": "station_night",
+        "deltas": [
+          -0.8999998569488525,
+          1.4000000953674316
+        ]
+      },
+      {
+        "view": "school_afternoon",
+        "deltas": [
+          0.6000003814697266,
+          -3.0999999046325684
+        ]
+      }
+    ],
+    "allWithinCap": true,
+    "peakNpcTextureBytes": 72705878
+  },
+  "igpu": {
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "sourceHash": "59edec3a450af29cf268a732e2eda8db04dae0a21011959b93f5d097fa5b6425",
+    "views": 8,
+    "errors": [],
+    "p95Range": [
+      6.6000001430511475,
+      12
+    ],
+    "clockMode": "uncapped rAF; GPU vsync and frame limit disabled",
+    "machineCpuBefore": [
+      31.654527396126465,
+      22.327314416738318,
+      44.87772637144746
+    ],
+    "npcCpuP95Range": [
+      0.5,
+      0.8000001907348633
+    ],
+    "pairedFrameP95DeltaMs": [
+      {
+        "view": "station_morning",
+        "deltas": [
+          1.2000000476837158,
+          1.5999999046325684
+        ]
+      },
+      {
+        "view": "market_morning",
+        "deltas": [
+          0.40000009536743164,
+          1.5
+        ]
+      },
+      {
+        "view": "lake_morning",
+        "deltas": [
+          2.1000001430511475,
+          -0.2999999523162842
+        ]
+      },
+      {
+        "view": "quanhoa_day",
+        "deltas": [
+          2.200000047683716,
+          1.499999761581421
+        ]
+      },
+      {
+        "view": "opera_evening",
+        "deltas": [
+          -0.2999999523162842,
+          -0.6000001430511475
+        ]
+      },
+      {
+        "view": "lake_evening",
+        "deltas": [
+          0.20000004768371582,
+          0.7000000476837158
+        ]
+      },
+      {
+        "view": "station_night",
+        "deltas": [
+          0.5,
+          1.8000001907348633
+        ]
+      },
+      {
+        "view": "school_afternoon",
+        "deltas": [
+          3.0999999046325684,
+          -4.099999904632568
+        ]
+      }
+    ],
+    "allWithinCap": true,
+    "peakNpcTextureBytes": 16082774
+  },
+  "endurance": {
+    "pass": true,
+    "elapsedMs": 602047,
+    "heapGrowthAfterWarmup": 193522.66666662693,
+    "textureCountRange": [
+      139,
+      143
+    ],
+    "tier": 2,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": []
+  },
+  "audio": {
+    "pass": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "nonemptyCues": [
+      {
+        "vi": "Vẫn khoẻ chứ?",
+        "en": "Still keeping well?"
+      },
+      {
+        "vi": "Ăn gì chưa?",
+        "en": "Have you eaten?"
+      },
+      {
+        "vi": "Ăn cơm chưa?",
+        "en": "Had dinner yet?"
+      },
+      {
+        "vi": "Về à?",
+        "en": "Going home?"
+      },
+      {
+        "vi": "Cẩn thận nhá.",
+        "en": "Take care."
+      },
+      {
+        "vi": "Ăn cơm chưa?",
+        "en": "Had dinner yet?"
+      }
+    ],
+    "profilePlaybacks": {
+      "P7": [
+        {
+          "id": "hp_voice_043",
+          "audible": true
+        }
+      ],
+      "P8": [
+        {
+          "id": "hp_voice_035",
+          "audible": true
+        }
+      ],
+      "P3": [
+        {
+          "id": "hp_voice_042",
+          "audible": true
+        }
+      ]
+    },
+    "errors": []
+  },
+  "gates": {
+    "npc4": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0
+    },
+    "audio": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    "pagesWave7": {
+      "tests": 71,
+      "pass": 70,
+      "fail": 0,
+      "skipped": 1
+    },
+    "questServer": {
+      "tests": 21,
+      "pass": 21,
+      "fail": 0,
+      "skipped": 0
+    },
+    "questContract": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "diag": {
+      "full": true,
+      "lite": true
+    },
+    "syntax": {
+      "files": 47,
+      "pass": true
+    }
+  },
+  "audioSource": {
+    "commit": "816c21937d91f2ca61c3c1a7fcf5600baab302c7",
+    "storageSha": "8cd29f12f2503e390b149874124ce0b7206f2b94",
+    "newVoiceSpendUsd": 0,
+    "localFlag": "audioPilot=1",
+    "production": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "prefix": {"vi": "<b>E</b> — ", "en": "<b>E</b> — "},
+  "prompt": {
+    "gate": {"vi": "Vào thăm trường", "en": "Visit the school"},
+    "d1": {"vi": "Vào hành lang", "en": "Enter the corridor"},
+    "l1": {"vi": "Vào hành lang lớp học", "en": "Enter the classroom corridor"},
+    "stall": {"vi": "Nhận hoa tri ân", "en": "Collect thank-you flowers"}
+  },
+  "short": {
+    "gate": {"vi": "Vào trường", "en": "Enter school"},
+    "d1": {"vi": "Vào hành lang", "en": "Corridor"},
+    "stall": {"vi": "Nhận hoa", "en": "Get flowers"}
+  },
+  "signs": {
+    "l1": {"vi": "Hành lang lớp học", "en": "Classroom corridor"},
+    "stall": {"vi": "Quầy hoa tri ân", "en": "Thank-you flowers"},
+    "classPhoto": {"vi": "Góc chụp ảnh lớp", "en": "Class photo corner"},
+    "drum": {"vi": "Trống trường", "en": "School drum"}
+  }
+}

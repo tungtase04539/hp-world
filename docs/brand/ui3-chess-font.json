@@ -1,0 +1,30 @@
+{
+  "family": "Noto Serif TC",
+  "weight": 900,
+  "glyphs": "將士象車砲馬卒帥仕相俥炮傌兵",
+  "codepoints": [
+    20181,
+    20453,
+    20620,
+    20853,
+    21330,
+    22763,
+    23559,
+    24101,
+    28846,
+    30456,
+    30770,
+    35937,
+    36554,
+    39340
+  ],
+  "sourceCss": "https://fonts.googleapis.com/css2?family=Noto+Serif+TC%3Awght%40900&text=%E5%B0%87%E5%A3%AB%E8%B1%A1%E8%BB%8A%E7%A0%B2%E9%A6%AC%E5%8D%92%E5%B8%A5%E4%BB%95%E7%9B%B8%E4%BF%A5%E7%82%AE%E5%82%8C%E5%85%B5&display=swap",
+  "sourceFont": "https://fonts.gstatic.com/l/font?kit=XLYzIZb5bJNDGYxLBibeHZ0BnHwmuanx8cUaGX_zN-pGIUjgFe5pNcG_KS0ZLFzetU0wzAhqGgzBruUVp922tTrWihBHSZnvz-S2G4Y&skey=dafe25338141b30f&v=v37",
+  "licenseSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/OFL.txt",
+  "license": "assets/fonts/LICENSES/noto-serif-tc-OFL.txt",
+  "licenseSha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+  "file": "assets/fonts/noto-serif-tc-chess-900.woff2",
+  "bytes": 3588,
+  "sha256": "edcad3a4facdebaa387c9d5b5cac5ef6fd7ae4a409a6fd6b8e3cafed1f001cad",
+  "method": "Google Fonts text subset of the fourteen approved GLYPHS; WOFF2 packaging with fonttools; SIL OFL 1.1."
+}

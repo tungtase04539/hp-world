@@ -1,0 +1,16 @@
+✔ one unlimited home per account, D1 purchase receipt/ledger, persisted layout, ownership and revision (1718.5488ms)
+✔ permissions, friendship, invitation, capacity serialized across services, host departure and blocking (1941.191ms)
+✔ seats exclusive, movement checked, settings cannot bypass max, erasure and expiry (2274.449ms)
+✔ grid validates rotations, overlap, finite integers, entrance, unique pieces (1.401ms)
+✔ eight guest slots serialize across independent services without limiting anybody else’s own home (2081.2056ms)
+✔ runner owns all home tables in game and enables forced server-only RLS (3473.0245ms)
+✔ private home chat evidence belongs only to the frozen audience, never street bystanders (2298.838ms)
+✔ homes real HTTP/WS: authentication, admission, moderated chat, limits and tombstone guard (2387.1094ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14100.3401

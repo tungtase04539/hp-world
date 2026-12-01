@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { openGame } from './launch.mjs';
+const g = await openGame({ port: '9655', start: false });
+try {
+  const p = g.pg;
+  await p.locator('.demo-dialog').getByRole('button', { name: 'Đóng', exact: true }).click();
+  await p.locator('.langPick[data-lang=en]').click();
+  assert.match(await p.title(), /Pho Cang/);
+  assert.equal(await p.locator('h1').textContent(), 'Pho Cang — Port Town');
+  assert.equal(await p.locator('#btnMoto').getAttribute('title'), 'Call a motorbike');
+  await p.getByRole('button', { name: 'Feedback / Appeals', exact: true }).click();
+  await p.locator('.demo-dialog textarea').fill('A demo street needs a clearer sign.');
+  const downloading = p.waitForEvent('download');
+  await p.getByRole('button', { name: 'Download feedback', exact: true }).click();
+  const downloaded = await downloading;
+  const feedback = JSON.parse(fs.readFileSync(await downloaded.path(), 'utf8'));
+  assert.equal(feedback.message, 'A demo street needs a clearer sign.');
+  assert.deepEqual(Object.keys(feedback).sort(), ['at', 'message', 'version']);
+  await p.getByRole('button', { name: 'Close', exact: true }).click();
+  await p.getByRole('button', { name: 'Demo settings', exact: true }).click();
+  assert.equal(await p.locator('.demo-dialog a').count(), 3);
+  await p.getByRole('button', { name: 'Close', exact: true }).click();
+  await p.evaluate(() => { import('./js/demo.js').then(m => { window.d5Result = 'pending'; m.requestDemoConsent().then(r => window.d5Result = r); }); });
+  const d = p.locator('.demo-dialog');
+  const submit = d.getByRole('button', { name: 'Agree and continue', exact: true });
+  assert.equal(await submit.isDisabled(), true);
+  for (const item of await d.locator('details').all()) {
+    await item.locator('summary').click();
+    await item.locator('.demo-reader').evaluate(e => { e.scrollTop = e.scrollHeight; e.dispatchEvent(new Event('scroll')); });
+    await item.locator('input').check();
+    await item.locator('summary').click();
+  }
+  await d.locator('input[type=number]').fill('2020');
+  await d.getByLabel('I agree to the terms and the necessary data processing described here.', { exact: true }).check();
+  await submit.click(); assert.ok(await d.getByRole('alert').textContent());
+  await d.locator('input[type=number]').fill('2000'); await submit.click();
+  await p.waitForFunction(() => window.d5Result !== 'pending');
+  const result = await p.evaluate(() => window.d5Result);
+  assert.equal(result.band, '18+'); assert.equal(result.receipt.analytics, false);
+  assert.equal(Object.hasOwn(result.receipt, 'birthYear'), false);
+  await p.goto('http://127.0.0.1:9655/privacy.html?lang=en');
+  await p.waitForFunction(() => document.querySelector('h1')?.textContent === 'Privacy');
+  assert.match(await p.locator('main').textContent(), /Voice is personal data/);
+  await p.getByRole('button', { name: 'Tiếng Việt', exact: true }).click();
+  assert.equal(await p.locator('h1').textContent(), 'Quyền riêng tư');
+  await p.goto('http://127.0.0.1:9655/download.html?lang=en');
+  await p.waitForFunction(() => document.querySelector('h1')?.textContent === 'Get / Install the game');
+  assert.deepEqual(g.errors, []);
+  console.log('D5 browser: first visit, brand, EN, settings, read/consent gate, age refusal, privacy, download OK; 0 JS errors');
+} finally { await g.close(); }

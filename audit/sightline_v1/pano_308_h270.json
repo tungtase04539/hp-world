@@ -1,0 +1,28 @@
+{
+ "id": "pano_308_h270",
+ "x": -534.8,
+ "z": -673.6,
+ "near": {
+  "d": 3.97,
+  "name": "fab#572",
+  "kind": "fab",
+  "b": 572,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.99,
+  "off": -20,
+  "el": -3,
+  "fpAt": 572,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.85,
+ "note": "Yellow compound wall/fence with posters and plants fills centre band at ~5 m; street opens to the right.",
+ "usd": 0.0017565719999999999
+}

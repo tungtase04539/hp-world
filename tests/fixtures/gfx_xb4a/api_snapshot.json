@@ -1,0 +1,181 @@
+{
+  "source": "file-content snapshot after XB4aFU; original PROVIDES lines not attached",
+  "exports": [
+    {
+      "file": "js/gfx/sky/cloud_shadow.js",
+      "name": "createCloudShadow",
+      "kind": "function",
+      "parameters": "({clouds,profile='T0'}={})",
+      "regex": "\\bexport\\s+function\\s+createCloudShadow\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/clouds.js",
+      "name": "coverageMask",
+      "kind": "function",
+      "parameters": "(tex,coverage,soft)",
+      "regex": "\\bexport\\s+function\\s+coverageMask\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/clouds.js",
+      "name": "windAt",
+      "kind": "function",
+      "parameters": "({state='clear',season='autumn',wind=0}={})",
+      "regex": "\\bexport\\s+function\\s+windAt\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/clouds.js",
+      "name": "xd6TextureBudget",
+      "kind": "function",
+      "parameters": "(budget)",
+      "regex": "\\bexport\\s+function\\s+xd6TextureBudget\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/clouds.js",
+      "name": "createClouds",
+      "kind": "function",
+      "parameters": "({profile='T0',textures,texManifest,seed=1}={})",
+      "regex": "\\bexport\\s+function\\s+createClouds\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/clouds.js",
+      "name": "cloudUniformGLSL",
+      "kind": "function",
+      "parameters": "(sky=true)",
+      "regex": "\\bexport\\s+function\\s+cloudUniformGLSL\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/index.js",
+      "name": "installSky2",
+      "kind": "function",
+      "parameters": "({renderer,scene,profile='T0',textures,texManifest,registerWarm,seed=1}={})",
+      "regex": "\\bexport\\s+function\\s+installSky2\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/sky2.js",
+      "name": "lowSunDesat",
+      "kind": "function",
+      "parameters": "(el)",
+      "regex": "\\bexport\\s+function\\s+lowSunDesat\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/sky2.js",
+      "name": "createSky2",
+      "kind": "function",
+      "parameters": "({profile='T0',clouds,registerWarm=coreRegisterWarm}={})",
+      "regex": "\\bexport\\s+function\\s+createSky2\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/sky2.js",
+      "name": "skyColorJS",
+      "kind": "function",
+      "parameters": "(direction,state={})",
+      "regex": "\\bexport\\s+function\\s+skyColorJS\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/sky_data.js",
+      "name": "SKY_DATA",
+      "kind": "const",
+      "parameters": null,
+      "regex": "\\bexport\\s+const\\s+SKY_DATA\\s*="
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "declinationDeg",
+      "kind": "function",
+      "parameters": "(doy)",
+      "regex": "\\bexport\\s+function\\s+declinationDeg\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "sunDirectionAt",
+      "kind": "function",
+      "parameters": "(hours,doy,out=[0,0,0])",
+      "regex": "\\bexport\\s+function\\s+sunDirectionAt\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "elevationAt",
+      "kind": "function",
+      "parameters": "(hours,doy)",
+      "regex": "\\bexport\\s+function\\s+elevationAt\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "eveningCrossing",
+      "kind": "function",
+      "parameters": "(doy,el=SKY_DATA.keyIndexing.nightBridgeEl)",
+      "regex": "\\bexport\\s+function\\s+eveningCrossing\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "keyBlend",
+      "kind": "function",
+      "parameters": "({hours,doy=SKY_DATA.datePins.default,sunEl,sunElMax,rising}={})",
+      "regex": "\\bexport\\s+function\\s+keyBlend\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "lightAt",
+      "kind": "function",
+      "parameters": "(blend)",
+      "regex": "\\bexport\\s+function\\s+lightAt\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "transitionAt",
+      "kind": "function",
+      "parameters": "(sample={})",
+      "regex": "\\bexport\\s+function\\s+transitionAt\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "weatherLight",
+      "kind": "function",
+      "parameters": "(sample={})",
+      "regex": "\\bexport\\s+function\\s+weatherLight\\s*\\("
+    },
+    {
+      "file": "js/gfx/sky/tod.js",
+      "name": "fogDensityMul",
+      "kind": "function",
+      "parameters": "(light,weather)",
+      "regex": "\\bexport\\s+function\\s+fogDensityMul\\s*\\("
+    },
+    {
+      "file": "tools/gfx/xb4a_data.mjs",
+      "name": "CLOUD_CLASSES",
+      "kind": "const",
+      "parameters": null,
+      "regex": "\\bexport\\s+const\\s+CLOUD_CLASSES\\s*="
+    },
+    {
+      "file": "tools/gfx/xb4a_data.mjs",
+      "name": "buildSkyData",
+      "kind": "function",
+      "parameters": "(source)",
+      "regex": "\\bexport\\s+function\\s+buildSkyData\\s*\\("
+    },
+    {
+      "file": "tools/gfx/xb4a_data.mjs",
+      "name": "serializeSkyData",
+      "kind": "function",
+      "parameters": "(data)",
+      "regex": "\\bexport\\s+function\\s+serializeSkyData\\s*\\("
+    },
+    {
+      "file": "tools/gfx/xd6_tex.mjs",
+      "name": "selectSources",
+      "kind": "function",
+      "parameters": "(index,design)",
+      "regex": "\\bexport\\s+function\\s+selectSources\\s*\\("
+    },
+    {
+      "file": "tools/gfx/xd6_tex.mjs",
+      "name": "convertTextures",
+      "kind": "function",
+      "parameters": "({design,img,out,only=[],jobs=2,fullSize=1024,liteSize=512}={})",
+      "regex": "\\bexport\\s+async\\s+function\\s+convertTextures\\s*\\("
+    }
+  ],
+  "setFlashParameters": "(intensity,azimuthRad=0)"
+}

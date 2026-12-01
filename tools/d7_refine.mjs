@@ -1,0 +1,9 @@
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const root='C:/Users/Admin/hp-world-work/phaseD/art-source';
+const job={id:'d7-art-1-refined',prompt:'Original illustrated northern Vietnamese river harbor at golden sunset. Edit the first reference only: preserve the entire scene, scarlet Delonix regia flower clusters, cranes, bridge, ochre streets, cyclo, lighting and the quiet dark left area exactly. Correct the two adults in the lower right to one man and one woman, wearing the exact ivory/navy/red jackets with red flower embroidery, navy trousers and white shoes shown in the second and third references. Woman has a clearly visible long dark ponytail and feminine silhouette. Relaxed natural back three-quarter view. No words, letters, logos or watermarks.',size:'1536x1024',quality:'high',references:[`${root}/d7-art-1.png`, 'C:/Users/Admin/hp-world-work/meshy/out/male_selected/render/front.png','C:/Users/Admin/hp-world-work/meshy/out/female_selected/render/front.png']};
+const jobs=[1,2,3].map(i=>({...job,id:`d7-art-${i}-refined`,prompt:job.prompt.replace('at golden sunset','with the exact original time of day and lighting').replace('cranes, bridge, ochre streets, cyclo, lighting','architecture, vehicles, skyline, lighting'),references:[`${root}/d7-art-${i}.png`,...job.references.slice(1)]}));
+fs.writeFileSync(`${root}/refine.jsonl`,jobs.map(j=>JSON.stringify(j)).join('\n'));
+const r=spawnSync(process.execPath,['tools/ai/oa_image_bulk.mjs','--in',`${root}/refine.jsonl`,'--out',root,'--conc','1','--cap-usd','10','--ledger',`${root}/spend.jsonl`],{stdio:'inherit'});
+if(r.status===0)for(const i of [1,2,3])if(fs.existsSync(`${root}/d7-art-${i}-refined.png`)){if(!fs.existsSync(`${root}/d7-art-${i}-original.png`))fs.copyFileSync(`${root}/d7-art-${i}.png`,`${root}/d7-art-${i}-original.png`);fs.copyFileSync(`${root}/d7-art-${i}-refined.png`,`${root}/d7-art-${i}.png`);}
+process.exitCode=r.status;

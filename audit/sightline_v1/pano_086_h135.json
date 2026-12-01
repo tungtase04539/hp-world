@@ -1,0 +1,28 @@
+{
+ "id": "pano_086_h135",
+ "x": 767.8,
+ "z": -117.8,
+ "near": {
+  "d": 6.12,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.28,
+  "off": 0,
+  "el": 10,
+  "fpAt": 19771,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.8,
+ "note": "Centre band shows shopfronts across a paved street; nearest facade about 8 m away, behind tree and pole.",
+ "usd": 0.005947572
+}

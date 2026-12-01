@@ -1,0 +1,29 @@
+{
+  "result": {
+    "tier": 1,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "clearAir": 0.0012000000000000001,
+    "density": 0.00007200000000000002,
+    "cameraY": 604.2711630470399,
+    "tiles": 51,
+    "hidden": [],
+    "hlod": {
+      "enabled": true,
+      "state": "ready",
+      "resident": 0,
+      "pending": 0,
+      "bytes": 0,
+      "errors": [],
+      "limit": 24,
+      "sourceSilhouetteMeshes": 35,
+      "silhouetteMeshes": 1,
+      "coreProxy": false,
+      "overviewCulled": 0,
+      "geometryBytes": 0,
+      "terrainGeometryBytes": 1791456,
+      "textureBytesEstimate": 16500000,
+      "terrainTriangles": 63560
+    }
+  },
+  "errors": []
+}

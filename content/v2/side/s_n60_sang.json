@@ -1,0 +1,727 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n60_sang",
+  "owner": "n60_sang",
+  "zone": "K6",
+  "title": {
+    "vi": "Chỗ nghỉ của ca đêm",
+    "en": "A Rest Place for the Night Shift"
+  },
+  "premise": {
+    "vi": "Sang muốn cả tổ ca đêm có một chỗ nghỉ gọn và đủ sáng sau giờ làm.",
+    "en": "Sang wants the night crew to have a tidy, well-lit place to rest after work."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n60_sang",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n60_sang.s1",
+      "title": {
+        "vi": "Kết thúc một lượt",
+        "en": "The End of a Shift"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 22,
+        "to": 4
+      },
+      "cast": [
+        "n60_sang",
+        "n52_bac_bay"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l01",
+            "vi": "Ca đêm kết thúc, mình thường chỉ muốn ngồi xuống.",
+            "en": "After the night shift, I usually just want to sit down.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l02",
+            "vi": "Nhưng ghế nghỉ đôi khi bị đồ che mất.",
+            "en": "But sometimes belongings end up covering the bench.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l03",
+            "vi": "Mình muốn xếp lại góc chờ cho cả tổ.",
+            "en": "I want to organise the waiting corner for the whole crew.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l04",
+            "vi": "Bác Bảy đang trực cổng, mình hỏi bác trước.",
+            "en": "Bảy is on gate duty, so I will ask him first.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l05",
+            "vi": "Chọn chỗ có đèn, không gần đường xe vào.",
+            "en": "Choose somewhere lit, away from the vehicle entrance.",
+            "voiceRole": "m_elder",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l06",
+            "vi": "Bạn chụp ghế trống cho mình xem nhé.",
+            "en": "Could you photograph the empty bench for me?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Ghế nghỉ sáng đèn ngoài cổng cảng",
+              "en": "A lit rest bench outside the port gate"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l07",
+            "vi": "Ảnh cho thấy túi đồ nên để phía dưới kệ.",
+            "en": "The photo shows that bags should go under the shelf.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l08",
+            "vi": "Nhưng không để gì chắn lối ra cửa.",
+            "en": "But nothing should block the way to the door.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l09",
+            "vi": "Tôi sẽ nhắc cả tổ giữ lối chung thông thoáng.",
+            "en": "I will remind the crew to keep the shared path clear.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l10",
+            "vi": "Mình muốn thử dùng chỗ này sau một ca việc.",
+            "en": "I want to try using the space after a shift.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l11",
+            "vi": "Bạn nhận một ca bốc xếp học việc với người hướng dẫn nhé.",
+            "en": "Take an apprentice loading shift with a supervisor.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s1.l12",
+            "vi": "Mình đợi ở chỗ được phép, không vào khu xe.",
+            "en": "I will wait in the permitted area, not the vehicle zone.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n60_sang"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n60_sang.s2",
+      "title": {
+        "vi": "Cả tổ chờ tín hiệu",
+        "en": "The Crew Waits for the Signal"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 22,
+        "to": 4
+      },
+      "cast": [
+        "n60_sang",
+        "n52_bac_bay"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l01",
+            "vi": "Trước ca, kiểm mũ và găng được cấp.",
+            "en": "Before the shift, check the issued helmet and gloves.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l02",
+            "vi": "Không đứng dưới hàng nâng hay tự vào vùng cẩu.",
+            "en": "Do not stand under a load or enter the crane zone alone.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l03",
+            "vi": "Người phụ trách sẽ chỉ vị trí an toàn.",
+            "en": "The supervisor will indicate the safe position.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l04",
+            "vi": "Mình làm cùng tổ, không tranh nhận phần quá sức.",
+            "en": "We will work with the team and not take on more than we can handle.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l05",
+            "vi": "Nếu thấy mệt thì báo người phụ trách.",
+            "en": "If you feel tired, tell the supervisor.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l06",
+            "vi": "Xong ca mình cùng kiểm tra góc nghỉ nhé.",
+            "en": "After the shift, let us check the rest corner.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "boc_xep",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l07",
+            "vi": "Ca xong rồi, mình không phải ngồi ở mép lối xe.",
+            "en": "The shift is over, and we do not have to sit by the vehicle lane.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l08",
+            "vi": "Bác Bảy đã để ghế dưới đèn như mình bàn.",
+            "en": "Bảy put the bench under the light as we discussed.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l09",
+            "vi": "Lối đi vẫn rộng, túi để trong kệ.",
+            "en": "The path is still wide, and the bags are on the shelf.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l10",
+            "vi": "Mình sẽ hỏi từng người xem ngồi vậy có tiện không.",
+            "en": "I will ask each person whether the seating works for them.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l11",
+            "vi": "Có người thích yên tĩnh sau ca, mình để họ nghỉ.",
+            "en": "Some people like quiet after a shift. We will let them rest.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s2.l12",
+            "vi": "Bạn ngồi một lát rồi giúp mình xem lại ảnh nhé.",
+            "en": "Sit for a while, then help me look at the photo.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n60_sang"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n60_sang.s3",
+      "title": {
+        "vi": "Để người khác cũng có chỗ",
+        "en": "Making Room for Everyone"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 22,
+        "to": 4
+      },
+      "cast": [
+        "n60_sang"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l01",
+            "vi": "Mở album giúp mình, tấm ghế lúc chưa xếp ở đó.",
+            "en": "Please open the album. The picture from before we arranged the bench is there.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l02",
+            "vi": "Bây giờ mặt ghế trống và lối cửa không bị chắn.",
+            "en": "The bench is clear now, and the doorway is unobstructed.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l03",
+            "vi": "Mình không cần ghi ai đã để đồ ở đâu.",
+            "en": "There is no need to record who left what where.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l04",
+            "vi": "Chỉ cần nhắc cả tổ cất túi sau mỗi lượt nghỉ.",
+            "en": "We only need to remind the crew to put bags away after each break.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l05",
+            "vi": "Bác Bảy đồng ý kiểm đèn theo lịch trực.",
+            "en": "Bảy agreed to check the light as part of his rounds.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l06",
+            "vi": "Nếu đèn hỏng, mình báo người phụ trách sửa.",
+            "en": "If the light fails, we will report it to the person responsible for repairs.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n60_sang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K6",
+            "near": "cổng cảng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l07",
+            "vi": "Tối sau mình sẽ giữ ghế gọn cho ca tiếp.",
+            "en": "Next night I will keep the bench clear for the next shift.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l08",
+            "vi": "Ai cần nghỉ trước có thể ngồi, không phải chờ mình.",
+            "en": "Anyone who needs a break first can sit down without waiting for me.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l09",
+            "vi": "Làm đêm có một góc sáng để thở cũng tốt.",
+            "en": "A lit corner to catch your breath is good on a night shift.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l10",
+            "vi": "Cảm ơn bác Bảy đã nhắc về lối xe.",
+            "en": "Thank you, Bảy, for reminding us about the vehicle route.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n60_sang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n60_sang.s3.l11",
+            "vi": "Cảm ơn bạn đã thử một ca cùng tổ mình.",
+            "en": "Thank you for trying a shift with my crew.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n60_sang"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n60_sang",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1471,
+    "estSec": 98.4,
+    "writtenBy": "G13c"
+  }
+}

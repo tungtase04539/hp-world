@@ -1,0 +1,386 @@
+{
+  "generated_at_utc": "2026-10-24T10:34:33.508876+00:00",
+  "selected_method": "C: separate skinned garment layers on unchanged N1",
+  "budget": {
+    "cap": 250,
+    "image_usd": 0,
+    "used": 23,
+    "uncertain": []
+  },
+  "free_disk_gib": 58.19155502319336,
+  "sources": [
+    {
+      "sex": "male",
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2\\source\\N1_Nam.glb",
+      "bytes": 16290428,
+      "sha256": "ce1f7bbc1d47b7c5392839cab096e29132ffdcd4976067e2e130231ed62f32a6"
+    },
+    {
+      "sex": "female",
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2\\source\\N1_Nu.glb",
+      "bytes": 21371280,
+      "sha256": "cb262335a0e35e988a586b7af92d18094c7980dfa37ae160d5b6b79bd6f506b6"
+    }
+  ],
+  "files": [
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_pilot_compare.jpg",
+      "bytes": 1057982,
+      "sha256": "b13ea1997110d930329d39b6409e6b8879984c2722e5a05fbb86d67743facf50"
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_PhuongDo_dong_tac.mp4",
+      "bytes": 3029414,
+      "sha256": "9b37e78abf26566c48119df7591a73e4dc735b670b1a84cf3a0aba04f758d81b",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 960,
+            "height": 720,
+            "r_frame_rate": "10/1",
+            "nb_frames": "200"
+          }
+        ],
+        "format": {
+          "duration": "20.000000"
+        }
+      },
+      "full_decode_passed": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_PhuongDo_Nam_dong_tac.mp4",
+      "bytes": 1905656,
+      "sha256": "a940877c9d87c8fb776befc052a7a4a83e3ae13faf49a40c090ece9658d3c222",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 480,
+            "height": 720,
+            "r_frame_rate": "10/1",
+            "nb_frames": "200"
+          }
+        ],
+        "format": {
+          "duration": "20.000000"
+        }
+      },
+      "full_decode_passed": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2_PhuongDo_Nu_dong_tac.mp4",
+      "bytes": 1319641,
+      "sha256": "5274f5c9bbc555fd14d3ef73a7747ddb7229d6fed39d94ea967462ba5e07ee49",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 480,
+            "height": 720,
+            "r_frame_rate": "10/1",
+            "nb_frames": "200"
+          }
+        ],
+        "format": {
+          "duration": "20.000000"
+        }
+      },
+      "full_decode_passed": true
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2\\male_C.glb",
+      "bytes": 41689636,
+      "sha256": "2a67f52075b239b22f5255b09eb02aab33e19379ce4c64688b4cd7303b582627"
+    },
+    {
+      "file": "C:\\Users\\Admin\\hp-world-work\\char\\n2\\female_C.glb",
+      "bytes": 47361428,
+      "sha256": "c47bd4faa3a11121a2b0f77f1e7dca4007c3773733c42e1328dbf3f603686d5b"
+    }
+  ],
+  "motions": {
+    "male": {
+      "renderer": "Eevee GPU",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave",
+        "Phone",
+        "SitDown",
+        "Sit",
+        "Stand",
+        "Pocket",
+        "WalkHappy"
+      ],
+      "rendered_frames": 200,
+      "minimum_z": -0.041801679879426956
+    },
+    "female": {
+      "renderer": "Cycles CPU 4 samples",
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave",
+        "Phone",
+        "SitDown",
+        "Sit",
+        "Stand",
+        "HairTuck",
+        "WaveHello"
+      ],
+      "rendered_frames": 200,
+      "minimum_z": -0.03698565810918808
+    }
+  },
+  "identity": [
+    {
+      "sex": "male",
+      "body_unique_vertices": 15355,
+      "body_world_coordinate_error_m": 0,
+      "coordinate_quantization_m": 1e-06,
+      "same_24_joint_names": true,
+      "maximum_rest_matrix_difference": 0,
+      "same_10_clip_names": true,
+      "pinned_raw_N1_geometry_PBR_effective_skin_preserved": true,
+      "B_identity_geometry_skin_arrays_exact": true,
+      "C_body_world_coordinate_sets_equal": true,
+      "C_original_body_attributes_exact": true,
+      "C_original_binary_prefix_including_PBR_exact": true,
+      "C_original_skin_structure_exact": true,
+      "C_all_animation_time_value_arrays_exact": true
+    },
+    {
+      "sex": "female",
+      "body_unique_vertices": 15368,
+      "body_world_coordinate_error_m": 0,
+      "coordinate_quantization_m": 1e-06,
+      "same_24_joint_names": true,
+      "maximum_rest_matrix_difference": 0,
+      "same_10_clip_names": true,
+      "pinned_raw_N1_geometry_PBR_effective_skin_preserved": true,
+      "B_identity_geometry_skin_arrays_exact": true,
+      "C_body_world_coordinate_sets_equal": true,
+      "C_original_body_attributes_exact": true,
+      "C_original_binary_prefix_including_PBR_exact": true,
+      "C_original_skin_structure_exact": true,
+      "C_all_animation_time_value_arrays_exact": true
+    }
+  ],
+  "validation": [
+    {
+      "sex": "male",
+      "method": "N1",
+      "bytes": 16550168,
+      "triangles": 29900,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "male",
+      "method": "B_raw",
+      "bytes": 39110836,
+      "triangles": 29900,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "male",
+      "method": "B",
+      "bytes": 39470040,
+      "triangles": 29900,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "male",
+      "method": "C",
+      "bytes": 41689636,
+      "triangles": 36492,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "Walk",
+        "Pocket",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "SitDown",
+        "Wave",
+        "WalkHappy"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "female",
+      "method": "N1",
+      "bytes": 21528636,
+      "triangles": 29900,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "female",
+      "method": "B_raw",
+      "bytes": 44782628,
+      "triangles": 29900,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "female",
+      "method": "B",
+      "bytes": 45141832,
+      "triangles": 29900,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "sex": "female",
+      "method": "C",
+      "bytes": 47361428,
+      "triangles": 36492,
+      "joints": [
+        24
+      ],
+      "clips": [
+        "HairTuck",
+        "SitDown",
+        "Phone",
+        "Run",
+        "Idle",
+        "Stand",
+        "Sit",
+        "Wave",
+        "Walk",
+        "WaveHello"
+      ],
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "visual_review": {
+    "static_views": [
+      "front",
+      "q34",
+      "back",
+      "face"
+    ],
+    "methods": [
+      "N1",
+      "B_raw",
+      "B",
+      "C"
+    ],
+    "motion_samples_per_clip_reviewed": [
+      0,
+      10,
+      19
+    ],
+    "known_limits": [
+      "stiff cuffs and split tunic panels",
+      "base jacket visible at neckline/armhole",
+      "no cloth simulation or complete collision clearance",
+      "female video CPU render 384x576 enlarged to 480x720"
+    ]
+  }
+}

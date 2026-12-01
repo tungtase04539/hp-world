@@ -1,0 +1,28 @@
+{
+ "id": "pano_483_h045",
+ "x": -97.4,
+ "z": 296.1,
+ "near": {
+  "d": 4.32,
+  "name": "fab#4970",
+  "kind": "fab",
+  "b": 4970,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.97,
+  "off": -14,
+  "el": -3,
+  "fpAt": 4970,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.8,
+ "note": "Centre band is filled by the shop front with striped awning and clothing racks a few metres away.",
+ "usd": 0.0012780719999999999
+}

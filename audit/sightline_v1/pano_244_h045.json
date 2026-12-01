@@ -1,0 +1,28 @@
+{
+ "id": "pano_244_h045",
+ "x": -525.2,
+ "z": 594.9,
+ "near": {
+  "d": 6.61,
+  "name": "#Group>#Box:caa24a:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.85,
+  "off": 14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.86,
+ "note": "Centre band shows a nearby shop front with green striped awning across a sidewalk.",
+ "usd": 0.001151172
+}

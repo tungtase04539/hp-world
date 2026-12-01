@@ -1,0 +1,617 @@
+{
+  "format": "hp.v2.interim.tasks/1",
+  "zone": "K5",
+  "templates": [
+    {
+      "id": "vp_K5_01",
+      "zone": "K5",
+      "giver": "n41_co_man",
+      "title": {
+        "vi": "Nhắn chị Bình ở khu ga",
+        "en": "A Message for Bình"
+      },
+      "kind": "message",
+      "hours": {
+        "from": 7,
+        "to": 13
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "go",
+          "zone": "K5",
+          "near": "Ga Hải Phòng"
+        },
+        {
+          "kind": "talk",
+          "npc": "n43_chi_binh"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_01.o1",
+            "vi": "Cháu nhắn chị Bình là quầy ga đã nhận giấy giao hàng nhé.",
+            "en": "Please tell Bình the station counter has received the delivery sheet.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n41_co_man"
+          },
+          {
+            "id": "vp_K5_01.o2",
+            "vi": "Chị ấy đang sắp xếp lượt nhận quanh ga.",
+            "en": "She is arranging collection shifts around the station.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n41_co_man"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_01.p1",
+            "vi": "Chỉ cần nhắn đã nhận giấy, không đọc thông tin riêng.",
+            "en": "Just say the sheet arrived; do not read out private information.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n41_co_man"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_01.d1",
+            "vi": "Chị Bình nắm được rồi, cô cảm ơn cháu.",
+            "en": "Bình knows now. Thank you.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n41_co_man"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K5_02",
+      "zone": "K5",
+      "giver": "n41_co_man",
+      "title": {
+        "vi": "Xem chỗ chờ hành lý",
+        "en": "Check the Luggage Waiting Area"
+      },
+      "kind": "find",
+      "hours": {
+        "from": 6,
+        "to": 13
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "photo",
+          "subject": {
+            "vi": "Khoảng chờ hành lý cạnh quầy ga",
+            "en": "The luggage waiting space beside the station counter"
+          }
+        },
+        {
+          "kind": "talk",
+          "npc": "n41_co_man"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_02.o1",
+            "vi": "Cô muốn xem khoảng chờ cạnh quầy có thoáng không.",
+            "en": "I want to check whether there is enough room beside the counter.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n41_co_man"
+          },
+          {
+            "id": "vp_K5_02.o2",
+            "vi": "Cháu chụp lúc vắng người, không chụp nhãn hành lý nhé.",
+            "en": "Please photograph it when it is empty, without showing luggage labels.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n41_co_man"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_02.p1",
+            "vi": "Đứng ngoài lối xếp hàng để khách vẫn đi được.",
+            "en": "Stay outside the queueing path so passengers can still pass.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n41_co_man"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_02.d1",
+            "vi": "Nhìn rõ rồi, cô sẽ dời chiếc ghế vào trong.",
+            "en": "I can see it clearly. I will move the chair farther in.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n41_co_man"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K5_03",
+      "zone": "K5",
+      "giver": "n43_chi_binh",
+      "title": {
+        "vi": "Một ca giao quanh ga",
+        "en": "A Delivery Shift Near the Station"
+      },
+      "kind": "deliver",
+      "hours": {
+        "from": 7,
+        "to": 21
+      },
+      "needsVehicle": true,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "job",
+          "job": "giao_hang",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_03.o1",
+            "vi": "Em nhận một ca giao hàng quanh Ga Hải Phòng nhé.",
+            "en": "Could you take a delivery shift near Ga Hải Phòng?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n43_chi_binh"
+          },
+          {
+            "id": "vp_K5_03.o2",
+            "vi": "Xe thuê dùng được, nhớ kiểm mũ và phanh trước.",
+            "en": "A rented vehicle is fine. Check your helmet and brakes first.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n43_chi_binh"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_03.p1",
+            "vi": "Cần xem địa chỉ thì dừng xe ở chỗ hợp lệ.",
+            "en": "If you need to check an address, stop somewhere permitted.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n43_chi_binh"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_03.d1",
+            "vi": "Lượt giao đã xong, chị ghi nhận rồi.",
+            "en": "The delivery shift is complete. I have noted it.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n43_chi_binh"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K5_04",
+      "zone": "K5",
+      "giver": "n44_chu_lam",
+      "title": {
+        "vi": "Đón khách đúng điểm",
+        "en": "Pick Up at the Right Place"
+      },
+      "kind": "guide",
+      "hours": {
+        "from": 7,
+        "to": 20
+      },
+      "needsVehicle": true,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "job",
+          "job": "xe_om",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_04.o1",
+            "vi": "Cháu thử một ca xe ôm quanh khu ga nhé.",
+            "en": "Could you take a motorbike-taxi shift around the station?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n44_chu_lam"
+          },
+          {
+            "id": "vp_K5_04.o2",
+            "vi": "Đón ở điểm được phép, đừng dừng chắn cổng.",
+            "en": "Pick up at a permitted spot; do not block the gate.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n44_chu_lam"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_04.p1",
+            "vi": "Mời khách đội mũ rồi mới bắt đầu đi.",
+            "en": "Ask the passenger to put on a helmet before setting off.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n44_chu_lam"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_04.d1",
+            "vi": "Đưa khách tới nơi an toàn là chú yên tâm.",
+            "en": "I am glad the passenger arrived safely.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n44_chu_lam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K5_05",
+      "zone": "K5",
+      "giver": "n47_kien",
+      "title": {
+        "vi": "Thử nhịp gần Nhà Kèn",
+        "en": "A Practice Set Near Nhà Kèn"
+      },
+      "kind": "help",
+      "hours": {
+        "from": 16,
+        "to": 21
+      },
+      "needsVehicle": false,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "job",
+          "job": "nghe_si",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_05.o1",
+            "vi": "Bạn chơi thử cùng mình một ca gần Nhà Kèn nhé.",
+            "en": "Would you play a practice set with me near Nhà Kèn?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          },
+          {
+            "id": "vp_K5_05.o2",
+            "vi": "Mình muốn nghe nhịp khi đứng ngoài trời.",
+            "en": "I want to hear the rhythm while playing outside.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n47_kien"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_05.p1",
+            "vi": "Chừa lối cho người đi bộ, mình đứng gọn bên này.",
+            "en": "Leave the path clear for walkers; let us stand over here.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n47_kien"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_05.d1",
+            "vi": "Nghe rõ hơn rồi, mình có chỗ để tập tiếp.",
+            "en": "I can hear it more clearly now. I have a spot to keep practising.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n47_kien"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K5_06",
+      "zone": "K5",
+      "giver": "n48_co_oanh",
+      "title": {
+        "vi": "Phụ cô pha cà phê",
+        "en": "Helping with Coffee"
+      },
+      "kind": "cook",
+      "hours": {
+        "from": 6,
+        "to": 10
+      },
+      "needsVehicle": false,
+      "estMin": 6,
+      "payMinutes": 6,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "job",
+          "job": "ca_phe",
+          "rank": "hoc_viec"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_06.o1",
+            "vi": "Phụ cô một ca cà phê ở vỉa hè ga nhé.",
+            "en": "Could you help with a coffee shift by the station?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n48_co_oanh"
+          },
+          {
+            "id": "vp_K5_06.o2",
+            "vi": "Phin sạch ở khay trong, nước nóng đặt riêng.",
+            "en": "Clean filters are on the inside tray. Hot water is kept separately.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n48_co_oanh"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_06.p1",
+            "vi": "Bê cốc chậm thôi, chừa đường cho khách đi tàu.",
+            "en": "Carry the cups slowly and leave room for passengers walking past.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n48_co_oanh"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_06.d1",
+            "vi": "Quầy đã gọn, cô chuẩn bị lượt tiếp dễ hơn.",
+            "en": "The counter is tidy, so the next round will be easier to prepare.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n48_co_oanh"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vp_K5_07",
+      "zone": "K5",
+      "giver": "n49_ong_luan",
+      "title": {
+        "vi": "Xem khay dụng cụ khóa",
+        "en": "Check the Locksmith’s Tray"
+      },
+      "kind": "photo",
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "needsVehicle": false,
+      "estMin": 4,
+      "payMinutes": 4,
+      "rel": 10,
+      "steps": [
+        {
+          "kind": "photo",
+          "subject": {
+            "vi": "Khay dụng cụ ở bàn sửa khóa",
+            "en": "The tool tray on the locksmith’s bench"
+          }
+        },
+        {
+          "kind": "talk",
+          "npc": "n49_ong_luan"
+        }
+      ],
+      "lines": {
+        "offer": [
+          {
+            "id": "vp_K5_07.o1",
+            "vi": "Cháu chụp giúp ông khay dụng cụ trên bàn nhé.",
+            "en": "Could you photograph the tool tray on my bench?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n49_ong_luan"
+          },
+          {
+            "id": "vp_K5_07.o2",
+            "vi": "Ông muốn xem khoảng trống trước khi xếp lại.",
+            "en": "I want to see the available space before rearranging it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n49_ong_luan"
+          }
+        ],
+        "progress": [
+          {
+            "id": "vp_K5_07.p1",
+            "vi": "Đứng phía ngoài bàn, đừng cầm chìa của khách.",
+            "en": "Stay on the outside of the bench and do not handle customers’ keys.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n49_ong_luan"
+          }
+        ],
+        "done": [
+          {
+            "id": "vp_K5_07.d1",
+            "vi": "Ảnh đủ rõ, ông biết chỗ đặt khay nhỏ rồi.",
+            "en": "The picture is clear. I know where to put the small tray now.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "task"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n49_ong_luan"
+          }
+        ]
+      }
+    }
+  ]
+}

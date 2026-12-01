@@ -1,0 +1,753 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n08_minh",
+  "row": 8,
+  "name": {
+    "vi": "Minh",
+    "en": "Minh"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Sinh viên năm cuối, dẫn tour tự do",
+    "en": "Final-year student and freelance guide"
+  },
+  "roleTag": "sinh_vien_dan_tour",
+  "jobLink": "huong_dan_vien",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "neutral",
+  "personality": {
+    "vi": "Minh nói giọng trung tính, chậm rãi và hay ghi chú những điều mình chưa biết. Cậu vui vẻ giúp sinh viên mới mà không làm hộ mọi việc.",
+    "en": "Minh speaks in a neutral accent, takes his time and notes what he has yet to learn. He helps new students without doing everything for them."
+  },
+  "bio": {
+    "vi": "Minh từ tỉnh khác đến Hải Phòng cách đây bốn năm và đang học năm cuối. Cậu yêu thành phố, dẫn khách tự do và hướng dẫn người mới xuất thân sinh viên.",
+    "en": "Minh came to Hải Phòng from another province four years ago and is in his final year. He loves the city, guides visitors and helps student newcomers."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: tour_minh",
+  "hours": "07–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Minh",
+          "en": "Minh’s home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới khu Nhà hát",
+          "en": "Street to the theatre district"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "label": {
+          "vi": "Điểm hẹn dẫn khách",
+          "en": "Guide meeting point"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới khu Nhà hát",
+          "en": "Street to the theatre district"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Minh",
+          "en": "Minh’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ ghi chép",
+      "en": "notebook"
+    },
+    {
+      "tag": "sach_anh",
+      "giftKind": "book",
+      "vi": "sách ảnh thành phố",
+      "en": "city photography book"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_trang_tri_lon",
+      "giftKind": "household",
+      "vi": "đồ trang trí quá lớn",
+      "en": "oversized ornament"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Nhờ Anh Phúc chỉ thêm về chụp ảnh",
+      "en": "Learns photography from Phúc"
+    },
+    {
+      "npc": "n03_bac_truc",
+      "vi": "Thường xem sách ở sạp Bác Trực",
+      "en": "Browses at Trực’s bookstall"
+    },
+    {
+      "npc": "n80_khoa",
+      "vi": "Quen Khoa, sinh viên ở dãy trọ",
+      "en": "Knows Khoa, a student at the lodging house"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Minh nghỉ, gặp lại từ 7 giờ.",
+    "en": "Minh is away. Back at 7."
+  },
+  "lines": [
+    {
+      "id": "n08_minh.d01",
+      "vi": "Chào bạn, sáng nay mình đang xem lại lộ trình quanh Nhà hát.",
+      "en": "Good morning. I am checking my route around the theatre.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n08_minh.d02",
+      "vi": "Giữa trưa rồi, bạn có muốn nghỉ trong bóng râm không?",
+      "en": "It is midday. Would you like to rest in the shade?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n08_minh.d03",
+      "vi": "Chiều nay mình đang dẫn một vòng ngắn, bạn đi cùng chứ?",
+      "en": "I am leading a short walk this afternoon. Would you join me?",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d04",
+      "vi": "Tối rồi, bạn cần tìm lối về thì mình chỉ cho.",
+      "en": "It is evening. I can help you find your way home.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n08_minh.d05",
+      "vi": "Mình về trước, bạn xem lại bản đồ rồi hãy đi nhé.",
+      "en": "I am heading home. Check your map before you set off.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n08_minh.d06",
+      "vi": "Chúc bạn nghỉ ngơi tốt, hôm khác mình cùng đi tiếp.",
+      "en": "Rest well. We can continue our walk another day.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n08_minh.d07",
+      "vi": "Từ Nhà hát lớn nhìn sang là thấy dãy Quán hoa.",
+      "en": "You can see the row of stalls at Quán hoa from Nhà hát lớn.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n08_minh.d08",
+      "vi": "Sạp sách của Bác Trực ở cạnh Nhà hát, bạn thử ghé xem.",
+      "en": "Trực’s bookstall is beside the theatre. It is worth a look.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n08_minh.d09",
+      "vi": "Sau buổi diễn, sân trước Nhà hát thường đông người hơn.",
+      "en": "The square in front of the theatre gets busier after a performance.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d10",
+      "vi": "Có người hỏi đường kìa, mình cùng chỉ họ một mốc dễ nhận ra.",
+      "en": "Someone is asking for directions. Let’s point out an easy landmark.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n08_minh.d11",
+      "vi": "Cơn mưa đến nhanh, mình tìm mái che cho khách trước.",
+      "en": "The shower came quickly. Let’s find shelter for the visitors first.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n08_minh.d12",
+      "vi": "Trước khi dẫn khách, mình kiểm tra đoạn đường có dễ đi không.",
+      "en": "Before guiding visitors, I check whether the route is easy to walk.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n08_minh.d13",
+      "vi": "Mình ghi lại câu hỏi chưa trả lời được để tìm hiểu sau.",
+      "en": "I write down questions I cannot answer so I can look them up later.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d14",
+      "vi": "Nếu bạn muốn thử làm hướng dẫn viên, bắt đầu từ một đoạn quen thuộc.",
+      "en": "If you want to try guiding, start with a stretch you know well.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.5
+    },
+    {
+      "id": "n08_minh.d15",
+      "vi": "Mưa làm giấy ướt, mình cất bản đồ vào túi trước.",
+      "en": "Rain will soak the paper. I will put the map in my bag.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n08_minh.d16",
+      "vi": "Bạn đứng sát vào dưới mái nhé, nước đang hắt qua bên ngoài.",
+      "en": "Come farther under the awning. Rain is blowing in outside.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n08_minh.d17",
+      "vi": "Nắng buổi chiều sáng quá, mình đổi sang lối có bóng cây.",
+      "en": "The afternoon sun is strong. Let’s take the tree-shaded path.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d18",
+      "vi": "Trời lạnh, mình mang theo nước ấm khi phải đi bộ nhiều.",
+      "en": "In cold weather I bring warm water for long walks.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d19",
+      "vi": "Sau ca cảng bạn có muốn kể mình nghe đường đến đó không?",
+      "en": "After your port shift, would you tell me the way there?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d20",
+      "vi": "Đơn giao vừa rồi có địa chỉ nào khiến bạn phải dừng xem bản đồ không?",
+      "en": "Did any address on that delivery make you stop to check the map?",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.6
+    },
+    {
+      "id": "n08_minh.d21",
+      "vi": "Ca bếp hôm nay dạy bạn được món nào mới?",
+      "en": "Did you learn a new dish during your kitchen shift today?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n08_minh.d22",
+      "vi": "Mình đến Hải Phòng đã lâu mà vẫn có ngõ chưa đi hết.",
+      "en": "I have lived in Hải Phòng for years and still have alleys left to explore.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n08_minh.d23",
+      "vi": "Bạn có máy ảnh cũ à? Anh Phúc có thể chỉ cách giữ máy.",
+      "en": "Do you have an old camera? Phúc can show you how to care for it.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n08_minh.d24",
+      "vi": "Khoa hay hỏi mình về những con đường quanh khu Nhà hát.",
+      "en": "Khoa often asks me about the streets around the theatre.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d25",
+      "vi": "Một chuyến đi ngắn cũng đủ để nhớ thêm một địa điểm.",
+      "en": "A short walk is enough to learn another place.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n08_minh.d26",
+      "vi": "Mình hay đánh dấu địa điểm bằng hình vẽ nhỏ trong sổ.",
+      "en": "I mark places in my notebook with little drawings.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n08_minh.d27",
+      "vi": "Bạn cứ hỏi nếu chưa rõ, mình cũng từng mới đến đây.",
+      "en": "Ask if anything is unclear. I was new here once too.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n08_minh.d28",
+      "vi": "Bác Trực có nhiều sách cũ, mình thường ghé xem khi rảnh.",
+      "en": "Trực has many old books. I browse there when I have time.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n08_minh.d29",
+      "vi": "Mình thích đi chậm để nghe người khác kể về khu họ ở.",
+      "en": "I like walking slowly and hearing people talk about their neighbourhoods.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n08_minh.d30",
+      "vi": "Mình gấp lại tờ bản đồ này, gió đang thổi mạnh.",
+      "en": "I will fold this map; the wind is picking up.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n08_minh.r01",
+        "vi": "Mình nhớ bạn rồi, chúng ta từng gặp gần Nhà hát.",
+        "en": "I remember you now. We met near the theatre before.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n08_minh.r02",
+        "vi": "Bạn đã quen đường từ chỗ ở tới đây chưa?",
+        "en": "Have you learned the way here from where you live?",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n08_minh.r03",
+        "vi": "Lần trước bạn hỏi về sách, mình có ghi lại một chỗ.",
+        "en": "You asked about books last time. I noted a place for you.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "quen": [
+      {
+        "id": "n08_minh.r04",
+        "vi": "Bạn đã quen đường hơn rồi. Gặp ngã rẽ lạ, mình giúp bạn xem nhé.",
+        "en": "You know the route better now. I can help with any unfamiliar turns.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      },
+      {
+        "id": "n08_minh.r05",
+        "vi": "Bạn giữ giúp bản đồ, mình đánh dấu chỗ cần ghé.",
+        "en": "Hold the map while I mark the place we need to visit.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n08_minh.r06",
+        "vi": "Nếu cần xem ảnh, mình có thể giúp bạn chọn tấm rõ nhất.",
+        "en": "If you need to review photos, I can help pick the clearest one.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n08_minh.r07",
+        "vi": "Mình thích những buổi đi cùng bạn. Cuối buổi gặp nhau đi bộ nhé?",
+        "en": "I enjoy our walks together. Would you meet me for one later?",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      },
+      {
+        "id": "n08_minh.r08",
+        "vi": "Mình sẽ nhắn khi tìm được một chỗ yên để đọc sách.",
+        "en": "I will message you when I find a quiet place to read.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n08_minh.r09",
+        "vi": "Bạn kể mình nghe hồi mới đến bạn thấy đường nào khó nhớ nhất nhé.",
+        "en": "Tell me which street was hardest to remember when you first arrived.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n08_minh.r10",
+        "vi": "Có bạn cùng tìm đường, mình tự tin hơn. Đây là bản đồ mình ghi cho bạn.",
+        "en": "Finding routes with you makes me more confident. I marked this map for you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.7
+      },
+      {
+        "id": "n08_minh.r11",
+        "vi": "Nếu bạn mở quán, mình có thể giúp chỉ khách đến đúng cửa.",
+        "en": "If you open a shop, I can help direct visitors to the right door.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n08_minh.r12",
+        "vi": "Mình để dành một trang sổ ghi những nơi hai đứa đã đi qua.",
+        "en": "I have saved a notebook page for the places we have visited together.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n08_minh.g01",
+        "vi": "Cảm ơn bạn, đây đúng là món mình thích.",
+        "en": "Thank you. This is just what I like.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n08_minh.g02",
+        "vi": "Mình sẽ dùng món này mỗi khi chuẩn bị chuyến đi.",
+        "en": "I will use this whenever I prepare for a walk.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n08_minh.g03",
+        "vi": "Bạn chu đáo quá, cảm ơn bạn đã mang đến.",
+        "en": "That is thoughtful of you. Thank you for bringing it.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n08_minh.g04",
+        "vi": "Mình không hay dùng món này, nhưng rất cảm kích sự quan tâm.",
+        "en": "I do not often use this, but I really appreciate the thought.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2477,
+    "estSec": 165.3,
+    "writtenBy": "G13a1"
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_439_h090",
+ "x": -314.2,
+ "z": -743.3,
+ "near": {
+  "d": 6,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.26,
+  "off": 0,
+  "el": 10,
+  "fpAt": 442,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.86,
+ "note": "Yellow boundary wall with large red signs fills centre band at about 6 m, partly obscured by tree trunk.",
+ "usd": 0.002066772
+}

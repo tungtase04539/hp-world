@@ -1,0 +1,383 @@
+{
+  "sourceSha256": "8c68ad499f580aa769413c85593d205078b87c7cb7c1c90fd167259f66c010db",
+  "rows": {
+    "wall_plaster_white_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_white_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_white_c": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_white_d": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_rough_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_rough_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_cream_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_cream_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_yellow_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_yellow_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_mint_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_mint_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_skyblue_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_skyblue_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_pink_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_pink_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_terracotta_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_terracotta_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_grey_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_grey_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_lavender_a": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_lavender_b": {
+      "class": "wall.plaster"
+    },
+    "wall_plaster_twotone": {
+      "class": "wall.plaster"
+    },
+    "wall_stucco_ochre_a": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_ochre_b": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_ochre_rustic_a": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_ochre_rustic_b": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_cream_a": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_cream_b": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_salmon_a": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_salmon_b": {
+      "class": "wall.stucco"
+    },
+    "wall_stucco_peeling": {
+      "class": "wall.stucco"
+    },
+    "wall_tile_mosaic_white_a": {
+      "class": "wall.tile"
+    },
+    "wall_tile_mosaic_white_b": {
+      "class": "wall.tile"
+    },
+    "wall_tile_mosaic_blue_a": {
+      "class": "wall.tile"
+    },
+    "wall_tile_mosaic_blue_b": {
+      "class": "wall.tile"
+    },
+    "wall_tile_brickslip_red_a": {
+      "class": "wall.tile"
+    },
+    "wall_tile_brickslip_red_b": {
+      "class": "wall.tile"
+    },
+    "wall_tile_beige_large_a": {
+      "class": "wall.tile"
+    },
+    "wall_tile_beige_large_b": {
+      "class": "wall.tile"
+    },
+    "wall_tile_pink_square_a": {
+      "class": "wall.tile"
+    },
+    "wall_tile_pink_square_b": {
+      "class": "wall.tile"
+    },
+    "wall_tile_stonelook_grey": {
+      "class": "wall.tile"
+    },
+    "wall_washedstone_grey_a": {
+      "class": "wall.stone"
+    },
+    "wall_washedstone_grey_b": {
+      "class": "wall.stone"
+    },
+    "wall_washedstone_pink_a": {
+      "class": "wall.stone"
+    },
+    "wall_washedstone_pink_b": {
+      "class": "wall.stone"
+    },
+    "wall_terrazzo_wall": {
+      "class": "wall.stone"
+    },
+    "wall_granite_cladding_a": {
+      "class": "wall.stone"
+    },
+    "wall_granite_cladding_b": {
+      "class": "wall.stone"
+    },
+    "wall_brick_red_a": {
+      "class": "wall.brick"
+    },
+    "wall_brick_red_b": {
+      "class": "wall.brick"
+    },
+    "wall_brick_french_old": {
+      "class": "wall.brick"
+    },
+    "wall_brick_hollow_a": {
+      "class": "wall.brick"
+    },
+    "wall_brick_hollow_b": {
+      "class": "wall.brick"
+    },
+    "wall_brick_render_loss": {
+      "class": "wall.brick"
+    },
+    "wall_brick_painted": {
+      "class": "wall.brick"
+    },
+    "wall_concrete_board_a": {
+      "class": "wall.concrete"
+    },
+    "wall_concrete_board_b": {
+      "class": "wall.concrete"
+    },
+    "wall_concrete_panel_a": {
+      "class": "wall.concrete"
+    },
+    "wall_concrete_panel_b": {
+      "class": "wall.concrete"
+    },
+    "wall_concrete_smooth_a": {
+      "class": "wall.concrete"
+    },
+    "wall_concrete_smooth_b": {
+      "class": "wall.concrete"
+    },
+    "wall_render_grey_a": {
+      "class": "wall.concrete"
+    },
+    "wall_render_grey_b": {
+      "class": "wall.concrete"
+    },
+    "wall_ventblock_flower_a": {
+      "class": "wall.concrete"
+    },
+    "wall_ventblock_flower_b": {
+      "class": "wall.concrete"
+    },
+    "wall_ventblock_circle": {
+      "class": "wall.concrete"
+    },
+    "wall_tonclad_blue_a": {
+      "class": "wall.cladding"
+    },
+    "wall_tonclad_blue_b": {
+      "class": "wall.cladding"
+    },
+    "wall_tonclad_grey_a": {
+      "class": "wall.cladding"
+    },
+    "wall_tonclad_grey_b": {
+      "class": "wall.cladding"
+    },
+    "wall_acp_silver": {
+      "class": "wall.cladding"
+    },
+    "wall_acp_white": {
+      "class": "wall.cladding"
+    },
+    "wall_wood_planks_a": {
+      "class": "wall.wood"
+    },
+    "wall_wood_planks_b": {
+      "class": "wall.wood"
+    },
+    "wall_polycarb": {
+      "class": "wall.cladding"
+    },
+    "roof_clay_interlock_a": {
+      "class": "roof.clay"
+    },
+    "roof_clay_interlock_b": {
+      "class": "roof.clay"
+    },
+    "roof_clay_flat_a": {
+      "class": "roof.clay"
+    },
+    "roof_clay_flat_b": {
+      "class": "roof.clay"
+    },
+    "roof_clay_ridge_mossy": {
+      "class": "roof.clay"
+    },
+    "roof_glazed_green_a": {
+      "class": "roof.glazed"
+    },
+    "roof_glazed_green_b": {
+      "class": "roof.glazed"
+    },
+    "roof_glazed_yellow": {
+      "class": "roof.glazed"
+    },
+    "roof_concrete_tile_grey_a": {
+      "class": "roof.clay"
+    },
+    "roof_concrete_tile_grey_b": {
+      "class": "roof.clay"
+    },
+    "roof_tole_galv_a": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_galv_b": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_blue_a": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_blue_b": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_red_a": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_red_b": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_rusty_a": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_rusty_b": {
+      "class": "roof.sheet"
+    },
+    "roof_tole_patchwork": {
+      "class": "roof.sheet"
+    },
+    "roof_fibrocement_a": {
+      "class": "roof.sheet"
+    },
+    "roof_fibrocement_b": {
+      "class": "roof.sheet"
+    },
+    "roof_flat_concrete_a": {
+      "class": "roof.flat"
+    },
+    "roof_flat_concrete_b": {
+      "class": "roof.flat"
+    },
+    "roof_flat_bitumen": {
+      "class": "roof.flat"
+    },
+    "roof_flat_tiled_a": {
+      "class": "roof.flat"
+    },
+    "roof_flat_tiled_b": {
+      "class": "roof.flat"
+    },
+    "roof_flat_coating_green": {
+      "class": "roof.flat"
+    },
+    "door_shutter_roll_alu_a": {
+      "class": "door.shutter"
+    },
+    "door_shutter_roll_alu_b": {
+      "class": "door.shutter"
+    },
+    "door_shutter_roll_steel_grey_a": {
+      "class": "door.shutter"
+    },
+    "door_shutter_roll_steel_grey_b": {
+      "class": "door.shutter"
+    },
+    "door_shutter_roll_green": {
+      "class": "door.shutter"
+    },
+    "door_shutter_roll_blue_rust": {
+      "class": "door.shutter"
+    },
+    "door_grille_folding_a": {
+      "class": "door.shutter"
+    },
+    "door_grille_folding_b": {
+      "class": "door.shutter"
+    },
+    "door_window_grille_a": {
+      "class": "door.shutter"
+    },
+    "door_window_grille_b": {
+      "class": "door.shutter"
+    },
+    "door_louvre_green_a": {
+      "class": "door.wood"
+    },
+    "door_louvre_green_b": {
+      "class": "door.wood"
+    },
+    "door_louvre_blue_a": {
+      "class": "door.wood"
+    },
+    "door_louvre_blue_b": {
+      "class": "door.wood"
+    },
+    "door_louvre_brown_a": {
+      "class": "door.wood"
+    },
+    "door_louvre_brown_b": {
+      "class": "door.wood"
+    },
+    "door_wood_panel_a": {
+      "class": "door.wood"
+    },
+    "door_wood_panel_b": {
+      "class": "door.wood"
+    },
+    "door_steel_panel": {
+      "class": "door.wood"
+    },
+    "door_glass_alu": {
+      "class": "door.glass"
+    },
+    "door_wood_planks_old": {
+      "class": "door.wood"
+    },
+    "wood_deck_pier": {
+      "class": "wall.wood"
+    }
+  }
+}

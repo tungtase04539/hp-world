@@ -1,0 +1,28 @@
+{
+ "id": "pano_188_h045",
+ "x": -464.1,
+ "z": 910.9,
+ "near": {
+  "d": 4.21,
+  "name": "fab#7894",
+  "kind": "fab",
+  "b": 7894,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.98,
+  "off": -2,
+  "el": -3,
+  "fpAt": 7894,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.88,
+ "note": "Shop fronts with striped awnings, mannequins and glass door fill the centre band ~4-5 m ahead.",
+ "usd": 0.000855972
+}

@@ -1,0 +1,16 @@
+{
+  "apiVersion": 1,
+  "package": "GROUP",
+  "imports": ["server/src/game/talent/group/index.js", "js/talent/group/rank.js", "js/talent/group/view.js"],
+  "hooks": [
+    {"service":"talents","event":"group_command","handler":"createGroupModule","transactional":true},
+    {"service":"clubs","event":"talent_group_completed","handler":"clubs.award","transactional":true},
+    {"service":"talents","event":"rank_registration","handler":"snapshotRoster","transactional":true},
+    {"service":"talents","event":"instance_maintenance","handler":"group.maintenance","transactional":true},
+    {"service":"accounts","event":"erase_before_fk","handler":"group.erase","transactional":true}
+  ],
+  "catalogFiles": ["content/talent/group/catalog.js"],
+  "i18nFiles": ["content/talent/group/catalog.js"],
+  "pagesFiles": ["js/talent/group/rank.js", "js/talent/group/view.js", "content/talent/group/catalog.js"],
+  "dockerFiles": ["server/src/game/talent/group/index.js", "server/src/game/talent/group/store.js", "server/src/game/talent/group/evidence.js", "server/src/game/talent/group/talents.js", "js/talent/group/rank.js", "js/talent/group/view.js", "content/talent/group/catalog.js"]
+}

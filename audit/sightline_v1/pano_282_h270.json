@@ -1,0 +1,28 @@
+{
+ "id": "pano_282_h270",
+ "x": 73.6,
+ "z": -897,
+ "near": {
+  "d": 6.31,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.87,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.78,
+ "note": "Real view is open along the bridge ramp; a low concrete parapet/railing sits to the right, not blocking the centre.",
+ "usd": 0.004865472
+}

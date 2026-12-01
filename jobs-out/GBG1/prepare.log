@@ -1,0 +1,23 @@
+tar: Cannot connect to C: resolve failed
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: tar -xf C:\Users\Admin\hp-world-work\phaseD\jobs\wt\GBG1\jobs-out\GBG1\base.tar -C C:\Users\Admin\hp-world-work\phaseD\jobs\wt\GBG1\jobs-out\GBG1\base
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/jobs-out/GBG1/driver.mjs:16:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 128,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 47540,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v24.15.0

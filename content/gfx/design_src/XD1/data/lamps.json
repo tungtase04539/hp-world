@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "note": "Colours are blackbody approximations (sRGB, max channel 255). Intensity relative: XB4 maps lumens → light-grid intensity with one global scale calibrated at C1 21:00 (paving under a lamp ≈ sRGB 150–170 warm, between lamps ≥ sRGB 35 — never pitch black). Night window lit ratio by hour: 18:30 35 %, 20:00 65 %, 22:00 50 %, 00:00 15 %, 05:00 8 %.",
+  "classes": {
+    "L0": "glint only (emissive pixel, no light)",
+    "L1": "emissive surface + bloom; light grid only if radiusM>0 (tiny)",
+    "L2": "light-grid point, radius 5–22 m, no shadow",
+    "L3": "light-grid point/spot 10–30 m; T3 nearest 4 may cast shadow (XB4 decides)",
+    "L4": "high-mast flood 50–80 m; counts as area light in light grid, fog halo"
+  },
+  "windowLitByHour": {
+    "18:30": 0.35,
+    "20:00": 0.65,
+    "22:00": 0.5,
+    "00:00": 0.15,
+    "05:00": 0.08
+  },
+  "lamps": [
+    {
+      "id": "street.sodium",
+      "K": 2000,
+      "use": "old street lamps (cobra head), Tam Bạc, Điện Biên Phủ side streets, port roads",
+      "cls": "L3",
+      "lumens": 9000,
+      "mountH": [
+        7,
+        9
+      ],
+      "radiusM": 22,
+      "cone": "wide asymmetric",
+      "flicker": 0,
+      "share": 0.45,
+      "color": "#ff890e"
+    },
+    {
+      "id": "street.led_4000",
+      "K": 4000,
+      "use": "renewed arterials, squares",
+      "cls": "L3",
+      "lumens": 12000,
+      "mountH": [
+        8,
+        10
+      ],
+      "radiusM": 24,
+      "cone": "type II",
+      "flicker": 0,
+      "share": 0.4,
+      "color": "#ffcea6"
+    },
+    {
+      "id": "street.led_5000",
+      "K": 5000,
+      "use": "new districts, bridges, highway",
+      "cls": "L3",
+      "lumens": 14000,
+      "mountH": [
+        10,
+        12
+      ],
+      "radiusM": 28,
+      "cone": "type III",
+      "flicker": 0,
+      "share": 0.15,
+      "color": "#ffe4ce"
+    },
+    {
+      "id": "park.globe",
+      "K": 3000,
+      "use": "ornamental lamp posts in gardens/squares",
+      "cls": "L2",
+      "lumens": 2500,
+      "mountH": [
+        3.5,
+        4.5
+      ],
+      "radiusM": 10,
+      "cone": "globe",
+      "flicker": 0,
+      "color": "#ffb16e"
+    },
+    {
+      "id": "shop.warm",
+      "K": 3000,
+      "use": "food shops, cafés, quán cóc bulbs",
+      "cls": "L2",
+      "lumens": 3000,
+      "radiusM": 7,
+      "spill": "out to kerb",
+      "flicker": 0,
+      "share": 0.45,
+      "color": "#ffb16e"
+    },
+    {
+      "id": "shop.neutral",
+      "K": 4000,
+      "use": "general shops, pharmacies",
+      "cls": "L2",
+      "lumens": 3500,
+      "radiusM": 7,
+      "flicker": 0,
+      "share": 0.3,
+      "color": "#ffcea6"
+    },
+    {
+      "id": "shop.cool_tube",
+      "K": 6500,
+      "tintGreen": 0.04,
+      "use": "fluorescent tubes: repair shops, grocery, market stalls",
+      "cls": "L2",
+      "lumens": 3000,
+      "radiusM": 7,
+      "flicker": 0.01,
+      "share": 0.25,
+      "color": "#f7feee"
+    },
+    {
+      "id": "sign.lightbox",
+      "K": null,
+      "color": "from sign panel colour × 1.0",
+      "use": "lightbox signs (emissive, lettering by game)",
+      "cls": "L1",
+      "emissiveNits": 250,
+      "radiusM": 3
+    },
+    {
+      "id": "sign.led_border",
+      "K": null,
+      "color": [
+        "#FF3B30",
+        "#2F80FF",
+        "#20D070",
+        "#FFD020"
+      ],
+      "use": "LED chaser strip around sign frames",
+      "cls": "L1",
+      "emissiveNits": 400,
+      "radiusM": 0,
+      "chaseHz": 1.5
+    },
+    {
+      "id": "window.home_warm",
+      "K": 2700,
+      "use": "residential windows (60 %)",
+      "cls": "L1",
+      "emissiveNits": 60,
+      "radiusM": 0,
+      "color": "#ffa757"
+    },
+    {
+      "id": "window.home_cool",
+      "K": 6000,
+      "use": "residential windows tube lights (30 %)",
+      "cls": "L1",
+      "emissiveNits": 80,
+      "radiusM": 0,
+      "color": "#fff6ed"
+    },
+    {
+      "id": "window.tv",
+      "K": 7500,
+      "use": "TV flicker (10 %, 0.3–1.2 Hz random)",
+      "cls": "L1",
+      "emissiveNits": 30,
+      "radiusM": 0,
+      "color": "#e6ebff"
+    },
+    {
+      "id": "lantern.red",
+      "K": null,
+      "color": "#E03A1E",
+      "use": "red lanterns at pagodas, some shops (Tết more)",
+      "cls": "L1",
+      "emissiveNits": 120,
+      "radiusM": 2
+    },
+    {
+      "id": "port.flood_mh",
+      "K": 4200,
+      "use": "high-mast port floods (old metal halide)",
+      "cls": "L4",
+      "lumens": 90000,
+      "mountH": [
+        25,
+        35
+      ],
+      "radiusM": 70,
+      "flicker": 0,
+      "color": "#ffd3af"
+    },
+    {
+      "id": "port.flood_led",
+      "K": 5700,
+      "use": "crane / new yard LED floods",
+      "cls": "L4",
+      "lumens": 60000,
+      "mountH": [
+        20,
+        40
+      ],
+      "radiusM": 60,
+      "color": "#fff1e4"
+    },
+    {
+      "id": "facade.uplight",
+      "K": 3000,
+      "use": "landmark uplights (Nhà hát, civic)",
+      "cls": "L3",
+      "lumens": 6000,
+      "radiusM": 15,
+      "cone": "narrow up",
+      "color": "#ffb16e"
+    },
+    {
+      "id": "veh.headlight_halogen",
+      "K": 3200,
+      "use": "older bikes/cars",
+      "cls": "L2",
+      "lumens": 1200,
+      "radiusM": 18,
+      "cone": "spot 25°",
+      "color": "#ffb87b"
+    },
+    {
+      "id": "veh.headlight_led",
+      "K": 6000,
+      "use": "newer bikes/cars",
+      "cls": "L2",
+      "lumens": 1800,
+      "radiusM": 22,
+      "cone": "spot 25°",
+      "color": "#fff6ed"
+    },
+    {
+      "id": "veh.tail",
+      "K": null,
+      "color": "#E0150F",
+      "use": "tail/brake (brake ×3)",
+      "cls": "L1",
+      "emissiveNits": 150,
+      "radiusM": 1.5
+    }
+  ]
+}

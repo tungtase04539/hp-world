@@ -1,0 +1,28 @@
+{
+ "id": "pano_231_h135",
+ "x": 685.4,
+ "z": -323.9,
+ "near": {
+  "d": 5.81,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.22,
+  "off": -12,
+  "el": 10,
+  "fpAt": 17112,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.78,
+ "note": "Narrow lane continues between shop-houses; shop signs/facades sit at the sides around 6 m, centre line stays open.",
+ "usd": 0.007321572
+}

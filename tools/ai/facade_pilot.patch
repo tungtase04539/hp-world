@@ -1,0 +1,43 @@
+diff --git a/js/citygen.js b/js/citygen.js
+index 28c39cc..6282c5a 100644
+--- a/js/citygen.js
++++ b/js/citygen.js
+@@ -467,7 +467,7 @@ function startAtlas(size, m) {
+       else sync();
+     };
+     w.onerror = (ev) => { ev.preventDefault && ev.preventDefault(); w.terminate(); sync(); };
+-    w.postMessage({ size });
++    w.postMessage({ size, pilot: new URLSearchParams(location.search).get('facadePilot') === 'imga' });
+   } catch (e) { sync(); }
+ }
+ // chuỗi hàm chọn mô-đun theo kiểu dựng: st 0 = mặc định; tập 1 phần tử (kho, đang xây) luôn [0]
+diff --git a/js/facade_atlas_worker.js b/js/facade_atlas_worker.js
+index e4535ed..b20c193 100644
+--- a/js/facade_atlas_worker.js
++++ b/js/facade_atlas_worker.js
+@@ -2,9 +2,24 @@
+ // citygen.js gửi {size}, nhận {data (chuyển quyền ArrayBuffer), size, mods, ms}. Chữ biển hiệu dùng OffscreenCanvas
+ // (không có thì facade_atlas tự vẽ vạch thay chữ).
+ import { buildFacadeAtlas } from './facade_atlas.js';
+-self.onmessage = (e) => {
++self.onmessage = async (e) => {
+   try {
+     const A = buildFacadeAtlas(e.data.size);
++    // Local opt-in pilot only; replaces RGB/mask cells in the existing texture, no materials or meshes added.
++    if (e.data.pilot) {
++      const c = A.size / 8;
++      for (const [name, file] of [['U_SHUT0','tube2'], ['U_BALC0','tube3'], ['U_SLIDE0','tube4']]) {
++        const response = await fetch('/__imga/modules/' + file + '.rgba');
++        if (!response.ok) throw Error('Missing pilot module ' + file);
++        const raw = new Uint8Array(await response.arrayBuffer());
++        if (raw.length !== 256 * 256 * 4) throw Error('Invalid module');
++        const idx=A.MOD[name], ox=(idx%8)*c, oy=Math.floor(idx/8)*c;
++        for(let y=0;y<c;y++)for(let x=0;x<c;x++){
++          const src=(Math.floor(y*256/c)*256+Math.floor(x*256/c))*4, dst=((oy+y)*A.size+ox+x)*4;
++          A.data.set(raw.subarray(src,src+4),dst);
++        }
++      }
++    }
+     self.postMessage({ data: A.data, size: A.size, mods: A.mods, ms: A.ms }, [A.data.buffer]);
+   } catch (err) {
+     self.postMessage({ error: String(err && err.message || err) });

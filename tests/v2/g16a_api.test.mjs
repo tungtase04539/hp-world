@@ -1,0 +1,34 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>JSON.parse(fs.readFileSync(new URL('../../'+p,import.meta.url)));
+async function load(){const api=await import('../../js/shared/v2/so16/api.js');const {buildSoCatalog}=await import('../../js/shared/v2/so16/catalog.js');const f=read('tests/v2/fixtures/g16a_content.json');const c=buildSoCatalog({index:read('content/v2/so_index.json'),rows16:read('content/v2/so16/rows.json'),overlay:read('content/v2/so16/overlay.json'),missions:f.missions,kites:f.kites,art:{...read('content/v2/so16/art.json'),layout:read('content/v2/so16/layout.json'),frames:read('content/v2/so16/frames.json'),rewards:read('content/v2/so16/rewards.json')}});return {...api,c,f:read('tests/v2/fixtures/g16a_dtos.json')};}
+test('G16a API revision3: every request and complete success DTO fixture, frozen validators',async()=>{
+ const {validateSoRequest:q,validateSoResponse:r,c,f}=await load();assert.ok(Object.isFrozen(q)&&Object.isFrozen(r));
+ for(const [action,body]of Object.entries(f.requests))assert.equal(q(action,body,c),true,action);
+ for(const group of [f.responses,f.verified])for(const [kind,value]of Object.entries(group))assert.equal(r(kind,value,c),true,kind);assert.equal(r('mission',f.failed,c),true);assert.equal(r('state',f.adapters.success,c).ok,false);assert.deepEqual(f.httpErrors,{unauthorized:401,not_eligible:403,not_found:404,invalid_request:400,album_full:409,idempotency_conflict:409,position_unavailable:409,rate_limited:429,unavailable:503});
+ assert.deepEqual(q('visit',f.requests.visit),{ok:false,code:f.errors.missingContext});assert.deepEqual(q('other',{},c),{ok:false,code:f.errors.unknownAction});assert.deepEqual(r('other',{},c),{ok:false,code:f.errors.unknownKind});
+});
+test('G16a API exact keys: reject missing, extra, prototype, accessors and nonfinite inputs',async()=>{
+ const {validateSoRequest:q,validateSoResponse:r,c,f}=await load();
+ for(const [action,body]of Object.entries(f.requests)){for(const key of Object.keys(body)){const v=structuredClone(body);delete v[key];assert.equal(q(action,v,c).ok,false,`${action}.${key}`);}assert.equal(q(action,{...body,accountId:'bad'},c).ok,false);}
+ for(const [kind,value]of Object.entries(f.responses)){for(const key of Object.keys(value)){const v=structuredClone(value);delete v[key];assert.equal(r(kind,v,c).ok,false,`${kind}.${key}`);}assert.equal(r(kind,{...value,extra:true},c).ok,false);}
+ const bads=[{...f.requests.visit,entryId:'so.rare.missing'},{...f.requests.visit,entryId:'so.landmarks.lm_doson'},Object.assign(Object.create({inherited:true}),f.requests.visit),JSON.parse('{"action":"visit","requestId":"'+f.requestId+'","entryId":"so.landmarks.passport_opera","__proto__":{}}')];for(const b of bads)assert.equal(q('visit',b,c).ok,false);
+ const getter={...f.requests.visit};Object.defineProperty(getter,'entryId',{get(){throw Error('accessor executed');},enumerable:true});assert.equal(q('visit',getter,c).ok,false);
+ for(const mutate of [s=>s.camera.qw=0,s=>s.camera.fov=180,s=>s.position.x=NaN,s=>s.camera.x=Infinity,s=>s.width=0,s=>s.capturedAtMs=-1,s=>s.landmarkId='missing',s=>s.tags=['a','a'],s=>s.camera.yaw=0,s=>s.version=1,s=>s.tags=Array(1)]){const b=structuredClone(f.requests.mission);mutate(b.shot);assert.equal(q('mission',b,c).ok,false);}
+});
+test('G16a API JPEG: canonical base64, SOF dimensions, cap, truncation, termination and body limits',async()=>{
+ const {validateSoRequest:q,c,f}=await load();const body=f.requests.albumPost;
+ for(const image of ['AAAA','data:image/jpeg;base64,'+body.image,body.image+'\n',body.image.slice(0,-4),Buffer.from([255,216,255,192,255,255,0,255,217]).toString('base64')])assert.equal(q('albumPost',{...body,image},c).ok,false);
+ const wrong=Buffer.from(body.tile,'base64');wrong[8]=159;assert.equal(q('albumPost',{...body,tile:wrong.toString('base64')},c).code,'invalid_so_image');
+ const padJpeg=(base,size)=>{const b=Buffer.from(base,'base64'),n=size-b.length-4;const header=Buffer.from([255,224,(n+2)>>8,(n+2)&255]);return Buffer.concat([b.subarray(0,2),header,Buffer.alloc(n),b.subarray(2)]).toString('base64');};assert.equal(q('albumPost',{...body,image:padJpeg(body.image,60000),tile:padJpeg(body.tile,8000)},c),true);
+ const tooBig=Buffer.alloc(60001,0).toString('base64');assert.equal(q('albumPost',{...body,image:tooBig},c).code,'invalid_so_image');
+ const sh=structuredClone(body.shot);sh.tags=['x'.repeat(16384)];assert.equal(q('albumPost',{...body,shot:sh},c).code,'so_metadata_too_large');
+ assert.equal(c.pages.layout.rules.api.bodyMaxBytes,16384+4*Math.ceil(60000/3)+4*Math.ceil(8000/3));const long={...body,image:''};long.image='A'.repeat(107053-Buffer.byteLength(JSON.stringify(long)));assert.equal(Buffer.byteLength(JSON.stringify(long)),107053);assert.equal(q('albumPost',long,c).code,'so_body_too_large');
+ const changed=structuredClone(c);changed.pages.layout.rules.api.imageMaxBytes=20;assert.equal(q('albumPost',body,changed).code,'invalid_so_image');
+});
+test('G16a API state/evidence/photo/verdict: full nested shapes, exact entry/progress and proof semantics',async()=>{
+ const {validateSoResponse:r,c,f}=await load();
+ for(const mutate of [s=>s.entries['so.rare.missing']={id:'so.rare.missing',page:'rare',state:'seen_unconfirmed',seenAt:0},s=>s.progress.overall.confirmed=1,s=>s.evidence.fishMaxG['so.ca.ca01']=0,s=>s.evidence.missions['so.photos.checkin_opera']={photoId:f.photoId,confirmedAtMs:1,hour:12,weather:f.photo.weather},s=>s.evidence.extra={},s=>s.rewards.frames.push('missing'),s=>s.toldStories.push('so.stories.cc01')]){const s=structuredClone(f.state);mutate(s);assert.equal(r('state',s,c).ok,false);}
+ const good=structuredClone(f.state);good.entries['so.ca.ca01']={id:'so.ca.ca01',page:'ca',state:'confirmed',seenAt:1,confirmedAt:1};good.evidence.fishMaxG['so.ca.ca01']=20;const {soProgress}=await import('../../js/shared/v2/so.js');const {soRewards}=await import('../../js/shared/v2/so16/rewards.js');good.progress=soProgress({entries:good.entries},c);good.rewards=soRewards(good.progress,{entries:good.entries,evidence:good.evidence},c);assert.equal(r('state',good,c),true);good.entries['so.ca.ca01'].weightG=20;assert.equal(r('state',good,c).ok,false);
+ for(const mutate of [p=>delete p.weather,p=>p.weather.hour=12,p=>p.missionId='so.photos.checkin_opera',p=>p.hour=24,p=>p.frameId='missing',p=>p.landmarkId='missing']){const v=structuredClone(f.responses.albumPost);mutate(v.photo);assert.equal(r('albumPost',v,c).ok,false);}
+ const v=structuredClone(f.responses.mission);v.verdict.pass=false;assert.equal(r('mission',v,c).ok,false);v.verdict.checks.hour=false;v.verdict.reasons=[{code:'hour',vi:'Chưa đúng giờ phố.',en:'Wrong city hour.'}];assert.equal(r('mission',v,c),true);v.verdict.reasons.push(...v.verdict.reasons,...v.verdict.reasons);assert.equal(r('mission',v,c).ok,false);
+});

@@ -1,0 +1,28 @@
+{
+ "id": "pano_115_h090",
+ "x": -1089,
+ "z": -79.7,
+ "near": {
+  "d": 6.12,
+  "name": "fab#19317",
+  "kind": "fab",
+  "b": 19317,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -16,
+  "el": -3,
+  "fpAt": 19317,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Weathered two-storey facade fills centre band; potted plants and road edge only at right.",
+ "usd": 0.0008505719999999999
+}

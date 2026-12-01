@@ -1,0 +1,28 @@
+{
+ "id": "pano_332_h225",
+ "x": -529.8,
+ "z": -867.4,
+ "near": {
+  "d": 4.13,
+  "name": "riverbank_shacks",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.98,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.86,
+ "note": "Real centre band is filled by a low dark-grey single-storey building facade behind a railing, about 5-6 m away.",
+ "usd": 0.0031014719999999996
+}

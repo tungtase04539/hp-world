@@ -1,0 +1,28 @@
+{
+ "id": "pano_263_h315",
+ "x": -183.7,
+ "z": 384.5,
+ "near": {
+  "d": 5.25,
+  "name": "fab#5540",
+  "kind": "fab",
+  "b": 5540,
+  "flags": "MS|EDIT",
+  "y": 1.92,
+  "off": -12,
+  "el": -3,
+  "fpAt": 5540,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "covered",
+ "gameBlockerInReal": "partly",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 3,
+ "confidence": 0.85,
+ "note": "Camera is inside a photo/electronics shop; shelving, framed pictures and display counters fill the whole centre band at about 2-3 m.",
+ "usd": 0.001115472
+}

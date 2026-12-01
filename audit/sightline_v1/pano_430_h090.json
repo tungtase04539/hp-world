@@ -1,0 +1,28 @@
+{
+ "id": "pano_430_h090",
+ "x": 38.5,
+ "z": -208.2,
+ "near": {
+  "d": 4.5,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.99,
+  "off": 10,
+  "el": 10,
+  "fpAt": 2786,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 15,
+ "confidence": 0.85,
+ "note": "Open school gate with paved courtyard; green school building about 15 m behind, no close shop sign.",
+ "usd": 0.002935572
+}

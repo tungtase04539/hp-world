@@ -1,0 +1,28 @@
+{
+ "id": "pano_117_h180",
+ "x": -1031,
+ "z": 195.9,
+ "near": {
+  "d": 7.15,
+  "name": "fab#23788",
+  "kind": "fab",
+  "b": 23788,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.83,
+  "off": -8,
+  "el": -3,
+  "fpAt": 23788,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.92,
+ "note": "Shop front with awning and goods fills centre band about 6-8 m away.",
+ "usd": 0.000891972
+}

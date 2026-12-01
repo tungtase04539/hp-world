@@ -1,0 +1,28 @@
+{
+ "id": "pano_484_h180",
+ "x": -57.2,
+ "z": 292.5,
+ "near": {
+  "d": 6.91,
+  "name": "fab#4988",
+  "kind": "fab",
+  "b": 4988,
+  "flags": "MS|PANO",
+  "y": 1.84,
+  "off": 0,
+  "el": -3,
+  "fpAt": 4988,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.88,
+ "note": "Shop front (banh mi/cha muc stall, wooden doors) fills centre band ~5-7 m away.",
+ "usd": 0.0009753719999999998
+}

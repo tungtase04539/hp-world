@@ -1,0 +1,816 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n79_ong_bon",
+  "row": 79,
+  "name": {
+    "vi": "Ông Bổn",
+    "en": "Bổn"
+  },
+  "zone": "K8",
+  "kept": false,
+  "role": {
+    "vi": "Người nuôi chim cảnh",
+    "en": "Keeper of songbirds"
+  },
+  "roleTag": "nuoi_chim",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ông Bổn kiên nhẫn, nói nhỏ và không thích làm chim giật mình. Ông quan sát lâu trước khi quyết định, trò chuyện với hàng xóm rất từ tốn.",
+    "en": "Ông Bổn is patient and soft-spoken, careful not to startle his birds. He observes before deciding and talks with neighbors at an unhurried pace."
+  },
+  "bio": {
+    "vi": "Ông chăm chim cảnh trong khu Việt Tiệp; người nhà giúp ông giữ góc chăm chim gọn gàng. Một lần chim sổng khiến ông muốn kể lại chuyện chiếc lồng tre.",
+    "en": "He cares for birds in Việt Tiệp, with family helping keep their corner tidy. A bird getting loose makes him want to revisit the story of a cane cage."
+  },
+  "hours": "06–10, 15–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 10,
+      "activity": "work",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Góc chăm chim",
+          "en": "Bird care corner"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 10,
+      "to": 12,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 13,
+      "to": 15,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 15,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Góc chăm chim",
+          "en": "Bird care corner"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 18,
+      "to": 20,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "thoc_sach",
+      "giftKind": "food",
+      "vi": "thóc sạch",
+      "en": "clean grain"
+    },
+    {
+      "tag": "khan_bong",
+      "giftKind": "household",
+      "vi": "khăn bông mềm",
+      "en": "soft cotton cloth"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay nhỏ",
+      "en": "small notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "nuoc_ngot",
+      "giftKind": "drink",
+      "vi": "nước ngọt có ga",
+      "en": "fizzy drink"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n73_ong_trung",
+      "vi": "Quen qua việc chung trong khu.",
+      "en": "They know each other from neighborhood matters."
+    },
+    {
+      "npc": "n76_khang",
+      "vi": "Thường gặp khi Khang chạy qua ngõ.",
+      "en": "They often meet when Khang runs past the lane."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Ông chăm chim buổi sáng và buổi chiều.",
+    "en": "The keeper tends the birds in the morning and afternoon."
+  },
+  "lines": [
+    {
+      "id": "n79_ong_bon.d01",
+      "vi": "Cháu dậy sớm nhỉ, ông vừa thay nước cho chim.",
+      "en": "You are up early. I have just changed the birds' water.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n79_ong_bon.d02",
+      "vi": "Chào cháu, đứng đây nghe chim một lát không?",
+      "en": "Hello. Would you like to stand here and listen to the birds?",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n79_ong_bon.d03",
+      "vi": "Chiều rồi, ông đang kiểm lại góc đặt lồng.",
+      "en": "It is afternoon. I am checking the corner where the cage sits.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n79_ong_bon.d04",
+      "vi": "À, cháu tới rồi, mình nói khẽ kẻo chim giật mình.",
+      "en": "There you are. Let us speak softly so the bird is not startled.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n79_ong_bon.d05",
+      "vi": "Ông về cất khăn, cháu đi thong thả nhé.",
+      "en": "I am putting the cloth away. Take care on your way.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n79_ong_bon.d06",
+      "vi": "Hôm khác gặp, cháu nhớ kể ông nghe chuyện ngoài ngõ.",
+      "en": "See you another day. Tell me what is happening in the lane.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n79_ong_bon.d07",
+      "vi": "Sáng sớm Khang hay chạy qua, cháu để lối rộng cho người tập.",
+      "en": "Khang often runs past early. Leave room for people exercising.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n79_ong_bon.d08",
+      "vi": "Cần hỏi chuyện trong khu, Ông Trung thường có tin rõ ràng.",
+      "en": "For neighborhood matters, Ông Trung usually has reliable news.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n79_ong_bon.d09",
+      "vi": "Qua gần lồng chim thì bước nhẹ, đứng cách một chút là được.",
+      "en": "Near the cage, walk gently and give the bird a little space.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n79_ong_bon.d10",
+      "vi": "Chim vừa sổng, cháu đứng yên để nó đỡ sợ nhé.",
+      "en": "The bird got loose. Please stand still so it is less frightened.",
+      "voiceRole": "m_elder",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "event",
+        "event": "chim_song_long"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n79_ong_bon.d11",
+      "vi": "Mưa rào tới, ông đưa lồng vào chỗ có mái che.",
+      "en": "A shower is coming. I will bring the cage under cover.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n79_ong_bon.d12",
+      "vi": "Ông kiểm nước trong lồng, thấy bẩn thì thay nước sạch.",
+      "en": "I check the bird's water and replace it when it is dirty.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n79_ong_bon.d13",
+      "vi": "Chim cần chỗ yên, ông không để lồng sát lối người qua.",
+      "en": "The bird needs a quiet spot, so I keep the cage away from the walkway.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n79_ong_bon.d14",
+      "vi": "Cửa lồng đóng chắc rồi, ông mới yên tâm quay đi.",
+      "en": "I check that the cage door is closed before turning away.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n79_ong_bon.d15",
+      "vi": "Ông lau khay nhẹ tay để chim không hoảng.",
+      "en": "I clean the tray gently so the bird does not panic.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n79_ong_bon.d16",
+      "vi": "Mưa hắt vào hiên, ông chuyển lồng sâu hơn một chút.",
+      "en": "Rain is blowing onto the porch. I will move the cage farther inside.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n79_ong_bon.d17",
+      "vi": "Đợi mưa nhẹ rồi hãy ra ngõ, cháu đứng đây cũng được.",
+      "en": "Wait until the rain eases before going out. You can stand here.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n79_ong_bon.d18",
+      "vi": "Nắng chiếu xiên vào lồng, ông tìm chỗ mát hơn.",
+      "en": "Sunlight is falling across the cage. I will find a shadier spot.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n79_ong_bon.d19",
+      "vi": "Gió mạnh làm lá bay sát lồng, ông khép bớt cửa.",
+      "en": "The wind is blowing leaves toward the cage. I will partly close the door.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n79_ong_bon.d20",
+      "vi": "Cháu giao xong rồi à? Đặt túi xuống nghỉ vai đã.",
+      "en": "Finished delivering? Put your bag down and rest your shoulders.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n79_ong_bon.d21",
+      "vi": "Vừa tan ca cảng thì uống nước, chỗ ghế kia còn trống.",
+      "en": "After a port shift, have some water. That chair is free.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n79_ong_bon.d22",
+      "vi": "Cháu từ bếp về chắc mỏi chân, ngồi xuống đây.",
+      "en": "Your feet must be tired after cooking. Sit here.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n79_ong_bon.d23",
+      "vi": "Ông thích nghe tiếng chim lúc ngõ chưa đông.",
+      "en": "I like listening to the birds before the lane gets busy.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n79_ong_bon.d24",
+      "vi": "Người nhà giúp ông xếp lại góc này mỗi khi rảnh.",
+      "en": "My family helps tidy this corner when they have time.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n79_ong_bon.d25",
+      "vi": "Khang chạy ngang thường giảm bước khi gần chỗ ông ngồi.",
+      "en": "Khang usually slows down when running past where I sit.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n79_ong_bon.d26",
+      "vi": "Cái khăn này ông giữ riêng để lau khay cho sạch.",
+      "en": "I keep this cloth just for cleaning the tray.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n79_ong_bon.d27",
+      "vi": "Cháu ngắm chim từ xa cũng thấy rõ màu lông đấy.",
+      "en": "You can see the bird's feathers clearly even from a little distance.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n79_ong_bon.d28",
+      "vi": "Ông Trung có ghé hỏi thăm khu này sáng nay.",
+      "en": "Ông Trung stopped by to ask how things were this morning.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n79_ong_bon.d29",
+      "vi": "Nghe chim rồi ngồi yên một lát, lòng ông nhẹ hẳn.",
+      "en": "Listening to the birds and sitting quietly makes me feel lighter.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n79_ong_bon.d30",
+      "vi": "Ông ghi ngày thay đồ vào sổ cho dễ nhớ.",
+      "en": "I note the day I changed things in my book to help me remember.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n79_ong_bon.r01",
+        "vi": "Ông nhớ cháu rồi, cháu từng đứng yên nghe chim ở đây.",
+        "en": "I remember you standing quietly here to listen to the birds.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n79_ong_bon.r02",
+        "vi": "Ghé lần nữa thì cháu cứ chào khẽ nhé.",
+        "en": "When you visit again, just say hello softly.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n79_ong_bon.r03",
+        "vi": "Ông nhận ra cháu qua chiếc túi hay mang bên vai.",
+        "en": "I recognize the bag you usually carry over your shoulder.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "quen": [
+      {
+        "id": "n79_ong_bon.r04",
+        "vi": "Quen nhau rồi, cần chỗ nghỉ ông kéo ghế cho cháu.",
+        "en": "Now that we know each other, I can bring you a chair to rest.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n79_ong_bon.r05",
+        "vi": "Ông giữ giúp túi lúc cháu buộc lại dây giày.",
+        "en": "I can hold your bag while you tie your shoelaces.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n79_ong_bon.r06",
+        "vi": "Cháu cần tin trong khu, ông hỏi Ông Trung giúp.",
+        "en": "If you need local news, I can ask Ông Trung.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n79_ong_bon.r07",
+        "vi": "Ông quý cháu lắm, rảnh thì nhắn ông ra hiên ngồi.",
+        "en": "You are dear to me. Message me when you have time to sit on the porch.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n79_ong_bon.r08",
+        "vi": "Ông muốn kể chuyện chim sổng và chiếc lồng tre cũ, cháu ghé nghe nhé.",
+        "en": "I would like to tell you about the loose bird and the old cane cage.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.6
+      },
+      {
+        "id": "n79_ong_bon.r09",
+        "vi": "Chiều nào tiện, mình gặp nhau uống trà ở chỗ yên này.",
+        "en": "On a free afternoon, let us have tea in this quiet place.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n79_ong_bon.r10",
+        "vi": "Cháu là người bạn thân của góc chim này rồi đấy.",
+        "en": "You have become a dear friend of this bird corner.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n79_ong_bon.r11",
+        "vi": "Quán cháu cần người ngồi trông giúp một lát, ông sang được.",
+        "en": "If your shop needs someone to watch it for a while, I can come by.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n79_ong_bon.r12",
+        "vi": "Ông dành gói trà thơm này cho người bạn rất quý.",
+        "en": "I saved this fragrant tea for a dear friend.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n79_ong_bon.g01",
+        "vi": "Thóc sạch thế này tốt quá, ông cảm ơn cháu.",
+        "en": "This clean grain is very helpful. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n79_ong_bon.g02",
+        "vi": "Khăn mềm vừa dùng được ở góc chim, ông quý lắm.",
+        "en": "This soft cloth will be useful in the bird corner. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n79_ong_bon.g03",
+        "vi": "Cháu có lòng quá, ông nhận món quà nhé.",
+        "en": "That is thoughtful of you. Thank you for the gift.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n79_ong_bon.g04",
+        "vi": "Để ông cất riêng món này cho khỏi lẫn đồ.",
+        "en": "I will put this aside so it does not get mixed up.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n79_ong_bon.g05",
+        "vi": "Ông ít dùng món này, nhưng cảm ơn cháu đã nhớ tới ông.",
+        "en": "I do not use this much, but thank you for thinking of me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2278,
+    "estSec": 151.8,
+    "writtenBy": "G13a4"
+  }
+}

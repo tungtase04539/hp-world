@@ -1,0 +1,753 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n01_linh",
+  "row": 1,
+  "name": {
+    "vi": "Linh",
+    "en": "Linh"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Hướng dẫn viên tự do, bạn của người mới",
+    "en": "Freelance guide and friend to newcomers"
+  },
+  "roleTag": "huong_dan_vien",
+  "jobLink": "huong_dan_vien",
+  "gender": "f",
+  "ageBand": "young",
+  "voiceRole": "f_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Linh nhanh nhẹn, nói thẳng mà vui. Cô hay trêu nhẹ, để ý người lạ đang lúng túng và thích chỉ ngay một việc có ích.",
+    "en": "Linh is quick and practical, with a gentle teasing streak. She notices when newcomers are lost and offers a useful first step."
+  },
+  "bio": {
+    "vi": "Lớn lên gần Nhà hát lớn, Linh từng giúp người họ hàng mới đến ổn định rồi quen giúp cả người lạ. Cô ấp ủ một góc đón người mới.",
+    "en": "Raised near Nhà hát lớn, Linh helped a cousin settle in and kept helping strangers. She hopes to make a small welcome corner."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: linh_sang, linh_toi",
+  "hours": "07–21",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Linh",
+          "en": "Linh’s home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường quanh Nhà hát lớn",
+          "en": "Street near Nhà hát lớn"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 21,
+      "activity": "work",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "label": {
+          "vi": "Chỗ dẫn khách của Linh",
+          "en": "Linh’s guiding spot"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường quanh Nhà hát lớn",
+          "en": "Street near Nhà hát lớn"
+        }
+      }
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Linh",
+          "en": "Linh’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay nhỏ",
+      "en": "small notebook"
+    },
+    {
+      "tag": "hoa_cuc",
+      "giftKind": "flower",
+      "vi": "hoa cúc",
+      "en": "chrysanthemums"
+    },
+    {
+      "tag": "tra_sen",
+      "giftKind": "tea",
+      "vi": "trà sen",
+      "en": "lotus tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "mui_qua_nong",
+      "giftKind": "household",
+      "vi": "túi thơm mùi quá nồng",
+      "en": "strongly scented sachet"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n02_chi_thao",
+      "vi": "Quen Chị Thảo ở Quán hoa",
+      "en": "Knows Thảo at Quán hoa"
+    },
+    {
+      "npc": "n03_bac_truc",
+      "vi": "Hay hỏi Bác Trực chuyện phố",
+      "en": "Asks Trực about the neighbourhood"
+    },
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Quen Anh Phúc từ trước",
+      "en": "Has known Phúc for years"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Linh nghỉ rồi, gặp lại từ 7 giờ.",
+    "en": "Linh is away. Back at 7."
+  },
+  "lines": [
+    {
+      "id": "n01_linh.d01",
+      "vi": "Chào bạn, sáng nay mình đi một vòng Nhà hát lớn nhé.",
+      "en": "Morning! Shall we walk around Nhà hát lớn?",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n01_linh.d02",
+      "vi": "Ăn trưa chưa? Mình chỉ bạn chỗ ngồi nghỉ cạnh đường.",
+      "en": "Had lunch? I can show you a place to sit by the street.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n01_linh.d03",
+      "vi": "Chiều rồi, bạn đang tìm đường hay chỉ đi dạo?",
+      "en": "Afternoon! Are you looking for directions or just strolling?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n01_linh.d04",
+      "vi": "Tối nay phố sáng đèn rồi, bạn còn muốn đi đâu?",
+      "en": "The lights are on tonight. Where else would you like to go?",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n01_linh.d05",
+      "vi": "Mình rẽ đây, bạn cứ đi thong thả nhé.",
+      "en": "I am turning off here. Take your time on the way.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n01_linh.d06",
+      "vi": "Về nghỉ đi, mai còn cả phố để khám phá.",
+      "en": "Get some rest; the streets will still be here tomorrow.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n01_linh.d07",
+      "vi": "Trước Nhà hát lớn hay đông lúc có buổi diễn, đứng né lối ra nhé.",
+      "en": "It gets busy outside Nhà hát lớn at showtime. Keep the exit clear.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n01_linh.d08",
+      "vi": "Quán hoa ở gần Nhà hát lớn, nhìn dãy quầy hoa là thấy.",
+      "en": "Quán hoa is near Nhà hát lớn. Look for the row of flower stalls.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n01_linh.d09",
+      "vi": "Muốn hỏi chuyện cũ thì ghé sạp sách của Bác Trực cạnh Nhà hát.",
+      "en": "For old stories, try Trực’s bookstall beside the theatre.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n01_linh.d10",
+      "vi": "Có khách đang tìm đường kìa, mình sang hỏi họ cần gì nhé.",
+      "en": "That visitor looks lost. Shall we ask what they need?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n01_linh.d11",
+      "vi": "Mưa rào đến nhanh quá, mình đưa khách vào hiên trước đã.",
+      "en": "That shower came fast. Let’s get the visitors under cover first.",
+      "voiceRole": "f_young",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n01_linh.d12",
+      "vi": "Mình dẫn khách theo lối dễ nhận ra, khỏi phải nhớ nhiều ngã rẽ.",
+      "en": "I guide visitors along an easy route, with fewer turns to remember.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n01_linh.d13",
+      "vi": "Bạn cứ hỏi thẳng, mình chỉ đường bằng những chỗ dễ thấy.",
+      "en": "Just ask; I use visible landmarks when giving directions.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n01_linh.d14",
+      "vi": "Mỗi người mới đến cần một thứ khác nhau, mình nghe trước đã.",
+      "en": "Everyone new needs something different. I listen first.",
+      "voiceRole": "f_young",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n01_linh.d15",
+      "vi": "Mưa ngớt rồi, mình gấp ô lại kẻo vướng người qua.",
+      "en": "The rain has eased. I will fold my umbrella out of people’s way.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n01_linh.d16",
+      "vi": "Áo bạn ướt vai rồi, đứng vào mái hiên với mình đi.",
+      "en": "Your shoulders are wet. Come under the awning with me.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n01_linh.d17",
+      "vi": "Nắng đổ ngay bậc thềm, qua chỗ râm kia nghỉ một lát nhé.",
+      "en": "The sun is on the steps. Let’s rest in the shade over there.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n01_linh.d18",
+      "vi": "Trời lạnh, mình mang theo khăn mỏng để khỏi buốt cổ.",
+      "en": "It is cold, so I brought a light scarf for my neck.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n01_linh.d19",
+      "vi": "Ca ở cảng có nhìn thấy tàu không? Kể mình nghe với.",
+      "en": "Did you see any ships during your port shift? Tell me about it.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n01_linh.d20",
+      "vi": "Chuyến giao hàng đưa bạn tới con phố nào mới thế?",
+      "en": "Which new street did that delivery take you to?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n01_linh.d21",
+      "vi": "Vừa phụ bếp à? Mùi đồ ăn theo bạn ra tận đây rồi.",
+      "en": "Finished in the kitchen? The smell of food followed you all the way here.",
+      "voiceRole": "f_young",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n01_linh.d22",
+      "vi": "Mình hay đứng gần Nhà hát lớn để người mới dễ tìm.",
+      "en": "I often stand near Nhà hát lớn so newcomers can find me.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n01_linh.d23",
+      "vi": "Bạn gấp bản đồ gọn quá, chỉ mình cách với.",
+      "en": "You folded that map so neatly. Show me how.",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n01_linh.d24",
+      "vi": "Chị Thảo nhớ mặt khách nhanh lắm, bạn thử ghé chào xem.",
+      "en": "Thảo remembers faces quickly. Stop by and say hello.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n01_linh.d25",
+      "vi": "Đi bộ một đoạn ngắn cũng đủ để nhớ thêm một góc phố.",
+      "en": "A short walk is enough to learn another corner of town.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n01_linh.d26",
+      "vi": "Mình định để một tấm bảng tin ở góc đón người mới.",
+      "en": "I am thinking of putting a noticeboard in a welcome corner.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n01_linh.d27",
+      "vi": "Bạn nhìn biển chỉ đường rồi mình cùng chọn lối dễ đi nhé.",
+      "en": "Let’s check the signs and pick an easy route together.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n01_linh.d28",
+      "vi": "Có hôm mình dẫn khách chậm hơn chỉ vì họ muốn ngắm hoa.",
+      "en": "Some days I slow down because visitors want to look at the flowers.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n01_linh.d29",
+      "vi": "Chỗ ngồi kia còn trống, mình nghỉ một chút được không?",
+      "en": "That seat is free. Can we take a short break?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n01_linh.d30",
+      "vi": "Mình hay quên mang bút, may mà hôm nay có sẵn.",
+      "en": "I often forget a pen. Luckily I brought one today.",
+      "voiceRole": "f_young",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n01_linh.r01",
+        "vi": "Ơ, gặp thêm mấy bận mà mình nhớ mặt bạn rồi đấy.",
+        "en": "We have met a few times now. I remember your face.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n01_linh.r02",
+        "vi": "Bạn đi quen đoạn này hơn hôm đầu rồi nhỉ?",
+        "en": "You know this stretch better than on your first day, right?",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n01_linh.r03",
+        "vi": "Thấy bạn dừng xem bảng, mình sang chào một tiếng.",
+        "en": "I saw you looking at the board and came over to say hello.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n01_linh.r04",
+        "vi": "Quen đường rồi mà có chỗ lạ thì gọi mình, mình chỉ tiếp.",
+        "en": "You know your way around now, but call me if a place is unfamiliar.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n01_linh.r05",
+        "vi": "Bạn cầm giúp góc tờ giấy, mình đánh dấu chỗ hẹn cho.",
+        "en": "Hold this corner while I mark our meeting place.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n01_linh.r06",
+        "vi": "Có tin phố nào hữu ích mình sẽ kể bạn nghe.",
+        "en": "I will pass along any useful neighbourhood news.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n01_linh.r07",
+        "vi": "Mình nói chuyện với bạn dễ thật. Rảnh gặp ở ghế gần Nhà hát nhé.",
+        "en": "Talking to you is easy. Meet me on the bench near the theatre when you can.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      },
+      {
+        "id": "n01_linh.r08",
+        "vi": "Mình nhắn bạn khi chọn được chỗ cho bảng tin.",
+        "en": "I will message you when I find a place for the noticeboard.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n01_linh.r09",
+        "vi": "Bạn có rảnh cùng mình ngồi nghĩ cách đón người mới không?",
+        "en": "Have you time to help me think about welcoming newcomers?",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n01_linh.r10",
+        "vi": "Bạn hiểu ý mình rồi. Lúc làm góc đón khách, đứng cùng mình nhé.",
+        "en": "You understand what I mean. Stand with me when we make the welcome corner.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.2
+      },
+      {
+        "id": "n01_linh.r11",
+        "vi": "Nếu bạn mở quán, mình có thể phụ chỉ khách vào đấy.",
+        "en": "If you open a shop, I can help direct visitors to it.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n01_linh.r12",
+        "vi": "Mình giữ một tấm thiệp nhỏ để ghi lời chào riêng cho bạn.",
+        "en": "I keep a little card to write a greeting just for you.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n01_linh.g01",
+        "vi": "Ôi, đúng thứ mình thích! Cảm ơn bạn nhiều nhé.",
+        "en": "Oh, I love this! Thank you so much.",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n01_linh.g02",
+        "vi": "Món này mình sẽ cất vào túi để mang theo mỗi ngày.",
+        "en": "I will keep this in my bag and carry it every day.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n01_linh.g03",
+        "vi": "Cảm ơn bạn đã nghĩ đến mình, mình nhận nhé.",
+        "en": "Thank you for thinking of me. I will take it.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n01_linh.g04",
+        "vi": "Cảm ơn bạn, món này không hợp mình lắm nhưng mình quý lòng bạn.",
+        "en": "Thank you. It is not quite my taste, but I appreciate the thought.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 4.2
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2388,
+    "estSec": 159.5,
+    "writtenBy": "G13a1"
+  }
+}

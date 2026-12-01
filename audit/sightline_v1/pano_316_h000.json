@@ -1,0 +1,28 @@
+{
+ "id": "pano_316_h000",
+ "x": 396,
+ "z": 233.6,
+ "near": {
+  "d": 7.18,
+  "name": "fab#4764",
+  "kind": "fab",
+  "b": 4764,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.82,
+  "off": -20,
+  "el": -3,
+  "fpAt": 4764,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Shop fronts and sidewalk fill the centre band; nearest facade is about 7 m down the row, matching the game blocker.",
+ "usd": 0.003246372
+}

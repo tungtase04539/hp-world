@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: I1e smoke timeout cleans a real detached grandchild before returning
+not ok 1 - I1e smoke timeout cleans a real detached grandchild before returning
+  ---
+  duration_ms: 183.474
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\GBG2-test-base\\tests\\v2\\i1e_activation.test.mjs:153:1'
+  failureType: 'uncaughtException'
+  error: "ENOENT: no such file or directory, scandir 'C:\\proc'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readdirSync (node:fs:1570:26)
+    processRows (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tools/qa/i1_boot_smoke.mjs:285:13)
+    Timeout.collect [as _onTimeout] (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tools/qa/i1_boot_smoke.mjs:300:16)
+    listOnTimeout (node:internal/timers:605:17)
+    process.processTimers (node:internal/timers:541:7)
+  ...

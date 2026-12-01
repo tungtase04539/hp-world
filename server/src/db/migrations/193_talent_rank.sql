@@ -1,0 +1,1 @@
+CREATE TABLE game.talent_rank_floors(account_id uuid REFERENCES accounts(id) ON DELETE CASCADE,season_id text NOT NULL,discipline text NOT NULL,bracket text NOT NULL CHECK(bracket IN ('rookie','skilled','expert')),earned_points_at_entry integer NOT NULL CHECK(earned_points_at_entry BETWEEN 0 AND 20),effect_hash text NOT NULL,PRIMARY KEY(account_id,season_id,discipline));

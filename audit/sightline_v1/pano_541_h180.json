@@ -1,0 +1,28 @@
+{
+ "id": "pano_541_h180",
+ "x": 25.9,
+ "z": 157.3,
+ "near": {
+  "d": 6.14,
+  "name": "fab#23133",
+  "kind": "fab",
+  "b": 23133,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -14,
+  "el": -3,
+  "fpAt": 23133,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.8,
+ "note": "Row of shop-house fronts (Bánh Mì Vũ Anh etc.) directly fills the centre band across a paved sidewalk, roughly 8 m away.",
+ "usd": 0.001481772
+}

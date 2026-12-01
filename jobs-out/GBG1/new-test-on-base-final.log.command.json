@@ -1,0 +1,14 @@
+{
+  "args": [
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "tests/gfx_gbg1_gpu.test.mjs"
+  ],
+  "log": "new-test-on-base-final.log",
+  "cwd": "C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base",
+  "code": 1,
+  "startedAt": "2026-11-10T05:29:24.370Z",
+  "finishedAt": "2026-11-10T05:29:24.693Z",
+  "timeoutMs": 1200000
+}

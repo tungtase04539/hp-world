@@ -1,0 +1,50 @@
+[
+  {
+    "quality": "lite",
+    "tier": 1,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "hardware": false,
+    "hlod": {
+      "enabled": true,
+      "state": "ready",
+      "resident": 24,
+      "pending": 0,
+      "bytes": 3043643,
+      "errors": [],
+      "limit": 24,
+      "sourceSilhouetteMeshes": 35,
+      "silhouetteMeshes": 1,
+      "coreProxy": false,
+      "overviewCulled": 0,
+      "geometryBytes": 20507796,
+      "terrainGeometryBytes": 1791456,
+      "textureBytesEstimate": 16500000,
+      "terrainTriangles": 63560
+    },
+    "errors": []
+  },
+  {
+    "quality": "full",
+    "tier": 3,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "hardware": false,
+    "hlod": {
+      "enabled": true,
+      "state": "ready",
+      "resident": 64,
+      "pending": 0,
+      "bytes": 9763375,
+      "errors": [],
+      "limit": 64,
+      "sourceSilhouetteMeshes": 35,
+      "silhouetteMeshes": 1,
+      "coreProxy": false,
+      "overviewCulled": 0,
+      "geometryBytes": 67074966,
+      "terrainGeometryBytes": 7034784,
+      "textureBytesEstimate": 66000000,
+      "terrainTriangles": 250408
+    },
+    "errors": []
+  }
+]

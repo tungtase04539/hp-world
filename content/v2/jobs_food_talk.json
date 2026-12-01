@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "lines": [
+    {
+      "id": "td_01",
+      "text": {
+        "vi": "Trời nóng, uống chậm cho mát.",
+        "en": "Hot day. A slow sip helps."
+      },
+      "replies": [
+        {
+          "id": "td_01_a",
+          "text": {
+            "vi": "Trà vừa mát rồi ạ.",
+            "en": "The tea is cool now."
+          },
+          "fit": "fitting",
+          "newsTag": "n_01_a"
+        },
+        {
+          "id": "td_01_b",
+          "text": {
+            "vi": "Mời bác ngồi nghỉ.",
+            "en": "Please take a seat."
+          },
+          "fit": "neutral",
+          "newsTag": "n_01_b"
+        },
+        {
+          "id": "td_01_c",
+          "text": {
+            "vi": "Ta đổi chuyện nhé.",
+            "en": "Let us change the topic."
+          },
+          "fit": "mismatch",
+          "newsTag": "n_01_c"
+        }
+      ]
+    },
+    {
+      "id": "td_02",
+      "text": {
+        "vi": "Gió sông chiều nay dễ chịu.",
+        "en": "The river breeze feels nice."
+      },
+      "replies": [
+        {
+          "id": "td_02_a",
+          "text": {
+            "vi": "Ngồi đây đón gió nhé.",
+            "en": "Enjoy the breeze here."
+          },
+          "fit": "fitting",
+          "newsTag": "n_02_a"
+        },
+        {
+          "id": "td_02_b",
+          "text": {
+            "vi": "Trà của bác đây ạ.",
+            "en": "Here is your tea."
+          },
+          "fit": "neutral",
+          "newsTag": "n_02_b"
+        },
+        {
+          "id": "td_02_c",
+          "text": {
+            "vi": "Chắc lát nữa có tuyết.",
+            "en": "Perhaps snow will come."
+          },
+          "fit": "mismatch",
+          "newsTag": "n_02_c"
+        }
+      ]
+    },
+    {
+      "id": "td_03",
+      "text": {
+        "vi": "Tôi vừa đi bộ một vòng.",
+        "en": "I have just finished a walk."
+      },
+      "replies": [
+        {
+          "id": "td_03_a",
+          "text": {
+            "vi": "Bác nghỉ chân một lát nhé.",
+            "en": "Rest your feet a moment."
+          },
+          "fit": "fitting",
+          "newsTag": "n_03_a"
+        },
+        {
+          "id": "td_03_b",
+          "text": {
+            "vi": "Mình uống trà nhé.",
+            "en": "Let us have some tea."
+          },
+          "fit": "neutral",
+          "newsTag": "n_03_b"
+        },
+        {
+          "id": "td_03_c",
+          "text": {
+            "vi": "Đi thêm mười vòng đi.",
+            "en": "Walk ten more laps."
+          },
+          "fit": "mismatch",
+          "newsTag": "n_03_c"
+        }
+      ]
+    },
+    {
+      "id": "td_04",
+      "text": {
+        "vi": "Ghế cạnh bàn còn trống chứ?",
+        "en": "Is the seat by the table free?"
+      },
+      "replies": [
+        {
+          "id": "td_04_a",
+          "text": {
+            "vi": "Dạ, mời bác ngồi.",
+            "en": "Yes, please sit down."
+          },
+          "fit": "fitting",
+          "newsTag": "n_04_a"
+        },
+        {
+          "id": "td_04_b",
+          "text": {
+            "vi": "Trà hôm nay thơm nhẹ.",
+            "en": "The tea smells gentle today."
+          },
+          "fit": "neutral",
+          "newsTag": "n_04_b"
+        },
+        {
+          "id": "td_04_c",
+          "text": {
+            "vi": "Chiếc ghế đang đi dạo.",
+            "en": "The seat has gone for a walk."
+          },
+          "fit": "mismatch",
+          "newsTag": "n_04_c"
+        }
+      ]
+    },
+    {
+      "id": "td_05",
+      "text": {
+        "vi": "Trà thơm, tôi muốn nhấp chậm.",
+        "en": "Nice tea. I will sip slowly."
+      },
+      "replies": [
+        {
+          "id": "td_05_a",
+          "text": {
+            "vi": "Bác cứ thong thả nhé.",
+            "en": "Take your time."
+          },
+          "fit": "fitting",
+          "newsTag": "n_05_a"
+        },
+        {
+          "id": "td_05_b",
+          "text": {
+            "vi": "Mời bác dùng trà.",
+            "en": "Please enjoy the tea."
+          },
+          "fit": "neutral",
+          "newsTag": "n_05_b"
+        },
+        {
+          "id": "td_05_c",
+          "text": {
+            "vi": "Uống thật vội mới ngon.",
+            "en": "It tastes best in a rush."
+          },
+          "fit": "mismatch",
+          "newsTag": "n_05_c"
+        }
+      ]
+    },
+    {
+      "id": "td_06",
+      "text": {
+        "vi": "Chiều nay phố có vẻ yên.",
+        "en": "The street seems calm today."
+      },
+      "replies": [
+        {
+          "id": "td_06_a",
+          "text": {
+            "vi": "Ngồi nghe gió cũng vui.",
+            "en": "It is nice to hear the breeze."
+          },
+          "fit": "fitting",
+          "newsTag": "n_06_a"
+        },
+        {
+          "id": "td_06_b",
+          "text": {
+            "vi": "Ly trà của bác đây.",
+            "en": "Here is your glass of tea."
+          },
+          "fit": "neutral",
+          "newsTag": "n_06_b"
+        },
+        {
+          "id": "td_06_c",
+          "text": {
+            "vi": "Đá trong ly biết hát đấy.",
+            "en": "The ice can sing."
+          },
+          "fit": "mismatch",
+          "newsTag": "n_06_c"
+        }
+      ]
+    }
+  ]
+}

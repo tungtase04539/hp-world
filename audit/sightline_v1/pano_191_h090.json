@@ -1,0 +1,28 @@
+{
+ "id": "pano_191_h090",
+ "x": 356.2,
+ "z": 920.7,
+ "near": {
+  "d": 5.37,
+  "name": "#Cylinder:9a9a92:40",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.92,
+  "off": -10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Tree trunk in centre; shop fronts fill band behind at about 6 m, sidewalk foreground.",
+ "usd": 0.001628772
+}

@@ -1,0 +1,192 @@
+{
+  "format": "g16a.geometry/1",
+  "convention": "inverse normalized quaternion, forward -Z, world up +Y, degrees, metres",
+  "cases": [
+    {
+      "name": "center100m",
+      "shot": {
+        "width": 400,
+        "height": 400,
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1,
+          "fov": 60
+        }
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": -100,
+        "subjectRadiusM": 20
+      },
+      "aspect": 1,
+      "expected": {
+        "offAxisH": 0,
+        "offAxisV": 0,
+        "fill": 0.3769977491340072,
+        "rollDeg": 0,
+        "distance": 100
+      }
+    },
+    {
+      "name": "off_axis_x",
+      "shot": {
+        "width": 400,
+        "height": 400,
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1,
+          "fov": 60
+        }
+      },
+      "target": {
+        "x": 100,
+        "y": 0,
+        "z": -100,
+        "subjectRadiusM": 20
+      },
+      "aspect": 1,
+      "expected": {
+        "offAxisH": 45,
+        "offAxisV": 0,
+        "fill": 0.26831556585094657,
+        "rollDeg": 0,
+        "distance": 141.4213562373095
+      }
+    },
+    {
+      "name": "off_axis_y",
+      "shot": {
+        "width": 400,
+        "height": 400,
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1,
+          "fov": 60
+        }
+      },
+      "target": {
+        "x": 0,
+        "y": 100,
+        "z": -100,
+        "subjectRadiusM": 20
+      },
+      "aspect": 1,
+      "expected": {
+        "offAxisH": 0,
+        "offAxisV": 45,
+        "fill": 0.26831556585094657,
+        "rollDeg": 0,
+        "distance": 141.4213562373095
+      }
+    },
+    {
+      "name": "yaw90_world_up",
+      "shot": {
+        "width": 400,
+        "height": 400,
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0.7071067811865475,
+          "qz": 0,
+          "qw": 0.7071067811865476,
+          "fov": 60
+        }
+      },
+      "target": {
+        "x": -100,
+        "y": 0,
+        "z": 0,
+        "subjectRadiusM": 20
+      },
+      "aspect": 1,
+      "expected": {
+        "offAxisH": 0,
+        "offAxisV": 0,
+        "fill": 0.3769977491340072,
+        "rollDeg": 0,
+        "distance": 100
+      }
+    },
+    {
+      "name": "roll1_5_boundary",
+      "shot": {
+        "width": 400,
+        "height": 400,
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0.01308959557134444,
+          "qw": 0.999914327574007,
+          "fov": 60
+        }
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": -100,
+        "subjectRadiusM": 20
+      },
+      "aspect": 1,
+      "expected": {
+        "offAxisH": 0,
+        "offAxisV": 0,
+        "fill": 0.3769977491340072,
+        "rollDeg": 1.5,
+        "distance": 100
+      }
+    },
+    {
+      "name": "normalized_scaled_quaternion",
+      "shot": {
+        "width": 400,
+        "height": 400,
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 8,
+          "fov": 60
+        }
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": -100,
+        "subjectRadiusM": 20
+      },
+      "aspect": 1,
+      "expected": {
+        "offAxisH": 0,
+        "offAxisV": 0,
+        "fill": 0.3769977491340072,
+        "rollDeg": 0,
+        "distance": 100
+      }
+    }
+  ]
+}

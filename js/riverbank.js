@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as MD from './mapdata.js';
 import { claimPoly } from './claims.js';
+import { ribbonFrames, marchToKerb, smoothOuter, ribbonGeometry } from './paving.js';   // 21/10/2026: dải dạo = dải lát LIỀN (như kè hồ)
 
 const isRiverName = (n) => /^Sông/.test(n || '');
 // bãi bồi (đất do process_osm §6b3b tách khỏi polygon sông) — import * : mapdata cũ không có export này vẫn chạy
@@ -213,21 +214,21 @@ const BLOB_N = (() => {
 const rgb = (hex, f = 1) => { const c = new THREE.Color(hex); return [c.r * f, c.g * f, c.b * f]; };
 const hash = (x, z, s) => { const v = Math.sin(x * 12.9898 + z * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
 
-// texture ca-rô dải dạo ven sông: ô 0,4 m đỏ gạch NHẠT xen xám (pano_203: ca-rô đỏ-xám đều, đã bạc màu) — 1 texture 2×2 ô
+// texture ca-rô DỰ PHÒNG (trong game dải dạo vẽ bằng material vỉa hè roadnet — deps.paveMat): 1 ô 1,6 m = 4 × 8 viên 40×20 cm
+// đỏ hồng bạc màu ↔ xám như bàn cờ, CÙNG màu roadtex lớp 3 (176,140,130)/(170,167,161). (Bản cũ ô vuông 0,4 m (146,116,108)/
+// (132,128,122) sẫm hơn hè hồ/hè phố ~25 % — 1 trong 4 "ca-rô" lệch tông, sửa 21/10/2026.)
 function caroTexture() {
   const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d');
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const H = S / 2;
-  // đỏ-xám bạc màu, tương phản thấp — r5 (phản biện r2: ca-rô đậm/đều hơn gạch thật hồng-xám nhạt ở pano_290/299) nhạt hơn
-  const cols = [[146, 116, 108], [132, 128, 122], [132, 128, 122], [146, 116, 108]];
-  for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
-    const [r, gg, b] = cols[j * 2 + i], k = 0.94 + rnd() * 0.1;
-    g.fillStyle = `rgb(${r * k | 0},${gg * k | 0},${b * k | 0})`; g.fillRect(i * H, j * H, H, H);
+  const C = 4, R = 8, bw = S / C, bh = S / R;
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+    const [r, gg, b] = ((x + y) & 1) === 0 ? [176, 140, 130] : [170, 167, 161], k = 0.95 + rnd() * 0.08;
+    g.fillStyle = `rgb(${r * k | 0},${gg * k | 0},${b * k | 0})`; g.fillRect(x * bw, y * bh, bw, bh);
   }
-  for (let i = 0; i < 380; i++) { const v = rnd() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},0.06)`; g.fillRect(rnd() * S, rnd() * S, 1.5, 1.5); }
-  g.strokeStyle = 'rgba(60,50,45,0.35)'; g.lineWidth = 1;
-  g.strokeRect(0.5, 0.5, H, H); g.strokeRect(H + 0.5, H + 0.5, H - 1, H - 1); g.strokeRect(H + 0.5, 0.5, H - 1, H); g.strokeRect(0.5, H + 0.5, H, H - 1);
+  g.strokeStyle = 'rgba(60,50,45,0.3)'; g.lineWidth = 1;
+  for (let i = 0; i <= C; i++) { g.beginPath(); g.moveTo(i * bw + 0.5, 0); g.lineTo(i * bw + 0.5, S); g.stroke(); }
+  for (let i = 0; i <= R; i++) { g.beginPath(); g.moveTo(0, i * bh + 0.5); g.lineTo(S, i * bh + 0.5); g.stroke(); }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -351,8 +352,58 @@ export function buildRiverbanks(scene, deps) {
   }
   // làm mượt phân loại: đoạn "dải dạo" ngắn < 6 m giữa bờ thường → bỏ; khe < 6 m giữa 2 đoạn dải dạo → lấp
   for (let i = 1; i < S.length - 1; i++) if (!S[i].road && S[i - 1].road && S[i + 1].road && S[i - 1].poly === S[i + 1].poly) S[i].road = S[i - 1].road;
+  // phân loại bờ: 'prom' = dải dạo sát phố (Tam Bạc đoạn cong/tây, pano_198-212, 290-299); 'strip' = Tam Bạc đoạn BẮC (bắc Lạc Long
+  // → cửa Cấm, mảnh polygon bắc z < −568, pano_519/336/331): hàng cổ thụ + lan can sắt cũ + dải lán/bạt, KHÔNG dải dạo ca-rô (dù bờ
+  // gần phố) — pano_221 h270: dải bụi/cây bắt đầu NGAY sau lan can gang; 'wild' = chỉ kè (không phố dọc / dưới cầu / bờ xa phố —
+  // bờ Cấm cạnh nút HVT, pano_349 h270: bãi bê tông + lan can thấp, không lán).
+  // CÓ TRỄ (sửa 21/10/2026 "bờ sông cạnh hồ Tam Bạc chưa chuẩn"): bản cũ xét TỪNG mẫu `gapW > 7 ? 'wild'` — ri 82 (bờ nam Tam Bạc
+  // cạnh hồ) cách mép nước 14-16 m ⇒ gapW dao động quanh 7 ⇒ dải dạo đứt 60 m / 38 m / 16 m (không lát, không lan can, không đèn,
+  // dải đất 7 m giữa vỉa hè và kè). Nay: trên mỗi đoạn bờ liên tục có phố dọc, khe = TRUNG VỊ gapW trong ±10 m; 'wild' chỉ khi
+  // > GAP_WILD (7 m như cũ) trên ≥ 20 m liền; khe 'wild' ≤ 70 m kẹp giữa 2 đoạn 'prom' CÙNG phố → 'prom' (ri 82: quãng 60 m và
+  // 38 + 16 m → 64 m sau trung vị). Ngưỡng 9 m (thử): lật thêm ~500 m bờ ngoại vi không có pano đối chiếu (ri 290/236/196) → giữ 7.
+  const GAP_WILD = deps.gapWild ?? 7, BAND = 10, WILD_MIN = 20, FILL_MAX = 70;
+  const riOf = (s) => segs[s.road.si].ri;
+  for (const s of S) {
+    s.gapW = s.road ? s.road.d - deps.hw(s.road) - deps.sw(s.road) : 0;
+    s.north = (/Tam Bạc/.test(s.poly.n) && s.z < -568 && s.x < -250) || s.beach;
+    s.mode = !s.road || s.bridge ? 'wild' : s.north ? 'strip' : 'cand';
+  }
+  if (!deps.noHysteresis) {
+    const near = (a, b) => a.poly === b.poly && Math.abs((a.x + a.tx * a.L / 2) - (b.x - b.tx * b.L / 2)) + Math.abs((a.z + a.tz * a.L / 2) - (b.z - b.tz * b.L / 2)) < 0.05;
+    let i = 0;
+    while (i < S.length) {
+      if (S[i].mode !== 'cand') { i++; continue; }
+      let j = i + 1; while (j < S.length && S[j].mode === 'cand' && near(S[j - 1], S[j])) j++;
+      const R = S.slice(i, j), c = [];
+      let acc = 0; for (const s of R) { c.push(acc + s.L / 2); acc += s.L; }
+      const wild = R.map((s, k) => {
+        const w = []; for (let q = k; q >= 0 && c[k] - c[q] <= BAND; q--) w.push(R[q].gapW);
+        for (let q = k + 1; q < R.length && c[q] - c[k] <= BAND; q++) w.push(R[q].gapW);
+        w.sort((a, b) => a - b); return w[w.length >> 1] > GAP_WILD;
+      });
+      // các quãng 'wild' liền KẸP GIỮA 2 mẫu prom của đoạn: < WILD_MIN m → prom; ≤ FILL_MAX m cùng phố → prom. Quãng < WILD_MIN chạm
+      // ĐẦU MÚT đoạn (bờ hết phố dọc / đổi polygon) chỉ lật khi CẢ quãng sát ngưỡng (khe ≤ GAP_WILD + 1 m — nhiễu quanh 7 m, vd. mũi
+      // hợp lưu ri 82 (−1196,154) khe 7,0-7,3); không thì ngưỡng cũ từng mẫu (gapW > 7). Phản biện vòng 1, Sông Cấm ri 359
+      // (−210…−238, −972): đoạn 18 m toàn khe 12-23 m (bãi cỏ công viên) từng bị lật prom vì "< 20 m" ⇒ quạt lát 90° chồm 10 m vào
+      // bãi cỏ + dải cỏ 6 m cắt ngang 2 dải lát; đuôi 8 m khe 7-9 m nối dài dải lát về phía cỏ (ri 290 (−1535,452) 14 m khe 17-23 cùng lỗi).
+      for (let a = 0; a < R.length;) {
+        if (!wild[a]) { a++; continue; }
+        let b = a; while (b + 1 < R.length && wild[b + 1]) b++;
+        const len = c[b] - c[a] + (R[a].L + R[b].L) / 2, inner = a > 0 && b < R.length - 1;
+        if (inner && (len < WILD_MIN || (len <= FILL_MAX && riOf(R[a - 1]) === riOf(R[b + 1])))) for (let q = a; q <= b; q++) wild[q] = false;
+        else if (!inner && len < WILD_MIN) {
+          let mx = 0; for (let q = a; q <= b; q++) mx = Math.max(mx, R[q].gapW);
+          for (let q = a; q <= b; q++) wild[q] = mx > GAP_WILD + 1 && R[q].gapW > GAP_WILD;
+        }
+        a = b + 1;
+      }
+      R.forEach((s, k) => { s.mode = wild[k] ? 'wild' : 'prom'; });
+      i = j;
+    }
+  } else for (const s of S) if (s.mode === 'cand') s.mode = s.gapW > 7 ? 'wild' : 'prom';
+  if (deps.debug) deps.debug.modes = S.map((s) => ({ x: s.x, z: s.z, L: s.L, mode: s.mode, gapW: s.gapW, ri: s.road ? riOf(s) : -1, poly: s.poly.n, bridge: !!s.bridge }));
 
-  const wall = Buf(), cap = Buf(), pave = Buf(), plinth = Buf(), iron = Buf(), panel = Buf(), lamp = Buf(), bloom = Buf();
+  const wall = Buf(), cap = Buf(), plinth = Buf(), iron = Buf(), panel = Buf(), lamp = Buf(), bloom = Buf();
   const shackB = Buf(), boatB = Buf(), ringPanel = Buf(), sand = Buf(), vergeB = Buf();
   // LỀ BÃI ĐỖ trước lan can dải bờ tự phát (Đ3-W5 sửa r2, pano_336): ảnh 336 h0/h180/h270 — giữa mép ngõ 5,5 m (W5-D) và lan
   // can là lề bê tông ~4 m có cổ thụ + 2 hàng xe máy đỗ (h270 ~15 chiếc) + ô tô đỗ (h0), lan can ~8 m từ tim ngõ; dot3 (vỉa
@@ -380,6 +431,7 @@ export function buildRiverbanks(scene, deps) {
   // xoá hàng cổ thụ + xe máy đỗ phía sông ở pano_336/337/520 (12 → 4 cây, 30 → 13 xe trong 22 m)
   const saplings = [], keepSegs = new Map(), lampGlobes = [];
   let lampAcc = 7, saplAcc = 4, bloomAcc = 11;
+  const paveSegs = [];   // mẫu 'prom' có mặt lát → dải liền (paveRibbons sau vòng lặp)
   const WF = -0.7;                        // mặt tường kè: 0,7 m về phía nước tính từ mép polygon
   // dải liền (Run, r5): tường kè (2 dải màu dọc) + gờ đỉnh kè; bệ lan can (sọc đỏ-trắng 1 m ở phố s/p) + tay vịn gang
   const C_PL = rgb(0xd8d4ca), C_PLR = rgb(0xb33a2e), YP = TOP + 0.02, YH = YP + 1.12;
@@ -404,16 +456,9 @@ export function buildRiverbanks(scene, deps) {
       runWall.add(ax, az, bx, bz, s.nx, s.nz, null);
       runCap.add(ax, az, bx, bz, s.nx, s.nz, null);
     }
-    // phân loại bờ: 'prom' = dải dạo sát phố (bờ cách mép vỉa hè ≤ 7 m — Tam Bạc đoạn cong/tây, pano_198-212, 290-299);
-    // 'strip' = phố chạy dọc nhưng bờ cách xa > 7 m (Tam Bạc đoạn bắc Lạc Long → cửa Cấm, pano_519/336/331): lan can cũ
-    // ở MÉP VỈA HÈ, giữa lan can và kè là dải bờ tự phát (lán tôn, bạt) dưới hàng cây cổ thụ — cây đường phố GIỮ.
-    const gapW = s.road ? s.road.d - deps.hw(s.road) - deps.sw(s.road) : 0;
-    // Tam Bạc đoạn BẮC (bắc Lạc Long → cửa Cấm, mảnh polygon bắc z < −568 — bậc nối 2 mảnh ở z ≈ −567 ngay pano_221): luôn
-    // 'strip' — ảnh 519/336/331: hàng cổ thụ + lan can sắt cũ + dải lán/bạt bên bờ, KHÔNG dải dạo ca-rô (dù bờ gần phố);
-    // pano_221 h270: dải bụi/cây bắt đầu NGAY sau lan can gang (z −568…−600 từng là 'wild': bãi cỏ trống + gờ kè chéo)
-    const north = (/Tam Bạc/.test(s.poly.n) && s.z < -568 && s.x < -250) || s.beach;
-    // bờ xa phố (> 7 m) NGOÀI đoạn bắc Tam Bạc (bờ Cấm cạnh nút HVT, pano_349 h270: bãi bê tông + lan can thấp, không lán) → chỉ kè
-    const mode = !s.road || s.bridge ? 'wild' : north ? 'strip' : gapW > 7 ? 'wild' : 'prom';
+    // phân loại (có trễ) đã tính ở trên: 'strip' — lan can cũ ở MÉP VỈA HÈ, giữa lan can và kè là dải bờ tự phát (lán tôn, bạt)
+    // dưới hàng cây cổ thụ — cây đường phố GIỮ
+    const gapW = s.gapW, north = s.north, mode = s.mode;
     // thuyền gỗ neo dọc bờ sông Tam Bạc đoạn bắc (ảnh vệ tinh tile 7: thuyền đậu dày 2 bờ; pano_519 h180)
     if (mode !== 'prom' && north && hash(s.x, s.z, 61) < 0.2) boat(s);
     if (mode === 'strip') {
@@ -436,19 +481,10 @@ export function buildRiverbanks(scene, deps) {
       const r = segs[s.road.si], t = (s.road.px - r.ax) * s.road.ux + (s.road.pz - r.az) * s.road.uz, k = keepSegs.get(s.road.si);
       if (k) { if (t < k[0]) k[0] = t; if (t > k[1]) k[1] = t; } else keepSegs.set(s.road.si, [t, t]);
     }
-    // mặt lát dải dạo: ca-rô LIỀN từ gờ kè (+0,45) tới sát bó vỉa (d − hw − 0,15) — phủ luôn vỉa hè phố phía sông
-    // (ảnh pano_203: cả dải giữa bó vỉa và lan can là ca-rô đỏ-xám), cao hơn mặt vỉa hè roadnet 1,2 cm
-    const outer = s.road.d - deps.hw(s.road) - 0.15;
-    if (outer > 0.8) {
-      const ow = Math.min(outer, 16);
-      const p1 = off(ax, az, 0.45), p2 = off(bx, bz, 0.45), p3 = off(bx, bz, ow), p4 = off(ax, az, ow);
-      const y = TOP + 0.012, U = (p) => [p[0] / 0.8, p[1] / 0.8];
-      const up = (s.tx * s.nz - s.tz * s.nx) < 0;
-      const V = [[p1[0], y, p1[1]], [p2[0], y, p2[1]], [p3[0], y, p3[1]], [p4[0], y, p4[1]]];
-      const UV = [U(p1), U(p2), U(p3), U(p4)];
-      if (up) quad(pave, V[0], V[1], V[2], V[3], [0, 1, 0], [1, 1, 1], UV);
-      else quad(pave, V[3], V[2], V[1], V[0], [0, 1, 0], [1, 1, 1], [UV[3], UV[2], UV[1], UV[0]]);
-    }
+    // mặt lát dải dạo: ca-rô LIỀN từ gờ kè (+0,45) tới sát BÓ VỈA (mép nhựa − 0,24 viên bó vỉa shader) — phủ luôn vỉa hè phố
+    // phía sông (ảnh pano_203/201: cả dải giữa bó vỉa và lan can là ca-rô đỏ-xám). Gom mẫu → dải liền (sau vòng lặp, paving.js)
+    const outer = s.road.d - deps.hw(s.road) - 0.24;
+    if (outer > 0.8) paveSegs.push({ ax, az, bx, bz, rd: Math.min(outer, 16) });
     // gờ lan can (bê tông thấp) + tấm hoa văn + tay vịn + trụ
     {
       const rl = 0.0, y0 = TOP + 0.02;
@@ -511,6 +547,7 @@ export function buildRiverbanks(scene, deps) {
     }
   }
   runWall.flush(); runCap.flush(); runPlinth.flush(); runHand.flush();
+  const paveGeo = paveRibbons();
   // lùm cây trên BÃI BỒI (ảnh vệ tinh tile 7: lùm cây lớn dày giữa bãi, thưa sát mép nước): lưới 7 m xê dịch, mật độ theo
   // ô 22 m (lùm), cách mép nước ≥ 3,5 m
   for (const B of BEACHES) {
@@ -625,6 +662,79 @@ export function buildRiverbanks(scene, deps) {
     B.u.push(0, 0, 0, 0, 0, 0);
     B.idx.push(o, o + 1, o + 2);
   }
+  // DẢI DẠO = DẢI LÁT LIỀN (sửa 21/10/2026): bản cũ 1 quad MỖI MẪU 2 m vuông góc cạnh ⇒ nêm hở ở 13 đỉnh rẽ 4-28° cạnh hồ
+  // ((−1150,36) 28°, (−406,−74) 12°…), mép ngoài răng cưa, texture riêng sẫm ô vuông. Nay gom mẫu liên tiếp (nối đầu-cuối, cùng
+  // polygon) thành đa tuyến → paving.js: khung vát / QUẠT bo tròn ở khúc lồi, mép ngoài đo tới mép NHỰA thật (roadSurfaceAt) − 0,24,
+  // làm mượt; cao TOP + 0,02 (= gờ kè, 2 cm trên vỉa hè roadnet); mặt đứng mép ngoài. Vật liệu: deps.paveMat (material vỉa hè
+  // roadnet, lớp 3 CARO — cùng màu kè hồ + hè phố).
+  function paveRibbons() {
+    if (!paveSegs.length) return null;
+    // nhóm mẫu nối đầu-cuối → đa tuyến { pts, rds (bề rộng tới bó vỉa theo điểm) }
+    const groups = []; let g = null;
+    for (const p of paveSegs) {
+      if (!g || Math.abs(g.last.bx - p.ax) + Math.abs(g.last.bz - p.az) > 0.05) {
+        groups.push(g = { pts: [[p.ax, p.az]], rds: [p.rd] });
+      } else g.rds[g.rds.length - 1] = Math.min(g.rds[g.rds.length - 1], p.rd);
+      g.pts.push([p.bx, p.bz]); g.rds.push(p.rd); g.last = p;
+    }
+    // nối nhóm CHUNG ĐẦU MÚT (điểm bắt đầu vòng polygon nằm giữa dải dạo; mũi đất giữa 2 polygon sông — hợp lưu): 2 dải gặp
+    // nhau ở 1 đỉnh lồi từng CHỒNG nhau (−1229,31 / −1196,154: 6-7 m²) → nối thành 1 đa tuyến, góc lồi thành quạt bo tròn
+    const same = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 0.05;
+    const rev = (G) => { G.pts.reverse(); G.rds.reverse(); };
+    for (let merged = true; merged;) {
+      merged = false;
+      for (let i = 0; i < groups.length && !merged; i++) for (let j = 0; j < groups.length && !merged; j++) {
+        if (i === j) continue;
+        const A = groups[i], B = groups[j];
+        let ok = false;
+        if (same(A.pts[A.pts.length - 1], B.pts[0])) ok = true;
+        else if (same(A.pts[0], B.pts[0])) { rev(A); ok = true; }
+        else if (same(A.pts[A.pts.length - 1], B.pts[B.pts.length - 1])) { rev(B); ok = true; }
+        if (!ok) continue;
+        const k = A.pts.length - 1;
+        A.rds[k] = Math.min(A.rds[k], B.rds[0]);
+        for (let q = 1; q < B.pts.length; q++) { A.pts.push(B.pts[q]); A.rds.push(B.rds[q]); }
+        groups.splice(j, 1); merged = true;
+      }
+    }
+    const parts = [];
+    for (const G of groups) {
+      const pts = G.pts, rds = G.rds;
+      if (pts.length < 2) continue;
+      // phía đất: điểm giữa đoạn đầu + pháp tuyến trái 2 m — trên đất (waterSD > 0) → side +1
+      const dx = pts[1][0] - pts[0][0], dz = pts[1][1] - pts[0][1], L = Math.hypot(dx, dz) || 1;
+      const side = waterSD((pts[0][0] + pts[1][0]) / 2 - dz / L * 2, (pts[0][1] + pts[1][1]) / 2 + dx / L * 2) > waterSD((pts[0][0] + pts[1][0]) / 2 + dz / L * 2, (pts[0][1] + pts[1][1]) / 2 - dx / L * 2) ? 1 : -1;
+      const F = ribbonFrames(pts, { closed: false, side, step: 2.2 });
+      const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+      const rdAt = (u) => { let k = 0; while (k < cum.length - 2 && cum[k + 1] < u) k++; const t = Math.max(0, Math.min(1, (u - cum[k]) / Math.max(1e-6, cum[k + 1] - cum[k]))); return rds[k] + (rds[k + 1] - rds[k]) * t; };
+      const raw = F.map((f) => {
+        const rd = rdAt(f.s);
+        if (!deps.roadSurfaceAt) return rd;
+        const r = marchToKerb(f, { surfaceAt: deps.roadSurfaceAt, stop: (x, z) => waterSD(x, z) < 0.2, cap: Math.min(16, rd + 1.5) });
+        return r.hit ? Math.min(r.d, 16) : rd;
+      });
+      const dOut = smoothOuter(F, raw, { slope: 0.25 }).map((v) => Math.max(v, 0.8));
+      parts.push(ribbonGeometry(F, 0.45, dOut, { y: TOP + 0.02, yBot: LAND_H - 0.05, faceIn: false, faceOut: true }));
+    }
+    if (!parts.length) return null;
+    const cat = (k) => { const n = parts.reduce((a, p) => a + p[k].length, 0), o = new Float32Array(n); let q = 0; for (const p of parts) { o.set(p[k], q); q += p[k].length; } return o; };
+    const index = new Uint32Array(parts.reduce((a, p) => a + p.index.length, 0));
+    let q = 0, base = 0; for (const p of parts) { for (let i = 0; i < p.index.length; i++) index[q++] = p.index[i] + base; base += p.position.length / 3; }
+    stats.paveTris = index.length / 3; stats.paveRuns = parts.length; stats.paveLoops = parts.reduce((a, p) => a + p.loopsO, 0);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(cat('position'), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(cat('normal'), 3));
+    const uv = cat('uv');
+    if (deps.paveMat) {
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      geo.setAttribute('aSurf', new THREE.BufferAttribute(cat('aSurf'), 4));
+      geo.setAttribute('aZeb', new THREE.BufferAttribute(cat('aZeb'), 2));
+    } else { for (let i = 0; i < uv.length; i++) uv[i] /= 1.6; geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+    geo.setIndex(new THREE.BufferAttribute(index, 1));
+    geo.computeBoundingSphere();
+    if (deps.debug) deps.debug.pave = parts;
+    return geo;
+  }
   // ---- ráp mesh ----
   const add = (B, mat, name, cast = true) => {
     const g = toGeo(B, !!mat.map); if (!g) return null;
@@ -642,7 +752,10 @@ export function buildRiverbanks(scene, deps) {
   add(sand, vc(), 'riverbank_beach', false);
   add(vergeB, vc(), 'riverbank_verge', false);
   const bm = add(boatB, vc(), 'riverbank_boats'); if (bm) bm.castShadow = true;
-  add(pave, new THREE.MeshLambertMaterial({ map: caroTexture() }), 'riverbank_promenade');
+  if (paveGeo) {
+    const pm = new THREE.Mesh(paveGeo, deps.paveMat || new THREE.MeshLambertMaterial({ map: caroTexture() }));
+    pm.name = 'riverbank_promenade'; pm.castShadow = false; pm.receiveShadow = true; scene.add(pm);
+  }
   // tấm hoa văn: alphaTest, 2 mặt; KHÔNG transparent (gộp được) — bóng: customDepth không cần (tắt cast)
   const pm = add(panel, new THREE.MeshLambertMaterial({ map: railTexture(), alphaTest: 0.5, side: THREE.DoubleSide }), 'riverbank_railpanel', false);
   if (pm) pm.userData.noMerge = true;

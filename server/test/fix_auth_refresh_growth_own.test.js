@@ -12,7 +12,8 @@ import { bootCore, post, guest } from './core_util.mjs';
 import { AUTH, hashToken, purgeRefreshTokens } from '../src/api/auth.js';
 
 const SESSION_KEYS = ['accessToken', 'accessExpiresIn', 'refreshToken', 'refreshExpiresAt', 'account'];
-const ACCOUNT_KEYS = ['discriminator', 'displayName', 'id', 'kind', 'nickname'];
+// Đợt 0 (DOT0_SPEC §2.6): account JSON now includes the self-declared age band (string or null).
+const ACCOUNT_KEYS = ['ageBand', 'discriminator', 'displayName', 'id', 'kind', 'nickname'];
 
 // Timestamps for the limiter's own clock (checkHttp uses Date.now()); always increasing so successive calls really do
 // simulate time passing, without sleeping 30 s in the test.
@@ -64,9 +65,10 @@ test('refresh: per-account limit stops unbounded rotation chains; 429 leaves the
     assert.equal(heldRow.revoked_at, null);
 
     // ≥ 30 s later the held token still works (the per-token bucket also refilled: 14 attempts on it were refused).
+    // retryAfterS refills without spending quota; NX315b rejects take with cost 0 before any mutation.
     const key = accountId;
-    assert.equal(accountLimiter().take(key, advance(31), 0), true);
-    s.app.get('ratelimit').http.refreshToken.take(hashToken(held).toString('hex'), advance(6), 0);
+    assert.equal(accountLimiter().retryAfterS(key, advance(31)), 0);
+    assert.equal(s.app.get('ratelimit').http.refreshToken.retryAfterS(hashToken(held).toString('hex'), advance(6)), 0);
     let r = await post(s, '/v1/auth/refresh', { refreshToken: held });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     checkSession(r.body);
@@ -74,7 +76,7 @@ test('refresh: per-account limit stops unbounded rotation chains; 429 leaves the
 
     // Refreshes spaced ≥ 30 s apart all succeed (rate 1/30 s, one token regained per interval).
     for (let i = 0; i < 3; i++) {
-      assert.equal(accountLimiter().take(key, advance(30), 0), true);
+      assert.equal(accountLimiter().retryAfterS(key, advance(30)), 0);
       r = await post(s, '/v1/auth/refresh', { refreshToken: held });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       checkSession(r.body);

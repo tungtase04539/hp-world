@@ -1,0 +1,28 @@
+{
+ "id": "pano_489_h090",
+ "x": -218.9,
+ "z": -423.3,
+ "near": {
+  "d": 5.81,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.22,
+  "off": -6,
+  "el": 10,
+  "fpAt": 1397,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.85,
+ "note": "Green shopfront with wedding-studio sign and closed shutters fills the centre band ~5-6 m away.",
+ "usd": 0.000851172
+}

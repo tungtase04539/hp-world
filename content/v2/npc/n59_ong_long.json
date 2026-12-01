@@ -1,0 +1,807 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n59_ong_long",
+  "row": 59,
+  "name": {
+    "vi": "Ông Long",
+    "en": "Long"
+  },
+  "zone": "K6",
+  "kept": false,
+  "role": {
+    "vi": "Thợ cảng về hưu, câu cầu cảng",
+    "en": "Retired port worker and quay angler"
+  },
+  "roleTag": "tho_cang_ve_huu",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ông Long điềm đạm, kiên nhẫn chờ cá và hay kể chuyện cảng ngày trước. Ông quan sát bờ nước kỹ và nhắc mọi người giữ đúng khu được phép.",
+    "en": "Long is calm, waits patiently for fish, and enjoys recalling the port of earlier days. He watches the waterside and stays in permitted areas."
+  },
+  "bio": {
+    "vi": "Ông từng làm ở cảng, nay câu gần cầu cảng trong khu được phép và sống cùng gia đình. Cây đèn bão cũ gợi ông nhớ một chuyện về cảng xưa.",
+    "en": "He once worked at the port and now fishes in a permitted area near the quay. He lives with family; an old storm lantern recalls a port story."
+  },
+  "hours": "05–09, 16–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "cầu cảng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 9,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "cầu cảng",
+        "label": {
+          "vi": "Chỗ câu gần cầu cảng",
+          "en": "Fishing spot near the quay"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "cầu cảng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 10,
+      "to": 15,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "cầu cảng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 16,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "cầu cảng",
+        "label": {
+          "vi": "Chỗ câu gần cầu cảng",
+          "en": "Fishing spot near the quay"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "cầu cảng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "trà mạn",
+      "en": "loose-leaf tea"
+    },
+    {
+      "tag": "mu_vai",
+      "giftKind": "clothing",
+      "vi": "mũ vải mềm",
+      "en": "soft cloth cap"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay nhỏ",
+      "en": "small notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "very sweet sweets"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n52_bac_bay",
+      "vi": "Chào bác bảo vệ khi đi qua cổng cảng.",
+      "en": "Greets the gate guard when passing the port."
+    },
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Quen chú tổ trưởng đang làm nghề cảng.",
+      "en": "Knows the loading leader who works at the port."
+    },
+    {
+      "npc": "n22_chu_loc",
+      "vi": "Biết người câu và đánh cá ở sông Tam Bạc.",
+      "en": "Knows the fisherman on the Tam Bạc river."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Ông về nghỉ, chiều lại ra chỗ câu được phép.",
+    "en": "I am resting at home. I will return to the permitted fishing spot later."
+  },
+  "lines": [
+    {
+      "id": "n59_ong_long.d01",
+      "vi": "Cháu ra sớm thế, ông vừa sửa soạn cần câu.",
+      "en": "You are early. I have just prepared my fishing rod.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n59_ong_long.d02",
+      "vi": "Chào cháu, sáng nay nước gần bờ lặng hơn.",
+      "en": "Hello. The water near the bank is calmer this morning.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n59_ong_long.d03",
+      "vi": "Chiều mát, ông ra ngồi chỗ được phép một lát.",
+      "en": "It is cooler this afternoon. I am sitting in the permitted spot for a while.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n59_ong_long.d04",
+      "vi": "Cháu muốn nghe chuyện cảng thì ngồi cạnh ông.",
+      "en": "If you would like a port story, sit beside me.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n59_ong_long.d05",
+      "vi": "Cháu về cẩn thận, tránh lối xe hàng ngoài cổng.",
+      "en": "Take care going home. Keep clear of cargo traffic outside the gate.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n59_ong_long.d06",
+      "vi": "Ông cuốn cần về nghỉ, hẹn cháu bữa khác.",
+      "en": "I am packing up my rod and going home. See you another day.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n59_ong_long.d07",
+      "vi": "Chỗ câu gần cầu cảng phải theo khu được phép.",
+      "en": "Fishing near the quay must be within the permitted area.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n59_ong_long.d08",
+      "vi": "Xe hàng ra vào cổng, cháu đứng ở lối dành cho người đi bộ.",
+      "en": "Cargo vehicles use the gate. Stay on the pedestrian route.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n59_ong_long.d09",
+      "vi": "Muốn hỏi tin tàu vào, cháu gặp Cô Bích ở điều độ.",
+      "en": "For incoming-ship news, ask Cô Bích in dispatch.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n59_ong_long.d10",
+      "vi": "Nghe tin cá về bến, ông muốn sang hỏi thăm Chú Lộc.",
+      "en": "I heard fish are coming to the landing. I would like to ask Chú Lộc about it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n59_ong_long.d11",
+      "vi": "Có tàu vào cảng, ông thu cần tránh khu đang làm việc.",
+      "en": "A ship is arriving. I will pack up and keep clear of the work area.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n59_ong_long.d12",
+      "vi": "Ông chọn chỗ đứng vững, không sát mép nước trơn.",
+      "en": "I choose firm footing, away from the slippery water’s edge.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n59_ong_long.d13",
+      "vi": "Câu xong ông nhặt dây thừa, không để lại bên bờ.",
+      "en": "After fishing I pick up spare line instead of leaving it on the bank.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n59_ong_long.d14",
+      "vi": "Gần khu hàng đang chuyển, ông không thả câu.",
+      "en": "I do not cast near an active cargo area.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n59_ong_long.d15",
+      "vi": "Mưa làm bờ ướt, ông cất cần vào chỗ trú.",
+      "en": "Rain has wet the bank. I will put my rod away and take shelter.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n59_ong_long.d16",
+      "vi": "Cháu đứng dưới mái với ông, đợi mưa bớt đã.",
+      "en": "Stand under the awning with me until the rain eases.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n59_ong_long.d17",
+      "vi": "Nắng sớm lên, mặt nước phản sáng lấp loáng.",
+      "en": "The morning sun is up and the water is sparkling.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n59_ong_long.d18",
+      "vi": "Gió mạnh làm dây câu rối, ông ngồi nghỉ trước.",
+      "en": "The strong wind is tangling the line. I will take a break.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n59_ong_long.d19",
+      "vi": "Cháu vừa xong ca cảng, ngồi nghỉ ở ghế kia đi.",
+      "en": "Finished your port shift? Rest on that bench.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n59_ong_long.d20",
+      "vi": "Mùi cơm ca còn thơm, cháu vừa ở bếp ra à?",
+      "en": "I can smell the shift meal. Have you just come from the kitchen?",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n59_ong_long.d21",
+      "vi": "Chuyến xe về rồi, cháu nghỉ mắt trước khi đi tiếp.",
+      "en": "Back from a drive? Rest your eyes before continuing.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n59_ong_long.d22",
+      "vi": "Ngày trước làm cảng, ông cũng chờ đến lúc nghỉ mới ra bờ.",
+      "en": "When I worked at the port, I waited for a break before coming to the bank.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n59_ong_long.d23",
+      "vi": "Chiếc đèn bão cũ ông giữ ở nhà cho khỏi ẩm.",
+      "en": "I keep my old storm lantern dry at home.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n59_ong_long.d24",
+      "vi": "Ở nhà ông thích uống trà cùng người thân.",
+      "en": "At home I like drinking tea with family.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n59_ong_long.d25",
+      "vi": "Nước đổi màu theo ánh sáng, ngồi nhìn cũng vui.",
+      "en": "The water changes colour with the light. I enjoy watching it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n59_ong_long.d26",
+      "vi": "Cần câu cất gọn thì người qua lại không vướng.",
+      "en": "Putting the rod away neatly keeps it out of people’s way.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n59_ong_long.d27",
+      "vi": "Ông quý những buổi ngồi đợi mà không cần vội.",
+      "en": "I value the times when I can sit and wait without rushing.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n59_ong_long.d28",
+      "vi": "Bác Bảy vẫn nhớ mặt ông mỗi khi đi qua cổng.",
+      "en": "Bác Bảy still recognises me whenever I pass the gate.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n59_ong_long.d29",
+      "vi": "Có cá hay không, ông vẫn thích ngồi gần dòng nước.",
+      "en": "Whether fish bite or not, I enjoy sitting near the water.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n59_ong_long.d30",
+      "vi": "Chuyện cũ của cảng còn nhiều người nhớ theo cách riêng.",
+      "en": "Many people remember the old port in their own way.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n59_ong_long.r01",
+        "vi": "Cứ thấy người đứng lùi khỏi mép nước, ông biết cháu.",
+        "en": "When I see someone standing back from the water, I know it is you.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n59_ong_long.r02",
+        "vi": "Cháu ghé đúng chỗ câu quen của ông.",
+        "en": "You have found my usual fishing spot.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n59_ong_long.r03",
+        "vi": "Thấy cháu nhặt dây thừa, ông mừng lắm.",
+        "en": "I was glad to see you pick up the spare line.",
+        "voiceRole": "m_elder",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n59_ong_long.r04",
+        "vi": "Quen rồi, ông giúp cháu tìm chỗ ngồi vững trên bờ.",
+        "en": "Now we know each other, I can help you find a secure place to sit.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n59_ong_long.r05",
+        "vi": "Cháu bận tay thì nhờ ông giữ hộ chiếc túi.",
+        "en": "If your hands are full, ask me to hold your bag.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n59_ong_long.r06",
+        "vi": "Ông giúp cháu cuốn gọn dây sau khi câu.",
+        "en": "I can help you wind the line neatly after fishing.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n59_ong_long.r07",
+        "vi": "Ngồi bên bờ với cháu mãi thành thân, bữa nào hẹn trà.",
+        "en": "Sitting together by the bank has made us close. Let us meet for tea.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n59_ong_long.r08",
+        "vi": "Ông muốn kể cháu nghe chuyện cảng xưa và chiếc đèn bão.",
+        "en": "I would like to tell you about the old port and a storm lantern.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n59_ong_long.r09",
+        "vi": "Trước lúc ghé, cháu nhắn ông để ông mang ghế nhỏ.",
+        "en": "Message me before visiting so I can bring a small stool.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n59_ong_long.r10",
+        "vi": "Cháu như người nhà của ông, mở hàng ông phụ đón khách.",
+        "en": "You are like family. If you open a shop, I will help welcome customers.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n59_ong_long.r11",
+        "vi": "Ông tặng cháu chiếc hộp gỗ nhỏ đựng đồ câu.",
+        "en": "I would like you to have a little wooden box for fishing things.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n59_ong_long.r12",
+        "vi": "Bạn tri kỷ muốn sắp lại quầy, ông giúp được.",
+        "en": "If my closest friend wants to rearrange the stall, I can help.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n59_ong_long.g01",
+        "vi": "Trà mạn thơm, ông pha uống sau lúc câu.",
+        "en": "Lovely loose-leaf tea. I will brew it after fishing.",
+        "voiceRole": "m_elder",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n59_ong_long.g02",
+        "vi": "Mũ vải mềm đội lúc ngồi dưới nắng rất hợp.",
+        "en": "This soft cap is just right for sitting in the sun.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n59_ong_long.g03",
+        "vi": "Ông cảm ơn cháu đã nhớ tới mình.",
+        "en": "Thank you for thinking of me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n59_ong_long.g04",
+        "vi": "Ông không quen đồ quá ngọt, nhưng tấm lòng cháu quý lắm.",
+        "en": "I am not used to very sweet things, but your thoughtfulness means a lot.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2116,
+    "estSec": 141,
+    "writtenBy": "G13a3"
+  }
+}

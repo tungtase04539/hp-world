@@ -1,0 +1,23 @@
+{
+  "renderer": "SwiftShader (visual QA only)",
+  "mobile": [
+    390,
+    844
+  ],
+  "desktop": [
+    1280,
+    800
+  ],
+  "errors": [],
+  "responses": [],
+  "checks": [
+    "VI/EN",
+    "shop",
+    "four wheel odds and pity",
+    "3D fitting + rotate + wave",
+    "large text reflow",
+    "unmount disposes canvas",
+    "garage"
+  ],
+  "scope": "UI fixture; DB and real HTTP authority tested separately"
+}

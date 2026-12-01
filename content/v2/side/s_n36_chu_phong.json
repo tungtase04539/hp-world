@@ -1,0 +1,731 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n36_chu_phong",
+  "owner": "n36_chu_phong",
+  "zone": "K4",
+  "title": {
+    "vi": "Chiếc búa trên giá",
+    "en": "The Hammer on the Rack"
+  },
+  "premise": {
+    "vi": "Chú Phong muốn sắp lại góc đóng thuyền và tìm một chỗ cho chiếc búa đã nghỉ việc.",
+    "en": "Phong wants to reorganise his boatbuilding corner and find a place for a retired hammer."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n36_chu_phong",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n36_chu_phong.s1",
+      "title": {
+        "vi": "Dụng cụ chưa phân chỗ",
+        "en": "Tools Without a Place"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n36_chu_phong",
+        "n31_bac_hai"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l01",
+            "vi": "Cái búa cũ này cán đã mòn, chú không dùng đóng nữa.",
+            "en": "The handle of this old hammer is worn. I no longer use it for building.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l02",
+            "vi": "Nhưng nó cứ nằm cạnh đồ đang dùng trên bàn.",
+            "en": "But it keeps ending up beside the tools I still use.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l03",
+            "vi": "Chú muốn tách ra để không ai cầm nhầm.",
+            "en": "I want to separate it so nobody picks it up by mistake.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l04",
+            "vi": "Bác Hải đi ngang, chú nhờ bác nhìn giúp cái giá.",
+            "en": "Hải is passing by, so I asked him to look at the rack.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l05",
+            "vi": "Để đồ kỷ niệm ở ngăn khác sẽ dễ phân biệt.",
+            "en": "Keeping the keepsake in a different compartment would make it easy to tell apart.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l06",
+            "vi": "Cháu chụp giá dụng cụ từ ngoài khu sửa nhé.",
+            "en": "Could you photograph the tool rack from outside the repair area?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Giá dụng cụ ngoài xưởng thuyền",
+              "en": "The tool rack outside the boat workshop"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l07",
+            "vi": "Trên ảnh, ngăn dưới không che lối lấy đồ.",
+            "en": "In the picture, the lower compartment does not block access to the tools.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l08",
+            "vi": "Cái búa này theo chú qua nhiều lần đóng mạn thuyền.",
+            "en": "This hammer was with me through many boat-side repairs.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l09",
+            "vi": "Chú thay cán mới cho búa khác, cái này để lại nhớ nghề.",
+            "en": "I fitted a new handle to another hammer and kept this one as a reminder.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l10",
+            "vi": "Đồ mòn thì để riêng, đừng dùng chỉ vì quen tay.",
+            "en": "Separate worn tools. Do not use them just because they feel familiar.",
+            "voiceRole": "m_elder",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l11",
+            "vi": "Phải, an toàn vẫn hơn giữ thói quen.",
+            "en": "Exactly. Safety matters more than habit.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s1.l12",
+            "vi": "Cháu thử một ca sửa xe học việc để xem cách xếp đồ nhé.",
+            "en": "Try an apprentice vehicle-repair shift and notice how tools are organised.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n36_chu_phong"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n36_chu_phong.s2",
+      "title": {
+        "vi": "Chỗ lấy đồ thuận tay",
+        "en": "Tools Within Reach"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n36_chu_phong",
+        "n31_bac_hai"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l01",
+            "vi": "Ở xưởng sửa xe, đồ dùng cũng cần chỗ cố định.",
+            "en": "At a repair workshop, tools need a consistent place too.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l02",
+            "vi": "Cháu chỉ làm phần học việc có người hướng dẫn.",
+            "en": "Only do apprentice tasks with someone supervising.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l03",
+            "vi": "Xe phải tắt máy và cố định trước khi kiểm.",
+            "en": "The vehicle must be off and secured before it is checked.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l04",
+            "vi": "Còn xưởng thuyền, chú sẽ tự dọn phần dụng cụ sắc.",
+            "en": "At the boat workshop, I will handle the cutting tools myself.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l05",
+            "vi": "Bác Hải giữ giúp lối vào cho người qua bến.",
+            "en": "Hải will help keep the entrance clear for people at the landing.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l06",
+            "vi": "Làm xong cháu kể chú nghe chỗ nào dễ lấy nhất.",
+            "en": "When you finish, tell me which arrangement was easiest to reach.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "sua_xe",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l07",
+            "vi": "Đồ hay dùng để vừa tầm tay, nghe hợp lý đấy.",
+            "en": "Keeping frequently used tools within reach makes sense.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l08",
+            "vi": "Chú không cần với qua mũi dụng cụ để lấy búa.",
+            "en": "I will not have to reach across cutting tools to get a hammer.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l09",
+            "vi": "Ngăn riêng cũng giúp chú nhìn ra thứ cần kiểm tra.",
+            "en": "A separate compartment also helps you spot what needs checking.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l10",
+            "vi": "Chú đặt búa kỷ niệm vào hộp, ghi rõ không dùng.",
+            "en": "I will put the keepsake hammer in a box marked not for use.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l11",
+            "vi": "Búa làm việc mới để ở giá khác, kiểm trước mỗi ca.",
+            "en": "The working hammer goes on another rack and gets checked before each shift.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s2.l12",
+            "vi": "Cháu giúp chú nhìn lại khoảng trống quanh bàn.",
+            "en": "Please help me check the clear space around the bench.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n36_chu_phong"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n36_chu_phong.s3",
+      "title": {
+        "vi": "Búa cũ thôi làm việc",
+        "en": "The Old Hammer Retires"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n36_chu_phong"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l01",
+            "vi": "Chỗ này đủ để chú đứng mà không vướng mép bàn.",
+            "en": "There is enough room here to stand without catching the bench edge.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l02",
+            "vi": "Hộp búa cũ đặt ngoài khu đang sửa thuyền.",
+            "en": "The old hammer box is outside the active repair area.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l03",
+            "vi": "Chú dùng nó ngày trước khi học đóng thuyền gỗ.",
+            "en": "I used it when I was learning to build wooden boats.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l04",
+            "vi": "Mỗi vết mòn đều nhắc chú phải giữ đồ nghề cho tốt.",
+            "en": "Every worn mark reminds me to take care of my tools.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l05",
+            "vi": "Cháu mở lại ảnh cái giá trước lúc dọn nhé.",
+            "en": "Please open the earlier photo of the rack.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l06",
+            "vi": "Chú muốn nhìn xem khoảng lấy đồ đã thay đổi thế nào.",
+            "en": "I want to see how the access space has changed.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "bến Bính"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l07",
+            "vi": "Bàn thoáng hơn và búa mòn không còn lẫn trên giá.",
+            "en": "The bench is clearer, and the worn hammer is no longer mixed in.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l08",
+            "vi": "Chú gửi cháu chiếc búa cũ để giữ làm kỷ niệm.",
+            "en": "I would like you to have the old hammer as a keepsake.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l09",
+            "vi": "Nó không dùng để sửa hay đóng nữa đâu nhé.",
+            "en": "Please do not use it for repairs or building.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l10",
+            "vi": "Chú sẽ kiểm đồ làm việc trước mỗi ca như đã hẹn.",
+            "en": "I will check the working tools before each shift, as planned.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n36_chu_phong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n36_chu_phong.s3.l11",
+            "vi": "Cảm ơn cháu đã giúp chú để cái cũ được nghỉ.",
+            "en": "Thank you for helping me let the old one retire.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n36_chu_phong"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n36_chu_phong",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r12_bua_dong_thuyen"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1608,
+    "estSec": 107.3,
+    "writtenBy": "G13c"
+  }
+}

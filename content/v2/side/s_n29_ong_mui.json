@@ -1,0 +1,732 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n29_ong_mui",
+  "owner": "n29_ong_mui",
+  "zone": "K3",
+  "title": {
+    "vi": "Ván cờ dở 30 năm",
+    "en": "The Chess Game Left for Thirty Years"
+  },
+  "premise": {
+    "vi": "Ông Mùi nhớ một ván cờ chưa kịp xong và muốn tìm lại thế cờ bên hồ Tam Bạc.",
+    "en": "Mùi remembers an unfinished chess game and wants to recall its position by hồ Tam Bạc."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n29_ong_mui",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n29_ong_mui.s1",
+      "title": {
+        "vi": "Quân cờ sứt góc",
+        "en": "A Chipped Piece"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "park"
+      },
+      "hours": {
+        "from": 15,
+        "to": 18
+      },
+      "cast": [
+        "n29_ong_mui",
+        "n68_hung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l01",
+            "vi": "Cháu xem quân cờ này, góc của nó sứt một mảnh.",
+            "en": "Look at this chess piece. A corner has chipped off.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l02",
+            "vi": "Ba mươi năm trước ông từng dừng một ván giữa chừng.",
+            "en": "Thirty years ago I stopped a game before it was finished.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l03",
+            "vi": "Người bạn chơi chuyển đi nơi khác, bàn cờ thì cất lại.",
+            "en": "My opponent moved away, and I put the board away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l04",
+            "vi": "Hùng từ câu lạc bộ sang hồ, nghe ông nhắc liền ghé.",
+            "en": "Hùng came over from the club and stopped when he heard me mention it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l05",
+            "vi": "Cháu muốn nghe ông nhớ được những quân nào trước.",
+            "en": "I would like to hear which pieces you remember first.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l06",
+            "vi": "Cháu mở trang chuyện cũ cho ông ghi lại ý này nhé.",
+            "en": "Could you open an old-story page so I can note the idea?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "chuyen_cu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l07",
+            "vi": "Ông nhớ rõ mình để quân sứt cạnh mép bàn.",
+            "en": "I clearly remember putting the chipped piece by the edge of the board.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l08",
+            "vi": "Nhưng thế cờ lúc ấy thì không dám chắc.",
+            "en": "But I cannot be sure of the position at the time.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l09",
+            "vi": "Không nhớ hết cũng không sao, mình cứ bắt đầu từ điều chắc.",
+            "en": "It is fine not to remember everything. Let us start with what you know.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l10",
+            "vi": "Hùng nói phải, ông không muốn bịa nốt nước đi.",
+            "en": "You are right, Hùng. I do not want to invent the missing moves.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l11",
+            "vi": "Bàn cờ ở kia có đủ ánh sáng để nhìn không?",
+            "en": "Is there enough light to see the board over there?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s1.l12",
+            "vi": "Cháu đi xem cùng ông, mình chọn chỗ người qua vẫn thuận.",
+            "en": "Come and look with me; we will choose a place where people can still pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n29_ong_mui"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n29_ong_mui.s2",
+      "title": {
+        "vi": "Một thế cờ để nhớ",
+        "en": "A Position to Remember"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "park"
+      },
+      "hours": {
+        "from": 15,
+        "to": 18
+      },
+      "cast": [
+        "n29_ong_mui",
+        "n68_hung"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l01",
+            "vi": "Ông xếp mấy quân ông nhớ lên bàn trước.",
+            "en": "I will put the pieces I remember on the board first.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l02",
+            "vi": "Chỗ trống còn lại mình cứ để trống.",
+            "en": "We can leave the uncertain spaces empty.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l03",
+            "vi": "Hùng giữ hộ quân sứt, gió trên hồ đang lên.",
+            "en": "Hùng, hold the chipped piece for me; the wind is picking up.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l04",
+            "vi": "Cháu để nó cạnh hộp, không đặt lên phần chưa chắc.",
+            "en": "I will leave it beside the box, not on an uncertain square.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l05",
+            "vi": "Cháu chụp bàn cờ này cho ông xem lại nhé.",
+            "en": "Could you photograph this board so I can look at it again?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l06",
+            "vi": "Ảnh chỉ cần thấy quân cờ, không cần chụp người.",
+            "en": "The picture only needs the pieces, not the people.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K3",
+            "near": "hồ Tam Bạc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Các quân cờ trên bàn ven hồ",
+              "en": "Chess pieces on the table by the lake"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l07",
+            "vi": "Nhìn ảnh ông nhớ mình từng ngồi ở phía này.",
+            "en": "Looking at the picture, I remember sitting on this side.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l08",
+            "vi": "Người bạn kia hay dừng lâu trước khi đi một nước.",
+            "en": "My friend used to pause a long time before making a move.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l09",
+            "vi": "Chờ nhau nghĩ cũng là một phần của ván cờ.",
+            "en": "Waiting for each other to think is part of the game too.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l10",
+            "vi": "Ông chỉ tiếc chưa nói được lời hẹn chơi tiếp.",
+            "en": "I only regret not making a plan to play again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l11",
+            "vi": "Chuyện ấy chưa có kết, nhưng vẫn có thể kể đúng như vậy.",
+            "en": "The story has no ending, and I can tell it just like that.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s2.l12",
+            "vi": "Mình xem ảnh thêm lần nữa rồi cất quân nhé.",
+            "en": "Let us look at the photo once more, then put the pieces away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n29_ong_mui.s3",
+      "title": {
+        "vi": "Một bàn cờ cho lượt mới",
+        "en": "A Board for a New Game"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "park"
+      },
+      "hours": {
+        "from": 15,
+        "to": 18
+      },
+      "cast": [
+        "n29_ong_mui",
+        "n68_hung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l01",
+            "vi": "Mở album giúp ông, tấm ảnh hôm trước ở đó.",
+            "en": "Please open the album. The earlier picture is there.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l02",
+            "vi": "Ông sẽ ghi rõ đây chỉ là những gì ông còn nhớ.",
+            "en": "I will make it clear that this is only what I still remember.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l03",
+            "vi": "Ván mới thì mình chơi từ đầu, cứ thong thả thôi.",
+            "en": "We can start a fresh game and take our time.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l04",
+            "vi": "Ừ, chỉ ngồi với nhau và chờ mỗi người nghĩ.",
+            "en": "Yes, just sit together and give each person time to think.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l05",
+            "vi": "Ông có quân thay thế vừa khít bộ cờ này rồi.",
+            "en": "I have a replacement piece that fits this set.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l06",
+            "vi": "Quân sứt không cần phải gắng đứng trên bàn nữa.",
+            "en": "The chipped one no longer needs to struggle to stand on the board.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K3",
+            "near": "hồ Tam Bạc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l07",
+            "vi": "Ông gửi cháu quân cờ sứt làm dấu cho câu chuyện.",
+            "en": "Please keep the chipped piece as a reminder of the story.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l08",
+            "vi": "Không ai cần đoán ai sẽ thắng ván cũ.",
+            "en": "No one needs to guess who would have won the old game.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l09",
+            "vi": "Hùng hẹn ông một ván mới ở câu lạc bộ.",
+            "en": "Hùng has invited me to a new game at the club.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l10",
+            "vi": "Ông sẽ mang bộ đủ quân, để phần sứt ở lại với cháu.",
+            "en": "I will bring the complete set and leave this piece with you.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n29_ong_mui.s3.l11",
+            "vi": "Cảm ơn cháu đã giúp ông nhớ mà không phải đoán thêm.",
+            "en": "Thank you for helping me remember without making anything up.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n29_ong_mui"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n29_ong_mui",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r07_quan_co_sut"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1613,
+    "estSec": 107.5,
+    "writtenBy": "G13c"
+  }
+}

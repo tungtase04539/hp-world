@@ -1,0 +1,1099 @@
+{
+  "version": 1,
+  "source": "NQENTER1: owner room map + thptnq_plan bay centres; bay-fallback requires the sibling shell door",
+  "enter": {
+    "vi": "E — Vào {room}",
+    "en": "E — Enter {room}"
+  },
+  "touch": {
+    "vi": "Vào {room}",
+    "en": "Enter {room}"
+  },
+  "numberTouch": {
+    "vi": "Vào phòng {number}",
+    "en": "Enter room {number}"
+  },
+  "rooms": [
+    {
+      "id": "D1-1",
+      "block": "D1",
+      "host": "D1",
+      "floor": 0,
+      "bay": 2,
+      "bays": 9,
+      "number": "D1-1",
+      "type": "library",
+      "label": {
+        "vi": "Thư viện",
+        "en": "Library"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -255.948,
+        "y": 2.08,
+        "z": 243.706,
+        "yaw": 11.66
+      },
+      "windowFacing": 191.66,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "D1-2",
+      "block": "D1",
+      "host": "D1",
+      "floor": 0,
+      "bay": 3,
+      "bays": 9,
+      "number": "D1-2",
+      "type": "library",
+      "label": {
+        "vi": "Thư viện",
+        "en": "Library"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -251.792,
+        "y": 2.08,
+        "z": 242.848,
+        "yaw": 11.66
+      },
+      "windowFacing": 191.66,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "D1-3",
+      "block": "D1",
+      "host": "D1",
+      "floor": 0,
+      "bay": 4,
+      "bays": 9,
+      "number": "D1-3",
+      "type": "hall",
+      "label": {
+        "vi": "Hội trường",
+        "en": "Hall"
+      },
+      "cell": "nq_hoi_truong",
+      "door": {
+        "x": -247.635,
+        "y": 2.08,
+        "z": 241.99,
+        "yaw": 11.66
+      },
+      "windowFacing": 191.66,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "D1-4",
+      "block": "D1",
+      "host": "D1",
+      "floor": 0,
+      "bay": 5,
+      "bays": 9,
+      "number": "D1-4",
+      "type": "hall",
+      "label": {
+        "vi": "Hội trường",
+        "en": "Hall"
+      },
+      "cell": "nq_hoi_truong",
+      "door": {
+        "x": -243.478,
+        "y": 2.08,
+        "z": 241.132,
+        "yaw": 11.66
+      },
+      "windowFacing": 191.66,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "D1-5",
+      "block": "D1",
+      "host": "D1",
+      "floor": 0,
+      "bay": 6,
+      "bays": 9,
+      "number": "D1-5",
+      "type": "hall",
+      "label": {
+        "vi": "Hội trường",
+        "en": "Hall"
+      },
+      "cell": "nq_hoi_truong",
+      "door": {
+        "x": -239.322,
+        "y": 2.08,
+        "z": 240.274,
+        "yaw": 11.66
+      },
+      "windowFacing": 191.66,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "gym",
+      "block": "D2",
+      "host": "D2",
+      "floor": 0,
+      "bay": 0,
+      "bays": 1,
+      "number": "gym",
+      "type": "gym",
+      "label": {
+        "vi": "Nhà thi đấu",
+        "en": "Gym"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -221.95,
+        "y": 2.08,
+        "z": 229.735,
+        "yaw": -78.344
+      },
+      "windowFacing": 101.656,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "D4-1",
+      "block": "D4",
+      "host": "D4",
+      "floor": 0,
+      "bay": 1,
+      "bays": 8,
+      "number": "D4-1",
+      "type": "office",
+      "label": {
+        "vi": "Văn phòng 1",
+        "en": "Office 1"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -197.799,
+        "y": 2.08,
+        "z": 311.341,
+        "yaw": 96.407
+      },
+      "windowFacing": 276.407,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "D4-2",
+      "block": "D4",
+      "host": "D4",
+      "floor": 0,
+      "bay": 3,
+      "bays": 8,
+      "number": "D4-2",
+      "type": "office",
+      "label": {
+        "vi": "Văn phòng 2",
+        "en": "Office 2"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -198.366,
+        "y": 2.08,
+        "z": 306.285,
+        "yaw": 96.407
+      },
+      "windowFacing": 276.407,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "D4-3",
+      "block": "D4",
+      "host": "D4",
+      "floor": 0,
+      "bay": 6,
+      "bays": 8,
+      "number": "D4-3",
+      "type": "office",
+      "label": {
+        "vi": "Văn phòng 3",
+        "en": "Office 3"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -199.218,
+        "y": 2.08,
+        "z": 298.702,
+        "yaw": 96.407
+      },
+      "windowFacing": 276.407,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "D4-4",
+      "block": "D4",
+      "host": "D4",
+      "floor": 1,
+      "bay": 1,
+      "bays": 8,
+      "number": "D4-4",
+      "type": "office",
+      "label": {
+        "vi": "Văn phòng 4",
+        "en": "Office 4"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -198.082,
+        "y": 2.08,
+        "z": 308.813,
+        "yaw": 96.407
+      },
+      "windowFacing": 276.407,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "D4-5",
+      "block": "D4",
+      "host": "D4",
+      "floor": 1,
+      "bay": 3,
+      "bays": 8,
+      "number": "D4-5",
+      "type": "office",
+      "label": {
+        "vi": "Văn phòng 5",
+        "en": "Office 5"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -198.65,
+        "y": 2.08,
+        "z": 303.758,
+        "yaw": 96.407
+      },
+      "windowFacing": 276.407,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "D4-6",
+      "block": "D4",
+      "host": "D4",
+      "floor": 1,
+      "bay": 6,
+      "bays": 8,
+      "number": "D4-6",
+      "type": "office",
+      "label": {
+        "vi": "Văn phòng 6",
+        "en": "Office 6"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -199.502,
+        "y": 2.08,
+        "z": 296.175,
+        "yaw": 96.407
+      },
+      "windowFacing": 276.407,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P6",
+      "block": "D6",
+      "host": "D6",
+      "floor": 0,
+      "bay": 1,
+      "bays": 9,
+      "number": "6",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 6",
+        "en": "Room 6"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -264.363,
+        "y": 2.08,
+        "z": 301.483,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P7",
+      "block": "D6",
+      "host": "D6",
+      "floor": 0,
+      "bay": 2,
+      "bays": 9,
+      "number": "7",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 7",
+        "en": "Room 7"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -265.312,
+        "y": 2.08,
+        "z": 297.12,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P8",
+      "block": "D6",
+      "host": "D6",
+      "floor": 0,
+      "bay": 6,
+      "bays": 9,
+      "number": "8",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 8",
+        "en": "Room 8"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -269.108,
+        "y": 2.08,
+        "z": 279.665,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P9",
+      "block": "D6",
+      "host": "D6",
+      "floor": 0,
+      "bay": 7,
+      "bays": 9,
+      "number": "9",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 9",
+        "en": "Room 9"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -270.056,
+        "y": 2.08,
+        "z": 275.302,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P27",
+      "block": "D6",
+      "host": "D6",
+      "floor": 1,
+      "bay": 1,
+      "bays": 9,
+      "number": "27",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 27",
+        "en": "Room 27"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -264.363,
+        "y": 7.08,
+        "z": 301.483,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P26",
+      "block": "D6",
+      "host": "D6",
+      "floor": 1,
+      "bay": 2,
+      "bays": 9,
+      "number": "26",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 26",
+        "en": "Room 26"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -265.312,
+        "y": 7.08,
+        "z": 297.119,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P25",
+      "block": "D6",
+      "host": "D6",
+      "floor": 1,
+      "bay": 6,
+      "bays": 9,
+      "number": "25",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 25",
+        "en": "Room 25"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -269.108,
+        "y": 7.08,
+        "z": 279.666,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P24",
+      "block": "D6",
+      "host": "D6",
+      "floor": 1,
+      "bay": 7,
+      "bays": 9,
+      "number": "24",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 24",
+        "en": "Room 24"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -270.056,
+        "y": 7.08,
+        "z": 275.303,
+        "yaw": 102.269
+      },
+      "windowFacing": 282.269,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P10",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 0,
+      "bays": 13,
+      "number": "10",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 10",
+        "en": "Room 10"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -268.914,
+        "y": 2.08,
+        "z": 260.048,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P11",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 1,
+      "bays": 13,
+      "number": "11",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 11",
+        "en": "Room 11"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -264.963,
+        "y": 2.08,
+        "z": 259.225,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P12",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 4,
+      "bays": 13,
+      "number": "12",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 12",
+        "en": "Room 12"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -253.107,
+        "y": 2.08,
+        "z": 256.757,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P13",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 6,
+      "bays": 13,
+      "number": "13",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 13",
+        "en": "Room 13"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -245.204,
+        "y": 2.08,
+        "z": 255.111,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P14",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 7,
+      "bays": 13,
+      "number": "14",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 14",
+        "en": "Room 14"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -241.252,
+        "y": 2.08,
+        "z": 254.288,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P15",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 9,
+      "bays": 13,
+      "number": "15",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 15",
+        "en": "Room 15"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -233.349,
+        "y": 2.08,
+        "z": 252.642,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P16",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 10,
+      "bays": 13,
+      "number": "16",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 16",
+        "en": "Room 16"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -229.397,
+        "y": 2.08,
+        "z": 251.82,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "health",
+      "block": "D7",
+      "host": "D7",
+      "floor": 0,
+      "bay": 11,
+      "bays": 13,
+      "number": "health",
+      "type": "health",
+      "label": {
+        "vi": "Phòng y tế",
+        "en": "Health room"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -225.445,
+        "y": 2.08,
+        "z": 250.997,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P23",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 0,
+      "bays": 13,
+      "number": "23",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 23",
+        "en": "Room 23"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -268.914,
+        "y": 6.13,
+        "z": 260.048,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P22",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 1,
+      "bays": 13,
+      "number": "22",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 22",
+        "en": "Room 22"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -264.963,
+        "y": 6.13,
+        "z": 259.225,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P21",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 4,
+      "bays": 13,
+      "number": "21",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 21",
+        "en": "Room 21"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -253.107,
+        "y": 6.13,
+        "z": 256.757,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P20",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 6,
+      "bays": 13,
+      "number": "20",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 20",
+        "en": "Room 20"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -245.204,
+        "y": 6.13,
+        "z": 255.111,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P19",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 7,
+      "bays": 13,
+      "number": "19",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 19",
+        "en": "Room 19"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -241.252,
+        "y": 6.13,
+        "z": 254.288,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P18",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 9,
+      "bays": 13,
+      "number": "18",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 18",
+        "en": "Room 18"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -233.349,
+        "y": 6.13,
+        "z": 252.642,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P17",
+      "block": "D7",
+      "host": "D7",
+      "floor": 1,
+      "bay": 10,
+      "bays": 13,
+      "number": "17",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 17",
+        "en": "Room 17"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -229.397,
+        "y": 6.13,
+        "z": 251.82,
+        "yaw": 11.763
+      },
+      "windowFacing": 191.763,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P1",
+      "block": "D8",
+      "host": "D8",
+      "floor": 0,
+      "bay": 1,
+      "bays": 13,
+      "number": "1",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 1",
+        "en": "Room 1"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -212.234,
+        "y": 2.08,
+        "z": 307.507,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P2",
+      "block": "D8",
+      "host": "D8",
+      "floor": 0,
+      "bay": 4,
+      "bays": 13,
+      "number": "2",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 2",
+        "en": "Room 2"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -224.527,
+        "y": 2.08,
+        "z": 309.653,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P3",
+      "block": "D8",
+      "host": "D8",
+      "floor": 0,
+      "bay": 7,
+      "bays": 13,
+      "number": "3",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 3",
+        "en": "Room 3"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -236.821,
+        "y": 2.08,
+        "z": 311.799,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P4",
+      "block": "D8",
+      "host": "D8",
+      "floor": 0,
+      "bay": 10,
+      "bays": 13,
+      "number": "4",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 4",
+        "en": "Room 4"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -249.114,
+        "y": 2.08,
+        "z": 313.945,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "existing-opening"
+    },
+    {
+      "id": "P5",
+      "block": "D8",
+      "host": "D8",
+      "floor": 0,
+      "bay": 11,
+      "bays": 13,
+      "number": "5",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 5",
+        "en": "Room 5"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -253.211,
+        "y": 2.08,
+        "z": 314.661,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P32",
+      "block": "D8",
+      "host": "D8",
+      "floor": 1,
+      "bay": 1,
+      "bays": 13,
+      "number": "32",
+      "type": "namesake classroom",
+      "label": {
+        "vi": "Phòng Văn Cao",
+        "en": "Văn Cao classroom"
+      },
+      "cell": "nq_lop_van_cao",
+      "door": {
+        "x": -212.234,
+        "y": 6.13,
+        "z": 307.507,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P31",
+      "block": "D8",
+      "host": "D8",
+      "floor": 1,
+      "bay": 4,
+      "bays": 13,
+      "number": "31",
+      "type": "namesake classroom",
+      "label": {
+        "vi": "Phòng Nguyễn Văn Linh",
+        "en": "Nguyễn Văn Linh classroom"
+      },
+      "cell": "nq_lop_nguyen_van_linh",
+      "door": {
+        "x": -224.527,
+        "y": 6.13,
+        "z": 309.653,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P30",
+      "block": "D8",
+      "host": "D8",
+      "floor": 1,
+      "bay": 7,
+      "bays": 13,
+      "number": "30",
+      "type": "namesake classroom",
+      "label": {
+        "vi": "Phòng Hoàng Ngọc Phách",
+        "en": "Hoàng Ngọc Phách classroom"
+      },
+      "cell": "nq_lop_hoang_ngoc_phach",
+      "door": {
+        "x": -236.821,
+        "y": 6.13,
+        "z": 311.799,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P29",
+      "block": "D8",
+      "host": "D8",
+      "floor": 1,
+      "bay": 10,
+      "bays": 13,
+      "number": "29",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 29",
+        "en": "Room 29"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -249.114,
+        "y": 6.13,
+        "z": 313.945,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "P28",
+      "block": "D8",
+      "host": "D8",
+      "floor": 1,
+      "bay": 11,
+      "bays": 13,
+      "number": "28",
+      "type": "classroom",
+      "label": {
+        "vi": "Phòng 28",
+        "en": "Room 28"
+      },
+      "cell": "nq_lop_hoc",
+      "door": {
+        "x": -253.211,
+        "y": 6.13,
+        "z": 314.661,
+        "yaw": -170.097
+      },
+      "windowFacing": 9.903,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "A2-1",
+      "block": "J2",
+      "host": "J2",
+      "floor": 0,
+      "bay": 1,
+      "bays": 2,
+      "number": "A2-1",
+      "type": "hall",
+      "label": {
+        "vi": "Hội trường A2",
+        "en": "A2 hall"
+      },
+      "cell": "nq_hoi_truong",
+      "door": {
+        "x": -262.616,
+        "y": 2.08,
+        "z": 309.517,
+        "yaw": 102.249
+      },
+      "windowFacing": 282.249,
+      "placement": "bay-fallback"
+    },
+    {
+      "id": "A2-2",
+      "block": "J2",
+      "host": "J2",
+      "floor": 1,
+      "bay": 1,
+      "bays": 2,
+      "number": "A2-2",
+      "type": "hall",
+      "label": {
+        "vi": "Hội trường A2",
+        "en": "A2 hall"
+      },
+      "cell": "nq_hoi_truong",
+      "door": {
+        "x": -262.616,
+        "y": 6.13,
+        "z": 309.517,
+        "yaw": 102.249
+      },
+      "windowFacing": 282.249,
+      "placement": "bay-fallback"
+    }
+  ]
+}

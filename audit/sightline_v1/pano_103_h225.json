@@ -1,0 +1,28 @@
+{
+ "id": "pano_103_h225",
+ "x": -370.5,
+ "z": -365.8,
+ "near": {
+  "d": 5.74,
+  "name": "fab#15904",
+  "kind": "fab",
+  "b": 15904,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.9,
+  "off": 20,
+  "el": -3,
+  "fpAt": 15904,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Real centre band is filled by shop-house facades about 5–7 m away; sidewalk and road in foreground.",
+ "usd": 0.0014988719999999998
+}

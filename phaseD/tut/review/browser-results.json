@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "case": "game boot + Linh world marker",
+      "pass": true
+    },
+    {
+      "case": "game walking with keyboard",
+      "pass": true,
+      "observed": "done"
+    },
+    {
+      "case": "guide replay then phone home",
+      "pass": true
+    },
+    {
+      "case": "real phone target 1366x768",
+      "pass": true
+    },
+    {
+      "case": "real phone target 1920x1080",
+      "pass": true
+    },
+    {
+      "case": "real phone target 390x844",
+      "pass": true
+    },
+    {
+      "case": "real phone target 360x740",
+      "pass": true
+    },
+    {
+      "case": "real phone target 844x390",
+      "pass": true
+    },
+    {
+      "case": "reduced motion",
+      "pass": true
+    },
+    {
+      "case": "settings opt out and restore hints",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "tier": 1,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}

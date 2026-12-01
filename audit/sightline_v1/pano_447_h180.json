@@ -1,0 +1,28 @@
+{
+ "id": "pano_447_h180",
+ "x": -469.9,
+ "z": 83,
+ "near": {
+  "d": 6.28,
+  "name": "fab#3999",
+  "kind": "fab",
+  "b": 3999,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.87,
+  "off": -2,
+  "el": -3,
+  "fpAt": 3999,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.75,
+ "note": "Blue-bannered market stall/shop front with corrugated awning fills the centre band ~4 m away.",
+ "usd": 0.001083672
+}

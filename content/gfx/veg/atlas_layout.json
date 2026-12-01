@@ -1,0 +1,269 @@
+{
+ "_source": "XD4 2026-11-05",
+ "package": "XD4",
+ "author": "Claude Design",
+ "date": "2026-11-05",
+ "consumer": "XB6 (js/gfx/veg/*), XB3 (material classes), X0e (texproc/KTX2), XB5 (park dressing placement), X0c (C7 golden scene)",
+ "atlas": {
+  "cols": 8,
+  "rows": 4,
+  "cellPx_T3": 256,
+  "sizes": {
+   "T3": [
+    2048,
+    1024
+   ],
+   "T2": [
+    2048,
+    1024
+   ],
+   "T2M": [
+    1024,
+    512
+   ],
+   "T1": [
+    1024,
+    512
+   ],
+   "T0": [
+    512,
+    256
+   ]
+  },
+  "format": "RGBA, premultiplied alpha (as trees.js), KTX2 UASTC for T3/T2, ETC1S+alpha for T2M/T1"
+ },
+ "extract": "each source PNG = 2x2 grid of variants (except frond_cau 2 fronds, cut_stub 1): split by alpha connected components (alpha > 0.5), keep the 4 largest, trim, pad 8 px, scale to fit the cell keeping aspect, bottom-centre pivot for sprays/fronds, centre pivot for leaf masses",
+ "cells": [
+  {
+   "card": "leaf_xacu",
+   "src": "xd4_leaf_xacu",
+   "variants": 4,
+   "row": 0,
+   "col": 0
+  },
+  {
+   "card": "leaf_bang_green",
+   "src": "xd4_leaf_bang_green",
+   "variants": 4,
+   "row": 0,
+   "col": 1
+  },
+  {
+   "card": "leaf_bang_turn",
+   "src": "xd4_leaf_bang_turn",
+   "variants": 4,
+   "row": 0,
+   "col": 2
+  },
+  {
+   "card": "leaf_bang_red",
+   "src": "xd4_leaf_bang_red",
+   "variants": 4,
+   "row": 0,
+   "col": 3
+  },
+  {
+   "card": "leaf_bang_flush",
+   "src": "xd4_leaf_bang_flush",
+   "variants": 4,
+   "row": 0,
+   "col": 4
+  },
+  {
+   "card": "leaf_phuong",
+   "src": "xd4_leaf_phuong",
+   "variants": 4,
+   "row": 0,
+   "col": 5
+  },
+  {
+   "card": "flower_phuong",
+   "src": "xd4_flower_phuong",
+   "variants": 4,
+   "row": 0,
+   "col": 6
+  },
+  {
+   "card": "pods_phuong",
+   "src": "xd4_pods_phuong",
+   "variants": 4,
+   "row": 0,
+   "col": 7
+  },
+  {
+   "card": "leaf_sau",
+   "src": "xd4_leaf_sau",
+   "variants": 4,
+   "row": 1,
+   "col": 0
+  },
+  {
+   "card": "leaf_sau_flush",
+   "src": "xd4_leaf_sau_flush",
+   "variants": 4,
+   "row": 1,
+   "col": 1
+  },
+  {
+   "card": "leaf_banglang",
+   "src": "xd4_leaf_banglang",
+   "variants": 4,
+   "row": 1,
+   "col": 2
+  },
+  {
+   "card": "flower_banglang",
+   "src": "xd4_flower_banglang",
+   "variants": 4,
+   "row": 1,
+   "col": 3
+  },
+  {
+   "card": "leaf_banglang_winter",
+   "src": "xd4_leaf_banglang_winter",
+   "variants": 4,
+   "row": 1,
+   "col": 4
+  },
+  {
+   "card": "leaf_da",
+   "src": "xd4_leaf_da",
+   "variants": 4,
+   "row": 1,
+   "col": 5
+  },
+  {
+   "card": "leaf_me",
+   "src": "xd4_leaf_me",
+   "variants": 4,
+   "row": 1,
+   "col": 6
+  },
+  {
+   "card": "flower_me",
+   "src": "xd4_flower_me",
+   "variants": 4,
+   "row": 1,
+   "col": 7
+  },
+  {
+   "card": "leaf_shoot",
+   "src": "xd4_leaf_shoot",
+   "variants": 4,
+   "row": 2,
+   "col": 0
+  },
+  {
+   "card": "twig_bare",
+   "src": "xd4_twig_bare",
+   "variants": 4,
+   "row": 2,
+   "col": 1
+  },
+  {
+   "card": "leaf_young",
+   "src": "xd4_leaf_young",
+   "variants": 4,
+   "row": 2,
+   "col": 2
+  },
+  {
+   "card": "fan_co",
+   "src": "xd4_fan_co",
+   "variants": 4,
+   "row": 2,
+   "col": 3
+  },
+  {
+   "card": "frond_cau",
+   "src": "xd4_frond_cau",
+   "variants": 2,
+   "row": 2,
+   "col": 4
+  },
+  {
+   "card": "grass_tufts",
+   "src": "xd4_grass_tufts",
+   "variants": 4,
+   "row": 2,
+   "col": 5
+  },
+  {
+   "card": "weed_tufts",
+   "src": "xd4_weed_tufts",
+   "variants": 4,
+   "row": 2,
+   "col": 6
+  },
+  {
+   "card": "cut_stub",
+   "src": "xd4_cut_stub",
+   "variants": 1,
+   "row": 2,
+   "col": 7
+  }
+ ],
+ "variantUse": "variants are packed as 2x2 sub-cells inside one 256 cell (128 px each at T3); kits pick a variant per card by hash",
+ "companions": {
+  "normal": "derived: dome normal (card centre -> edge bend 35 deg) + 0.4 * luminance-gradient bump; packed RG = normal XY, B = roughness, A = AO (XB3 2-map rule)",
+  "roughness": "species leafRough +/- 0.1 by luminance (brighter = glossier)",
+  "ao": "from alpha distance-to-edge (inner leaves darker 25 %)"
+ },
+ "colourNormalise": "texproc measures median HSV of opaque pixels per cell and shifts hue/sat/value toward the target (species LEAF_HSV for green cells, XD1/leaf_light tokens for red/turn/flush/flower) with max shift H 12 deg, S 0.15, V 0.15; reject the image if outside that",
+ "seasonCells": {
+  "bang": {
+   "green": "leaf_bang_green",
+   "turn": "leaf_bang_turn",
+   "red": "leaf_bang_red",
+   "flush": "leaf_bang_flush",
+   "bare": "twig_bare"
+  },
+  "phuong": {
+   "green": "leaf_phuong",
+   "flower": "flower_phuong",
+   "fruit": "pods_phuong",
+   "bare": "twig_bare",
+   "turn": "leaf_phuong (tint veg.leaf_turn 60 %)"
+  },
+  "sau": {
+   "green": "leaf_sau",
+   "flush": "leaf_sau_flush",
+   "turn": "leaf_sau (tint veg.leaf_turn)"
+  },
+  "banglang": {
+   "green": "leaf_banglang",
+   "flower": "flower_banglang",
+   "red": "leaf_banglang_winter",
+   "fruit": "leaf_banglang_winter"
+  },
+  "me": {
+   "green": "leaf_me",
+   "flower": "flower_me",
+   "bare": "twig_bare"
+  },
+  "xacu": {
+   "green": "leaf_xacu",
+   "flush": "leaf_young",
+   "turn": "leaf_xacu (tint)"
+  },
+  "da": {
+   "green": "leaf_da",
+   "flush": "leaf_young"
+  },
+  "catcut": {
+   "green": "leaf_shoot"
+  },
+  "lop": {
+   "green": "leaf_shoot"
+  },
+  "non": {
+   "green": "leaf_young"
+  },
+  "cau": {
+   "green": "frond_cau"
+  },
+  "co": {
+   "green": "fan_co"
+  }
+ }
+}

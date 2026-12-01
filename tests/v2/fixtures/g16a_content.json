@@ -1,0 +1,1376 @@
+{
+  "missions": {
+    "format": "so16.missions/1",
+    "missions": [
+      {
+        "id": "so.photos.m_opera",
+        "legacyVenue": "opera",
+        "subject": {
+          "kind": "checkin",
+          "ref": "opera"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 0",
+          "en": "Fixture mission 0"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết any.",
+          "en": "Medium subject, level camera; hour any, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "any",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_phuong",
+        "legacyVenue": "phuong",
+        "subject": {
+          "kind": "checkin",
+          "ref": "phuong"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 1",
+          "en": "Fixture mission 1"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết mua.",
+          "en": "Medium subject, level camera; hour day, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "mua",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_hvt",
+        "legacyVenue": "hvt",
+        "subject": {
+          "kind": "checkin",
+          "ref": "hvt"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 2",
+          "en": "Fixture mission 2"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết kho.",
+          "en": "Medium subject, level camera; hour night, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "kho",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_tam_bac_night",
+        "legacyVenue": "tam_bac_night",
+        "subject": {
+          "kind": "checkin",
+          "ref": "tam_bac_night"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 3",
+          "en": "Fixture mission 3"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_am, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "any",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_river_port",
+        "legacyVenue": "river_port",
+        "subject": {
+          "kind": "checkin",
+          "ref": "river_port"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 4",
+          "en": "Fixture mission 4"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_pm, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "mua",
+        "zone": "K6"
+      },
+      {
+        "id": "so.photos.m_lechan",
+        "legacyVenue": "lechan",
+        "subject": {
+          "kind": "checkin",
+          "ref": "lechan"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 5",
+          "en": "Fixture mission 5"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết kho.",
+          "en": "Medium subject, level camera; hour any, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "kho",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_market",
+        "legacyVenue": "market",
+        "subject": {
+          "kind": "checkin",
+          "ref": "market"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 6",
+          "en": "Fixture mission 6"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết any.",
+          "en": "Medium subject, level camera; hour day, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "any",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_postoffice",
+        "legacyVenue": "postoffice",
+        "subject": {
+          "kind": "checkin",
+          "ref": "postoffice"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 7",
+          "en": "Fixture mission 7"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết mua.",
+          "en": "Medium subject, level camera; hour night, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "mua",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_museum",
+        "legacyVenue": "museum",
+        "subject": {
+          "kind": "checkin",
+          "ref": "museum"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 8",
+          "en": "Fixture mission 8"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_am, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "kho",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_binh_bridge",
+        "legacyVenue": "binh_bridge",
+        "subject": {
+          "kind": "checkin",
+          "ref": "binh_bridge"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 9",
+          "en": "Fixture mission 9"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_pm, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "any",
+        "zone": "K4"
+      },
+      {
+        "id": "so.photos.m_fixture_10",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct01"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 10",
+          "en": "Fixture mission 10"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết mua.",
+          "en": "Medium subject, level camera; hour any, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "mua",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_11",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct02"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 11",
+          "en": "Fixture mission 11"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết kho.",
+          "en": "Medium subject, level camera; hour day, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "kho",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_12",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct03"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 12",
+          "en": "Fixture mission 12"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết any.",
+          "en": "Medium subject, level camera; hour night, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "any",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_13",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct04"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 13",
+          "en": "Fixture mission 13"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_am, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "mua",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_14",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct05"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 14",
+          "en": "Fixture mission 14"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_pm, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "kho",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_15",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct06"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 15",
+          "en": "Fixture mission 15"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết any.",
+          "en": "Medium subject, level camera; hour any, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "any",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_16",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct07"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 16",
+          "en": "Fixture mission 16"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết mua.",
+          "en": "Medium subject, level camera; hour day, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "mua",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_17",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct08"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 17",
+          "en": "Fixture mission 17"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết kho.",
+          "en": "Medium subject, level camera; hour night, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "kho",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_18",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct09"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 18",
+          "en": "Fixture mission 18"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_am, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "any",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_19",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct10"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 19",
+          "en": "Fixture mission 19"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_pm, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "mua",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_20",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct11"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 20",
+          "en": "Fixture mission 20"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết kho.",
+          "en": "Medium subject, level camera; hour any, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "kho",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_21",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct12"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 21",
+          "en": "Fixture mission 21"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết any.",
+          "en": "Medium subject, level camera; hour day, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "any",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_22",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct13"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 22",
+          "en": "Fixture mission 22"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết mua.",
+          "en": "Medium subject, level camera; hour night, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "mua",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_23",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct14"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 23",
+          "en": "Fixture mission 23"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_am, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "kho",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_24",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct15"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 24",
+          "en": "Fixture mission 24"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_pm, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "any",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_fixture_25",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct16"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 25",
+          "en": "Fixture mission 25"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết mua.",
+          "en": "Medium subject, level camera; hour any, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "mua",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_fixture_26",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct17"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 26",
+          "en": "Fixture mission 26"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết kho.",
+          "en": "Medium subject, level camera; hour day, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "kho",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_fixture_27",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct18"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 27",
+          "en": "Fixture mission 27"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết any.",
+          "en": "Medium subject, level camera; hour night, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "any",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_fixture_28",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct19"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 28",
+          "en": "Fixture mission 28"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_am, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "mua",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_fixture_29",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct20"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 29",
+          "en": "Fixture mission 29"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_pm, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "kho",
+        "zone": "K3"
+      },
+      {
+        "id": "so.photos.m_fixture_30",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct21"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 30",
+          "en": "Fixture mission 30"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết any.",
+          "en": "Medium subject, level camera; hour any, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "any",
+        "zone": "K4"
+      },
+      {
+        "id": "so.photos.m_fixture_31",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct22"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 31",
+          "en": "Fixture mission 31"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết mua.",
+          "en": "Medium subject, level camera; hour day, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "mua",
+        "zone": "K4"
+      },
+      {
+        "id": "so.photos.m_fixture_32",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct23"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 32",
+          "en": "Fixture mission 32"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết kho.",
+          "en": "Medium subject, level camera; hour night, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "kho",
+        "zone": "K4"
+      },
+      {
+        "id": "so.photos.m_fixture_33",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct24"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 33",
+          "en": "Fixture mission 33"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_am, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "any",
+        "zone": "K4"
+      },
+      {
+        "id": "so.photos.m_fixture_34",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct25"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 34",
+          "en": "Fixture mission 34"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_pm, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "mua",
+        "zone": "K5"
+      },
+      {
+        "id": "so.photos.m_fixture_35",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct26"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 35",
+          "en": "Fixture mission 35"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết kho.",
+          "en": "Medium subject, level camera; hour any, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "kho",
+        "zone": "K5"
+      },
+      {
+        "id": "so.photos.m_fixture_36",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct27"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 36",
+          "en": "Fixture mission 36"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết any.",
+          "en": "Medium subject, level camera; hour day, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "any",
+        "zone": "K5"
+      },
+      {
+        "id": "so.photos.m_fixture_37",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct28"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 37",
+          "en": "Fixture mission 37"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết mua.",
+          "en": "Medium subject, level camera; hour night, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "mua",
+        "zone": "K5"
+      },
+      {
+        "id": "so.photos.m_fixture_38",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct29"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 38",
+          "en": "Fixture mission 38"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_am, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "kho",
+        "zone": "K6"
+      },
+      {
+        "id": "so.photos.m_fixture_39",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct30"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 39",
+          "en": "Fixture mission 39"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_pm, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "any",
+        "zone": "K6"
+      },
+      {
+        "id": "so.photos.m_fixture_40",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct31"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 40",
+          "en": "Fixture mission 40"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết mua.",
+          "en": "Medium subject, level camera; hour any, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "mua",
+        "zone": "K6"
+      },
+      {
+        "id": "so.photos.m_fixture_41",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct32"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 41",
+          "en": "Fixture mission 41"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết kho.",
+          "en": "Medium subject, level camera; hour day, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "kho",
+        "zone": "K6"
+      },
+      {
+        "id": "so.photos.m_fixture_42",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct33"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 42",
+          "en": "Fixture mission 42"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết any.",
+          "en": "Medium subject, level camera; hour night, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "any",
+        "zone": "K7"
+      },
+      {
+        "id": "so.photos.m_fixture_43",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct34"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 43",
+          "en": "Fixture mission 43"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_am, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "mua",
+        "zone": "K7"
+      },
+      {
+        "id": "so.photos.m_fixture_44",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct35"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 44",
+          "en": "Fixture mission 44"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_pm, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "kho",
+        "zone": "K7"
+      },
+      {
+        "id": "so.photos.m_fixture_45",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct36"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 45",
+          "en": "Fixture mission 45"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết any.",
+          "en": "Medium subject, level camera; hour any, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "any",
+        "zone": "K7"
+      },
+      {
+        "id": "so.photos.m_fixture_46",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct37"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 46",
+          "en": "Fixture mission 46"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết mua.",
+          "en": "Medium subject, level camera; hour day, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "mua",
+        "zone": "K8"
+      },
+      {
+        "id": "so.photos.m_fixture_47",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct38"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 47",
+          "en": "Fixture mission 47"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết kho.",
+          "en": "Medium subject, level camera; hour night, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "kho",
+        "zone": "K8"
+      },
+      {
+        "id": "so.photos.m_fixture_48",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct39"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 48",
+          "en": "Fixture mission 48"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_am, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "any",
+        "zone": "K8"
+      },
+      {
+        "id": "so.photos.m_fixture_49",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct40"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 49",
+          "en": "Fixture mission 49"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_pm, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "mua",
+        "zone": "K8"
+      },
+      {
+        "id": "so.photos.m_fixture_50",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct01"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 50",
+          "en": "Fixture mission 50"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết kho.",
+          "en": "Medium subject, level camera; hour any, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "kho",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_51",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct02"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 51",
+          "en": "Fixture mission 51"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết any.",
+          "en": "Medium subject, level camera; hour day, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "any",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_52",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct03"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 52",
+          "en": "Fixture mission 52"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết mua.",
+          "en": "Medium subject, level camera; hour night, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "mua",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_53",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct04"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 53",
+          "en": "Fixture mission 53"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_am, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "kho",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_54",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct05"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 54",
+          "en": "Fixture mission 54"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết any.",
+          "en": "Medium subject, level camera; hour golden_pm, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "any",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_55",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct06"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 55",
+          "en": "Fixture mission 55"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ any, thời tiết mua.",
+          "en": "Medium subject, level camera; hour any, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "any",
+        "weather": "mua",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_56",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct07"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 56",
+          "en": "Fixture mission 56"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ day, thời tiết kho.",
+          "en": "Medium subject, level camera; hour day, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "day",
+        "weather": "kho",
+        "zone": "K1"
+      },
+      {
+        "id": "so.photos.m_fixture_57",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct08"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 57",
+          "en": "Fixture mission 57"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ night, thời tiết any.",
+          "en": "Medium subject, level camera; hour night, weather any."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "night",
+        "weather": "any",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_58",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct09"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 58",
+          "en": "Fixture mission 58"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_am, thời tiết mua.",
+          "en": "Medium subject, level camera; hour golden_am, weather mua."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_am",
+        "weather": "mua",
+        "zone": "K2"
+      },
+      {
+        "id": "so.photos.m_fixture_59",
+        "legacyVenue": null,
+        "subject": {
+          "kind": "cong_trinh",
+          "ref": "ct10"
+        },
+        "title": {
+          "vi": "Đề kiểm thử 59",
+          "en": "Fixture mission 59"
+        },
+        "brief": {
+          "vi": "Giữ chủ thể cỡ vừa, máy thẳng; giờ golden_pm, thời tiết kho.",
+          "en": "Medium subject, level camera; hour golden_pm, weather kho."
+        },
+        "size": "medium",
+        "level": true,
+        "hours": "golden_pm",
+        "weather": "kho",
+        "zone": "K2"
+      }
+    ]
+  },
+  "kites": {
+    "format": "so16.kites/1",
+    "rows": [
+      {
+        "id": "so.dieu.dkx_canh_cop",
+        "title": {
+          "vi": "Mẫu thử canh_cop",
+          "en": "Fixture canh_cop"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử mẫu diều.",
+          "en": "Test data for a kite model."
+        }
+      },
+      {
+        "id": "so.dieu.dkx_buom",
+        "title": {
+          "vi": "Mẫu thử buom",
+          "en": "Fixture buom"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử mẫu diều.",
+          "en": "Test data for a kite model."
+        }
+      },
+      {
+        "id": "so.dieu.dkx_ca_chep",
+        "title": {
+          "vi": "Mẫu thử ca_chep",
+          "en": "Fixture ca_chep"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử mẫu diều.",
+          "en": "Test data for a kite model."
+        }
+      },
+      {
+        "id": "so.dieu.dkx_sao",
+        "title": {
+          "vi": "Mẫu thử sao",
+          "en": "Fixture sao"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử mẫu diều.",
+          "en": "Test data for a kite model."
+        }
+      },
+      {
+        "id": "so.dieu.dkx_con_cua",
+        "title": {
+          "vi": "Mẫu thử con_cua",
+          "en": "Fixture con_cua"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử mẫu diều.",
+          "en": "Test data for a kite model."
+        }
+      },
+      {
+        "id": "so.dieu.dkx_hai_au",
+        "title": {
+          "vi": "Mẫu thử hai_au",
+          "en": "Fixture hai_au"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử mẫu diều.",
+          "en": "Test data for a kite model."
+        }
+      }
+    ]
+  },
+  "titles": {
+    "format": "so16.titles/1",
+    "rows": [
+      {
+        "id": "so_landmarks_8",
+        "title": {
+          "vi": "Mốc thử 8",
+          "en": "Fixture milestone 8"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử.",
+          "en": "Test data."
+        }
+      },
+      {
+        "id": "so_landmarks_16",
+        "title": {
+          "vi": "Mốc thử 16",
+          "en": "Fixture milestone 16"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử.",
+          "en": "Test data."
+        }
+      },
+      {
+        "id": "so_landmarks_24",
+        "title": {
+          "vi": "Mốc thử 24",
+          "en": "Fixture milestone 24"
+        },
+        "body": {
+          "vi": "Dữ liệu kiểm thử.",
+          "en": "Test data."
+        }
+      }
+    ]
+  }
+}

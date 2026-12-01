@@ -1,0 +1,731 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n52_bac_bay",
+  "owner": "n52_bac_bay",
+  "zone": "K6",
+  "title": {
+    "vi": "Hàng cẩu bên sông",
+    "en": "The Crane Cargo by the River"
+  },
+  "premise": {
+    "vi": "Bác Bảy muốn kể về một ca cảng cũ, bắt đầu từ chiếc thẻ đã hết hiệu lực của chính bác.",
+    "en": "Bảy wants to share a memory of an old port shift, starting with his own expired access badge."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n52_bac_bay",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n52_bac_bay.s1",
+      "title": {
+        "vi": "Chiếc thẻ hết hạn",
+        "en": "An Expired Badge"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n52_bac_bay",
+        "n58_co_bich"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l01",
+            "vi": "Bác vừa tìm lại chiếc thẻ cổng cũ của mình.",
+            "en": "I just found my old port access badge.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l02",
+            "vi": "Thẻ đã hết hiệu lực, không mở được cổng nữa.",
+            "en": "It has expired and no longer opens the gate.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l03",
+            "vi": "Bác giữ nó để nhớ những ca trực bên sông.",
+            "en": "I kept it to remember shifts by the river.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l04",
+            "vi": "Cô Bích ghé đổi bảng ca, bác cho cô xem.",
+            "en": "Bích stopped by to change the shift board, so I showed her.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l05",
+            "vi": "Phần thông tin cũ bác che trước khi chụp nhé.",
+            "en": "Please cover the old details before taking a picture.",
+            "voiceRole": "f_middle",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l06",
+            "vi": "Cháu chụp chiếc hộp thẻ đã đóng giúp bác.",
+            "en": "Could you photograph the closed badge box for me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hộp đựng thẻ cũ đã đóng",
+              "en": "A closed box holding an old badge"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l07",
+            "vi": "Bác nhớ một ca có hàng cẩu chuyển bên sông.",
+            "en": "I remember a shift when cargo was lifted beside the river.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l08",
+            "vi": "Việc của bác là giữ người ngoài vùng làm hàng.",
+            "en": "My job was to keep people outside the cargo area.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l09",
+            "vi": "Nhìn từ xa đã thấy cả tổ chờ tín hiệu rõ ràng.",
+            "en": "Even from a distance, you could see the crew waiting for clear signals.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l10",
+            "vi": "Bây giờ cũng thế, không ai đứng dưới tải nâng.",
+            "en": "It is still the same: no one stands under a lifted load.",
+            "voiceRole": "f_middle",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l11",
+            "vi": "Bác muốn kể chuyện ấy mà không vẽ lại đường làm việc.",
+            "en": "I want to tell the story without drawing the work route.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s1.l12",
+            "vi": "Cháu thử ca bốc xếp học việc rồi mình trò chuyện tiếp.",
+            "en": "Try an apprentice loading shift, then we can talk some more.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n52_bac_bay"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n52_bac_bay.s2",
+      "title": {
+        "vi": "Nghe hiệu lệnh trong ca",
+        "en": "Listening for the Signal"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n52_bac_bay",
+        "n58_co_bich"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l01",
+            "vi": "Mũ và găng của ca có sẵn, cháu mang đúng hướng dẫn.",
+            "en": "The shift provides a helmet and gloves. Wear them as instructed.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l02",
+            "vi": "Cháu chỉ vào phần được phép cùng người phụ trách.",
+            "en": "Enter only the permitted area with the person in charge.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l03",
+            "vi": "Không đi dưới vật nâng, cũng không tự chạm máy.",
+            "en": "Do not go beneath a load or touch machinery on your own.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l04",
+            "vi": "Cô Bích sẽ điều phối, bác đứng ở cổng.",
+            "en": "Bích will coordinate while I stay at the gate.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l05",
+            "vi": "Có tín hiệu chưa rõ thì dừng và hỏi tổ trưởng.",
+            "en": "If a signal is unclear, stop and ask the team leader.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l06",
+            "vi": "Mình làm đúng nhịp, không cần tranh nhanh.",
+            "en": "Work to the right rhythm. There is no need to rush.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "boc_xep",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l07",
+            "vi": "Cháu thấy cả tổ chờ người ra hiệu chưa?",
+            "en": "Did you see the whole team wait for the signal?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l08",
+            "vi": "Hồi ấy bác cũng nhớ nhất cái khoảng chờ đó.",
+            "en": "That waiting moment is what I remember most from back then.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l09",
+            "vi": "Cổng thông, người làm việc và người đi lại không lẫn nhau.",
+            "en": "The gate stayed clear, and workers and passersby did not mix.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n58_co_bich"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l10",
+            "vi": "Ca cũ không có chuyện ly kỳ, chỉ có nhiều người phối hợp.",
+            "en": "There was nothing dramatic about the old shift, just people working together.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l11",
+            "vi": "Bác thích kể thế vì mỗi người đều có phần việc.",
+            "en": "I like telling it that way because everyone had a part.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s2.l12",
+            "vi": "Mình ghi điều nhớ vào Sổ, không ghi thông tin cổng.",
+            "en": "Let us record the memory in the journal, not the gate details.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n52_bac_bay"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n52_bac_bay.s3",
+      "title": {
+        "vi": "Giữ lại ca làm cũ",
+        "en": "Keeping the Old Shift"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n52_bac_bay"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l01",
+            "vi": "Bác mở hộp rồi che thông tin trên mặt thẻ.",
+            "en": "I opened the box and covered the information on the badge.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l02",
+            "vi": "Thẻ này đã hết hiệu lực từ lâu.",
+            "en": "This badge expired long ago.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l03",
+            "vi": "Cháu mở trang chuyện cũ cho bác xem nhé.",
+            "en": "Please open an old-story page for me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l04",
+            "vi": "Bác chỉ ghi chuyện cả tổ chờ hiệu lệnh.",
+            "en": "I will only record how the team waited for the signal.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l05",
+            "vi": "Không có tên người thật hay thông tin ra vào.",
+            "en": "There will be no real names or access details.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l06",
+            "vi": "Chiếc thẻ riêng này vẫn làm bác nhớ chỗ trực.",
+            "en": "This personal badge still reminds me of my post.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "chuyen_cu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K6",
+            "near": "cổng cảng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l07",
+            "vi": "Bác gửi cháu thẻ cũ đã vô hiệu làm kỷ niệm.",
+            "en": "Please keep my deactivated old badge as a memento.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l08",
+            "vi": "Nó không dùng để vào cảng hay thay giấy phép.",
+            "en": "It cannot be used for port access or as a permit.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l09",
+            "vi": "Bác giữ bản chép chuyện ca làm ở nhà.",
+            "en": "I will keep my written account of the shift at home.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l10",
+            "vi": "Cô Bích vẫn có bảng ca hiện hành để làm việc.",
+            "en": "Bích has the current shift board for work.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n52_bac_bay.s3.l11",
+            "vi": "Cảm ơn cháu đã nghe cả chuyện chờ đợi.",
+            "en": "Thank you for listening to a story that included waiting.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n52_bac_bay"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n52_bac_bay",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r13_the_cong_cang_cu"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1560,
+    "estSec": 104.2,
+    "writtenBy": "G13c"
+  }
+}

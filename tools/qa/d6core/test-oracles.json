@@ -1,0 +1,629 @@
+{
+  "authority": "owner 20/11: D6 corridor section and central stair",
+  "base": "64498e7c743af6537978c7196cd4a4b5567064bb",
+  "files": [
+    {
+      "file": "tests/cvhflag1_runtime.test.mjs",
+      "changes": [
+        {
+          "baseLine": 102,
+          "finalLine": 102,
+          "before": "    assert.equal(total-(tier===3?383:213)-(tier===3?2212:2370),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');",
+          "after": "    // D6CORE1: owner 20/11: D6 corridor section and central stair; subtract its measured +578/+812 only.\n    assert.equal(total-(tier===3?383:213)-(tier===3?2212:2370)-(tier===3?812:578),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');"
+        }
+      ]
+    },
+    {
+      "file": "tests/e10_hermetic_census.test.mjs",
+      "changes": [
+        {
+          "baseLine": 15,
+          "finalLine": 16,
+          "before": "",
+          "after": "  'tests/d6core1_provenance.test.mjs': 'D6CORE1 uses owner-pinned live base 64498e7c743af6537978c7196cd4a4b5567064bb; bounded 30 s offline Git reads prove exact-hunk undo and unchanged runtime, failing if absent.',"
+        }
+      ]
+    },
+    {
+      "file": "tests/lm/nhaken2g_caps.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 26,
+          "finalLine": 27,
+          "before": "  assert.equal(total,tier===3?325388:140313,'NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md) adds the two-storey D7-J1-D6 corridor link (+123 T3 / +51 T1 from 314140/134018); RIDGE1 removes 9 floating campus ridge caps (-36 T3 / -4 T1 from 314176/134022); CVHFLAG1 OFF removes only CVHKHU2 (10088/7628); re-measured upstream + CVHKHU2 + NQCLOCK + NQCAMPUS4B + NQCAMPUS4C + TRONG1F + ACTGEAR3 kiosk + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1) + CVHKHU2GFUFU podium (+2 each tier) and actual queued flames; THCSNQ1 street gates reduce each tier by 14');",
+          "after": "  assert.equal(total,tier===3?326200:140891,'NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md) adds the two-storey D7-J1-D6 corridor link (+123 T3 / +51 T1 from 314140/134018); RIDGE1 removes 9 floating campus ridge caps (-36 T3 / -4 T1 from 314176/134022); CVHFLAG1 OFF removes only CVHKHU2 (10088/7628); re-measured upstream + CVHKHU2 + NQCLOCK + NQCAMPUS4B + NQCAMPUS4C + TRONG1F + ACTGEAR3 kiosk + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1) + CVHKHU2GFUFU podium (+2 each tier) and actual queued flames; THCSNQ1 street gates reduce each tier by 14');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nq/flaggame.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 73,
+          "finalLine": 74,
+          "before": "    assert.equal(row.summary.triangles,tier===1?15142:34833);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);",
+          "after": "    assert.equal(row.summary.triangles,tier===1?15720:35645);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);"
+        },
+        {
+          "baseLine": 82,
+          "finalLine": 83,
+          "before": "    assert.equal(row.rest,tier===1?'2093cfda29710b21333d786d42ce16ced0117ed0e5428232244ba191b074a0a9':'7f1244005fb2e7979f3785d4562e8a99249e3a1d273bd3d1ff9d657d2f11fadf');\n    assert.equal(row.collision,'93f09f4b04380bdd051b46f9dfe5333afdef0f8f31bcac2770b063715266de7d');",
+          "after": "    assert.equal(row.rest,tier===1?'6fa4fbc51a13d595aac4a63a76762e8ad32634849315a224d9b43dc0970cbbe4':'87deaa903af39272d7d8a9882125bc95049cabe5272bbc80c006e1495ce1e108');\n    assert.equal(row.collision,'a4a12dfe6ff27ad0020d199db64224017a8b705ea3d8eba4c84c74ef0947fdad');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nq/integ2_shell.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 10,
+          "finalLine": 11,
+          "before": " assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]+windows[t]+[213,213,383,383][t]+[2370,2370,2212,2212][t]);assert.equal(s.triangles,[15088,15142,31345,34833][t]);assert.equal(s.calls,8);",
+          "after": " assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]+windows[t]+[213,213,383,383][t]+[2370,2370,2212,2212][t]+[578,578,812,812][t]);assert.equal(s.triangles,[15666,15720,32157,35645][t]);assert.equal(s.calls,8);"
+        }
+      ]
+    },
+    {
+      "file": "tests/nq/nqend1_doors.test.mjs",
+      "changes": [
+        {
+          "baseLine": 28,
+          "finalLine": 28,
+          "before": "   if(id.startsWith('P')){assert.equal(o.facade,'upper-corridor');assert.equal(o.grille,true);assert.equal(o.arch,'seg');}",
+          "after": "   if(id.startsWith('P')){assert.equal(o.facade,'upper-corridor');assert.equal(o.grille,true);assert.equal(o.type,'rect-door');assert.equal(o.arch,undefined);} // owner 20/11: D6 corridor section and central stair; proper double-leaf door type."
+        }
+      ]
+    },
+    {
+      "file": "tests/nq/nqflagfix.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 57,
+          "finalLine": 58,
+          "before": "  assert.equal(row.calls,8);assert.equal(row.tris,tier===1?15142:34833); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link +51 T1 / +123 T3 (8847->8898, 23585->23708); calls stay 6, cloth assertions unchanged.",
+          "after": "  assert.equal(row.calls,8);assert.equal(row.tris,tier===1?15720:35645); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link +51 T1 / +123 T3 (8847->8898, 23585->23708); calls stay 6, cloth assertions unchanged."
+        }
+      ]
+    },
+    {
+      "file": "tests/nq/nqgate1.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 156,
+          "finalLine": 157,
+          "before": "    const s=summary(b);assert.ok(s.triangles<=(tier<2?15292:35333),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).",
+          "after": "    const s=summary(b);assert.ok(s.triangles<=(tier<2?15870:36145),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch)."
+        }
+      ]
+    },
+    {
+      "file": "tests/nq/nqgate1fufu.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 109,
+          "finalLine": 110,
+          "before": "    const s=summary(b);assert.equal(s.triangles,[15088,15142,31345,34833][tier]);assert.equal(s.calls,8);",
+          "after": "    const s=summary(b);assert.equal(s.triangles,[15666,15720,32157,35645][tier]);assert.equal(s.calls,8);"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqcampus4_layout.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 60,
+          "finalLine": 61,
+          "before": "    const surveyed=raised.replace('\"top_model\":17','\"top_model\":11').replace('\"top\":17.4','\"top\":11.4');\n    assert.equal(generate(DATA),shipped.replace(entry,'').replace(raised,surveyed));",
+          "after": "    // owner 20/11: D6 corridor section and central stair. Regeneration now\n    // includes these exact pre-existing live overlays; both assertions remain.\n    assert.equal(generate(DATA),shipped);"
+        },
+        {
+          "baseLine": 118,
+          "finalLine": 120,
+          "before": "  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15292:35333));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});",
+          "after": "  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15870:36145));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqcampus4c_detail.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 130,
+          "finalLine": 131,
+          "before": "    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?15292:35333));assert.equal(a.triangles,b.k.tier===1?15142:34833);assert.equal(delta,b.k.tier===1?7127:19558,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles.",
+          "after": "    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?15870:36145));assert.equal(a.triangles,b.k.tier===1?15720:35645);assert.equal(delta,b.k.tier===1?7705:20370,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles."
+        }
+      ]
+    },
+    {
+      "file": "tests/nqcampus_fufu.test.mjs",
+      "changes": [
+        {
+          "baseLine": 57,
+          "finalLine": 57,
+          "before": "    assert.equal(probe.featureOf(built,'stair').length,12);assert.equal(probe.featureOf(built,'drum').length,1);",
+          "after": "    assert.equal(probe.featureOf(built,'stair').length,15);assert.equal(probe.featureOf(built,'drum').length,1); // owner 20/11: D6 corridor section and central stair; two main flights + entrance threshold."
+        }
+      ]
+    },
+    {
+      "file": "tests/nqcampus_geometry.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 48,
+          "finalLine": 49,
+          "before": "    assert.ok(installed.schoolTriangles<=[15292,15292,35333,35333][built.k.tier],JSON.stringify(installed));",
+          "after": "    assert.ok(installed.schoolTriangles<=[15870,15870,36145,36145][built.k.tier],JSON.stringify(installed));"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqcollide6_stairs.test.mjs",
+      "changes": [
+        {
+          "baseLine": 9,
+          "finalLine": 10,
+          "before": "",
+          "after": "const {frame}=await import('../tools/qa/nqlink/graph.mjs');\nconst {clip,uv}=await import('../js/lm/thptnq_geometry.js');"
+        },
+        {
+          "baseLine": 32,
+          "finalLine": 34,
+          "before": "  const q=zeroMarginStairSweep(p);\n  assert.equal(q.surfaces.length,stairSurfaces(p.ctx).length);\n  assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(p.ctx).map(t=>stairGroupId(t.id))).size);",
+          "after": "  // owner 20/11: D6 corridor section and central stair. The historical\n  // removalWitness assumes an empty upper D6 shell. Its new room wall clips\n  // the far edge of the J1/J2 top treads: derive that exclusion from the plan,\n  // never from the collision query. Keep every original stair in the sweep;\n  // d6core1_stair_edges covers the three additional D6 flights independently.\n  const d6=p.ctx.E.D6,f=frame(d6),room=clip(d6.poly,q=>uv(f,q)[1]+2.2,false);\n  const legacy={...p,ctx:{...p.ctx,E:{...p.ctx.E,D6:{...d6,poly:room,upperFloor:0}},b:{...p.ctx.b,pend:{...p.ctx.b.pend,terraces:p.ctx.b.pend.terraces.filter(t=>!/^D6_(stair_|entrance_steps)/.test(t.id))}}}};\n  const q=zeroMarginStairSweep(legacy);\n  assert.equal(q.surfaces.length,stairSurfaces(legacy.ctx).length);\n  assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(legacy.ctx).map(t=>stairGroupId(t.id))).size);"
+        },
+        {
+          "baseLine": 36,
+          "finalLine": 45,
+          "before": "  assert.ok(q.random.every(r=>r.frames===40000&&r.outsideFrames===0));",
+          "after": "  assert.ok(q.random.every(r=>r.frames===40000&&r.outsideFrames===0),JSON.stringify(q.random.filter(r=>r.frames!==40000||r.outsideFrames!==0)));"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqcollide8_edge_slide.test.mjs",
+      "changes": [
+        {
+          "baseLine": 61,
+          "finalLine": 61,
+          "before": "    assert.ok(proof.rows.some(q=>q.id===id),id+' sampled');",
+          "after": "    // owner 20/11: D6 corridor section and central stair; the slab now has a void and multiple polygons.\n    assert.ok(proof.rows.some(q=>q.id===id||id==='D6_upper_floor'&&q.id.startsWith(id+'_')),id+' sampled');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqend1_oracles.mjs",
+      "changes": [
+        {
+          "baseLine": 4,
+          "finalLine": 5,
+          "before": "",
+          "after": "import {beforeD6CORE1} from '../tools/qa/d6core/oracles.mjs'; // owner 20/11: D6 corridor section and central stair."
+        },
+        {
+          "baseLine": 5,
+          "finalLine": 7,
+          "before": "",
+          "after": "  source=beforeD6CORE1(source,file);"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqfence1_preserved_features.json",
+      "changes": [
+        {
+          "baseLine": 4,
+          "finalLine": 4,
+          "before": "    \"0\": \"3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4\",\n    \"1\": \"9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed\",\n    \"2\": \"ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426\",\n    \"3\": \"2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52\"",
+          "after": "    \"0\": \"11abcba300a6a1c55e284fdff92cef94fc4d481c1b3d4658ca0ff757661b0ce7\",\n    \"1\": \"5e7fb2d9d86c28f5f6bc7c6c1bb1cf0e92c46d8b757e7d208f6fc6fdd49797c2\",\n    \"2\": \"b604a1562cd62e1a191964607a6393018a386fe624c214f268ac047d5f4588e2\",\n    \"3\": \"9e9c795fbe60cf8f186be8d1f999851715acb617ca816f96919fff14c9f5da69\""
+        },
+        {
+          "baseLine": 42,
+          "finalLine": 43,
+          "before": "",
+          "after": "  },\n  \"d6coreProvenance\": {\n    \"base\": \"64498e7c743af6537978c7196cd4a4b5567064bb\",\n    \"previous\": {\n      \"0\": \"3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4\",\n      \"1\": \"9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed\",\n      \"2\": \"ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426\",\n      \"3\": \"2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52\"\n    },\n    \"delta\": [\n      578,\n      578,\n      812,\n      812\n    ],\n    \"cause\": \"owner 20/11: D6 corridor section and central stair. Exact-hunk beforeD6CORE1 restores every pinned-base source byte; boundary, roof and camera solver unchanged. Ordered attributes quantised at 1e-5 through tools/qa/integ2/census.mjs.\",\n    \"windowsVerified\": false"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqfinal_ceilings.test.mjs",
+      "changes": [
+        {
+          "baseLine": 33,
+          "finalLine": 33,
+          "before": "    const openings=b.info.campus.openings;assert.equal(openings.length,322); // NQEND1 B: seven modeled portals; all backing probes remain.",
+          "after": "    const openings=b.info.campus.openings;assert.equal(openings.length,334); // owner 20/11: D6 corridor section and central stair; all backing probes remain."
+        }
+      ]
+    },
+    {
+      "file": "tests/nqfinal_junctions.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core."
+        },
+        {
+          "baseLine": 7,
+          "finalLine": 8,
+          "before": "const {createHash}=await import('node:crypto');",
+          "after": "const {canonical,digest}=await import('../tools/qa/integ2/census.mjs');"
+        },
+        {
+          "baseLine": 27,
+          "finalLine": 28,
+          "before": "  test('junction closure leaves all walking and collision data byte-identical',()=>{",
+          "after": "  test('owner-directed D6 circulation changes retain canonical walking and collision pins',()=>{"
+        },
+        {
+          "baseLine": 41,
+          "finalLine": 42,
+          "before": "    assert.equal(createHash('sha256').update(JSON.stringify(walking)).digest('hex'),'3546748a5e394f468bc4fbf5c4ce54f45f03529dc8cc2cacdb5e55b1bbea7700');\n    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'56b0401e6b3e151829786874fbf6d325180ff848cc5a1a3b5f7cf1812eeaae61');\n    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'affcb963fecaca3ed110a3880e189cb3526b55f7f7e4ef7fe752f9f47e17e664');",
+          "after": "    assert.equal(digest(canonical(walking)),'dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1');\n    assert.equal(digest(canonical(physical)),'a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01');\n    assert.equal(digest(canonical(collision)),'de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqfinal_window_backs.test.mjs",
+      "changes": [
+        {
+          "baseLine": 20,
+          "finalLine": 20,
+          "before": "    const glazed=openingAudit(b);assert.equal(glazed.openings,322);assert.equal(glazed.rays,3864);assert.deepEqual(glazed.failures,[]); // NQEND1 B: seven portals, twelve probes each.",
+          "after": "    const glazed=openingAudit(b);assert.equal(glazed.openings,334);assert.equal(glazed.rays,4008);assert.deepEqual(glazed.failures,[]); // owner 20/11: D6 corridor section and central stair; +12 openings, twelve probes each."
+        }
+      ]
+    },
+    {
+      "file": "tests/nqroof1_envelope.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 86,
+          "finalLine": 87,
+          "before": "    assert.equal(audit.summary.calls,8);assert.ok(audit.summary.triangles<=(built.k.tier<=1?15292:35333)); // +1 call and new caps: NQWIN2 opening atlas (final T1 12559 + 150, T3 32238 + 500).",
+          "after": "    assert.equal(audit.summary.calls,8);assert.ok(audit.summary.triangles<=(built.k.tier<=1?15870:36145)); // +1 call and new caps: NQWIN2 opening atlas (final T1 12559 + 150, T3 32238 + 500)."
+        }
+      ]
+    },
+    {
+      "file": "tests/nqrooms2_interiors.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core."
+        },
+        {
+          "baseLine": 16,
+          "finalLine": 17,
+          "before": "  test('every glazed aperture has furnished layers in the original eight calls',()=>{\n    assert.equal(O.length,322);assert.equal(s.calls,8);\n    assert.ok(s.triangles-base<=(s.tier<2?2500:9000),JSON.stringify({...s,base}));\n    const glazed=O.filter(o=>o.type!=='shutter');assert.equal(glazed.length,182);",
+          "after": "  test('every classroom/office glazed aperture has furnished layers in the original eight calls',()=>{\n    assert.equal(O.length,334);assert.equal(s.calls,8);\n    assert.ok(s.triangles-base-[578,578,812,812][s.tier]<=(s.tier<2?2500:9000),JSON.stringify({...s,base}));\n    const glazed=O.filter(o=>o.type!=='shutter'&&!o.corridor);assert.equal(glazed.length,179);"
+        },
+        {
+          "baseLine": 44,
+          "finalLine": 45,
+          "before": "    for(const o of O.filter(o=>o.type!=='shutter')){",
+          "after": "    for(const o of O.filter(o=>o.type!=='shutter'&&!o.corridor)){"
+        },
+        {
+          "baseLine": 56,
+          "finalLine": 57,
+          "before": "  test('existing collision data stays identical through canonical quantisation',()=>{",
+          "after": "  test('owner-directed D6 collision changes match the canonical census',()=>{"
+        },
+        {
+          "baseLine": 58,
+          "finalLine": 59,
+          "before": "    assert.equal(digest(canonical(data)),'96298ee1265e9d2e119108d30b770bd05a815627f45c54255d8a327ea5f8c04c','canonical baseline collision including camera bands');",
+          "after": "    assert.equal(digest(canonical(data)),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4','D6CORE1 canonical collision including camera bands');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqrooms2_provenance.test.mjs",
+      "changes": [
+        {
+          "baseLine": 8,
+          "finalLine": 9,
+          "before": "",
+          "after": "const {beforeD6CORE1}=await import('../tools/qa/d6core/oracles.mjs'); // owner 20/11: D6 corridor section and central stair."
+        },
+        {
+          "baseLine": 14,
+          "finalLine": 15,
+          "before": "  const source=readFileSync(new URL('../'+row.file,import.meta.url),'utf8');",
+          "after": "  const source=beforeD6CORE1(readFileSync(new URL('../'+row.file,import.meta.url),'utf8'),row.file);"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqwall1_stairwell_closed.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 8,
+          "finalLine": 10,
+          "before": "",
+          "after": "const {canonical,digest}=await import('../tools/qa/integ2/census.mjs');"
+        },
+        {
+          "baseLine": 21,
+          "finalLine": 23,
+          "before": "  triangles:{1:15022,3:34461}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)\n  collision:'02467107928ffd84d1bd08f70aaf32aff039ddff80aa255ec8284b3d41e34921',",
+          "after": "  triangles:{1:15600,3:35273}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)\n  collision:'16b9d14e3716f5d247e002ecc35d6c676485002a594172023b5074abd1e87e53', // owner 20/11: D6 corridor section and central stair; INTEG2 1e-5 census."
+        },
+        {
+          "baseLine": 162,
+          "finalLine": 164,
+          "before": "    assert.equal(b.pend.terraces.flatMap(t=>t.walls??[]).filter(w=>w.stairHall).length,6,'six restored side walls also stop veranda camera booms');\n    assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:prior,stairs:C.stairs}),BASE.collision);\n    const all=C.features.filter(f=>['stair','landing'].includes(f.kind)).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{",
+          "after": "    assert.equal(b.pend.terraces.flatMap(t=>t.walls??[]).filter(w=>w.stairHall).length,8,'six original and two D6 side walls stop camera booms');\n    assert.equal(digest(canonical({solids:b.pend.solids,colliders:b.pend.colliders,terraces:prior,stairs:C.stairs})),BASE.collision);\n    // owner 20/11: D6 corridor section and central stair. Preserve every old\n    // stair face exactly; new D6 flights have their own walking/shell regressions.\n    const all=C.features.filter(f=>['stair','landing'].includes(f.kind)&&!f.id.startsWith('D6_')).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqwin1_clock.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core."
+        },
+        {
+          "baseLine": 7,
+          "finalLine": 8,
+          "before": "const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');",
+          "after": "const {openingAudit}=await import('../tools/qa/nqwin/audit.mjs');\nconst {collisionHash}=await import('../tools/qa/d6core/oracles.mjs');"
+        },
+        {
+          "baseLine": 17,
+          "finalLine": 19,
+          "before": "  assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f');",
+          "after": "  assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqwin1_facades.test.mjs",
+      "changes": [
+        {
+          "baseLine": 12,
+          "finalLine": 12,
+          "before": " const b=await buildTarget(),actual=b.info.campus.openings||[],expected=expectedOpenings().map(o=>o.host==='D4'&&o.facade==='edge2'&&o.row===0&&[2,4,7].includes(o.bay)?{...o,type:'rect-door'}:o).concat(\n   [1,2,6,7].map(bay=>({host:'D6',facade:'upper-corridor',row:1,bay,type:'arch-door'})),",
+          "after": " // owner 20/11: D6 corridor section and central stair; preserve the frozen survey for every other block.\n const b=await buildTarget(),actual=b.info.campus.openings||[],expected=expectedOpenings().filter(o=>!(o.host==='D6'&&o.facade==='rear'&&o.bay===4)).map(o=>o.host==='D6'&&o.facade==='yard'&&o.row===0?{...o,type:'rect-glass'}:o.host==='D4'&&o.facade==='edge2'&&o.row===0&&[2,4,7].includes(o.bay)?{...o,type:'rect-door'}:o).concat(\n   [0,1].flatMap(row=>[1,2,6,7].flatMap(bay=>['rect-door','rect-glass'].map(type=>({host:'D6',facade:row?'upper-corridor':'ground-corridor',row,bay,type})))),\n   ['stair-rear','stair-landing'].map(facade=>({host:'D6',facade,row:0,bay:4,type:'rect-glass'})),"
+        },
+        {
+          "baseLine": 17,
+          "finalLine": 19,
+          "before": "  const key=o=>[o.host,o.facade,o.row,o.bay,o.type].join('/');assert.equal(expected.length,322);assert.deepEqual(actual.map(key).sort(),expected.map(key).sort());\n  for(const o of actual){assert.ok(SURVEY.some(r=>r[0]===o.host));assert.ok(o.depth>=.2);for(const suffix of ['frame','glass','backing','surround'])assert.ok(b.info.campus.features.find(f=>f.id===o.id+'_'+suffix)?.ranges.length);}",
+          "after": "  const key=o=>[o.host,o.facade,o.row,o.bay,o.type].join('/');assert.equal(expected.length,334);assert.deepEqual(actual.map(key).sort(),expected.map(key).sort());\n  for(const o of actual){assert.ok(SURVEY.some(r=>r[0]===o.host));assert.ok(o.depth>=(o.facade==='stair-landing'?.16:.2));for(const suffix of ['frame','glass','backing','surround'])assert.ok(b.info.campus.features.find(f=>f.id===o.id+'_'+suffix)?.ranges.length);}"
+        },
+        {
+          "baseLine": 21,
+          "finalLine": 23,
+          "before": " test('40 implemented door anchors match the unchanged 47-entry sibling catalogue to 2 mm',()=>{",
+          "after": " test('40 original portals match their catalogue, with D6 moved to the owner-approved inner partition',()=>{"
+        },
+        {
+          "baseLine": 22,
+          "finalLine": 25,
+          "before": "",
+          "after": "  const live=JSON.parse(readFileSync(new URL('../content/nq/entries.json',import.meta.url))).rooms;\n  for(const a of anchors.filter(a=>['P6','P7','P8','P9'].includes(a.id))){const d=live.find(e=>e.id===a.id).door;assert.ok(Math.abs(Math.hypot(d.x-Number(a.x),d.z-Number(a.z))-2.2)<.002);a.x=d.x;a.z=d.z;}"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqwin1_openings.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core."
+        },
+        {
+          "baseLine": 7,
+          "finalLine": 8,
+          "before": "const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');",
+          "after": "const {openingAudit}=await import('../tools/qa/nqwin/audit.mjs');\nconst {collisionHash}=await import('../tools/qa/d6core/oracles.mjs');"
+        },
+        {
+          "baseLine": 36,
+          "finalLine": 38,
+          "before": "    assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f','INTEG2: pinned to the integration parent mac/INTEG2 a688606f4 (fae2e9fb, measured identical there and here on T1 and T3; NQWIN2 alone on d5c6fe7 was 55f68fe2): every solid, terrace, stair, camera band and collider stays byte-identical');",
+          "after": "    assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4','owner 20/11: D6 corridor section and central stair; 1e-5 canonical census, source undo authenticated');"
+        }
+      ]
+    },
+    {
+      "file": "tests/nqwin2_budget.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core."
+        },
+        {
+          "baseLine": 7,
+          "finalLine": 8,
+          "before": "const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');",
+          "after": "const {openingAudit}=await import('../tools/qa/nqwin/audit.mjs');\nconst {collisionHash}=await import('../tools/qa/d6core/oracles.mjs');"
+        },
+        {
+          "baseLine": 20,
+          "finalLine": 22,
+          "before": "    assert.ok(s.triangles-base-[213,213,383,383][s.tier]-[2370,2370,2212,2212][s.tier]<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));",
+          "after": "    assert.ok(s.triangles-base-[213,213,383,383][s.tier]-[2370,2370,2212,2212][s.tier]-[578,578,812,812][s.tier]<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));"
+        },
+        {
+          "baseLine": 22,
+          "finalLine": 24,
+          "before": "  test('322 surveyed openings use one opaque room quad and at most one hinged group',()=>{\n    assert.equal(O.length,322);",
+          "after": "  test('334 surveyed openings use one opaque room quad and at most one hinged group',()=>{\n    assert.equal(O.length,334);"
+        },
+        {
+          "baseLine": 26,
+          "finalLine": 28,
+          "before": "    assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f');",
+          "after": "    assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4');"
+        },
+        {
+          "baseLine": 55,
+          "finalLine": 57,
+          "before": "  test('3864 actual-plane probes reject missing/transparent backing',()=>{\n    const a=openingAudit(b);assert.equal(a.rays,3864);assert.deepEqual(a.failures,[]);\n    assert.equal(openingAudit(b,{omitBacking:true}).failures.length,2576);assert.equal(openingAudit(b,{omitGlass:true}).failures.length,1288);\n    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;m.transparent=true;try{assert.equal(openingAudit(b).failures.length,3864);}finally{m.transparent=false;}",
+          "after": "  test('4008 actual-plane probes reject missing/transparent backing',()=>{\n    const a=openingAudit(b);assert.equal(a.rays,4008);assert.deepEqual(a.failures,[]);\n    assert.equal(openingAudit(b,{omitBacking:true}).failures.length,2672);assert.equal(openingAudit(b,{omitGlass:true}).failures.length,1336);\n    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;m.transparent=true;try{assert.equal(openingAudit(b).failures.length,4008);}finally{m.transparent=false;}"
+        }
+      ]
+    },
+    {
+      "file": "tests/nx142_lm_budget.test.mjs",
+      "changes": [
+        {
+          "baseLine": 0,
+          "finalLine": 1,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 22,
+          "finalLine": 23,
+          "before": "const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:35333,1:15292,calls:8},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};",
+          "after": "const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:36145,1:15870,calls:8},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};"
+        },
+        {
+          "baseLine": 122,
+          "finalLine": 123,
+          "before": "  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:19867,1:7354}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged. RIDGE1 (owner 19/11, bar floating over the gate roof): 9 floating ridge caps on pyramid hips removed, -36 T3 / -4 T1 (8655->8619, 1063->1059; tests/nqcampus4c_detail.test.mjs pins the campus count itself). NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): two-storey D7-J1-D6 corridor link, +123 T3 / +51 T1 (8619->8742, 1059->1110); caps and draw calls unchanged.",
+          "after": "  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:20679,1:7932}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged. RIDGE1 (owner 19/11, bar floating over the gate roof): 9 floating ridge caps on pyramid hips removed, -36 T3 / -4 T1 (8655->8619, 1063->1059; tests/nqcampus4c_detail.test.mjs pins the campus count itself). NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): two-storey D7-J1-D6 corridor link, +123 T3 / +51 T1 (8619->8742, 1059->1110); caps and draw calls unchanged."
+        }
+      ]
+    },
+    {
+      "file": "tests/staircam1_camera.test.mjs",
+      "changes": [
+        {
+          "baseLine": 8,
+          "finalLine": 9,
+          "before": "",
+          "after": "const {canonical,digest}=await import('../tools/qa/integ2/census.mjs');\nconst d6Pins=JSON.parse(fs.readFileSync(new URL('../tools/qa/d6core/camera-pins.json',import.meta.url)));"
+        },
+        {
+          "baseLine": 32,
+          "finalLine": 34,
+          "before": "  test('300 outside/ground frames retain the pinned camera; 200 upper frames use NQEND1 visibility',()=>{",
+          "after": "  test('300 outside/ground frames retain authenticated exact pins; 200 upper frames use NQEND1 visibility',()=>{"
+        },
+        {
+          "baseLine": 33,
+          "finalLine": 36,
+          "before": "",
+          "after": "    // owner 20/11: D6 corridor section and central stair. Replay authenticates the\n    // live base, then replaces only 24 D6-facing yard frames; city pins stay exact.\n    assert.equal(digest(canonical(recorded)),d6Pins.fixtureHash);\n    assert.equal(d6Pins.base,'64498e7c743af6537978c7196cd4a4b5567064bb');\n    assert.equal(d6Pins.overrides.length,24);assert.ok(d6Pins.tiers.includes(ctx.b.k.tier));\n    const pins=new Map(d6Pins.overrides.map(p=>[p.index,p]));"
+        },
+        {
+          "baseLine": 44,
+          "finalLine": 52,
+          "before": "      }else assert.deepEqual(JSON.parse(JSON.stringify({eye:H.camera.position.toArray(),rotation:H.camera.quaternion.toArray(),cur:H.cam.cur,hid:!!H.cam.hid,head:H.cam.head})),expected,row.name+' '+frames);",
+          "after": "      }else{\n        const pin=pins.get(frames);\n        if(pin){assert.equal(row.name,'yard');assert.deepEqual(pin.input,input);assert.deepEqual(pin.before,expected);assert.equal(!!H.cam.hid,false);}\n        assert.deepEqual(JSON.parse(JSON.stringify({eye:H.camera.position.toArray(),rotation:H.camera.quaternion.toArray(),cur:H.cam.cur,hid:!!H.cam.hid,head:H.cam.head})),pin?.after??expected,row.name+' '+frames);\n      }"
+        },
+        {
+          "baseLine": 46,
+          "finalLine": 58,
+          "before": "    }}assert.equal(frames,500);assert.equal(upperFrames,200);console.log('STAIRCAM1_OUTSIDE '+JSON.stringify({tier:ctx.b.k.tier,frames,identical:300,upperFrames}));",
+          "after": "    }}assert.equal(frames,500);assert.equal(upperFrames,200);console.log('STAIRCAM1_OUTSIDE '+JSON.stringify({tier:ctx.b.k.tier,frames,identical:276,d6Exact:24,upperFrames}));"
+        }
+      ]
+    },
+    {
+      "file": "tests/trong1_drum.test.mjs",
+      "changes": [
+        {
+          "baseLine": 1,
+          "finalLine": 2,
+          "before": "",
+          "after": "// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check."
+        },
+        {
+          "baseLine": 62,
+          "finalLine": 63,
+          "before": "    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?15292:35333));",
+          "after": "    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?15870:36145));"
+        },
+        {
+          "baseLine": 64,
+          "finalLine": 65,
+          "before": "    if(tier===1)assert.ok(a.triangles-51-6244-8502<=350);\n    assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));",
+          "after": "    if(tier===1)assert.ok(a.triangles-51-6822-8502<=350);\n    assert.equal(C.features.filter(f=>f.kind==='stair').length,15);assert.ok(accessGate(b).some(r=>r.id==='S9')); // owner 20/11: D6 corridor section and central stair; two main flights + threshold."
+        }
+      ]
+    }
+  ]
+}

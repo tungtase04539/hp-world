@@ -1,0 +1,118 @@
+{
+  "close": {
+    "vi": "Đóng",
+    "en": "Close"
+  },
+  "role": {
+    "vi": "Chọn vai tham quan",
+    "en": "Choose a visitor role"
+  },
+  "uniform": {
+    "vi": "Bật/tắt đồng phục",
+    "en": "Toggle school uniform"
+  },
+  "badge": {
+    "vi": "Kỷ niệm chuyến về thăm trường",
+    "en": "A keepsake of your school visit"
+  },
+  "tasks": {
+    "vi": "Hoạt động của bạn",
+    "en": "Your activities"
+  },
+  "duty": {
+    "vi": "Đang trực nhật: {seconds}/3 giây",
+    "en": "School duty: {seconds}/3 seconds"
+  },
+  "water": {
+    "vi": "Tưới cây",
+    "en": "Water the plant"
+  },
+  "wall": {
+    "vi": "Bức tường niên khóa",
+    "en": "Cohort memory wall"
+  },
+  "visit": {
+    "vi": "Về thăm trường",
+    "en": "Return to school"
+  },
+  "seat": {
+    "vi": "Chỗ ngồi hôm nay: bàn thứ {row} tính từ bảng, dãy {side}. Đứng cạnh bàn đó sẽ có nút “Ngồi vào chỗ của bạn”.",
+    "en": "Today’s seat: bench {row} counting from the blackboard, {side}. Stand beside that bench for the “Take your assigned seat” button."
+  },
+  "seatSide": {
+    "window": {
+      "vi": "phía cửa sổ",
+      "en": "on the window side"
+    },
+    "door": {
+      "vi": "phía cửa ra vào",
+      "en": "on the door side"
+    }
+  },
+  "guard": {
+    "vi": "Trò chuyện với bác bảo vệ",
+    "en": "Talk to the caretaker"
+  },
+  "stallTeacher": {
+    "vi": "Trò chuyện với cô giáo",
+    "en": "Talk to the teacher"
+  },
+  "flowerClaimed": {
+    "vi": "Bạn đã nhận một bó hoa tri ân. Hãy trò chuyện với một thầy hoặc cô và chọn “Tặng hoa”.",
+    "en": "You collected a thank-you bouquet. Talk to a teacher and choose “Give flowers”."
+  },
+  "flowerHolding": {
+    "vi": "Bạn đang cầm bó hoa. Hãy trò chuyện với một thầy hoặc cô để tặng.",
+    "en": "You are holding a bouquet. Talk to a teacher to give it."
+  },
+  "flowerToday": {
+    "vi": "Hôm nay bạn đã nhận hoa rồi. Hẹn bạn ngày mai!",
+    "en": "You already collected today’s bouquet. See you tomorrow!"
+  },
+  "flowerLater": {
+    "vi": "Quầy hoa chưa sẵn sàng. Mời bạn thử lại sau.",
+    "en": "The flower stall is not ready. Please try again later."
+  },
+  "done": {
+    "vi": "Đã hoàn thành",
+    "en": "Completed"
+  },
+  "stepToast": {
+    "vi": "Xong một bước: {label}. Còn {n} bước nữa là nhận kỷ niệm chương.",
+    "en": "Step complete: {label}. Steps left to earn the medal: {n}."
+  },
+  "taskDone": {
+    "vi": "Hoàn thành: {task}",
+    "en": "Completed: {task}"
+  },
+  "clock": {
+    "next": {
+      "vi": "Lễ tri ân tiếp theo lúc {time} · còn {m} phút",
+      "en": "Next tribute ceremony at {time} · in {m} min"
+    },
+    "nextHours": {
+      "vi": "Lễ tri ân tiếp theo lúc {time} · còn {h} giờ {m} phút",
+      "en": "Next tribute ceremony at {time} · in {h} h {m} min"
+    },
+    "gather": {
+      "vi": "Sắp chào cờ · mời bạn ra sân trường",
+      "en": "Flag salute soon · please come to the schoolyard"
+    },
+    "live": {
+      "vi": "Lễ tri ân đang diễn ra · {phase}",
+      "en": "Tribute ceremony in progress · {phase}"
+    },
+    "closed": {
+      "vi": "Buổi lễ hôm nay đã khép lại. Trường vẫn mở cửa đón bạn.",
+      "en": "Today's ceremonies have ended. The school is still open to welcome you."
+    },
+    "upcoming": {
+      "vi": "Ngày {day} có lễ tri ân lúc {times}",
+      "en": "Tribute ceremonies on {day} at {times}"
+    },
+    "time": {
+      "vi": "{time}",
+      "en": "{time}"
+    }
+  }
+}

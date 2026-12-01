@@ -1,0 +1,28 @@
+{
+ "id": "pano_480_h000",
+ "x": -11.7,
+ "z": 780.3,
+ "near": {
+  "d": 3.13,
+  "name": "fab#7335",
+  "kind": "fab",
+  "b": 7335,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 2.04,
+  "off": -8,
+  "el": -3,
+  "fpAt": 7335,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 3.1,
+ "confidence": 0.95,
+ "note": "Building facade fills the centre band within about 3 m; brown door and white front visible, no open lane.",
+ "usd": 0.0012744719999999998
+}

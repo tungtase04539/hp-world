@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>D13 static occlusion GPU probe</title>
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {installOcclusionProbe} from '../../js/occlusion_cull.js';
+const r=new THREE.WebGLRenderer({antialias:false});r.setSize(640,360);document.body.append(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x668899);
+const c=new THREE.PerspectiveCamera(60,640/360,0.3,1000);c.position.set(0,0,0);c.lookAt(0,0,-100);c.updateMatrixWorld(true);
+const front=new THREE.Mesh(new THREE.BoxGeometry(20,20,2),new THREE.MeshBasicMaterial({color:0xcccccc}));front.position.z=-30;front.updateMatrix();front.matrixAutoUpdate=false;s.add(front);
+const back=new THREE.Mesh(new THREE.SphereGeometry(5,128,64),new THREE.MeshBasicMaterial({color:0xff3322}));back.position.z=-100;back.updateMatrix();back.matrixAutoUpdate=false;back.geometry.computeBoundingBox();back.name='d13_cell_test';s.add(back);s.updateMatrixWorld(true);
+const control=installOcclusionProbe(s,r);
+const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>{r.render(s,c);resolve();}));
+const gl=r.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+window.result={gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),webgl2:r.capabilities.isWebGL2,checks:[]};
+try{
+  for(let i=0;i<45;i++)await frame();
+  if(control.stats().hidden!==1||control.stats().queries<2)throw Error('static occluder was not recognized');
+  window.result.checks.push({name:'static fully occluded',...control.stats()});
+  c.position.x=25;c.lookAt(0,0,-100);c.updateMatrixWorld(true);await frame();
+  if(control.stats().hidden!==0)throw Error('stale query survived camera movement');
+  for(let i=0;i<30;i++)await frame();
+  if(control.stats().hidden!==0)throw Error('visible candidate remained occluded');
+  window.result.checks.push({name:'camera reveals candidate immediately',...control.stats()});
+  c.position.y=100;c.updateMatrixWorld(true);await frame();
+  if(control.stats().enabled||control.stats().hidden)throw Error('high-camera fail-open failed');
+  window.result.checks.push({name:'high camera fail open',...control.stats()});
+  window.result.ok=true;
+}catch(e){window.result.error=e.stack;window.result.ok=false;}
+window.result.done=true;
+window.probe={r,s,c,back,control};
+</script>

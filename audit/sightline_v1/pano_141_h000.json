@@ -1,0 +1,28 @@
+{
+ "id": "pano_141_h000",
+ "x": -97.6,
+ "z": 465.9,
+ "near": {
+  "d": 6.46,
+  "name": "ln_congthu_phap",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 3.34,
+  "off": -12,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Real centre band is filled by the two-storey shop-house facade with red CẦM ĐỒ sign, ~7 m away.",
+ "usd": 0.0009345719999999999
+}

@@ -1,0 +1,10 @@
+{
+  "hunk": {
+    "id": "stale-fixture",
+    "file": "fixture.js",
+    "status": "applied",
+    "before": "oldCall();",
+    "after": "staleCall();"
+  },
+  "source": "currentCall();"
+}

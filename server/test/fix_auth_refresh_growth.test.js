@@ -34,7 +34,7 @@ async function boot() {
 }
 const post = (s, path, body) => getJson(s.game + path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } });
 async function guest(s, nickname) {
-  const r = await post(s, '/v1/auth/guest', { nickname, deviceId: 'dev_' + crypto.randomBytes(8).toString('hex') });
+  const r = await post(s, '/v1/auth/guest', { nickname, deviceId: 'dev_' + crypto.randomBytes(8).toString('hex'), ageBand: '18+' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   return r.body;
 }
@@ -68,7 +68,8 @@ test('refresh: per-account limit — a rapid chain gets 429 rate_limited; 31 s a
       const r = await refresh(s, tok);
       assert.equal(r.status, 200, `spaced refresh #${i}: ${r.status} ${JSON.stringify(r.body)}`);
       assert.deepEqual(Object.keys(r.body).sort(), ['accessExpiresIn', 'accessToken', 'account', 'refreshExpiresAt', 'refreshToken']);
-      assert.deepEqual(Object.keys(r.body.account).sort(), ['discriminator', 'displayName', 'id', 'kind', 'nickname']);
+      // Đợt 0 (DOT0_SPEC §2.6): the account JSON now also carries the self-declared age band (string or null).
+      assert.deepEqual(Object.keys(r.body.account).sort(), ['ageBand', 'discriminator', 'displayName', 'id', 'kind', 'nickname']);
       assert.equal(r.body.account.id, a.account.id);
       tok = r.body.refreshToken;
     }

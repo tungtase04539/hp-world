@@ -1,0 +1,28 @@
+{
+ "id": "pano_311_h045",
+ "x": -177.8,
+ "z": -888.7,
+ "near": {
+  "d": 7.21,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.82,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "parking",
+ "realNearDistM": 60,
+ "confidence": 0.75,
+ "note": "Real view from bridge railing: open paved plaza, river and viaduct pillars well beyond 25 m; no close structure in centre band.",
+ "usd": 0.001123872
+}

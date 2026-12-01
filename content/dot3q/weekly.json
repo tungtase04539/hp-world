@@ -1,0 +1,516 @@
+{
+  "quests": [
+    {
+      "id": "weekly.d4.1",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Cầu Đất",
+        "en": "Two notes · Cầu Đất"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở ga và Bưu điện có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at the station and the post office, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "station",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở ga, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at the station before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở Bưu điện đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at the post office. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.2",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Máy Tơ",
+        "en": "Two notes · Máy Tơ"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở Bưu điện và Quán Hoa có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at the post office and Quán Hoa, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "postoffice",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở Bưu điện, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at the post office before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở Quán Hoa đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at Quán Hoa. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.3",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Gia Viên",
+        "en": "Two notes · Gia Viên"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở Quán Hoa và hồ Tam Bạc có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at Quán Hoa and Tam Bạc Lake, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "quanhoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở Quán Hoa, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at Quán Hoa before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở hồ Tam Bạc đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at Tam Bạc Lake. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.4",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Tam Bạc",
+        "en": "Two notes · Tam Bạc"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở hồ Tam Bạc và Chợ Sắt có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at Tam Bạc Lake and Chợ Sắt, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "lake",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở hồ Tam Bạc, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at Tam Bạc Lake before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở Chợ Sắt đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at Chợ Sắt. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.5",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Phan Bội Châu",
+        "en": "Two notes · Phan Bội Châu"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở Chợ Sắt và Nhà thờ lớn có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at Chợ Sắt and the cathedral, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "market",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở Chợ Sắt, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at Chợ Sắt before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở Nhà thờ lớn đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at the cathedral. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.6",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Hoàng Văn Thụ",
+        "en": "Two notes · Hoàng Văn Thụ"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở Nhà thờ lớn và Bảo tàng có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at the cathedral and the museum, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "cathedral",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở Nhà thờ lớn, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at the cathedral before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở Bảo tàng đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at the museum. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.7",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Minh Khai",
+        "en": "Two notes · Minh Khai"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở Bảo tàng và chân cầu Hoàng Văn Thụ có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at the museum and the foot of Hoàng Văn Thụ Bridge, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "museum",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở Bảo tàng, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at the museum before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở chân cầu Hoàng Văn Thụ đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at the foot of Hoàng Văn Thụ Bridge. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    },
+    {
+      "id": "weekly.d4.8",
+      "version": 3,
+      "kind": "weekly",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hai lời nhắn · Thượng Lý",
+        "en": "Two notes · Thượng Lý"
+      },
+      "summary": {
+        "vi": "Hai bảng tin ở chân cầu Hoàng Văn Thụ và khu cảng công cộng có mẫu để đối chiếu. Ghé trong tuần rồi kể lại; không cần đi đủ bảy ngày.",
+        "en": "Compare the samples at the foot of Hoàng Văn Thụ Bridge and the public port area, then tell the desk what you noticed. Any time this week; no seven-day streak needed."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "weekly"
+      },
+      "steps": [
+        {
+          "id": "first",
+          "kind": "goto",
+          "target": {
+            "landmarkId": "bridge",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghé bảng tin ở chân cầu Hoàng Văn Thụ, đọc lời nhắn trước khi sang điểm sau.",
+            "en": "Read the note at the foot of Hoàng Văn Thụ Bridge before heading to the next board."
+          }
+        },
+        {
+          "id": "second",
+          "kind": "photo",
+          "target": {
+            "landmarkId": "port",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sang bảng ở khu cảng công cộng đối chiếu mẫu. Chụp ảnh hoặc đọc bảng đều được.",
+            "en": "Compare the sample at the public port area. A photo or reading the board will do."
+          }
+        },
+        {
+          "id": "finish",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quay lại bàn tin kể mẫu nào dễ dùng hơn.",
+            "en": "Return to the desk and say which sample works better."
+          }
+        }
+      ],
+      "rewards": {
+        "money": 6000
+      },
+      "deskFallback": true
+    }
+  ]
+}

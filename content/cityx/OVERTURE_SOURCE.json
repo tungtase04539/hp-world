@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-03T16:05:00Z",
+  "release": "2026-09-23.0",
+  "endpoint": "s3://overturemaps-us-west-2/release/2026-09-23.0/theme=buildings/type=building/",
+  "bbox": [
+    106.659,
+    20.828,
+    106.722,
+    20.867
+  ],
+  "bboxOrder": "west,south,east,north",
+  "rows": 80994,
+  "sha256": "83afe6992b938fa3234c1dce61eabf1274d7e52792be242fc70cc5359b1a7d92",
+  "licenses": [
+    "ODbL 1.0 (OpenStreetMap)",
+    "CDLA-Permissive-2.0 (Microsoft)",
+    "CC-BY-4.0 / ODbL (Google Open Buildings)"
+  ],
+  "attribution": "Overture Maps Foundation; OpenStreetMap contributors; Microsoft; Google Open Buildings",
+  "licenseURL": "https://docs.overturemaps.org/attribution/",
+  "sourceCounts": {
+    "Google Open Buildings": 31991,
+    "Microsoft ML Buildings": 47698,
+    "OpenStreetMap": 1305
+  },
+  "reproduce": "python tools/fetch_overture.py 2026-09-23.0 --bbox 106.659 20.828 106.722 20.867 --out <external>/ov_cityx.csv"
+}

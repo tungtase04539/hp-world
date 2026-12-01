@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "schema": "npc-vendor-map/1",
+  "rows": [
+    {
+      "objectId": "obj.buudien-tea",
+      "npcId": "npc.n12_chi_hong",
+      "workAnchor": "npc.n12_chi_hong.a0"
+    },
+    {
+      "objectId": "obj.chosat-tea",
+      "npcId": "npc.n23_co_thoa",
+      "workAnchor": "npc.n23_co_thoa.a0"
+    },
+    {
+      "objectId": "obj.ga-tea",
+      "npcId": "npc.n48_co_oanh",
+      "workAnchor": "npc.n48_co_oanh.a0"
+    },
+    {
+      "objectId": "obj.tambac-tea",
+      "npcId": "npc.n21_chi_yen",
+      "workAnchor": "npc.n21_chi_yen.a0"
+    },
+    {
+      "objectId": "obj.vending.k2.01",
+      "npcId": "npc.n12_chi_hong",
+      "workAnchor": "npc.n12_chi_hong.a0"
+    }
+  ]
+}

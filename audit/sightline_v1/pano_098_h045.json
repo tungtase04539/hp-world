@@ -1,0 +1,28 @@
+{
+ "id": "pano_098_h045",
+ "x": -824.1,
+ "z": -345.6,
+ "near": {
+  "d": 6.73,
+  "name": "#Box:c9a54b:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.85,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.7,
+ "confidence": 0.86,
+ "note": "A continuous yellow boundary wall with gate pillar runs along the sidewalk in the centre, about 6-7 m away; trees stand behind.",
+ "usd": 0.001728672
+}

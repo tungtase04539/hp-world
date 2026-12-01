@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "OPS2 preserves current overflow routing limits, not historical util.log denominators; env MAX_JOBS/HOST_CX/MAX_LAPTOP override on each process",
+  "vps1": {"slots": 5, "budgetMB": 29696},
+  "vps2": {"slots": 18, "budgetMB": 113664},
+  "laptop": {"slots": 2},
+  "host": {"slots": 8, "overflowSlots": 3},
+  "mac": {"slots": 1}
+}

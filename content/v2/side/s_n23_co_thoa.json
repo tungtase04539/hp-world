@@ -1,0 +1,724 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n23_co_thoa",
+  "owner": "n23_co_thoa",
+  "zone": "K3",
+  "title": {
+    "vi": "Dựng xe cho vừa lối",
+    "en": "A Cart That Leaves Room"
+  },
+  "premise": {
+    "vi": "Cô Thoa muốn sắp lại xe đẩy cạnh chợ để khách dễ đứng mà lối đi vẫn thông.",
+    "en": "Thoa wants to rearrange her market cart so customers can stop without blocking the path."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n23_co_thoa",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n23_co_thoa.s1",
+      "title": {
+        "vi": "Xe đẩy và lối qua",
+        "en": "The Cart and the Walkway"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 7,
+        "to": 13
+      },
+      "cast": [
+        "n23_co_thoa",
+        "n21_chi_yen"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l01",
+            "vi": "Xe của cô cứ dựng rộng ra là người qua phải né.",
+            "en": "Whenever I set the cart too wide, people have to step around it.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l02",
+            "vi": "Kê sát quá thì khách lại không đứng chọn được.",
+            "en": "But if I tuck it in too close, customers cannot stand and choose.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l03",
+            "vi": "Cô muốn tìm một chỗ vừa phải, không chắn cửa sạp.",
+            "en": "I want a middle ground that does not block the stall entrance.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l04",
+            "vi": "Chị Yến đi chợ, cô nhờ nhìn giúp từ đầu lối.",
+            "en": "Yến is at the market. I have asked her to look from the end of the path.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l05",
+            "vi": "Chỗ bánh xe thò ra này hơi khó thấy.",
+            "en": "The wheel sticking out here is a little hard to see.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l06",
+            "vi": "Chụp một ảnh từ phía đó cho cô nhé.",
+            "en": "Could you take a picture from that side for me?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K3",
+            "near": "Chợ Sắt"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Xe đẩy cạnh lối chợ",
+              "en": "A handcart beside the market walkway"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l07",
+            "vi": "Ảnh cho thấy bánh xe chiếm mất một góc lối.",
+            "en": "The picture shows the wheel taking up a corner of the walkway.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l08",
+            "vi": "Để cô khóa bánh trước khi thử xoay xe.",
+            "en": "I will lock the wheels before trying to turn the cart.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l09",
+            "vi": "Chị đứng giữ chỗ, mọi người đừng nhấc một mình.",
+            "en": "I will keep the area clear. Nobody should lift it alone.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l10",
+            "vi": "Cảm ơn Yến. Cô chưa cần đẩy vội đâu.",
+            "en": "Thanks, Yến. I do not need to move it just yet.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l11",
+            "vi": "Cháu thử phụ một ca bán hàng trong chợ nhé.",
+            "en": "Could you help with a market-selling shift?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s1.l12",
+            "vi": "Lúc đứng quầy, xem khách cần khoảng trống thế nào.",
+            "en": "While you are at the stall, notice how much room customers need.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n23_co_thoa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n23_co_thoa.s2",
+      "title": {
+        "vi": "Nhìn từ phía khách",
+        "en": "From the Customer Side"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 7,
+        "to": 13
+      },
+      "cast": [
+        "n23_co_thoa",
+        "n21_chi_yen"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l01",
+            "vi": "Bán hàng không chỉ nhìn từ phía người đứng quầy.",
+            "en": "Selling is not just about the view from behind the counter.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l02",
+            "vi": "Khách còn cần chỗ quay người và cầm giỏ.",
+            "en": "Customers need room to turn around and carry their baskets.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l03",
+            "vi": "Cháu cứ nhận ca học việc ở sạp gần đây.",
+            "en": "Take an apprentice shift at the nearby market stall.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l04",
+            "vi": "Xe cô vẫn khóa bánh và đặt trong chỗ cho phép.",
+            "en": "My cart will stay locked in a permitted place.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l05",
+            "vi": "Làm xong thì nói cô biết đoạn nào dễ vướng.",
+            "en": "When you finish, tell me which part is easy to get caught on.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l06",
+            "vi": "Yến sẽ chờ cùng cô, tiện nhìn từ hai phía.",
+            "en": "Yến will wait with me so we can look from both sides.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "ban_hang_cho",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l07",
+            "vi": "Ra là người cầm giỏ cần thêm chỗ xoay.",
+            "en": "So someone carrying a basket needs extra room to turn.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l08",
+            "vi": "Em vừa đứng thử, góc cạnh bánh xe còn hẹp.",
+            "en": "I tried standing there; the corner by the wheel is still narrow.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l09",
+            "vi": "Cô tháo bớt tấm chắn bên hông trước nhé.",
+            "en": "I will take off the side panel first.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l10",
+            "vi": "Tấm ấy để trong xe, không dựa vào lối chung.",
+            "en": "The panel can stay inside the cart, not against the shared path.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l11",
+            "vi": "Giờ hai người giúp cô đẩy nhẹ khi bánh đã mở khóa.",
+            "en": "Now please help me gently move it once the wheels are unlocked.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s2.l12",
+            "vi": "Đến chỗ mới cô khóa lại ngay.",
+            "en": "I will lock it again as soon as it is in place.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.9,
+            "speaker": "n23_co_thoa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n23_co_thoa.s3",
+      "title": {
+        "vi": "Một khoảng đi chung",
+        "en": "A Shared Way Through"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 7,
+        "to": 13
+      },
+      "cast": [
+        "n23_co_thoa",
+        "n21_chi_yen"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l01",
+            "vi": "Xe đứng vững rồi, thử nhìn lại từ đầu lối xem.",
+            "en": "The cart is steady. Let us look again from the end of the path.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l02",
+            "vi": "Bánh đã nằm trong phần xe, không nhô ra nữa.",
+            "en": "The wheel is within the cart space now, not sticking out.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l03",
+            "vi": "Cháu chụp thêm một tấm cho cô so với ảnh cũ.",
+            "en": "Please take another photo so I can compare it with the old one.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l04",
+            "vi": "Cô giữ lối cho khách qua trước đã.",
+            "en": "I will keep the way clear for customers first.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l05",
+            "vi": "Bây giờ một người mang giỏ đi qua vẫn thoải mái.",
+            "en": "Now someone carrying a basket can pass comfortably.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l06",
+            "vi": "Nghe thế cô mới dám xếp hàng lại.",
+            "en": "Hearing that, I can put the goods back.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối chợ bên xe đẩy đã xếp gọn",
+              "en": "The market walkway beside the repositioned cart"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l07",
+            "vi": "Cô sẽ nhìn lối đi mỗi lần dựng xe, không chỉ nhìn quầy.",
+            "en": "Each time I set up, I will check the walkway as well as the counter.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l08",
+            "vi": "Khách chọn được đồ, người đi chợ cũng không phải né.",
+            "en": "Customers can choose their goods, and shoppers do not have to squeeze past.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l09",
+            "vi": "Tấm chắn thừa cô để lại trong kho đồ của mình.",
+            "en": "I will keep the spare panel with my own supplies.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l10",
+            "vi": "Cảm ơn Yến đã đứng nhìn phía ngoài.",
+            "en": "Thank you, Yến, for checking from the outside.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n23_co_thoa.s3.l11",
+            "vi": "Cũng cảm ơn cháu đã thử đứng ở phía khách.",
+            "en": "And thank you for trying it from the customer side.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n23_co_thoa"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n23_co_thoa",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 15.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1494,
+    "estSec": 99.6,
+    "writtenBy": "G13c"
+  }
+}

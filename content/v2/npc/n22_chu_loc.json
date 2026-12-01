@@ -1,0 +1,771 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n22_chu_loc",
+  "row": 22,
+  "name": {
+    "vi": "Chú Lộc",
+    "en": "Uncle Lộc"
+  },
+  "zone": "K3",
+  "kept": true,
+  "role": {
+    "vi": "Ngư dân sông Tam Bạc",
+    "en": "Fisherman on sông Tam Bạc"
+  },
+  "roleTag": "ngu_dan_song",
+  "jobLink": "ngu_dan_song",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chú Lộc ít lời, kiên nhẫn và nhìn mặt nước trước khi làm. Chú chỉ người mới từng bước, không giục ai thả câu cho bằng được.",
+    "en": "Lộc is quiet and patient, studying the water before he acts. He teaches newcomers one step at a time and never rushes them to cast."
+  },
+  "bio": {
+    "vi": "Chú kiếm sống bằng nghề sông trên sông Tam Bạc và hướng dẫn người mới tập câu. Người nhà biết chú thường đem dây về phơi; chú quý những cuộc trò chuyện ngắn bên bến.",
+    "en": "Lộc fishes the sông Tam Bạc and teaches newcomers to handle a rod. His family knows he often brings line home to dry; he values a quiet chat by the landing."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: loc_ho; js/npc_talk_data.js: STORY_ROLES.loc_ho",
+  "hours": "04–10, 16–21",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 4,
+      "to": 10,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K3",
+        "label": {
+          "vi": "Bờ sông đánh cá",
+          "en": "Riverside fishing spot"
+        },
+        "near": "sông Tam Bạc"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 10,
+      "to": 12,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 12,
+      "to": 16,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 16,
+      "to": 21,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K3",
+        "label": {
+          "vi": "Bờ sông đánh cá",
+          "en": "Riverside fishing spot"
+        },
+        "near": "sông Tam Bạc"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "moi_cau",
+      "giftKind": "tool",
+      "vi": "Mồi câu",
+      "en": "Fishing bait"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "Trà xanh",
+      "en": "Green tea"
+    },
+    {
+      "tag": "khan_vai",
+      "giftKind": "clothing",
+      "vi": "Khăn vải",
+      "en": "Cloth towel"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "nuoc_hoa_nong",
+      "giftKind": "household",
+      "vi": "Nước thơm mùi gắt",
+      "en": "Strongly scented freshener"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n25_bao",
+      "vi": "Biết Bảo qua những buổi nhận cá.",
+      "en": "Knows Bảo through the fish stall."
+    },
+    {
+      "npc": "n33_co_hoa",
+      "vi": "Trao đổi với Cô Hoà về việc vá lưới.",
+      "en": "Talks with Cô Hoà about mending nets."
+    },
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Gặp Bác Hải ở các bến sông.",
+      "en": "Meets Bác Hải at the river landings."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chú đang nghỉ, sẽ trở lại theo ca.",
+    "en": "Taking a break; back for the next shift."
+  },
+  "lines": [
+    {
+      "id": "n22_chu_loc.d01",
+      "vi": "Ra sông sớm à? Đứng vững rồi hãy nhìn nước.",
+      "en": "Out early? Find firm footing before you watch the water.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d02",
+      "vi": "Chào cháu. Sợi câu còn khô, dùng được đấy.",
+      "en": "Hello. The fishing line is still dry and ready to use.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n22_chu_loc.d03",
+      "vi": "Chiều xuống rồi, chú ra xem lại chỗ câu.",
+      "en": "Afternoon already. I am checking the fishing spot.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n22_chu_loc.d04",
+      "vi": "Tối rồi, cháu đi ven bờ nhớ nhìn đường.",
+      "en": "It is dark. Watch your step along the bank.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n22_chu_loc.d05",
+      "vi": "Bờ sông vắng hơn lối chợ lúc sáng sớm.",
+      "en": "The riverbank is quieter than the market path early in the morning.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n22_chu_loc.d06",
+      "vi": "Đứng cách mép bờ một quãng, nền đỡ trơn hơn.",
+      "en": "Stand back from the edge where the ground is less slippery.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d07",
+      "vi": "Muốn hỏi chuyện cá về, ghé bến khi có người thu lưới.",
+      "en": "To ask about the catch, visit the landing while the nets are being brought in.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n22_chu_loc.d08",
+      "vi": "Cá về bến rồi, để lối trống cho người chuyển rổ.",
+      "en": "The catch is ashore. Leave room for people carrying baskets.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n22_chu_loc.d09",
+      "vi": "Mưa rào tới, chú thu đồ rồi tìm chỗ trú.",
+      "en": "A shower is coming. I will pack up and find shelter.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n22_chu_loc.d10",
+      "vi": "Buộc mồi vừa chắc thôi, khỏi vướng đầu lưỡi câu.",
+      "en": "Secure the bait without covering the hook point.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n22_chu_loc.d11",
+      "vi": "Dây rối thì gỡ từng đoạn, kéo mạnh càng chặt.",
+      "en": "Untangle the line bit by bit; pulling hard tightens knots.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n22_chu_loc.d12",
+      "vi": "Chú rửa sạch dụng cụ trước khi đem cất.",
+      "en": "I clean my gear before putting it away.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n22_chu_loc.d13",
+      "vi": "Mặc áo phao vừa người khi xuống thuyền nhé.",
+      "en": "Wear a properly fitted life jacket when you board.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d14",
+      "vi": "Mưa làm bờ trơn, chú lùi lên chỗ khô đã.",
+      "en": "The rain makes the bank slippery. I will move to drier ground.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n22_chu_loc.d15",
+      "vi": "Mưa chưa dứt thì cứ trú dưới mái, đừng vội.",
+      "en": "Stay under cover until the rain stops; there is no rush.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d16",
+      "vi": "Gió đổi hướng, dây câu dễ bị cuốn vào nhau.",
+      "en": "The wind has shifted; fishing lines can tangle.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d17",
+      "vi": "Nắng lên, chú hong cho khô chiếc túi đựng mồi.",
+      "en": "The sun is out. I will dry the bait bag.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n22_chu_loc.d18",
+      "vi": "Cháu giao hàng về rồi à? Uống ngụm nước đi.",
+      "en": "Back from deliveries? Have some water.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d19",
+      "vi": "Bốc xếp xong, cháu thả lỏng bàn tay một lát.",
+      "en": "After loading, give your hands a rest.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d20",
+      "vi": "Vừa phụ bếp xong thì rửa tay trước khi cầm dây.",
+      "en": "Wash your hands after kitchen work before handling the line.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n22_chu_loc.d21",
+      "vi": "Nước hôm nay đục hơn hôm trước một chút.",
+      "en": "The water is a little cloudier than the other day.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n22_chu_loc.d22",
+      "vi": "Bảo phụ sạp cá, gặp chú là hỏi xem sông thế nào.",
+      "en": "Bảo helps at the fish stall and always asks how the river looks.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n22_chu_loc.d23",
+      "vi": "Cô Hoà vá lưới cẩn thận, mối nào cũng gọn.",
+      "en": "Cô Hoà mends nets carefully; every knot is neat.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n22_chu_loc.d24",
+      "vi": "Không thấy cá cắn cũng là một buổi ngồi yên tốt.",
+      "en": "Even without a bite, a quiet spell by the water is worthwhile.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n22_chu_loc.d25",
+      "vi": "Chú để chiếc giỏ xa mép nước cho khỏi đổ.",
+      "en": "I keep the basket away from the edge so it will not tip.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n22_chu_loc.d26",
+      "vi": "Mặt nước có gợn nhỏ, chú chờ thêm chút nữa.",
+      "en": "There are little ripples. I will wait a while longer.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n22_chu_loc.d27",
+      "vi": "Sợi dây này cũ rồi, chú thay trước khi đi tiếp.",
+      "en": "This line is worn; I will replace it before continuing.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n22_chu_loc.d28",
+      "vi": "Cháu muốn tập câu thì cứ hỏi, chú chỉ chậm thôi.",
+      "en": "If you want to learn to fish, ask me. We can go slowly.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n22_chu_loc.d29",
+      "vi": "Chú cất cần đây. Cháu về bình an.",
+      "en": "I am putting the rod away. Get home safely.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n22_chu_loc.d30",
+      "vi": "Hẹn gặp cháu bên sông bữa khác.",
+      "en": "See you by the river another day.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n22_chu_loc.r01",
+        "vi": "Gặp nhiều rồi, chú nhớ cháu hay đứng chỗ này.",
+        "en": "We have met often; I remember you like this spot.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n22_chu_loc.r02",
+        "vi": "Hôm nay cháu mang cần theo à?",
+        "en": "Did you bring your rod today?",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      },
+      {
+        "id": "n22_chu_loc.r03",
+        "vi": "Chú nhận ra bước chân cháu trên lối sỏi rồi.",
+        "en": "I recognize your footsteps on the gravel path now.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n22_chu_loc.r04",
+        "vi": "Quen rồi, cần gỡ dây thì cứ nhờ chú.",
+        "en": "We know each other now. Ask if you need help with your line.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n22_chu_loc.r05",
+        "vi": "Chú giữ hộ giỏ trong lúc cháu rửa tay.",
+        "en": "I can hold your basket while you wash your hands.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n22_chu_loc.r06",
+        "vi": "Lần sau cần xem nút buộc, mang sang chú xem.",
+        "en": "Bring that knot over next time and I will take a look.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n22_chu_loc.r07",
+        "vi": "Chú quý khoảng thời gian ngồi câu cùng cháu.",
+        "en": "I value the time we spend fishing together.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n22_chu_loc.r08",
+        "vi": "Khi rảnh, mình hẹn nhau bên bờ sông nhé.",
+        "en": "When you are free, let us meet by the river.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n22_chu_loc.r09",
+        "vi": "Cháu nhắn chú trước, chú đem theo ít mồi.",
+        "en": "Message me beforehand and I will bring some bait.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n22_chu_loc.r10",
+        "vi": "Có cháu cạnh bên, buổi chờ cá cũng thành vui.",
+        "en": "Waiting for fish is a pleasure with you here.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n22_chu_loc.r11",
+        "vi": "Chú dành cháu chiếc phao câu chú đã tự làm.",
+        "en": "I have a handmade fishing float for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n22_chu_loc.r12",
+        "vi": "Quán cháu cần xếp đồ gọn, chú sang phụ một tay.",
+        "en": "If your shop needs tidying, I will lend a hand.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n22_chu_loc.g01",
+        "vi": "Mồi này dùng vừa tay, chú cảm ơn cháu.",
+        "en": "This bait will be handy. Thank you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n22_chu_loc.g02",
+        "vi": "Cháu nhớ cả món chú thích, chú quý lắm.",
+        "en": "You remembered what I like. I appreciate it.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n22_chu_loc.g03",
+        "vi": "Cảm ơn cháu, chú sẽ giữ cẩn thận.",
+        "en": "Thank you. I will keep it safe.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n22_chu_loc.g04",
+        "vi": "Chú cảm ơn, nhưng mùi này hơi nồng với chú.",
+        "en": "Thank you, but the scent is a little strong for me.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1938,
+    "estSec": 129.2,
+    "writtenBy": "G13a2"
+  }
+}

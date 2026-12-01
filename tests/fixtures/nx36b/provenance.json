@@ -1,0 +1,40 @@
+{
+  "purpose": "Unpatched historical vendor interface only; original patched capture remains tools/qa/e15/lamp_shader_base.json.",
+  "historicalCaptureRef": "92c8b026c",
+  "historicalRevision": "160",
+  "historicalVendorSourceSha256": "1a17cb79ec8ee4693cb1245f705a9083a4afa9e0bf2b294e9bc22dade77df53c",
+  "historyInterface": {
+    "source": "NX36b-in/history_interface.json",
+    "bytes": 1902,
+    "sha256": "69f134008de4a9ba6e29600e55758db9be40035d6e7ded2505671b8000bca518"
+  },
+  "attachmentManifestSha256": "a3668b0598c726936220d0e8eb54a5fbb93af2838528f8cafd8676e378841a7f",
+  "attachmentManifestFiles": {
+    "facts.json": {
+      "bytes": 1239,
+      "sha256": "723a159e9da873e37496c87b1b807a4824a3c6eb088858bbb3ee3ed621e09b2a"
+    },
+    "history_interface.json": {
+      "bytes": 1902,
+      "sha256": "69f134008de4a9ba6e29600e55758db9be40035d6e7ded2505671b8000bca518"
+    },
+    "README.md": {
+      "bytes": 329,
+      "sha256": "fe39f81676244519b90e84b83a6d5e724dc2d85dd11ade895cb4b2e1f03653aa"
+    }
+  },
+  "attachmentFactsBase": "463b212f5bc91895c3710e77c5081f0ad416c148",
+  "verifiedTaskSourceBase": "e4c879d0ad228b06f1457d9b1ac87cbc9ef6a9b0",
+  "boxArchiveBase": "a0b478da3018fc3031e9698f68ed812c65146750",
+  "originalPatchedFixture": {
+    "path": "tools/qa/e15/lamp_shader_base.json",
+    "bytes": 3011,
+    "sha256": "3f9896d0527676af7e413b86fbe5f1e891b4715dfce8cffa0465c67d8c210fb8"
+  },
+  "originalStatementPins": {
+    "path": "tools/qa/e15/lamp_statements.json",
+    "bytes": 1593,
+    "sha256": "21f64e53df9970820ba16cbc61d8b1eaf4d485db6f94cf0f4760ca3bc2050825"
+  },
+  "limits": "Historical Git source is absent in the flattened box; source revision/hash are supplied provenance. Verified attachment bytes, original repository fixtures and current real shader captures locally."
+}

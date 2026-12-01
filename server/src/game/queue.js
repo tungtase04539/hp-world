@@ -20,7 +20,7 @@ export const QUEUE = Object.freeze({
   DEPART_WINDOW_MS: 10 * 60 * 1000,
 });
 
-export function createQueue({ capacity, load, now = () => Date.now() }) {
+export function createQueue({ capacity, load, hasSession = () => false, now = () => Date.now() }) {
   const reservations = new Map();   // nonce → {accountId, exp}
   const byAccount = new Map();      // accountId → nonce (its single live reservation)
   const queue = new Map();          // accountId → {joinedAt, lastPoll}  (insertion order = queue order)
@@ -28,8 +28,10 @@ export function createQueue({ capacity, load, now = () => Date.now() }) {
   let blocked = false;
 
   const sweep = (t = now()) => {
-    for (const [n, r] of reservations) if (r.exp <= t) { reservations.delete(n); if (byAccount.get(r.accountId) === n) byAccount.delete(r.accountId); }
-    for (const [a, q] of queue) if (t - q.lastPoll > QUEUE.POLL_TIMEOUT_MS) queue.delete(a);
+    // Any still-valid ticket of the account can reach HELLO. If an older ticket
+    // creates its session, the newer reservation must no longer count that slot.
+    for (const [n, r] of reservations) if (r.exp <= t || hasSession(r.accountId)) { reservations.delete(n); if (byAccount.get(r.accountId) === n) byAccount.delete(r.accountId); }
+    for (const [a, q] of queue) if (t - q.lastPoll >= QUEUE.POLL_TIMEOUT_MS) queue.delete(a);
     while (departures.length && t - departures[0] > QUEUE.DEPART_WINDOW_MS) departures.shift();
   };
   const free = () => capacity - load() - reservations.size;
@@ -45,6 +47,8 @@ export function createQueue({ capacity, load, now = () => Date.now() }) {
       const t = now();
       sweep(t);
       if (hasSession) { queue.delete(accountId); return { ok: true }; }
+      // Renewing a held slot cannot displace another account or queue behind itself.
+      if (!blocked && byAccount.has(accountId)) { queue.delete(accountId); return { ok: true }; }
       let q = queue.get(accountId);
       const own = byAccount.has(accountId) ? 1 : 0;   // a re-join replaces the account's own reservation
       if (!q) {
@@ -55,7 +59,7 @@ export function createQueue({ capacity, load, now = () => Date.now() }) {
       q.lastPoll = t;
       let position = 0;
       for (const a of queue.keys()) { position++; if (a === accountId) break; }
-      if (!blocked && position <= free() + own) { queue.delete(accountId); return { ok: true }; }
+      if (!blocked && position === 1 && free() + own > 0) { queue.delete(accountId); return { ok: true }; }
       return { ok: false, position, etaS: etaFor(position, t), retryAfterS: QUEUE.RETRY_S };
     },
     reserve(nonce, accountId, exp) {
@@ -83,6 +87,7 @@ export function register(app) {
   const q = createQueue({
     capacity: app.config.capacity,
     load: () => (app.has('sessions') ? app.get('sessions').load() : 0),
+    hasSession: (id) => app.has('sessions') && !!app.get('sessions').get(id),
   });
   app.provide('queue', q);
   app.metrics.gauge('queue_length', 'clients waiting in the join queue', () => q.stats().queued);

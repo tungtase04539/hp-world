@@ -46,7 +46,7 @@ test('config: .env parsing, first-run generation, precedence, validation', () =>
     assert.equal(c.inviteRequired, true); assert.equal(c.capacity, 1200);
     const d = loadConfig({ env: { IN_DOCKER: '1', DB_URL: 'postgres://u:pw@db:5432/hp' }, envFile: f });
     assert.equal(d.game.host, '0.0.0.0'); assert.equal(d.db.driver, 'pg');
-    assert.equal(publicConfig(d).db.url, 'postgres://u:***@db:5432/hp');
+    assert.equal(publicConfig(d).db.url, '[set]');
     assert.equal(publicConfig(d).secrets.adminToken, '[set]');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   assert.throws(() => loadConfig({ env: { GAME_PORT: 'x' }, envFile: null }), /GAME_PORT/);

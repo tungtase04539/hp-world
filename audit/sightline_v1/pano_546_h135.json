@@ -1,0 +1,28 @@
+{
+ "id": "pano_546_h135",
+ "x": -322.8,
+ "z": -20.6,
+ "near": {
+  "d": 5.89,
+  "name": "fab#3322",
+  "kind": "fab",
+  "b": 3322,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.89,
+  "off": -20,
+  "el": -3,
+  "fpAt": 3322,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 1.5,
+ "confidence": 0.8,
+ "note": "Camera is pressed against a shop-house wall with brick pillar, barred window and rusty metal gate filling the centre.",
+ "usd": 0.001152972
+}

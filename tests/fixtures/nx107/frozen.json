@@ -1,0 +1,19 @@
+{
+  "schema": "nx107.frozen.v2",
+  "frozenUtc": "2026-11-11T11:28:52.969224+00:00",
+  "dispatchSha": "32569e09e099c8b893f036eb49f91265c6facaef",
+  "baseKind": "received NXUd review snapshot; upstream pre-NXUd Git objects absent",
+  "baseTestSha256": "da027a3c73d568134ebc5861fe160160dfabdad3c463e244ced5bd41bbbe8028",
+  "workers": 4,
+  "baseExternalRuns": [
+    "base-1",
+    "base-2",
+    "base-3"
+  ],
+  "files": {
+    "tests/fixtures/nx107/stress.mjs": "d817071e4f116cb08e3802d6e7f35cb1d743c78500341654872134ada341a6c0",
+    "tests/fixtures/nx107/cpu-clock.mjs": "4476d350e8e1dbd7759c91e9e476c4be90d8f43ee1876b9d76e33add03e33310",
+    "tests/fixtures/nx107/load-case.mjs": "eab3a4072b319cbc6d72bc9d9e17cb0bc38b6db46d77bb4737f1521f49376060",
+    "tests/fixtures/nx107/cpu-clock.test.mjs": "fc6693176e402df6107acf9743d19b17d7cbe49d567a4b0742f4ce1ec0cde9d7"
+  }
+}

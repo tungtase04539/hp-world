@@ -230,8 +230,9 @@ test('NET-7: a pillion passenger next to a driver whose samples are 1–2 s stal
   const drv = world.createEntity('d'); drv.setPose(0, 0, 2, 0, 16, MODE.MOTO, 0); world.add(drv);
   const pas = world.createEntity('p'); pas.setPose(20, 0, 2, 0, 16, MODE.PILLION, 0); world.add(pas);   // 20 m ahead
   const now = 100_000;
-  drv.session = { lastAcceptT: now - 1500 };          // the driver's TCP stalled for 1.5 s
-  const ps = { entity: pas, lastAcceptT: now - 66, vehicleRef: 0 };
+  drv.session = { entity: drv, lastAcceptT: now - 1500 };   // the driver's TCP stalled for 1.5 s
+  // XE V2: the seat the server handed out (social/ride.js) — PILLION is judged against THAT driver only
+  const ps = { entity: pas, lastAcceptT: now - 66, vehicleRef: 0, ride: { driver: drv.session, seat: 0 } };
   assert.equal(vehicleAllowed(vehicles, world, ps, MODE.PILLION, 0, now), true);
   drv.session.lastAcceptT = now - 66;                 // fresh driver 20 m away: not a pillion
   assert.equal(vehicleAllowed(vehicles, world, ps, MODE.PILLION, 0, now), false);
@@ -439,9 +440,10 @@ test('SO-3: a blocked line with self-harm words still asks for the support line 
 
 // ============================== SO-8 / SO-9 / SEC-3: ops static checks =============================================
 const read = (p) => fs.readFileSync(path.join(here, '..', p), 'utf8').replace(/\r\n/g, '\n');
-test('SO-8/SEC-3: no service restarts by itself; the game container has no route to the LAN / host', () => {
+test('SO-8/SEC-3 D3: restart recovery preserves isolated game network and local-only ports', () => {
   const y = read('docker-compose.yml');
-  assert.doesNotMatch(y, /restart:\s*unless-stopped/, 'restart policy must be "no" (opening = mo-may-chu.ps1)');
+  assert.match(y, /restart:\s*unless-stopped/, 'D3 owner decision: recover previously running services');
+  assert.doesNotMatch(y.replace(/#.*$/gm, ''), /restart:\s*always/, 'explicit owner stop must remain stopped');
   const game = y.split(/\n  game:\n/)[1].split(/\n  [a-z]+:\n/)[0].replace(/#.*$/gm, '');
   assert.doesNotMatch(game, /hostlink/, 'game must not join the bridge network with Internet / LAN reach');
   assert.doesNotMatch(game, /ports:/, 'ports are published by the portal container only');

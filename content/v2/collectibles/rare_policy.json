@@ -1,0 +1,67 @@
+{
+  "format": "kf1.rare-policy/1",
+  "version": 1,
+  "provenance": {
+    "source": "APPROACH_KF1.md sections 6-8; OWNER_DECISIONS_GAMEPLAY.md KF1 approval",
+    "approvedOn": "2026-11-06",
+    "recordedTime": "approximately 22:55 Asia/Bangkok",
+    "ownerQuote": "Đồng ý hết",
+    "status": "released"
+  },
+  "rules": {
+    "side_story": {
+      "count": 24,
+      "condition": "same-account final quest claimed and pinned final reward.effects contains exact item id",
+      "writesEffects": false
+    },
+    "job": {
+      "count": 4,
+      "condition": "first done shift of exact authored job with valid=true",
+      "moneyRequired": false,
+      "rankRequired": false,
+      "random": false
+    },
+    "event": {
+      "entryId": "so.rare.r20_qua_cau_long_ga",
+      "event": "cho_phien",
+      "jobs": [
+        "ban_hang_cho",
+        "phu_bep",
+        "banh_da_cua",
+        "nem_cua_be",
+        "banh_mi_que",
+        "tra_da",
+        "ca_phe"
+      ],
+      "condition": "first valid done shift with finished_at inside occurrence",
+      "interval": "start inclusive, end exclusive",
+      "extraLocationGate": false
+    },
+    "so": {
+      "entryId": "so.rare.r27_ban_do_ve_tay",
+      "page": "landmarks",
+      "zone": "K1",
+      "condition": "all distinct counting non-waiting catalog progress keys confirmed",
+      "expectedKeyCount": 7,
+      "deriveKeysAtRuntime": true
+    }
+  },
+  "sources": "KF1a RARE_ITEM_SOURCES is canonical; never copy a divergent acquisition map",
+  "reconcile": {
+    "maxItems": 30,
+    "trigger": [
+      "boot",
+      "so_open",
+      "v2.story.progress",
+      "v2.shift.done",
+      "v2.so.confirmed landmarks only"
+    ],
+    "cursor": false,
+    "receiptKey": [
+      "account",
+      "entry"
+    ],
+    "facts": "after producer transaction and G16 afterCommit",
+    "soloBus": false
+  }
+}

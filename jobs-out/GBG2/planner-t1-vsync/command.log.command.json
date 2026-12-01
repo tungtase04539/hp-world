@@ -1,0 +1,16 @@
+{
+  "cmd": "C:\\Program Files\\nodejs\\node.exe",
+  "args": [
+    "--import",
+    "file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/planner-preload.mjs",
+    "jobs-out/GBG2/planner-gpu.mjs",
+    "T1",
+    "vsync"
+  ],
+  "startedAt": "2026-11-10T10:32:40.671Z",
+  "finishedAt": "2026-11-10T10:35:07.370Z",
+  "timeoutMs": 900000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

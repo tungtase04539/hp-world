@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-label="Mặt sau ảnh: Ba người, bốn suất">
+<defs><filter id="paper"><feTurbulence baseFrequency=".45" numOctaves="3" seed="23"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".08"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter></defs>
+<path fill="#e3d3ad" stroke="#bca982" stroke-width="12" d="M8 8h944v624H8z"/>
+<g filter="url(#paper)"><path fill="#e9ddbe" d="M24 24h912v592H24z"/><path fill="none" stroke="#baa783" stroke-width="2" d="M700 70v470M748 80h120v95H748z"/>
+<text x="95" y="320" font-family="'Segoe Print','Segoe UI',sans-serif" font-size="48" fill="#504634" transform="rotate(-4 95 320)">Ba người, bốn suất.</text></g></svg>

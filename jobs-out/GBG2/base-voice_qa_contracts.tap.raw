@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: all 16 Provides and all 5 Requires: source regex + actual runtime, schemas and run guide
+ok 1 - all 16 Provides and all 5 Requires: source regex + actual runtime, schemas and run guide
+  ---
+  duration_ms: 56.3536
+  type: 'test'
+  ...
+# Subtest: minimal dry fixture valid, generated rejects unresolved inputs
+ok 2 - minimal dry fixture valid, generated rejects unresolved inputs
+  ---
+  duration_ms: 6.0383
+  type: 'test'
+  ...
+# Subtest: generated exact payload, no changed script words, selected take and casting
+ok 3 - generated exact payload, no changed script words, selected take and casting
+  ---
+  duration_ms: 2.7759
+  type: 'test'
+  ...
+# Subtest: safe IDs Unicode round-trip collision detection, no truncation and unsafe paths
+not ok 4 - safe IDs Unicode round-trip collision detection, no truncation and unsafe paths
+  ---
+  duration_ms: 3.4458
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\GBG2-test-base\\tests\\voice_qa\\contracts.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: "EPERM: operation not permitted, symlink 'C:\\Users\\Admin\\AppData\\Local\\Temp\\hpw-gbg2-tests\\voice-qa-LB4PEY' -> 'C:\\Users\\Admin\\AppData\\Local\\Temp\\hpw-gbg2-tests\\voice-qa-LB4PEY\\escape'"
+  code: 'EPERM'
+  stack: |-
+    async Object.symlink (node:internal/fs/promises:1002:10)
+    async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/voice_qa/contracts.test.mjs:14:677)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: build dry text copies reject duplicates and unequal copies; corpus self-scores without mutation
+ok 5 - build dry text copies reject duplicates and unequal copies; corpus self-scores without mutation
+  ---
+  duration_ms: 818.5652
+  type: 'test'
+  ...
+# Subtest: brand Markdown globs are comments, retain original line and prohibited fixture hit
+ok 6 - brand Markdown globs are comments, retain original line and prohibited fixture hit
+  ---
+  duration_ms: 25.488
+  type: 'test'
+  ...
+# Subtest: validator fails closed with field paths for malformed producer shapes, never throws
+ok 7 - validator fails closed with field paths for malformed producer shapes, never throws
+  ---
+  duration_ms: 0.9599
+  type: 'test'
+  ...
+# Subtest: all new JavaScript modules parse without importing execution-only worker entrypoints
+ok 8 - all new JavaScript modules parse without importing execution-only worker entrypoints
+  ---
+  duration_ms: 3793.9187
+  type: 'test'
+  ...
+# Subtest: nested producer objects reject unknown fields, secret settings and malformed payloads with field paths
+ok 9 - nested producer objects reject unknown fields, secret settings and malformed payloads with field paths
+  ---
+  duration_ms: 1.1765
+  type: 'test'
+  ...
+# Subtest: containment rejects a generation root reached through a symlink ancestor
+not ok 10 - containment rejects a generation root reached through a symlink ancestor
+  ---
+  duration_ms: 4.4561
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\GBG2-test-base\\tests\\voice_qa\\contracts.test.mjs:24:1'
+  failureType: 'testCodeFailure'
+  error: "EPERM: operation not permitted, symlink 'C:\\Users\\Admin\\AppData\\Local\\Temp\\hpw-gbg2-tests\\voice-qa-OtgsTp\\real' -> 'C:\\Users\\Admin\\AppData\\Local\\Temp\\hpw-gbg2-tests\\voice-qa-OtgsTp\\alias'"
+  code: 'EPERM'
+  stack: |-
+    async Object.symlink (node:internal/fs/promises:1002:10)
+    async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/voice_qa/contracts.test.mjs:27:5)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: a producer retake cannot disguise script deletion as audio-tag removal
+ok 11 - a producer retake cannot disguise script deletion as audio-tag removal
+  ---
+  duration_ms: 0.6041
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 9
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4883.494

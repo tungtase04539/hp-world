@@ -1,0 +1,28 @@
+{
+ "id": "pano_128_h135",
+ "x": -429.1,
+ "z": 73.9,
+ "near": {
+  "d": 6.79,
+  "name": "fab#22131",
+  "kind": "fab",
+  "b": 22131,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.84,
+  "off": 20,
+  "el": -3,
+  "fpAt": 22131,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.86,
+ "note": "Shop front with red VALI-CẶP-TÚI banner and luggage display fills centre band at about 7 m; road is left.",
+ "usd": 0.001638372
+}

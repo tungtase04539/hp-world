@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>body{margin:0;background:#eef4ef;color:#183a34;font:16px/1.5 sans-serif}main{padding:32px;max-width:700px}#titleScreen{padding:20px}#toast,#banner{position:fixed;left:24px;right:24px;bottom:32px;max-width:680px;padding:16px;background:var(--glass-solid);border:1px solid var(--line);border-radius:16px}.hidden,[hidden]{display:none!important}#topRight{position:absolute;top:12px;right:12px}canvas{width:160px;height:80px}#updateNotice{bottom:100px}</style>
+</head><body><main><h1>SESS1 / Local session probe</h1><canvas id="gpu" width="160" height="80"></canvas>
+<p id="state">Local HTTP server / in-memory database</p></main>
+<div id="titleScreen"><button id="startBtn">Vào phố / Enter</button></div><div id="topRight"><button id="btnMoto" hidden></button></div><div id="hud"></div><div id="toast" class="hidden"></div><div id="banner" class="hidden"></div>
+<script type="module">
+import {createSession} from '/js/net/session.js';
+const cfg={http:location.origin+'/api',origin:location.origin,ws:'ws://'+location.host+'/unused',label:'Local'};
+if(!localStorage.getItem('hp3d.mp.v1')){
+  const seed=await(await fetch('/seed')).json();
+  localStorage.setItem('hp3d.mp.v1',JSON.stringify({[cfg.origin]:{refreshToken:seed.refreshToken,account:seed.account}}));
+}
+window.session=createSession(cfg);
+window.hasPending=()=>!!JSON.parse(localStorage.getItem('hp3d.mp.v1'))?.[cfg.origin]?.refreshPending;
+const gl=document.getElementById('gpu').getContext('webgl2');
+const debug=gl.getExtension('WEBGL_debug_renderer_info');window.renderer=gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+gl.clearColor(.08,.35,.3,1);gl.clear(gl.COLOR_BUFFER_BIT);
+if(new URLSearchParams(location.search).get('case')==='fallback'){
+  const [{createNet},ui,i18n]=await Promise.all([import('/js/net/net.js'),import('/js/ui.js'),import('/js/i18n.js')]);
+  window.net=createNet({cfg,ui,i18n,tier:0,input:{input:{},releaseKeys(){},onChatKey(){}},audioGesture(){}});
+}else{
+  const {installUpdateNotice}=await import('/js/ui3/update_notice.js');
+  window.updates=installUpdateNotice();window.dispatchEvent(new Event('hp3d:world-started'));
+}
+window.ready=true;
+</script></body></html>

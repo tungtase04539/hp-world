@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "T0",
+      "kind": "goto",
+      "text": {
+        "vi": "Rời sân ga. Bước ra khỏi khu tàu để bắt đầu dạo phố.",
+        "en": "Leave the station. Step out of the train area to explore the city."
+      },
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "spawn_station",
+        "leave_train_zone"
+      ],
+      "durationMinutes": 1,
+      "unlock": "movement"
+    },
+    {
+      "id": "T1",
+      "kind": "interact",
+      "text": {
+        "vi": "Chọn dáng vẻ. Chọn dáng bạn thấy hợp; sau này vẫn sửa được.",
+        "en": "Choose your look. Choose a look you like; you can change it later."
+      },
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "appearance_confirm_or_fallback"
+      ],
+      "durationMinutes": 2,
+      "unlock": "wardrobe"
+    },
+    {
+      "id": "T2",
+      "kind": "goto",
+      "text": {
+        "vi": "Đi rồi chạy. Đi tới vạch và chạy một đoạn ngắn.",
+        "en": "Walk, then run. Reach the line, then run a short stretch."
+      },
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "reach_start_line",
+        "run_2s",
+        "reach_finish_line"
+      ],
+      "durationMinutes": 2,
+      "unlock": "sprint"
+    },
+    {
+      "id": "T3",
+      "kind": "interact",
+      "text": {
+        "vi": "Ngắm bảng ga. Xoay góc nhìn để thấy dòng chữ trên cao.",
+        "en": "Look at the station sign. Turn your camera to see the sign above."
+      },
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "camera_yaw_45deg",
+        "hold_station_sign_1s"
+      ],
+      "durationMinutes": 2,
+      "unlock": "camera"
+    },
+    {
+      "id": "T4",
+      "kind": "interact",
+      "text": {
+        "vi": "Đặt dấu bản đồ. Mở bản đồ và đặt dấu tới Cô Mận.",
+        "en": "Place a map pin. Open the map and pin Ms. Man."
+      },
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "open_map",
+        "pin_public_man_ga"
+      ],
+      "durationMinutes": 2,
+      "unlock": "map"
+    },
+    {
+      "id": "T5",
+      "kind": "talk",
+      "text": {
+        "vi": "Trò chuyện và nghỉ chân. Nói chuyện với Cô Mận rồi ngồi ghế đá.",
+        "en": "Talk and rest. Talk to Ms. Man, then sit on a bench."
+      },
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "talk_man_ga_4m",
+        "sit_valid_bench"
+      ],
+      "durationMinutes": 2,
+      "unlock": "interaction"
+    },
+    {
+      "id": "T6",
+      "kind": "emote",
+      "text": {
+        "vi": "Vẫy tay chào. Thử chào bằng cử chỉ.",
+        "en": "Wave hello. Try greeting with a gesture."
+      },
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "valid_emote_or_solo_animation"
+      ],
+      "durationMinutes": 1,
+      "unlock": "emote"
+    },
+    {
+      "id": "T7",
+      "kind": "ride",
+      "text": {
+        "vi": "Làm quen xe đạp. Qua hai mốc trong bãi tập theo đúng thứ tự.",
+        "en": "Try a bicycle. Pass two practice markers in order."
+      },
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "bicycle_checkpoint_1",
+        "bicycle_checkpoint_2"
+      ],
+      "durationMinutes": 2,
+      "unlock": "bicycle"
+    },
+    {
+      "id": "T8",
+      "kind": "quiz",
+      "text": {
+        "vi": "Bài tập lái vui. Đi vòng số tám, đoạn hẹp và trả lời câu hỏi an toàn.",
+        "en": "Practice ride. Ride a figure eight, a narrow lane, and answer safety questions."
+      },
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "figure_eight",
+        "narrow_lane",
+        "safety_quiz_2_of_3"
+      ],
+      "durationMinutes": 3,
+      "unlock": "motorcycle"
+    },
+    {
+      "id": "T9",
+      "kind": "ride",
+      "text": {
+        "vi": "Dừng xe êm. Đi xe máy chậm rồi dừng trong ô.",
+        "en": "Stop smoothly. Ride slowly and stop in the marked box."
+      },
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "motorcycle_checkpoint",
+        "stop_under_2m_s"
+      ],
+      "durationMinutes": 2,
+      "unlock": "jobs"
+    },
+    {
+      "id": "T10",
+      "kind": "job",
+      "text": {
+        "vi": "Giao kiện đầu tiên. Nhận và giao một đơn Shipper thật.",
+        "en": "First delivery. Accept and deliver a real courier job."
+      },
+      "target": {
+        "npcId": "binh_giao",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "accept_system_shipper_offer",
+        "verified_delivery"
+      ],
+      "durationMinutes": 3,
+      "unlock": "first_wage_if_completed"
+    },
+    {
+      "id": "T11",
+      "kind": "consume",
+      "text": {
+        "vi": "Ăn bát phở. Dùng phiếu nhập môn tại quán phở từ chung.",
+        "en": "Have a bowl of pho. Use your introduction voucher at a generic pho stall."
+      },
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "consume_voucher_at_generic_pho_stall"
+      ],
+      "durationMinutes": 2,
+      "unlock": "satiety"
+    },
+    {
+      "id": "T12",
+      "kind": "talk",
+      "text": {
+        "vi": "Mời trà đá. Dùng câu mẫu an toàn hoặc nói với Chị Yến.",
+        "en": "Offer tea. Use a safe preset phrase or talk to Ms. Yen."
+      },
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "safe_preset_or_talk_yen_tra"
+      ],
+      "durationMinutes": 2,
+      "unlock": "social_safety"
+    },
+    {
+      "id": "T13",
+      "kind": "interact",
+      "text": {
+        "vi": "Nhận hộ chiếu. Đóng dấu ga rồi xem những điểm còn lại.",
+        "en": "Receive your passport. Stamp the station and see the remaining places."
+      },
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "skippable": true,
+      "hint": {
+        "vi": "Có thể bỏ qua và tiếp tục sau.",
+        "en": "You can skip this and continue later."
+      },
+      "signals": [
+        "valid_station_stamp",
+        "open_passport"
+      ],
+      "durationMinutes": 2,
+      "unlock": "passport"
+    }
+  ],
+  "rules": {
+    "skipRecordsBit": true,
+    "skipAllGrantsStarterOnce": true,
+    "skippedDeliveryPaysWage": false,
+    "mealVoucherSurvivesSkip": true,
+    "passportRequiresValidStationStamp": true,
+    "socialNpcFallback": "yen_tra"
+  }
+}

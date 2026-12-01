@@ -1,0 +1,28 @@
+{
+ "id": "pano_481_h090",
+ "x": 26.2,
+ "z": 879.6,
+ "near": {
+  "d": 3.24,
+  "name": "fab#33729",
+  "kind": "fab",
+  "b": 33729,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 2.03,
+  "off": -4,
+  "el": -3,
+  "fpAt": 33729,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.55,
+ "note": "Large canvas stall awning fills centre; shuttered shopfront facade directly behind at ~6 m.",
+ "usd": 0.0016296719999999998
+}

@@ -1,0 +1,16 @@
+{
+  "materials": [
+    {
+      "id": "wall_plaster_white_a",
+      "class": "wall.plaster",
+      "family": "wall_plaster_white",
+      "variant": "a",
+      "tileM": 2,
+      "tint": true,
+      "tiling": true,
+      "tokens": {
+        "metal": 0
+      }
+    }
+  ]
+}

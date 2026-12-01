@@ -1,0 +1,28 @@
+{
+ "id": "pano_073_h315",
+ "x": -348,
+ "z": -505.3,
+ "near": {
+  "d": 2.91,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.05,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.88,
+ "note": "Real centre band looks across a low bridge railing to the river and distant far-bank buildings; no close facade or wall blocks it.",
+ "usd": 0.004675871999999999
+}

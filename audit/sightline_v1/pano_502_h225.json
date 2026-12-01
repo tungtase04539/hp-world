@@ -1,0 +1,28 @@
+{
+ "id": "pano_502_h225",
+ "x": 142.5,
+ "z": -562.8,
+ "near": {
+  "d": 3.41,
+  "name": "fab#13650",
+  "kind": "fab",
+  "b": 13650,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 2.02,
+  "off": -20,
+  "el": -3,
+  "fpAt": 13650,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.62,
+ "note": "Centre band shows the yellow shop-house wall, arch, trees and pole at ~9 m, with road running far to the right.",
+ "usd": 0.002338572
+}

@@ -1,0 +1,12 @@
+{
+ "package": "XB7",
+ "created": "2026-11-05",
+ "files": {
+  "README.txt": "6dd040081c7ef2dd886d92ee0ccc40af113aa66321f1d1fff53c2fedb7f0637e",
+  "xd1/lamps.json": "3c1fd2366e66a647105dd10d900aa855c40d6ba6f1ff7f940d50efcc034475d0",
+  "xd1/materials_tk.json": "825e24c0db660e4823eb4e814eb5a3c80125d9a29fbf5eb8cf718907d4757613",
+  "xd1/XD1_SPEC.md": "ca12263165567511354fd2e6b0b1221fba09d9f476638f5cff6011e4ab64f527",
+  "xd6/xd6_look.json": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6",
+  "xd6/XD6_SPEC.md": "c7b6e9bf5a162602d4411c1310b86b83324aa3e9d0dc14ba81b82258a2d942fa"
+ }
+}

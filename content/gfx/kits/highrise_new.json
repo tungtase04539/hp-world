@@ -1,0 +1,1140 @@
+{
+ "family": "highrise_new",
+ "id": 5,
+ "version": 1,
+ "name_vi": "Cao tầng mới (chung cư / văn phòng / khách sạn)",
+ "maps_from": {
+  "STYLE": [
+   "GLASS"
+  ],
+  "RS": [
+   "TOWER",
+   "HOTEL",
+   "MODERN(≥ 7 floors)"
+  ],
+  "overture": "height ≥ 24 m or floors ≥ 8; 250–1,200 m² apartment/office by street class; tags first"
+ },
+ "subtypes": {
+  "apartment": {
+   "w": 0.45,
+   "floorH": [
+    3.2,
+    3.3
+   ],
+   "floors": [
+    9,
+    35
+   ],
+   "podium": [
+    1,
+    4
+   ]
+  },
+  "office": {
+   "w": 0.25,
+   "floorH": [
+    3.6,
+    3.9
+   ],
+   "floors": [
+    9,
+    25
+   ],
+   "podium": [
+    1,
+    3
+   ]
+  },
+  "hotel": {
+   "w": 0.18,
+   "floorH": [
+    3.3,
+    3.5
+   ],
+   "floors": [
+    10,
+    30
+   ],
+   "podium": [
+    2,
+    4
+   ]
+  },
+  "mixed": {
+   "w": 0.12,
+   "note": "office/hotel podium + apartment tower",
+   "floorH": [
+    3.2,
+    3.6
+   ],
+   "floors": [
+    15,
+    35
+   ],
+   "podium": [
+    3,
+    5
+   ]
+  }
+ },
+ "dims": {
+  "floors": {
+   "dist": "from_data",
+   "fallback": "subtype range, skewed: P(f) ∝ exp(−(f−fmin)/8)"
+  },
+  "podiumH": {
+   "range": [
+    4.5,
+    5.4
+   ],
+   "note": "per podium floor; ground floor 5.0–6.0"
+  },
+  "podiumSetback": {
+   "rule": "footprint ≥ 900 m² and floors ≥ 12 → tower set back 3–6 m on the street face above the podium (P 0.6)"
+  },
+  "bayW": {
+   "apartment": [
+    3.6,
+    3.9,
+    4.2
+   ],
+   "office": [
+    1.5,
+    1.8
+   ],
+   "hotel": [
+    3.6,
+    4
+   ],
+   "note": "office bays are curtain-wall modules; structural grid 8.4 m"
+  },
+  "crownH": {
+   "range": [
+    3,
+    9
+   ]
+  }
+ },
+ "bay_grammar": {
+  "vertical": "BASE (podium rows, D3-K/G_LOBBY slots) · SHAFT (typical floors; facade system per face) · CROWN (top 1–2 floors + parapet/fins/frame) · ROOF (mech screen box)",
+  "faces": "street face = primary facade system; side faces = SECONDARY system (core wall + punched windows) with P 0.6 or the same as primary; back = secondary",
+  "corners": "per tower: chamfer 1.5 m (0.25) | glazed corner (0.35) | solid core corner (0.4)",
+  "rhythm": "apartment: [A B A] or [A A B] bay patterns (A = balcony bay, B = window bay, C = AC niche bay) repeated; office: n × CW module with a solid core band every 4–6 modules; hotel: frame grid with every 3rd or 4th pilaster wider",
+  "variation_by_floor": "refuge floor every 15 floors (apartment ≥ 20 floors): louvre band LOUVRE_BAND; mech floor below crown (office) "
+ },
+ "facade_systems": {
+  "APT_PUNCH": {
+   "subtypes": [
+    "apartment",
+    "mixed"
+   ],
+   "wall": "$wallMat",
+   "modules": [
+    "APT_BALC",
+    "APT_WIN",
+    "APT_AC"
+   ]
+  },
+  "APT_LOGGIA": {
+   "subtypes": [
+    "apartment"
+   ],
+   "wall": "$wallMat",
+   "modules": [
+    "APT_LOGGIA",
+    "APT_WIN"
+   ]
+  },
+  "CW": {
+   "subtypes": [
+    "office",
+    "mixed",
+    "hotel"
+   ],
+   "glass": "$glassMat",
+   "modules": [
+    "CW"
+   ]
+  },
+  "RIBBON": {
+   "subtypes": [
+    "office"
+   ],
+   "modules": [
+    "RIBBON"
+   ],
+   "spandrel": [
+    "f5.acp",
+    "f5.granite"
+   ]
+  },
+  "FRAME_GRID": {
+   "subtypes": [
+    "hotel",
+    "office"
+   ],
+   "modules": [
+    "GRID"
+   ],
+   "frame": [
+    "f5.granite",
+    "f5.render",
+    "f5.acp"
+   ]
+  }
+ },
+ "params": {
+  "subtype": {
+   "dist": "discrete",
+   "from": "subtypes.w",
+   "override": "XB1 tags (tourism=hotel, office=*)"
+  },
+  "facade": {
+   "dist": "by_subtype",
+   "apartment": {
+    "APT_PUNCH": 0.7,
+    "APT_LOGGIA": 0.3
+   },
+   "office": {
+    "CW": 0.5,
+    "RIBBON": 0.25,
+    "FRAME_GRID": 0.25
+   },
+   "hotel": {
+    "FRAME_GRID": 0.55,
+    "CW": 0.45
+   },
+   "mixed": {
+    "APT_PUNCH": 0.6,
+    "CW": 0.4
+   }
+  },
+  "wallMat": {
+   "dist": "discrete",
+   "values": {
+    "f5.render": 0.5,
+    "f5.mosaic": 0.2,
+    "f5.granite": 0.15,
+    "f5.acp": 0.1,
+    "f5.brick_tile": 0.05
+   }
+  },
+  "wallTint": {
+   "dist": "palette",
+   "palette": "f5.paint",
+   "note": "only for f5.render"
+  },
+  "accent": {
+   "dist": "discrete",
+   "values": {
+    "none": 0.35,
+    "vertical_strip_acp": 0.25,
+    "vertical_strip_brick": 0.15,
+    "horizontal_bands": 0.25
+   }
+  },
+  "glassMat": {
+   "dist": "discrete",
+   "values": {
+    "f5.glass_blue": 0.4,
+    "f5.glass_neutral": 0.4,
+    "f5.glass_green": 0.2
+   }
+  },
+  "mullion": {
+   "dist": "discrete",
+   "values": {
+    "silver": 0.5,
+    "dark_bronze": 0.3,
+    "white": 0.2
+   }
+  },
+  "balcony": {
+   "dist": "discrete",
+   "values": {
+    "glass": 0.45,
+    "steel_bar": 0.3,
+    "solid": 0.15,
+    "perforated": 0.1
+   },
+   "note": "apartment only"
+  },
+  "acScreen": {
+   "dist": "discrete",
+   "values": {
+    "louvre": 0.5,
+    "perforated": 0.3,
+    "none_visible_units": 0.2
+   }
+  },
+  "fins": {
+   "dist": "bernoulli",
+   "p": 0.3,
+   "note": "vertical fins over CW/GRID, spacing 1.5 or 3.0 m, depth 0.4–0.6"
+  },
+  "crown": {
+   "dist": "discrete",
+   "values": {
+    "flat_parapet": 0.3,
+    "frame": 0.25,
+    "fins": 0.2,
+    "sloped_glass": 0.1,
+    "rooftop_bar": 0.15
+   },
+   "note": "rooftop_bar only hotel/mixed; sloped_glass only office"
+  },
+  "corner": {
+   "dist": "discrete",
+   "values": {
+    "solid": 0.4,
+    "glazed": 0.35,
+    "chamfer": 0.25
+   }
+  },
+  "podiumFacade": {
+   "dist": "discrete",
+   "values": {
+    "glass_retail": 0.45,
+    "stone_arcade": 0.3,
+    "glass_lobby_full": 0.25
+   }
+  },
+  "canopy": {
+   "dist": "discrete",
+   "values": {
+    "blade": 0.5,
+    "glass": 0.3,
+    "none": 0.2
+   }
+  },
+  "balconyLife": {
+   "dist": "per_flat",
+   "note": "apartment: plants P 0.45, laundry rack P 0.25 (visible only behind steel_bar/perforated), bikes none"
+  },
+  "age": {
+   "dist": "discrete",
+   "values": {
+    "0": 0.5,
+    "1": 0.4,
+    "2": 0.1
+   },
+   "note": "new towers: light streaks only under ledges; age 2 = 2000s towers with mosaic tile stains"
+  }
+ },
+ "palette": {
+  "f5.paint": [
+   {
+    "c": "#F1EDE4",
+    "w": 0.35,
+    "n": "warm white"
+   },
+   {
+    "c": "#E7DCC6",
+    "w": 0.2,
+    "n": "cream"
+   },
+   {
+    "c": "#D9D6CF",
+    "w": 0.15,
+    "n": "light grey"
+   },
+   {
+    "c": "#C9B79A",
+    "w": 0.1,
+    "n": "beige"
+   },
+   {
+    "c": "#B8C2C6",
+    "w": 0.1,
+    "n": "cool grey"
+   },
+   {
+    "c": "#E8D2B8",
+    "w": 0.1,
+    "n": "sand"
+   }
+  ],
+  "f5.mullion": {
+   "silver": "#B9BEC2",
+   "dark_bronze": "#4A3F36",
+   "white": "#E9E9E6"
+  },
+  "f5.glass": {
+   "f5.glass_blue": "#2F5866",
+   "f5.glass_neutral": "#5D6669",
+   "f5.glass_green": "#2E5E4E",
+   "note": "base albedo of glazing at normal incidence; reflectance via shader Fresnel + env (XB3), never painted into texture"
+  }
+ },
+ "modules": {
+  "APT_BALC": {
+   "vars": {
+    "D": 1.4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.075,
+      "D/2"
+     ],
+     "s": [
+      "W-0.1",
+      0.15,
+      "D"
+     ],
+     "m": "f5.render"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      0.6,
+      "D-0.03"
+     ],
+     "s": [
+      "W-0.1",
+      1.05
+     ],
+     "m": "f5.trim.rail",
+     "cell": "$railCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      1.13,
+      "D-0.03"
+     ],
+     "s": [
+      "W-0.1",
+      0.05,
+      0.06
+     ],
+     "m": "f5.metal"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.05,
+      0.6,
+      "D/2"
+     ],
+     "s": [
+      "D",
+      1.05
+     ],
+     "m": "f5.trim.rail",
+     "cell": "$railCell",
+     "ry": -90,
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      1.3,
+      -0.02
+     ],
+     "s": [
+      "W-0.4",
+      2.6
+     ],
+     "m": "f5.trim.apt",
+     "cell": "$aptDoorCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H-0.05",
+      "D/2"
+     ],
+     "s": [
+      "W-0.1",
+      0.1,
+      "D"
+     ],
+     "m": "f5.render",
+     "tier": "MOBILE",
+     "note": "soffit = slab of floor above (only top floor)"
+    }
+   ],
+   "tris": 70
+  },
+  "APT_WIN": {
+   "vars": {
+    "ww": "$winW",
+    "wh": 1.5,
+    "sill": 0.9
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill+wh/2",
+      "-0.12+0.01"
+     ],
+     "s": [
+      "ww",
+      "wh"
+     ],
+     "m": "f5.trim.apt",
+     "cell": "$aptWinCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2-0.03",
+      "sill+wh/2",
+      "-0.12/2"
+     ],
+     "s": [
+      0.06,
+      "wh",
+      0.12
+     ],
+     "m": "f5.metal",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww+0.03",
+      "sill+wh/2",
+      "-0.12/2"
+     ],
+     "s": [
+      0.06,
+      "wh",
+      0.12
+     ],
+     "m": "f5.metal",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill+wh+0.03",
+      "-0.12/2"
+     ],
+     "s": [
+      "ww+0.12",
+      0.06,
+      0.12
+     ],
+     "m": "f5.metal",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill-0.03",
+      0.03
+     ],
+     "s": [
+      "ww+0.2",
+      0.06,
+      0.18
+     ],
+     "m": "f5.metal"
+    }
+   ],
+   "tris": 60
+  },
+  "APT_AC": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H/2",
+      0.25
+     ],
+     "s": [
+      "W-0.3",
+      "H-0.4",
+      0.5
+     ],
+     "m": "f5.render",
+     "note": "niche walls"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H/2",
+      0.5
+     ],
+     "s": [
+      "W-0.3",
+      "H-0.4"
+     ],
+     "m": "f5.trim.screens",
+     "cell": "$acCell"
+    }
+   ],
+   "tris": 16
+  },
+  "APT_LOGGIA": {
+   "vars": {
+    "D": 1.5
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      0.6,
+      0
+     ],
+     "s": [
+      "W-0.3",
+      1.05
+     ],
+     "m": "f5.trim.rail",
+     "cell": "$railCell"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      1.3,
+      "-D"
+     ],
+     "s": [
+      "W-0.4",
+      2.6
+     ],
+     "m": "f5.trim.apt",
+     "cell": "$aptDoorCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      "H/2",
+      "-D/2"
+     ],
+     "s": [
+      0.2,
+      "H",
+      "D"
+     ],
+     "m": "f5.render"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-0.1",
+      "H/2",
+      "-D/2"
+     ],
+     "s": [
+      0.2,
+      "H",
+      "D"
+     ],
+     "m": "f5.render"
+    }
+   ],
+   "tris": 40,
+   "note": "recess into the massing (wall plane moved back by D)"
+  },
+  "CW": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H/2",
+      0
+     ],
+     "s": [
+      "W",
+      "H"
+     ],
+     "m": "$glassMat",
+     "note": "UV: 1 tile = 3 modules × 2 floors of f5_curtain_*; shader adds Fresnel/env + interior-mapping-lite (T3/T2) from f5_day_glass_interiors / f5_night_*"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      "H/2",
+      0.06
+     ],
+     "s": [
+      0.06,
+      "H",
+      0.12
+     ],
+     "m": "$mullionMat",
+     "tier": "FULL",
+     "note": "vertical cap per module"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0,
+      0.06
+     ],
+     "s": [
+      "W",
+      0.08,
+      0.1
+     ],
+     "m": "$mullionMat",
+     "tier": "FULL"
+    }
+   ],
+   "tris": 26,
+   "note": "MOBILE/LITE: glass plane only (mullions in texture)"
+  },
+  "RIBBON": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H*0.62",
+      0
+     ],
+     "s": [
+      "W",
+      "H*0.62"
+     ],
+     "m": "$glassMat"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H*0.16",
+      0.03
+     ],
+     "s": [
+      "W",
+      "H*0.32",
+      0.06
+     ],
+     "m": "$spandrelMat"
+    }
+   ],
+   "tris": 14
+  },
+  "GRID": {
+   "vars": {
+    "pw": 0.45,
+    "pd": 0.35
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      "H/2",
+      "pd/2"
+     ],
+     "s": [
+      "pw",
+      "H",
+      "pd"
+     ],
+     "m": "$frameMat"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.25,
+      "pd/2"
+     ],
+     "s": [
+      "W",
+      0.5,
+      "pd"
+     ],
+     "m": "$frameMat"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H/2+0.25",
+      -0.05
+     ],
+     "s": [
+      "W-pw",
+      "H-0.5"
+     ],
+     "m": "$glassMat"
+    }
+   ],
+   "tris": 26
+  },
+  "FINS": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      "H/2",
+      0.25
+     ],
+     "s": [
+      0.08,
+      "H",
+      0.5
+     ],
+     "m": "$mullionMat"
+    }
+   ],
+   "every": "1.5 | 3.0 m",
+   "tris": 12,
+   "tier": "MOBILE"
+  },
+  "CORE_WALL": {
+   "parts": [],
+   "wall": "$wallMat | f5.granite",
+   "note": "solid band; small vent grille every 2nd floor (f5_trim_apartment cell 14)",
+   "tris": 2
+  },
+  "LOUVRE_BAND": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H/2",
+      0.02
+     ],
+     "s": [
+      "W",
+      "H-0.4"
+     ],
+     "m": "f5.trim.screens",
+     "cell": 3
+    }
+   ],
+   "tris": 2
+  },
+  "PODIUM_BAY": {
+   "cell_by": {
+    "glass_retail": 2,
+    "glass_lobby_full": 1,
+    "stone_arcade": 1,
+    "carpark": 3
+   },
+   "atlas": "f5_trim_podium 2×2",
+   "slot": "D3K.shopfront (retail bays) or G_LOBBY",
+   "canopy": {
+    "blade": "b W × 0.15 × 2.5 at 4.6 m",
+    "glass": "p W × 2.5 rx −90 + 2 rods"
+   },
+   "tris": "8–40"
+  }
+ },
+ "crown": {
+  "flat_parapet": {
+   "h": 1.2,
+   "parts": "coping box"
+  },
+  "frame": {
+   "h": "1 floor",
+   "parts": "open concrete/ACP frame continuing the pilasters + top beam 1.2 m",
+   "tris": "per bay 24"
+  },
+  "fins": {
+   "h": "4–8 m",
+   "parts": "FINS extended above roof, 1.5 m spacing, screen the mech box"
+  },
+  "sloped_glass": {
+   "h": "6–9 m",
+   "parts": "one sloped CW plane 25–35°, office only"
+  },
+  "rooftop_bar": {
+   "h": "1 floor",
+   "parts": "recessed glass box (2 m set back) + glass balustrade + 3–6 tree cards; warm emissive at night (P 0.9 18–23 h)"
+  },
+  "aviation_light": {
+   "rule": "height ≥ 45 m: red obstacle light at each roof corner, steady red at night (no blink in T1 to save CPU — shader time-based blink elsewhere, 1 Hz 50 % duty)"
+  }
+ },
+ "roof": {
+  "MECH_SCREEN": {
+   "size": "30–60 % of roof, 3–4.5 m high",
+   "mat": "f5.trim.screens cell 3 (louvre) | f5.acp",
+   "tris": 12
+  },
+  "TANKS": {
+   "count": "2–6",
+   "c": [
+    1,
+    1,
+    2.5
+   ],
+   "m": "f5.inox"
+  },
+  "BMU_RAIL": {
+   "tier": "FULL",
+   "parts": "thin box ring 0.15 high around roof edge"
+  },
+  "ANTENNA": {
+   "count": "0–3",
+   "h": "3–8 m"
+  },
+  "HELI_MARK": {
+   "forbidden": true,
+   "note": "no painted letters on roofs"
+  }
+ },
+ "night": {
+  "apartment": {
+   "unit": "per flat (2 bays)",
+   "occupancy": {
+    "18-19": 0.5,
+    "19-22": 0.78,
+    "22-23": 0.55,
+    "23-24": 0.3,
+    "0-5": 0.05,
+    "5-7": 0.25,
+    "7-17": 0.04
+   },
+   "colour": {
+    "led_warm_3000K": 0.45,
+    "led_cool_5000K": 0.3,
+    "tv": 0.12,
+    "curtain": 0.13
+   },
+   "atlas": "f5_night_res"
+  },
+  "office": {
+   "unit": "per floor × zone (3–4 zones/floor)",
+   "occupancy": {
+    "17-18": 0.85,
+    "18-19": 0.6,
+    "19-21": 0.3,
+    "21-23": 0.12,
+    "23-6": 0.04,
+    "6-7": 0.2,
+    "7-17": 0.95
+   },
+   "colour": {
+    "panel_4000K": 0.8,
+    "emergency_only": 0.2
+   },
+   "atlas": "f5_night_office",
+   "note": "cleaning-crew floors: 1–2 random floors fully lit 20–22 h; lobby always lit"
+  },
+  "hotel": {
+   "unit": "per room bay",
+   "occupancy": {
+    "18-23": 0.7,
+    "23-1": 0.45,
+    "1-6": 0.08,
+    "6-8": 0.4,
+    "8-17": 0.05
+   },
+   "colour": {
+    "warm_2700K": 0.8,
+    "tv": 0.1,
+    "curtain_edge": 0.1
+   },
+   "atlas": "f5_night_hotel",
+   "crown": "rooftop bar / crown wash 3000 K amber 18:00–24:00"
+  },
+  "daytime_glass": "f5_day_glass_interiors used by interior-mapping-lite on T3/T2; MOBILE/LITE: flat tinted glass + env"
+ },
+ "lod": {
+  "lod0_tris_cap": 40000,
+  "lod0_note": "only floors within LOD0 radius get modules; floors above 45 m use LOD1 card bands even when the building is near (camera seldom close)",
+  "lod1": "card per face per 4 floors (tiled vertically) + crown card",
+  "lod2": "extruded box + crown box + window mask",
+  "tiers": {
+   "FULL": "mullion caps, fins, balcony sides",
+   "MOBILE": "no mullion caps; fins as cards",
+   "LITE": "glass planes + trim planes only"
+  }
+ },
+ "signature": [
+  "subtype",
+  "facade",
+  "floors:q2",
+  "wallMat",
+  "wallTint",
+  "glassMat",
+  "mullion",
+  "balcony",
+  "crown",
+  "corner",
+  "podiumFacade",
+  "accent",
+  "fins"
+ ],
+ "neighbour_rule": "XB1: within 60 m along the same street, signatures must differ AND the Hamming distance over the first 8 fields must be ≥ 3; else re-roll (max 8 tries, then accept the best and log)",
+ "materials": {
+  "f5.render": {
+   "class": "wall_paint",
+   "tex": "f5_wall_render_joints",
+   "tile": [
+    3.6,
+    3.6
+   ],
+   "tint": "$wallTint",
+   "rough": 0.8,
+   "normal": {
+    "from": "height",
+    "radius_px": 3,
+    "strength": 0.7
+   },
+   "note": "groove lines must align to floors: v scale = floorH / 3.6 snapped so grooves fall at slab lines"
+  },
+  "f5.granite": {
+   "class": "stone",
+   "tex": "f5_wall_granite",
+   "tile": [
+    3.6,
+    3.6
+   ],
+   "rough": 0.7,
+   "normal": {
+    "from": "height",
+    "radius_px": 2,
+    "strength": 0.4
+   }
+  },
+  "f5.acp": {
+   "class": "metal_panel",
+   "tex": "f5_wall_acp",
+   "tile": [
+    3.6,
+    4.8
+   ],
+   "rough": 0.35,
+   "metal": 0.6
+  },
+  "f5.mosaic": {
+   "class": "tile",
+   "tex": "f5_wall_ceramic_mosaic",
+   "tile": [
+    1.2,
+    1.2
+   ],
+   "rough": 0.3,
+   "normal": {
+    "from": "height",
+    "radius_px": 2,
+    "strength": 0.5
+   }
+  },
+  "f5.brick_tile": {
+   "class": "tile",
+   "tex": "f5_wall_brick_tile",
+   "tile": [
+    1.5,
+    1.5
+   ],
+   "rough": 0.6
+  },
+  "f5.glass_blue": {
+   "class": "glass_facade",
+   "tex": "f5_curtain_blue",
+   "tile": [
+    4.5,
+    7.2
+   ],
+   "rough": 0.06,
+   "metal": 0,
+   "f0": 0.08,
+   "interior": "f5_day_glass_interiors / f5_night_office",
+   "note": "tile v = 2 floors; snap to floorH"
+  },
+  "f5.glass_neutral": {
+   "class": "glass_facade",
+   "tex": "f5_curtain_neutral",
+   "tile": [
+    3.6,
+    6.6
+   ],
+   "rough": 0.06,
+   "f0": 0.06,
+   "interior": "f5_day_glass_interiors / f5_night_hotel|res"
+  },
+  "f5.glass_green": {
+   "class": "glass_facade",
+   "tex": "f5_curtain_green",
+   "tile": [
+    4.5,
+    7.2
+   ],
+   "rough": 0.06,
+   "f0": 0.08
+  },
+  "f5.metal": {
+   "class": "metal",
+   "tint": "$mullion",
+   "rough": 0.35,
+   "metal": 0.9
+  },
+  "f5.inox": {
+   "class": "metal",
+   "tint": "#C9CED1",
+   "rough": 0.3,
+   "metal": 1
+  },
+  "f5.trim.apt": {
+   "class": "trim",
+   "tex": "f5_trim_apartment",
+   "grid": [
+    4,
+    4
+   ],
+   "rough": 0.4,
+   "emissive_night": "f5_night_res"
+  },
+  "f5.trim.rail": {
+   "class": "cutout",
+   "tex": "f5_trim_fins_rails",
+   "grid": [
+    2,
+    2
+   ],
+   "alpha": "png alpha; glass cell → alpha 0.35 blended on T3/T2, alphaTest dither on T2M/T1"
+  },
+  "f5.trim.screens": {
+   "class": "cutout",
+   "tex": "f5_trim_fins_rails",
+   "grid": [
+    2,
+    2
+   ],
+   "alpha": "png alpha",
+   "note": "cells: 0 fins, 1 glass rail, 2 perforated, 3 louvre"
+  },
+  "f5.trim.podium": {
+   "class": "trim",
+   "tex": "f5_trim_podium",
+   "grid": [
+    2,
+    2
+   ],
+   "rough": 0.2,
+   "emissive_night": "warm interior × 0.7 from 17:30"
+  },
+  "f5.roof": {
+   "class": "roof_flat",
+   "tex": "f5_roof_membrane",
+   "tile": [
+    6,
+    6
+   ],
+   "rough": 0.85
+  }
+ }
+}

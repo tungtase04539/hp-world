@@ -1,0 +1,723 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n69_ba_sen",
+  "owner": "n69_ba_sen",
+  "zone": "K7",
+  "title": {
+    "vi": "Chiếc mâm đón buổi sớm",
+    "en": "A Tray for the Early Morning"
+  },
+  "premise": {
+    "vi": "Bà Sen muốn đổi cách bày hàng xôi buổi sớm và tìm lại chiếc mâm gỗ cũ.",
+    "en": "Sen wants to rearrange her early-morning sticky-rice stall and finds an old wooden tray."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n69_ba_sen",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n69_ba_sen.s1",
+      "title": {
+        "vi": "Mâm gỗ sau kệ",
+        "en": "A Wooden Tray Behind the Shelf"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Chùa Dư Hàng",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 6,
+        "to": 7
+      },
+      "cast": [
+        "n69_ba_sen",
+        "n70_cu_thinh"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l01",
+            "vi": "Bà tìm thấy chiếc mâm gỗ cũ sau kệ xôi.",
+            "en": "I found an old wooden tray behind the sticky-rice shelf.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l02",
+            "vi": "Mâm này bà đã rửa và để khô, giờ không dùng bày đồ ăn.",
+            "en": "I washed and dried it, but no longer use it to serve food.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l03",
+            "vi": "Hồi trước bà đặt mâm sát mép bàn nên phải với xa.",
+            "en": "I used to place it near the table edge, so I had to reach too far.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l04",
+            "vi": "Cụ Thịnh đi tập về, bà nhờ cụ nhìn giúp quầy.",
+            "en": "Thịnh is returning from exercise, so I asked him to look at the counter.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l05",
+            "vi": "Để chỗ khách đứng ngoài, lối bê nồi ở trong.",
+            "en": "Keep customer space outside and the pot-carrying route inside.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l06",
+            "vi": "Cháu chụp quầy trống để bà xem vị trí nhé.",
+            "en": "Could you photograph the empty counter so I can see the layout?",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Quầy trống cạnh nồi xôi",
+              "en": "The empty counter beside the sticky-rice pot"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l07",
+            "vi": "Trong ảnh cái ghế hơi gần chỗ bà bê nồi.",
+            "en": "The photo shows the chair a little close to where I carry the pot.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l08",
+            "vi": "Bà sẽ đặt ghế lùi vào sau quầy.",
+            "en": "I will move the chair behind the counter.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l09",
+            "vi": "Đồ nóng để bà bê, không cần với qua khách.",
+            "en": "I will carry the hot food without reaching across customers.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l10",
+            "vi": "Thế thì ai qua cũng không va vào nồi.",
+            "en": "That way nobody walking past will bump into the pot.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n70_cu_thinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l11",
+            "vi": "Cháu phụ bà một ca bếp rồi xem lại nhé.",
+            "en": "Help me with a kitchen shift, then let us check again.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s1.l12",
+            "vi": "Mâm gỗ cũ để riêng trong hộp sạch đã.",
+            "en": "The old wooden tray can stay in its clean box for now.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n69_ba_sen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n69_ba_sen.s2",
+      "title": {
+        "vi": "Một ca xôi sáng",
+        "en": "A Morning Sticky-Rice Shift"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Chùa Dư Hàng",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 5,
+        "to": 9
+      },
+      "cast": [
+        "n69_ba_sen"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l01",
+            "vi": "Rửa tay trước rồi xếp bát sạch lên kệ trong.",
+            "en": "Wash your hands first, then put the clean bowls on the inside shelf.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l02",
+            "vi": "Nắp nồi nóng, bà dùng khăn dày khi nhấc.",
+            "en": "The pot lid is hot, so I use a thick cloth to lift it.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l03",
+            "vi": "Cháu nhận ca phụ bếp có người hướng dẫn nhé.",
+            "en": "Please take a supervised apprentice kitchen shift.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l04",
+            "vi": "Cụ Thịnh đã chỉ chỗ cần giữ lối trống.",
+            "en": "Thịnh already pointed out where the path needs to stay clear.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l05",
+            "vi": "Đồ cần đưa ra thì từng người làm một lượt.",
+            "en": "When something needs carrying out, we will take turns.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l06",
+            "vi": "Không cần làm gấp lúc khách vừa tới.",
+            "en": "There is no need to rush when customers arrive.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "phu_bep",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l07",
+            "vi": "Bà lấy bát không phải với qua nồi nữa.",
+            "en": "I can reach the bowls without leaning across the pot now.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l08",
+            "vi": "Người chờ mua đã có chỗ đứng ngoài lối.",
+            "en": "Customers now have somewhere to wait outside the path.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l09",
+            "vi": "Có cụ nhìn từ ngoài, bà mới thấy góc ghế vướng.",
+            "en": "Having you look from outside showed me the chair was in the way.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l10",
+            "vi": "Chiếc mâm cũ từng theo bà qua nhiều buổi dậy sớm.",
+            "en": "The old tray accompanied me through many early mornings.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l11",
+            "vi": "Giờ nó không cần làm việc cùng nồi nóng nữa.",
+            "en": "Now it no longer needs to work alongside the hot pot.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s2.l12",
+            "vi": "Cháu ngồi ăn một chút, bà cất đồ xong sẽ kể.",
+            "en": "Sit and eat a little. I will tell you more once I put things away.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n69_ba_sen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n69_ba_sen.s3",
+      "title": {
+        "vi": "Một chỗ cho chiếc mâm",
+        "en": "A Place for the Tray"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Chùa Dư Hàng",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 5,
+        "to": 9
+      },
+      "cast": [
+        "n69_ba_sen"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l01",
+            "vi": "Bát còn nóng, cháu cứ đợi một chút.",
+            "en": "The bowl is hot. Please wait a moment.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l02",
+            "vi": "Bà đã chép lại cách xếp quầy vào sổ nhỏ.",
+            "en": "I wrote the counter layout in a small notebook.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l03",
+            "vi": "Mâm gỗ cũ thuộc về bà, đã được làm sạch.",
+            "en": "The old wooden tray belongs to me and has been cleaned.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l04",
+            "vi": "Nó có vệt mòn ở nơi bà thường đặt tay.",
+            "en": "It has a worn patch where I used to rest my hand.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l05",
+            "vi": "Cháu mở trang ẩm thực cho bà xem cách giữ chuyện nhé.",
+            "en": "Please open a food page so I can see how the story can be kept.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l06",
+            "vi": "Bà muốn chiếc mâm được nhìn thấy chứ không kẹt sau kệ.",
+            "en": "I want the tray to be seen instead of stuck behind a shelf.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "eat",
+            "zone": "K7",
+            "near": "Chùa Dư Hàng"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "am_thuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l07",
+            "vi": "Bà tặng cháu chiếc mâm để giữ làm kỷ niệm.",
+            "en": "Please keep the tray as a memento.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l08",
+            "vi": "Quầy dùng khay sạch khác, mâm này không bày thức ăn.",
+            "en": "The stall uses other clean trays; this one is not for serving food.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l09",
+            "vi": "Bà sẽ giữ lối bê nồi trống mỗi buổi mở hàng.",
+            "en": "I will keep the pot route clear whenever I set up.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l10",
+            "vi": "Cụ Thịnh bảo sẽ nhìn giúp khi đi tập về.",
+            "en": "Thịnh said he would check it when returning from exercise.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n69_ba_sen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n69_ba_sen.s3.l11",
+            "vi": "Cảm ơn cháu đã giúp bà ngồi ăn thong thả.",
+            "en": "Thank you for helping me sit and eat without rushing.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n69_ba_sen"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n69_ba_sen",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r22_mam_go_ban_xoi"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1483,
+    "estSec": 98.8,
+    "writtenBy": "G13c"
+  }
+}

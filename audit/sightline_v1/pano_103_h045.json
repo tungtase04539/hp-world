@@ -1,0 +1,28 @@
+{
+ "id": "pano_103_h045",
+ "x": -370.5,
+ "z": -365.8,
+ "near": {
+  "d": 6.88,
+  "name": "fab#15894",
+  "kind": "fab",
+  "b": 15894,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.84,
+  "off": -4,
+  "el": -3,
+  "fpAt": 15894,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.95,
+ "note": "Shopfront glass facade and awning fill centre; tree trunk foreground. Building wall about 4-5 m away.",
+ "usd": 0.0011844719999999998
+}

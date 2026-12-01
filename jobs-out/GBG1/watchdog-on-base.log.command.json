@@ -1,0 +1,18 @@
+{
+  "cmd": "node",
+  "args": [
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "--test-force-exit",
+    "--test-name-pattern",
+    "preserves the probe exit",
+    "tests/fix2fu_watchdog.test.mjs"
+  ],
+  "startedAt": "2026-11-10T05:39:52.128Z",
+  "finishedAt": "2026-11-10T05:39:52.353Z",
+  "timeoutMs": 60000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

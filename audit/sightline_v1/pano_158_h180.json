@@ -1,0 +1,28 @@
+{
+ "id": "pano_158_h180",
+ "x": 257,
+ "z": -451.9,
+ "near": {
+  "d": 5.05,
+  "name": "v2_kinh158",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 0,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.7,
+ "note": "Building facade at ~5 m with an open central passage; a rear wall/building is visible roughly 12 m away.",
+ "usd": 0.0055994999999999994
+}

@@ -21,10 +21,10 @@
 #           edge      (internal, KHÔNG Internet): chỉ game + cloudflared. Cổng admin từ chối mọi nguồn trong dải này.
 #           cfout     (chỉ cloudflared, để ra Internet tới Cloudflare)
 #           backend   (internal, KHÔNG Internet): game + db + backup. cloudflared không tới được db.
-#   - KHÔNG dịch vụ nào tự bật lại sau khi Windows khởi động lại (restart "no"; game/db chỉ tự dựng lại khi SẬP lúc đang
-#     chạy — on-failure). Muốn mở cho người chơi luôn phải chạy mo-may-chu.ps1 (ghi tệp đánh dấu GPU + giữ máy thức).
+#   - D3: unless-stopped phục hồi dịch vụ trước đó đang chạy; stop/down có chủ ý vẫn giữ trạng thái tắt.
+#     Cài watchdog khi đăng nhập Windows là thao tác chủ máy tự chạy; xem cai-tu-phuc-hoi.ps1.
 #   - Container: user không phải root, root FS chỉ đọc, tmpfs /tmp, no-new-privileges, cap_drop ALL, giới hạn CPU/RAM/PID,
-#     không docker.sock, không mount thư mục cá nhân. Bind mount DUY NHẤT: server/data/backups (dịch vụ backup ghi).
+#     không docker.sock, không mount thư mục cá nhân. Bind mount: data/backups (backup ghi), data/ops-alerts (game chỉ đọc).
 #   - Ảnh gốc ghim theo digest. Nhật ký Docker xoay vòng 10 MB × 5.
 
 name: hpworld
@@ -70,7 +70,7 @@ x-hardening: &hardening
     - no-new-privileges:true
   cap_drop:
     - ALL
-  restart: "no"
+  restart: unless-stopped
   logging:
     driver: json-file
     options:
@@ -89,10 +89,17 @@ services:
     image: ${HPMP_IMAGE:-hpworld-game:local}
     init: true
     env_file:
-      - path: .env
+      - path: ${HPMP_ENV_FILE:-.env}
         required: true
     environment:
+      CAPACITY: ${CAPACITY:-500}
       NODE_ENV: production
+      # Voice is enabled by default; media still requires the owner's Cloudflare
+      # Realtime credentials (TURN over TLS/443 + SFU). Empty credentials keep the
+      # service unavailable without exposing a direct UDP/WebRTC path.
+      HP_VOICE_ENABLED: ${HP_VOICE_ENABLED:-true}
+      HP_VOICE_CREDENTIALS: ${HP_VOICE_CREDENTIALS:-/run/secrets/hp_voice_realtime.json}
+      HP_VOICE_LOCAL_TEST: 'false'
       IN_DOCKER: "true"
       GAME_HOST: 0.0.0.0
       GAME_PORT: "9100"
@@ -103,6 +110,7 @@ services:
       DB_POOL_MAX: "10"
       # volume riêng (không phải thư mục của máy): danh sách lọc chat anh sửa trên trang quản trị + run.marker (báo "crash")
       DATA_DIR: /data
+      OPS_ALERT_LOG: /ops-alerts/events.jsonl
       # chỉ tới được cổng game qua 127.0.0.1 hoặc qua tunnel → tin header CF-Connecting-IP của Cloudflare
       TRUST_PROXY: cloudflare
       # cổng admin từ chối mọi yêu cầu đến từ mạng edge (cloudflared) và backend
@@ -111,19 +119,23 @@ services:
       ADMIN_ALLOW_IPS: ${HPMP_PORTAL_IP:-172.31.93.10}/32
       # cảnh báo Telegram đi qua portal (lối ra duy nhất, tới đúng api.telegram.org:443; TLS kiểm chứng chỉ đầu-cuối)
       TELEGRAM_VIA: portal:8443
+      TURNSTILE_VIA: portal:8444
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       # token tunnel chỉ dành cho container tunnel — xoá khỏi môi trường của game
       TUNNEL_TOKEN: ""
     # KHÔNG publish cổng: portal giữ 127.0.0.1:9100/9101
     volumes:
       - gamedata:/data
+      - ./data/ops-alerts:/ops-alerts:ro
     tmpfs:
       - /tmp:size=64m,mode=1777
     networks:
       adminlink: {}
       edge: {}
       backend: {}
-    # chỉ tự dựng lại khi tiến trình SẬP lúc đang chạy (không bật lại sau khi Windows khởi động lại — xem trên)
-    restart: on-failure:5
+    # D3: khôi phục sau crash / Docker khởi động lại, trừ khi chủ máy đã stop/down.
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -144,7 +156,7 @@ services:
     command: ["node", "/app/server/ops/portal.mjs"]
     environment:
       NODE_ENV: production
-      PORTAL_MAP: "9100=game:9100,9101=game:9101,8443=api.telegram.org:443"
+      PORTAL_MAP: "9100=game:9100,9101=game:9101,8443=api.telegram.org:443,8444=challenges.cloudflare.com:443"
       NODE_OPTIONS: --max-old-space-size=96
     ports:
       - "127.0.0.1:${HPMP_GAME_PORT:-9100}:9100"
@@ -158,7 +170,7 @@ services:
     depends_on:
       game:
         condition: service_started
-    cpus: 1
+    cpus: 0.5
     mem_limit: 128m
     memswap_limit: 128m
     pids_limit: 64
@@ -183,7 +195,7 @@ services:
     shm_size: 128m
     networks:
       - backend
-    restart: on-failure:5
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U hp -d hp -h 127.0.0.1"]
       interval: 5s
@@ -196,8 +208,8 @@ services:
     pids_limit: 256
     stop_grace_period: 8s
 
-  # Cloudflare NAMED tunnel (tên miền riêng). Token chỉ nằm trong server/.env (TUNNEL_TOKEN). Ingress khoá cứng bên dưới:
-  # chỉ /play, /probe, /healthz, /v1/* tới game:9100; còn lại 404. Không bao giờ tới cổng admin 9101.
+  # Cloudflare NAMED tunnel phocang-game (remote config, tools/ops/cf_prepare.mjs).
+  # Token chỉ nằm trong server/.env. play/status chỉ tới game:9100; không bao giờ tới admin 9101.
   tunnel:
     <<: *hardening
     profiles: ["tunnel"]
@@ -205,7 +217,8 @@ services:
     build:
       context: ./ops/cloudflared
     image: ${HPMP_TUNNEL_IMAGE:-hpworld-tunnel:local}
-    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "--metrics", "127.0.0.1:20241", "run"]
+    # D8: phocang-game is remotely managed; ingress is provisioned by tools/ops/cf_prepare.mjs.
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:20241", "run"]
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     networks:
@@ -214,7 +227,7 @@ services:
     depends_on:
       game:
         condition: service_healthy
-    cpus: 0.5
+    cpus: 0.25
     mem_limit: 256m
     memswap_limit: 256m
     pids_limit: 128
@@ -231,7 +244,7 @@ services:
     depends_on:
       game:
         condition: service_healthy
-    cpus: 0.5
+    cpus: 0.25
     mem_limit: 256m
     memswap_limit: 256m
     pids_limit: 128
@@ -262,7 +275,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    cpus: 0.5
+    cpus: 0.25
     mem_limit: 256m
     memswap_limit: 256m
     pids_limit: 64

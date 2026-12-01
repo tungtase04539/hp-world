@@ -1,0 +1,11 @@
+  - the two-pass rule: a synthetic street and a 300 m cell straddling the A/B boundary give the same `rowInfo` / `civicGuessAllowed` as one run over the union;
+- **May create:**
+  - `tools/data/ring_{buildings,poi,budget,build_final}.mjs` (+ helpers under `tools/data/ring_lib/`, new files only);
+  - `tools/data/ring/{buildings_summary,poi_candidates,budget_estimate,sector_stats}{.json,.json.gz,_A.json.gz,_B.json.gz}` (as item 4 "Size" decides);
+  - `tests/ring_prep_{buildings,poi,budget,final_data}.test.mjs`, `tests/fixtures/ring_prep/b_*` (≤ 200 KB each);
+  - `docs/R0b_REPORT.md`.
+  - `docs/ring/R0_DATA.md`: add the `## R0b` section;
+  - `tools/data/ring/MANIFEST.json`: add `runs.R0b` and the R0b entries;
+  - `KNOWLEDGE.md`.
+  - every R0a file other than the two appends above, including R0a's tools, tests and data. If an R0a bug blocks you, report it with evidence; do not fix it;
+  - every other existing file. In particular: `js/**`, `content/**`, `tools/gfx/**`, `js/gfx/**`, `content/gfx/**`, `tools/gen_cityx.mjs`, `tools/cityx_detail.mjs`, `tools/process_osm.mjs`, `tools/process_buildings.mjs`, `tools/data/cityx_osm.mjs`, `tools/build_pages.mjs`, `tools/pages_manifest.json`, `tools/qa/**`, `server/**`, `assets/**`, and every existing test.

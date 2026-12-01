@@ -1,0 +1,103 @@
+{
+  "source": "Supplied ACT1 snapshot 33d717d; geometry hashes and raster silhouetteFill measured before edits",
+  "cost": [
+    {
+      "calls": 6,
+      "triangles": 10560
+    },
+    {
+      "calls": 12,
+      "triangles": 35744
+    },
+    {
+      "calls": 12,
+      "triangles": 75872
+    },
+    {
+      "calls": 12,
+      "triangles": 105376
+    }
+  ],
+  "tier0PositionHashes": [
+    "336e34844cf4b308ce13be2b28879c1ae6de376fd6c26884592a83a010e566d0",
+    "3eb1bc6e0bfc90e8a9789718b9412c006142752f76a78cf5a9f7e68a18aaf819",
+    "c4cae5b87d5d7c4c00a82b391691753953312d23c627df20456a92a91aaeae41",
+    "4898fd6dc18d380f7e055d8ec73561110a821e0fff2e237c68509752c59e0619",
+    "4d8b645f66e716557736fd70212fc4c617bd9ede7505c610ca66ad82f87eb9fb",
+    "b893deeac8153ac583c75342065c8f9e8e8a9a5648dac4d45408c260bab9393a"
+  ],
+  "knight": [
+    {
+      "tier": 1,
+      "pitch": 68,
+      "side": -1,
+      "act1": 0.6780094010560949
+    },
+    {
+      "tier": 1,
+      "pitch": 68,
+      "side": 1,
+      "act1": 0.6291319778566035
+    },
+    {
+      "tier": 1,
+      "pitch": 71,
+      "side": -1,
+      "act1": 0.6807999553620596
+    },
+    {
+      "tier": 1,
+      "pitch": 71,
+      "side": 1,
+      "act1": 0.6496507474628126
+    },
+    {
+      "tier": 2,
+      "pitch": 68,
+      "side": -1,
+      "act1": 0.6788262088086924
+    },
+    {
+      "tier": 2,
+      "pitch": 68,
+      "side": 1,
+      "act1": 0.6293345432112764
+    },
+    {
+      "tier": 2,
+      "pitch": 71,
+      "side": -1,
+      "act1": 0.6849405688173605
+    },
+    {
+      "tier": 2,
+      "pitch": 71,
+      "side": 1,
+      "act1": 0.6471198315097333
+    },
+    {
+      "tier": 3,
+      "pitch": 68,
+      "side": -1,
+      "act1": 0.6786908584405282
+    },
+    {
+      "tier": 3,
+      "pitch": 68,
+      "side": 1,
+      "act1": 0.6329329996426497
+    },
+    {
+      "tier": 3,
+      "pitch": 71,
+      "side": -1,
+      "act1": 0.6851180080912457
+    },
+    {
+      "tier": 3,
+      "pitch": 71,
+      "side": 1,
+      "act1": 0.6480814744809534
+    }
+  ]
+}

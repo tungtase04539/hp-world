@@ -1,0 +1,462 @@
+{
+  "format": "so16.layout/1",
+  "layouts": {
+    "version": 1,
+    "tile": {
+      "box": "112×112 (D1 §6.2), radius 16; source 160 px; LITE 96 px",
+      "place": "img src = art.tile (480×480 SVG) object-fit cover",
+      "iconPage": "plate tile 160×160 + D2 symbol 64/160 of the box (= 45 px at 112) centred, colour = D2 tint",
+      "storyPage": "art.tile with CSS filter sepia(.55) saturate(.8) contrast(.95), then overlayTile on top (same box)",
+      "titleRow": "plate danh_hieu (complete art, no icon)",
+      "photoRow": "player thumbnail (or art.tile for legacy rows) inside frame tem at border 8 px"
+    },
+    "detail": {
+      "box": "358×240 (D1 §6.3), radius 20",
+      "place": "img src = art.plate (720×480)",
+      "congTrinhCaption": "HTML row under the image: \"Thước <scaleBarM> m · Rộng <dims.w> m · Cao <dims.h> m\" (numbers from data, Saira Condensed); estimate sources say \"ước tính\"",
+      "iconPage": "plate 360×240 + D2 symbol 96 px at (180,120)"
+    },
+    "header": {
+      "box": "358×56 strip above the page grid (phone) / column B top (F-PCW)",
+      "files": {
+        "dia_danh": "assets/v2/d6/layout/header_dia_danh.svg",
+        "cong_trinh": "assets/v2/d6/layout/header_cong_trinh.svg",
+        "chuyen_cu": "assets/v2/d6/layout/header_chuyen_cu.svg",
+        "am_thuc": "assets/v2/d6/layout/header_am_thuc.svg",
+        "ca": "assets/v2/d6/layout/header_ca.svg",
+        "dieu": "assets/v2/d6/layout/header_dieu.svg",
+        "do_hiem": "assets/v2/d6/layout/header_do_hiem.svg",
+        "anh": "assets/v2/d6/layout/header_anh.svg"
+      },
+      "colour": "line art drawn in ink-2 (day); night theme: CSS filter invert(.88) hue-rotate(180deg) on the strip only"
+    },
+    "stamp": {
+      "use": "detail sheet top-right corner when the entry was opened in the last 24 real hours",
+      "size": 72,
+      "rotate": "-8deg",
+      "opacity": 0.85
+    },
+    "night": {
+      "illustration": "keep own paper; CSS filter brightness(.86) saturate(.92); card behind = night card token",
+      "frames": "cang_dem frame suggested for night photos only"
+    },
+    "states": {
+      "open": "full art",
+      "unseen": "D1 rule (fill-quiet square + page glyph)",
+      "seen_unconfirmed": "art at 40 % opacity + 2 px dotted teal border (D1)",
+      "waiting": "doson/hondau/catba: art exists; D1 lock state until the region opens"
+    },
+    "print": {
+      "use": "Công trình reward \"tranh công trình\" (cong_trinh.json decor field) and the D3 frame decal",
+      "canvas": {
+        "T3": "1024×683",
+        "T2": "1024×683",
+        "T1": "512×341",
+        "T0": "no art: frame colour tint only"
+      },
+      "compose": "1) draw elev plate SVG into canvas full size 2) draw frame tranh_cong_trinh 9-slice at scale canvas.width/480 3) canvas text in the title block: name vi (Be Vietnam Pro 600), \"Hải Phòng\", scale \"<scaleBarM> m\" (Saira Condensed) — never SVG text",
+      "furniture": "G7 catalog item per entry: family frame, mount wall, w 0.9 h 0.6 (as D3 khung_treo_l), price/unlock from G16 (reward)"
+    },
+    "pcwSpread": {
+      "columnA": "index card + page tiles (D1)",
+      "columnB": "header strip + entry grid; entry detail opens as in-panel sheet with art.plate 346×231"
+    }
+  },
+  "plates": {
+    "version": 1,
+    "plates": {
+      "am_thuc": {
+        "vi": "Đĩa sứ trên mành tre",
+        "files": {
+          "plate": "assets/v2/d6/plates/am_thuc.svg",
+          "tile": "assets/v2/d6/plates/am_thuc.tile.svg"
+        },
+        "iconSlot": {
+          "tile": {
+            "cx": 80,
+            "cy": 80,
+            "size": 64,
+            "of": "160×160"
+          },
+          "plate": {
+            "cx": 180,
+            "cy": 120,
+            "size": 96,
+            "of": "360×240"
+          }
+        },
+        "overlay": false
+      },
+      "ca": {
+        "vi": "Bảng mẫu cá có thước",
+        "files": {
+          "plate": "assets/v2/d6/plates/ca.svg",
+          "tile": "assets/v2/d6/plates/ca.tile.svg"
+        },
+        "iconSlot": {
+          "tile": {
+            "cx": 80,
+            "cy": 80,
+            "size": 64,
+            "of": "160×160"
+          },
+          "plate": {
+            "cx": 180,
+            "cy": 120,
+            "size": 96,
+            "of": "360×240"
+          }
+        },
+        "overlay": false
+      },
+      "dieu": {
+        "vi": "Khoảng trời thả diều",
+        "files": {
+          "plate": "assets/v2/d6/plates/dieu.svg",
+          "tile": "assets/v2/d6/plates/dieu.tile.svg"
+        },
+        "iconSlot": {
+          "tile": {
+            "cx": 80,
+            "cy": 80,
+            "size": 64,
+            "of": "160×160"
+          },
+          "plate": {
+            "cx": 180,
+            "cy": 120,
+            "size": 96,
+            "of": "360×240"
+          }
+        },
+        "overlay": false
+      },
+      "dieu_feat": {
+        "vi": "Thành tích bay (vạch độ cao)",
+        "files": {
+          "plate": "assets/v2/d6/plates/dieu_feat.svg",
+          "tile": "assets/v2/d6/plates/dieu_feat.tile.svg"
+        },
+        "iconSlot": null,
+        "overlay": false
+      },
+      "do_hiem": {
+        "vi": "Thẻ trưng bày trên nỉ",
+        "files": {
+          "plate": "assets/v2/d6/plates/do_hiem.svg",
+          "tile": "assets/v2/d6/plates/do_hiem.tile.svg"
+        },
+        "iconSlot": {
+          "tile": {
+            "cx": 80,
+            "cy": 80,
+            "size": 64,
+            "of": "160×160"
+          },
+          "plate": {
+            "cx": 180,
+            "cy": 120,
+            "size": 96,
+            "of": "360×240"
+          }
+        },
+        "overlay": false
+      },
+      "chuyen_cu": {
+        "vi": "Viền giấy cũ (đặt trên ký hoạ khu phố)",
+        "files": {
+          "plate": "assets/v2/d6/plates/chuyen_cu.svg",
+          "tile": "assets/v2/d6/plates/chuyen_cu.tile.svg"
+        },
+        "iconSlot": null,
+        "overlay": true
+      },
+      "danh_hieu": {
+        "vi": "Huy hiệu danh hiệu (hoa phượng)",
+        "files": {
+          "plate": "assets/v2/d6/plates/danh_hieu.svg",
+          "tile": "assets/v2/d6/plates/danh_hieu.tile.svg"
+        },
+        "iconSlot": null,
+        "overlay": false
+      },
+      "hoa_phuong": {
+        "vi": "Cành hoa phượng",
+        "files": {
+          "plate": "assets/v2/d6/plates/hoa_phuong.svg",
+          "tile": "assets/v2/d6/plates/hoa_phuong.tile.svg"
+        },
+        "iconSlot": null,
+        "overlay": false
+      },
+      "anh_de": {
+        "vi": "Khung ngắm đề chụp (đặt trên ký hoạ chủ thể)",
+        "files": {
+          "plate": "assets/v2/d6/plates/anh_de.svg",
+          "tile": "assets/v2/d6/plates/anh_de.tile.svg"
+        },
+        "iconSlot": null,
+        "overlay": true
+      }
+    },
+    "headers": {
+      "dia_danh": "assets/v2/d6/layout/header_dia_danh.svg",
+      "cong_trinh": "assets/v2/d6/layout/header_cong_trinh.svg",
+      "chuyen_cu": "assets/v2/d6/layout/header_chuyen_cu.svg",
+      "am_thuc": "assets/v2/d6/layout/header_am_thuc.svg",
+      "ca": "assets/v2/d6/layout/header_ca.svg",
+      "dieu": "assets/v2/d6/layout/header_dieu.svg",
+      "do_hiem": "assets/v2/d6/layout/header_do_hiem.svg",
+      "anh": "assets/v2/d6/layout/header_anh.svg"
+    },
+    "stamp": {
+      "file": "assets/v2/d6/layout/stamp_moi.svg",
+      "size": 96
+    }
+  },
+  "style": {
+    "version": 1,
+    "pen": {
+      "plate": {
+        "outline": 2.3,
+        "detail": 1.3,
+        "cable": 0.8,
+        "fine": 0.75,
+        "hatch": 0.55
+      },
+      "tile": {
+        "outline": 4.8,
+        "detail": 2.7,
+        "cable": 1.5,
+        "fine": "dropped",
+        "hatch": "dropped"
+      },
+      "jitterPx": {
+        "outline": 0.85,
+        "detail": 0.6,
+        "fine": 0.35
+      },
+      "jitterStepPx": 15,
+      "overshootPx": [
+        0.4,
+        2.2
+      ],
+      "secondPassChance": 0.3
+    },
+    "wash": {
+      "offsetPx": [
+        2.2,
+        3.4
+      ],
+      "offsetPy": [
+        -2.2,
+        -1.2
+      ],
+      "vertexJitterPx": 1.2,
+      "defaultOpacity": 0.82
+    },
+    "tone": {
+      "vista": "ink-brown wash 0.14–0.34",
+      "elevPlate": "hatch 45° gap 5/3.4/2.4 px (+ cross at 3)",
+      "tile": "flat ink-2 0.16×density"
+    },
+    "colours": {
+      "ui": {
+        "bg": "#FFF6E6",
+        "bgDeep": "#F6E7CF",
+        "ink": "#2A1B17",
+        "ink2": "#6B5A50",
+        "accent": "#CF2B1B",
+        "teal": "#1B7A80",
+        "sun": "#F6B93B",
+        "green": "#2F7D5B"
+      },
+      "xd1": {
+        "stuccoFr": "#E3C27A",
+        "stuccoLight": "#EBD7A6",
+        "cream": "#F0E8D8",
+        "civic": "#E9C46A",
+        "trim": "#F1EDE4",
+        "ivory": "#F0E8D8",
+        "granite": "#D7D3CB",
+        "greyGreen": "#B9BFAF",
+        "brick": "#9A5B44",
+        "clay": "#A0583A",
+        "slate": "#4E5A62",
+        "galv": "#A3A8AB",
+        "roofFlat": "#7C7973",
+        "rust": "#7A4A30",
+        "blueTon": "#3F6E8C",
+        "shutter": "#3E6B4A",
+        "wood": "#6E4C33",
+        "lacquer": "#9C2A1F",
+        "gold": "#C9A24A",
+        "templeGrey": "#5E5A54",
+        "ironGreen": "#2F6B5E",
+        "steel": "#3A3D40",
+        "steelLight": "#8C9AA0",
+        "concrete": "#BDBBB3",
+        "glass": "#3A5458",
+        "glassVista": "#4A5A60",
+        "bronze": "#7A6440",
+        "stone": "#9C9A93",
+        "leaf": "#4A6E2C",
+        "leafLight": "#6E8F44",
+        "phuong": "#C7281A",
+        "bangRed": "#B0432A",
+        "bark": "#5A5047",
+        "riverCam": "#5A5634",
+        "lakeTamBac": "#46553A",
+        "sea": "#4C7A78",
+        "sand": "#E2D2A8",
+        "grass": "#58743A",
+        "asphalt": "#55554F",
+        "skyTop": "#5F95CF",
+        "skyHor": "#CFE0EA",
+        "skyGold": "#F4C98E"
+      }
+    },
+    "ops": [
+      "poly",
+      "line",
+      "circle",
+      "rect",
+      "band",
+      "win",
+      "cols",
+      "pedi",
+      "balus",
+      "roof",
+      "mansard",
+      "vnroof",
+      "dome",
+      "spire",
+      "clock",
+      "steps",
+      "fence",
+      "pillar",
+      "statue",
+      "archbridge",
+      "cablebridge",
+      "girder",
+      "crane",
+      "containers",
+      "warehouse",
+      "ship",
+      "boat",
+      "water",
+      "ground",
+      "tree",
+      "lamp",
+      "fig",
+      "moto",
+      "wires",
+      "awning",
+      "umbrella",
+      "stools",
+      "flowers",
+      "flags",
+      "stupa",
+      "hill",
+      "lighthouse",
+      "pontoon",
+      "plate",
+      "fountain",
+      "bench",
+      "skyline"
+    ],
+    "season": "summer (phượng in bloom); engine supports season:\"winter\" (bàng red, phượng green) — not shipped"
+  },
+  "rules": {
+    "frameHalfFovFraction": 0.9,
+    "maxDistanceM": 300,
+    "sizeBands": {
+      "small": [
+        0.15,
+        0.35
+      ],
+      "medium": [
+        0.3,
+        0.6
+      ],
+      "large": [
+        0.55,
+        0.9
+      ]
+    },
+    "maxRollDeg": 1.5,
+    "hours": {
+      "day": [
+        [
+          6,
+          18
+        ]
+      ],
+      "night": [
+        [
+          18,
+          24
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "golden_am": [
+        [
+          6,
+          7
+        ]
+      ],
+      "golden_pm": [
+        [
+          17,
+          18
+        ]
+      ]
+    },
+    "rainThreshold": 0.15,
+    "api": {
+      "metadataMaxBytes": 16384,
+      "maxImportIds": 400,
+      "albumCapacity": 100,
+      "imageMaxBytes": 60000,
+      "tileMaxBytes": 8000,
+      "imageLongEdge": 512,
+      "tileWidth": 160,
+      "tileHeight": 160,
+      "bodyMaxBytes": 107052,
+      "captureMaxAgeMs": 90000,
+      "captureFutureMs": 2000,
+      "cameraDistanceM": 8,
+      "sessionMaxAgeMs": 2500,
+      "ratePerSecond": 3,
+      "rateBurst": 12,
+      "albumPostsPerMinute": 6,
+      "weatherStates": [
+        "clear",
+        "cloudy",
+        "overcast",
+        "drizzle",
+        "showers",
+        "thunderstorm",
+        "fog",
+        "cold",
+        "humid"
+      ]
+    },
+    "proposals": [
+      "sizeBands.small/large",
+      "maxDistanceM",
+      "maxRollDeg",
+      "api image/tile byte caps",
+      "capture/session/camera validation bounds"
+    ],
+    "sources": {
+      "geometry": "APPROACH_G16 §5.6, CONTRACT revision3; D1 §8",
+      "clock": "G0 gameHourFloat (injected), day7175 real seconds",
+      "rain": "js/shared/life2.js:.15",
+      "api": "CONTRACT revision3; router metadata16384 + encoded60000/8000 =107052"
+    }
+  }
+}

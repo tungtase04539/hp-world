@@ -1,0 +1,2198 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch6",
+  "chapter": 6,
+  "origin": null,
+  "title": {
+    "vi": "Tên tuổi ở phố",
+    "en": "A Name in the Neighborhood"
+  },
+  "turn": {
+    "vi": "Bạn cùng khu phố tổ chức lễ phố và giúp Linh mở góc đón người mới.",
+    "en": "You help the neighborhood run a street festival and open Linh’s welcome corner for newcomers."
+  },
+  "requires": [
+    {
+      "kind": "reputation",
+      "min": 1000
+    },
+    {
+      "kind": "shop_level",
+      "min": 2
+    }
+  ],
+  "unlocks": {
+    "zones": [],
+    "systems": [
+      "goal_nguoi_hai_phong",
+      "goal_chu_goc_pho"
+    ],
+    "talentBranch": [
+      "Thể thao & trí tuệ"
+    ]
+  },
+  "estMin": 36.2,
+  "scenes": [
+    {
+      "id": "ch6.s01",
+      "title": {
+        "vi": "Lời nhờ của khu phố",
+        "en": "A Request from the Neighborhood"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n07_bac_toan",
+        "n01_linh",
+        "n08_minh",
+        "n22_chu_loc",
+        "n12_chi_hong",
+        "n51_chu_thang",
+        "n09_co_nu",
+        "n44_chu_lam"
+      ],
+      "playMin": 4.5,
+      "talkMin": 1.3,
+      "estMin": 5.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l001",
+            "vi": "Bác Toàn đây. Khu phố đang chuẩn bị lễ, cần người cùng thu xếp.",
+            "en": "Bác Toàn here. The neighborhood is preparing a festival and needs help organizing.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.2,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l002",
+            "vi": "Mọi người nhắc tên bạn đấy. Bạn có muốn góp một tay không?",
+            "en": "People mentioned you. Would you like to lend a hand?",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l003",
+            "vi": "Việc không chỉ là bày đồ, còn phải chừa lối và đón khách.",
+            "en": "There is more than setting things out. We need clear paths and a welcome for visitors.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l004",
+            "vi": "Mình vẫn muốn có góc đón người mới với một bảng tin nhỏ.",
+            "en": "I still want a welcome corner for newcomers with a small notice board.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l005",
+            "vi": "Nếu cả nhóm thu xếp được chỗ, góc ấy có thể vào lễ phố.",
+            "en": "If the group can find room, that corner could be part of the festival.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l006",
+            "vi": "Để mình hỏi mọi người cần gì trước, không tự chiếm chỗ.",
+            "en": "Let us ask what everyone needs first, not claim space on our own.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n07_bac_toan",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Người hướng dẫn gửi lời nhắn cho ngày lễ.",
+            "en": "Your guide sends a message for the festival."
+          }
+        },
+        {
+          "type": "by_origin",
+          "variants": {
+            "sinh_vien": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l007",
+                  "vi": "Hôm mình mới tới, có người chịu dừng lại chỉ đường là quý lắm.",
+                  "en": "When I first arrived, someone stopping to give directions meant a lot.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 4.1,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l008",
+                  "vi": "Góc đón nên có lời chỉ chỗ hỏi, không chỉ có bản đồ.",
+                  "en": "The welcome corner should say whom to ask, not just show a map.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l009",
+                  "vi": "Để giấy cho người mới tự ghi điều họ cần nữa.",
+                  "en": "Leave paper for newcomers to write down what they need.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l010",
+                  "vi": "Mình mong được thấy góc ấy trong lễ.",
+                  "en": "I look forward to seeing the corner at the festival.",
+                  "voiceRole": "m_young",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.4,
+                  "speaker": "n08_minh"
+                }
+              }
+            ],
+            "dan_chai": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l011",
+                  "vi": "Người mới qua sông thường hỏi bến ở phía nào.",
+                  "en": "People new to the river often ask which way the landing is.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l012",
+                  "vi": "Trên bảng ghi chỗ hỏi đò, đừng đoán giờ chuyến.",
+                  "en": "Put where to ask about the ferry on the board. Do not guess its schedule.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l013",
+                  "vi": "Có ghế ngồi chờ thì người mang đồ đỡ mỏi.",
+                  "en": "A seat would help people carrying things rest while they wait.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l014",
+                  "vi": "Linh làm góc đón, chú thấy hợp đấy.",
+                  "en": "Linh's welcome corner sounds right to me.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.3,
+                  "speaker": "n22_chu_loc"
+                }
+              }
+            ],
+            "van_phong": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l015",
+                  "vi": "Bảng tin có thể chia chỗ hỏi việc và chỗ hỏi đường.",
+                  "en": "The notice board could separate job questions from directions.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l016",
+                  "vi": "Tin nào cũ thì gỡ, để người mới không chờ nhầm.",
+                  "en": "Remove old notices so newcomers are not left waiting for outdated things.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l017",
+                  "vi": "Nhớ để người phụ trách biết ai sẽ kiểm bảng.",
+                  "en": "Make sure the organizers know who will check the board.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l018",
+                  "vi": "Chị mừng vì ý của Linh có chỗ trong lễ.",
+                  "en": "I am glad Linh's idea has a place at the festival.",
+                  "voiceRole": "f_adult",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n12_chi_hong"
+                }
+              }
+            ],
+            "tho_cang": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l019",
+                  "vi": "Bày bàn lễ thì phải chừa đường cho mọi người đi.",
+                  "en": "When setting festival tables, leave a path for everyone.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l020",
+                  "vi": "Đồ nặng nhờ người cùng nâng, đừng giành phần.",
+                  "en": "Ask someone to help lift heavy things. Do not compete for the load.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l021",
+                  "vi": "Ai nhận việc gì cứ ghi lên bảng để khỏi sót.",
+                  "en": "Write down who takes each task so nothing gets missed.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l022",
+                  "vi": "Góc đón của Linh chắc sẽ có người ghé.",
+                  "en": "I am sure people will visit Linh's welcome corner.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n51_chu_thang"
+                }
+              }
+            ],
+            "bep_que": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l023",
+                  "vi": "Có bàn đón khách thì nhớ chừa chỗ đặt bát nước.",
+                  "en": "At the welcome table, leave room for drinking water.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l024",
+                  "vi": "Đồ nóng để xa mép, người qua lại đông lắm.",
+                  "en": "Keep hot things away from the edge; many people will pass by.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l025",
+                  "vi": "Nếu ai hỏi quán ăn, chỉ theo nhu cầu của họ nhé.",
+                  "en": "If someone asks for food, give directions that suit their needs.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l026",
+                  "vi": "Cô mừng cho Linh có chỗ bày bảng.",
+                  "en": "I am happy Linh has somewhere for her board.",
+                  "voiceRole": "f_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.2,
+                  "speaker": "n09_co_nu"
+                }
+              }
+            ],
+            "tai_xe": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l027",
+                  "vi": "Ngày lễ đông, góc đón nhớ chỉ cả lối đi bộ an toàn.",
+                  "en": "The festival will be busy. The welcome corner should show safe walking routes.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l028",
+                  "vi": "Chỗ dừng xe để xa lối người đang xếp hàng.",
+                  "en": "Keep vehicle stops away from the queue.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l029",
+                  "vi": "Ai hỏi đường thì dừng hẳn rồi hãy trả lời.",
+                  "en": "Stop fully before answering someone asking for directions.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch6.s01.l030",
+                  "vi": "Nói Linh chú ủng hộ cái bảng tin của bạn ấy.",
+                  "en": "Tell Linh I support her notice board.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n44_chu_lam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l031",
+            "vi": "Nghe gợi ý rồi thấy cái bảng bớt giống ý tưởng trong đầu hơn.",
+            "en": "Those suggestions make the board feel less like just an idea in my head.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l032",
+            "vi": "Giờ cháu qua hỏi Hùng bên Hội xem cần thu xếp gì.",
+            "en": "Now go ask Hùng at the community club what needs arranging.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l033",
+            "vi": "Mình cùng qua Hàng Kênh nhé, chiều gặp mọi người.",
+            "en": "Let us go to Hàng Kênh and meet everyone this afternoon.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l034",
+            "vi": "Bác giữ chỗ đi lại thông ở đây trong lúc hai đứa đi.",
+            "en": "I will keep the path clear here while you two are away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s01.l035",
+            "vi": "Không cần làm tất cả một mình, đúng không?",
+            "en": "We do not have to do everything alone, right?",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K7",
+            "near": "Đình Hàng Kênh",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch6.s02",
+      "title": {
+        "vi": "Hội góp một tay",
+        "en": "The community club Lends a Hand"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 16,
+        "to": 18
+      },
+      "cast": [
+        "n68_hung",
+        "n65_my",
+        "n01_linh"
+      ],
+      "playMin": 5,
+      "talkMin": 1.5,
+      "estMin": 6.5,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l001",
+            "vi": "Hùng đây. Hội đang bàn một góc chơi cờ trong lễ phố.",
+            "en": "I am Hùng. The community club is planning a chess corner for the street festival.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l002",
+            "vi": "Mỹ lo phần đá cầu. Mình muốn chừa khoảng rộng cho mọi người.",
+            "en": "I am Mỹ. I am organizing shuttlecock play, so I want room for everyone.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l003",
+            "vi": "Góc đón người mới cũng cần chỗ, mình cùng xem sơ đồ nhé.",
+            "en": "The welcome corner needs space too. Let us look at the layout together.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l004",
+            "vi": "Bàn cờ để phía trong, không chắn lối người đi bộ.",
+            "en": "The chess tables can go inside, clear of the pedestrian route.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l005",
+            "vi": "Khoảng chơi cầu để tách khỏi bàn tin, tránh vướng người đọc.",
+            "en": "The shuttlecock area can be away from the notice board, clear of readers.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l006",
+            "vi": "Vậy người mới tới hỏi đường không phải đứng giữa cuộc chơi.",
+            "en": "That way a newcomer asking directions will not stand in the middle of a game.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l007",
+            "vi": "Ai muốn tìm hiểu Hội thì tôi kể cách tham gia.",
+            "en": "I can explain how to join the community club to anyone interested.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l008",
+            "vi": "Chơi thử cho vui thôi, không cần phải giỏi sẵn.",
+            "en": "Trying it is for fun. You do not need to be good already.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n68_hung",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l009",
+            "vi": "Bạn thấy góc nào tiện đặt bảng của mình?",
+            "en": "Where do you think our notice board would be convenient?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l010",
+            "vi": "Chỗ gần bàn đón, nhưng tránh cửa ra vào.",
+            "en": "Near the welcome table, but away from the entrance.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l011",
+            "vi": "Mình sẽ để người chơi cầu biết giới hạn khoảng sân.",
+            "en": "I will make sure the players know the edges of the playing area.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l012",
+            "vi": "Cảm ơn cả hai. Bảng tin và sân chơi có chỗ riêng rồi.",
+            "en": "Thank you both. The board and the play area each have space now.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l013",
+            "vi": "Hội còn có giải giao lưu, nhưng hôm nay cứ lo lễ trước.",
+            "en": "The community club also has friendly competitions, but today we will focus on the festival.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l014",
+            "vi": "Ai mệt thì nghỉ, không cần cố chơi liên tục.",
+            "en": "Rest if you are tired. There is no need to keep playing.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l015",
+            "vi": "Mình quay lại Nhà hát lớn, còn phải dựng bàn đón.",
+            "en": "Let us return to Nhà hát lớn. We still have a welcome table to set up.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l016",
+            "vi": "Chúng tôi tới sau, mang theo những thứ đã thu xếp.",
+            "en": "We will come later with the things we arranged.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l017",
+            "vi": "Mình gặp lại ở lễ nhé. Đừng quên để chỗ đi lại.",
+            "en": "See you at the festival. Remember to leave room to walk.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s02.l018",
+            "vi": "Bạn có thể tìm hiểu Hội sau, không phải quyết ngay.",
+            "en": "You can learn about the community club later. There is no need to decide now.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch6.s03",
+      "title": {
+        "vi": "Dựng góc đón",
+        "en": "Setting Up the Welcome Corner"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 15,
+        "to": 18
+      },
+      "cast": [
+        "n30_thu",
+        "n02_chi_thao",
+        "n01_linh"
+      ],
+      "playMin": 8.5,
+      "talkMin": 1.6,
+      "estMin": 10.1,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Thu từ khu chợ đến giúp vẽ bảng cho lễ phố.",
+            "en": "Thu comes from the market area to help paint a festival board."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l001",
+            "vi": "Thu đây. Em mang bút vẽ bảng, chữ phải đọc được từ xa.",
+            "en": "I am Thu. I brought pens for the board. The letters should be readable from a distance.",
+            "voiceRole": "f_teen",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l002",
+            "vi": "Chị Thảo có ít hoa để cạnh bàn đón, không chắn bảng đâu.",
+            "en": "I am Chị Thảo. I have some flowers for the welcome table; they will not block the board.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l003",
+            "vi": "Bạn để bảng gần bàn, tránh cửa và lối mọi người qua.",
+            "en": "Place the board near the table, away from the entrance and walkway.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l004",
+            "vi": "Em thử viết to tên các mục hỏi đường và hỏi việc nhé.",
+            "en": "I will write the headings for directions and jobs in large letters.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l005",
+            "vi": "Bình hoa nhỏ này đặt sát trong, khách khỏi va phải.",
+            "en": "This small vase can sit farther in, so visitors will not bump it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l006",
+            "vi": "Lúc trước mình cứ nghĩ phải có chỗ thật lớn mới làm được.",
+            "en": "I used to think I needed a really big place to make this happen.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l007",
+            "vi": "Chỗ vừa đủ viết là được. Để trống cho người mới ghi thêm.",
+            "en": "There is enough room to write. Leave space for newcomers to add notes.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l008",
+            "vi": "Hoa chỉ làm bàn vui mắt thôi, chỗ hỏi chuyện mới quan trọng.",
+            "en": "The flowers just brighten the table. The place to ask questions is what matters.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n30_thu",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "nghe_si",
+            "rank": "tho",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l009",
+            "vi": "Cảm ơn bạn đã góp ca việc theo nghề của mình.",
+            "en": "Thank you for contributing a shift in your own trade.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l010",
+            "vi": "Chữ khô rồi. Bạn nhìn thử từ chỗ đứng đằng kia nhé.",
+            "en": "The lettering is dry. Could you look at it from over there?",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l011",
+            "vi": "Từ đây chị đọc được mục hỏi đường, rõ lắm.",
+            "en": "I can read the directions heading from here. It is very clear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l012",
+            "vi": "Tấm bảng này để người mới hỏi, không bắt ai kể chuyện riêng.",
+            "en": "This board is for newcomers' questions. Nobody has to share private stories.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l013",
+            "vi": "Em để vài mảnh giấy bên cạnh, ai muốn viết thì lấy.",
+            "en": "I will leave some paper nearby for anyone who wants to write.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l014",
+            "vi": "Chị sẽ nhắc khách giữ lối trống nếu bàn bắt đầu đông.",
+            "en": "I will remind visitors to keep the path clear if the table gets busy.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l015",
+            "vi": "Mình cần người cùng trông góc đón khi lễ bắt đầu.",
+            "en": "We need someone to help watch the welcome corner when the festival starts.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l016",
+            "vi": "Em quay lại xem chữ sau, giờ nhường bàn cho mọi người.",
+            "en": "I will check the lettering later. For now I will leave the table to everyone.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l017",
+            "vi": "Bên hoa còn việc, chị ghé lại trước khi đông khách.",
+            "en": "I still have work with the flowers. I will return before it gets busy.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l018",
+            "vi": "Nhìn cái bảng thật rồi, mình thấy hồi hộp ghê.",
+            "en": "Seeing the real board makes me rather nervous.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s03.l019",
+            "vi": "Đi với mình thêm một đoạn nhé, còn ít việc chuẩn bị.",
+            "en": "Come with me for a little longer. We have a few things left to prepare.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch6.s04",
+      "title": {
+        "vi": "Bạn mang gì tới lễ?",
+        "en": "What Will You Bring?"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 16,
+        "to": 18
+      },
+      "cast": [
+        "n07_bac_toan",
+        "n01_linh"
+      ],
+      "playMin": 4.5,
+      "talkMin": 1.5,
+      "estMin": 6,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l001",
+            "vi": "Bàn đã đứng vững. Bác vừa kiểm lại lối phía sau.",
+            "en": "The table is steady. I just checked the path behind it.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l002",
+            "vi": "Góc đón còn cần vài thứ nhỏ. Bạn muốn mang gì đến?",
+            "en": "The welcome corner still needs a few small things. What would you like to bring?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l003",
+            "vi": "Có giấy để người mới viết lời nhắn thì tiện.",
+            "en": "Paper would be useful for newcomers to leave notes.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l004",
+            "vi": "Hoặc có nước cho người vừa đi đường xa ngồi nghỉ.",
+            "en": "Or there could be water for people to rest after a long trip.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l005",
+            "vi": "Cháu chọn thứ nào cũng được, bác phụ trông bàn.",
+            "en": "Either choice is fine. I will help watch the table.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l006",
+            "vi": "Mình không định biến đây thành quầy kiểm tra đâu.",
+            "en": "I am not turning this into an inspection desk.",
+            "voiceRole": "f_young",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l007",
+            "vi": "Người đến chỉ cần được hỏi han, không cần khai điều riêng.",
+            "en": "Visitors only need a welcome. They do not have to disclose private things.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l008",
+            "vi": "Chữ của Thu đã rõ, chỉ còn chừa góc cho thứ bạn mang.",
+            "en": "Thu's lettering is clear. We just need room for what you bring.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l009",
+            "vi": "Chỗ này khuất gió một chút, giấy sẽ đỡ bay.",
+            "en": "This spot is a little sheltered, so papers are less likely to blow away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l010",
+            "vi": "Còn nước thì mình đặt phía trong, tránh vướng chân.",
+            "en": "If you bring water, we will place it inside, clear of people's feet.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l011",
+            "vi": "Cả hai đều giúp người mới nghỉ và tìm điều họ cần.",
+            "en": "Either way helps newcomers rest and find what they need.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l012",
+            "vi": "Bạn chọn nhé, mình để chỗ cho phù hợp.",
+            "en": "You choose. I will make room for it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n07_bac_toan",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch6.s04.c1",
+          "options": [
+            {
+              "id": "ch6.s04.c1.a",
+              "text": {
+                "vi": "Mình mang giấy viết lời nhắn.",
+                "en": "I will bring paper for notes."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch6_giay_nhan"
+                }
+              ],
+              "reply": {
+                "id": "ch6.s04.l013",
+                "vi": "Hay quá, mình để giấy cạnh bảng cho dễ thấy.",
+                "en": "Great. We will put the paper where people can see it beside the board.",
+                "voiceRole": "f_young",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.9,
+                "speaker": "n01_linh"
+              }
+            },
+            {
+              "id": "ch6.s04.c1.b",
+              "text": {
+                "vi": "Mình mang nước uống.",
+                "en": "I will bring drinking water."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch6_nuoc_uong"
+                }
+              ],
+              "reply": {
+                "id": "ch6.s04.l014",
+                "vi": "Tốt đấy, mình chừa mặt bàn phía trong cho nước.",
+                "en": "Good idea. I will leave space on the inside of the table for water.",
+                "voiceRole": "f_young",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.1,
+                "speaker": "n01_linh"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l015",
+            "vi": "Vậy bác ghi vào danh sách chuẩn bị của khu.",
+            "en": "Then I will put it on the neighborhood preparation list.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l016",
+            "vi": "Khi nào thành phố mở thêm khu mới, mình lại tìm đường tới.",
+            "en": "When the city opens a new area, we can find our way there too.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l017",
+            "vi": "Chưa có tin mở thì cứ chăm lễ ở phố mình trước.",
+            "en": "Until there is news of an opening, let us take care of this festival first.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l018",
+            "vi": "Bây giờ mình chỉ cần đón người tới, không hẹn điều chưa biết.",
+            "en": "For now, we only need to welcome people, not promise what we cannot know.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l019",
+            "vi": "Bác sang kiểm chỗ xe, lát quay lại bàn đón.",
+            "en": "I will check the vehicle area and return to the welcome table shortly.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s04.l020",
+            "vi": "Còn bạn đi cùng mình xem đêm nhạc chuẩn bị tới đâu nhé.",
+            "en": "Come with me and see how the music evening preparations are going.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch6.s05",
+      "title": {
+        "vi": "Góc sáng trong lễ phố",
+        "en": "A Welcome at the Festival"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 18,
+        "to": 19
+      },
+      "cast": [
+        "n04_chi_mai",
+        "n68_hung",
+        "n65_my",
+        "n01_linh",
+        "n07_bac_toan"
+      ],
+      "playMin": 6,
+      "talkMin": 1.8,
+      "estMin": 7.8,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Lễ phố bắt đầu; mọi người từ các khu cùng tới.",
+            "en": "The street festival begins; people arrive from across the neighborhoods."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l001",
+            "vi": "Chị Mai đây. Đêm nhạc sắp bắt đầu, mọi người tìm chỗ ngồi nhé.",
+            "en": "I am Chị Mai. The music evening is about to start. Please find a seat.",
+            "voiceRole": "f_adult",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l002",
+            "vi": "Bàn cờ của Hội đã đặt phía trong, đường đi vẫn thông.",
+            "en": "The community club chess tables are inside, and the path is still clear.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l003",
+            "vi": "Khoảng đá cầu có vạch rồi, ai muốn chơi cứ hỏi mình.",
+            "en": "The shuttlecock area is marked. Ask me if you want to play.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l004",
+            "vi": "Góc đón ở đây nhé. Ai mới tới cứ ghé hỏi đường hoặc hỏi việc.",
+            "en": "The welcome corner is here. Newcomers can ask about directions or work.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l005",
+            "vi": "Bác giữ bàn một lát, Linh cứ xem những chỗ khác.",
+            "en": "I will watch the table for a while. Linh, check on the other areas.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l006",
+            "vi": "Chị chuẩn bị hát một bài, không cần đứng sát lối đi đâu.",
+            "en": "I am getting ready to sing. There is no need to stand in the walkway.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l007",
+            "vi": "Muốn tìm hiểu Hội thì gặp tôi ở cạnh bàn cờ.",
+            "en": "If you want to learn about the community club, find me by the chess tables.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l008",
+            "vi": "Chơi xong ai cũng có thể nghỉ rồi quay lại sau.",
+            "en": "Everyone can rest after playing and come back later.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "event": "dem_nhac",
+            "kind": "event"
+          }
+        },
+        {
+          "type": "if",
+          "flag": "f_ch6_giay_nhan",
+          "then": [
+            {
+              "type": "line",
+              "line": {
+                "id": "ch6.s05.l009",
+                "vi": "Giấy bạn mang đã có lời hỏi đường đầu tiên rồi kìa.",
+                "en": "The paper you brought already has its first request for directions.",
+                "voiceRole": "f_young",
+                "emotion": "cheerful",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.4,
+                "speaker": "n01_linh"
+              }
+            },
+            {
+              "type": "line",
+              "line": {
+                "id": "ch6.s05.l010",
+                "vi": "Bác để bút cạnh giấy, ai cần thì ghi thêm.",
+                "en": "I put a pen beside the paper so anyone can add a note.",
+                "voiceRole": "m_elder",
+                "emotion": "neutral",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.8,
+                "speaker": "n07_bac_toan"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "line",
+              "line": {
+                "id": "ch6.s05.l011",
+                "vi": "Nước bạn mang có người vừa đi xa ghé uống rồi kìa.",
+                "en": "Someone who came a long way has already had the water you brought.",
+                "voiceRole": "f_young",
+                "emotion": "cheerful",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.3,
+                "speaker": "n01_linh"
+              }
+            },
+            {
+              "type": "line",
+              "line": {
+                "id": "ch6.s05.l012",
+                "vi": "Bác để nước phía trong, ai cần thì cứ tự nhiên.",
+                "en": "I put the water inside the table. Anyone who needs it is welcome.",
+                "voiceRole": "m_elder",
+                "emotion": "neutral",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.1,
+                "speaker": "n07_bac_toan"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l013",
+            "vi": "Tiếng nhạc vừa lên mà góc đón đã có người ghé.",
+            "en": "The music has just started and people are already visiting the welcome corner.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l014",
+            "vi": "Có người hỏi đường sang bàn cờ, tôi đã chỉ giúp.",
+            "en": "Someone asked for the chess tables, and I showed them the way.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l015",
+            "vi": "Mình vừa đón một bạn muốn thử đá cầu lần đầu.",
+            "en": "I just welcomed someone who wants to try shuttlecock for the first time.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l016",
+            "vi": "Hồi giúp người nhà chuyển tới, mình đâu nghĩ sẽ có chiếc bàn này.",
+            "en": "When I helped my relative settle here, I never imagined this table would exist.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l017",
+            "vi": "Một chiếc bàn có nhiều người chịu trông cùng thì giữ được lâu.",
+            "en": "A table has a better chance of lasting when many people look after it together.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l018",
+            "vi": "Bạn giúp mình hỏi từng người và chừa chỗ cho mọi người.",
+            "en": "You helped me ask everyone and make room for them all.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l019",
+            "vi": "Bên sân khấu ổn rồi. Chị quay lại với đêm nhạc đây.",
+            "en": "The stage area is ready. I am going back to the music evening.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l020",
+            "vi": "Ai thích thi tài thì lúc khác cứ tới hỏi Hội.",
+            "en": "Anyone interested in friendly competition can ask the community club another time.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n68_hung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l021",
+            "vi": "Mình về khu chơi cầu, lát gặp lại ở bàn đón.",
+            "en": "I am returning to the shuttlecock area. See you at the welcome table later.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n65_my"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l022",
+            "vi": "Tên tuổi ở phố có lẽ bắt đầu từ việc người ta biết tìm nhau.",
+            "en": "Maybe a name in the neighborhood begins with people knowing how to find each other.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l023",
+            "vi": "Còn khách mới đến, bác kéo ghế giúp nhé.",
+            "en": "Another newcomer is arriving. I will pull out a chair.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch6.s05.l024",
+            "vi": "Bạn ngồi cùng mình một lát. Người mới có thể cần hỏi đấy.",
+            "en": "Sit with me for a while. A newcomer might have a question.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n01_linh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 116,
+    "viChars": 5777,
+    "estSec": 384.9,
+    "writtenBy": "G13b"
+  }
+}

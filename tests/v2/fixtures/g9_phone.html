@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<script src="/js/ui3/theme.js"></script>
+<link rel="stylesheet" href="/css/ui3/fonts.css">
+<link rel="stylesheet" href="/css/ui3/tokens.css">
+<link rel="stylesheet" href="/css/ui3/components.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/economy.css">
+<link rel="stylesheet" href="/css/phone.css">
+<link rel="stylesheet" href="/css/ui3/apps4.css" data-apps4-css>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<body class="touch">
+<script type="module">
+import {initPhone, registerPhoneApp, openPhone, closePhone} from '/js/phone/registry.js';
+import {mount, TEXT} from '/js/phone/fleet.js';
+import {createLocalSoloStore} from '/js/v2/solo/store.js';
+import {createSoloWallet, applyInternal} from '/js/v2/solo/wallet.js';
+import {createSoloFleet} from '/js/v2/solo/fleet.js';
+
+// Deterministic, licensed QA account through the production store/wallet/rules.
+// This is an isolated phone fixture, not a live /v1/fleet service or game boot.
+const tables = Object.fromEntries(await Promise.all(['economy','fleet','shops','jobs'].map(async name => {
+  const response = await fetch(`/content/v2/${name}.json`);
+  if (!response.ok) throw Error(name + ':' + response.status);
+  return [name, await response.json()];
+})));
+const store = createLocalSoloStore({storage: localStorage});
+let at = Date.UTC(2026, 10, 5, 0), seq = 0, ambiguous = false, lastRequest;
+const wallet = createSoloWallet({store, tables, now: () => at});
+const seeded = applyInternal(wallet, {kind:'solo_merge', key:'g9-phone-seed', balance:50000000, pendingCredit:0, inputs:{}});
+if (!seeded.ok) throw Error(seeded.code);
+const fleet = createSoloFleet({store, wallet, tables, now: () => at, transportLevel: () => 10});
+const step = (action, extra = {}) => {
+  const result = fleet.transact({requestId:`g9-phone-${++seq}`, action, ...extra});
+  if (!result.ok) throw Error(result.code);
+};
+step('licence'); step('level_up');
+step('buy', {kind:'motorbike'}); step('assign', {vehicleId:'vehicle.1', slot:1});
+step('driver_hire', {vehicleId:'vehicle.1'});
+step('buy', {kind:'car'}); step('assign', {vehicleId:'vehicle.2', slot:2});
+step('buy', {kind:'small_truck'}); // Stored vehicle exercises the slot selector.
+at += 12 * 60 * 60 * 1000;
+const api = {
+  account: 'g9-phone-fixture', current: () => true,
+  state: () => ({ok:true, data:fleet.state()}),
+  transact(body) {
+    lastRequest = structuredClone(body);
+    const result = fleet.transact(body);
+    if (ambiguous && result.ok) { ambiguous = false; throw Error('QA: committed response lost'); }
+    return result.ok ? {ok:true, data:result} : {...result, error:result.code};
+  },
+};
+const game = {tier:0, isTouch:() => true, pState:{}, net:{online:false}};
+initPhone({game});
+let dispose;
+registerPhoneApp({id:'fleet', solo:true, title:TEXT.title, icon:'car',
+  mount(host, ctx) { dispose = mount(host, ctx, {api}); },
+  unmount() { dispose?.(); dispose = null; },
+});
+window.g9Phone = {open:() => openPhone('fleet'), close:closePhone,
+  state:() => fleet.state(), loseNextResponse:() => { ambiguous = true; }, lastRequest:() => lastRequest};
+hp3dTheme.setSolid(true);
+openPhone('fleet');
+</script>

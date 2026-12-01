@@ -14,6 +14,10 @@
 //       không được thì gỡ.
 import { PANO_CAM } from './panoclear.js';
 import { ROAD_HW, SIDEWALK_W, roadHW, sidewalkW } from './xsection.js';
+import { gateClearanceAt } from './gate_clearance.js'; // HVT1
+import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
+import { roadBoxFits } from './road_clearance.js'; // ROADCLEAR1
+import { lotClearanceAt } from './lot_clearance.js'; // NQFENCE1
 
 export const CLEAR = {
   PANO_R: 3.0,        // bán kính trống quanh camera pano (m, ngang) ở tầm thân người
@@ -67,6 +71,11 @@ export function initClearance(ctx) {
 let _released = false;
 export function releaseClearance() {
   _cc.clear(); _deadV.clear(); _deadM.clear(); _dirty.clear();
+  if (_st?.surf) delete _st.surf.clipPaving; // ROADCLEAR2: authored paving is emitted; release the triangle clipping index before play.
+  // GFX-N3: nhả luôn bộ đệm ô của roadnet.surfaceAt (≤ ~3 MB) và bộ đệm chân đồ vật (FOOTPRINTS giữ theo geometry sống
+  // suốt phiên: ~9 nghìn danh sách chân riêng từng chậu cây/sạp chợ ≈ hàng chục MB heap) — chỉ dùng lúc dựng
+  if (_st && _st.surf && typeof _st.surf.trim === 'function') _st.surf.trim();
+  FOOTPRINTS = new WeakMap(); VARIANT_PARTS = new WeakMap();
   _st = null;   // lưới đoạn phố (~10 nghìn đoạn) cũng nhả: sau đó mọi tra cứu trả "không chặn" (chỉ dùng lúc dựng)
   _released = true;
 }
@@ -103,10 +112,12 @@ export function onCarriageFast(x, z) {
   return onCarriage(x, z);
 }
 // đĩa bán kính r chạm lòng đường? (tâm + 8 điểm vành)
+// GFX-N3: cos/sin của 8 hướng tính 1 lần bằng CHÍNH biểu thức cũ (Math.cos(k * Math.PI / 4)) ⇒ toạ độ mẫu trùng từng bit
+const DISC_COS = Array.from({ length: 8 }, (_, k) => Math.cos(k * Math.PI / 4)), DISC_SIN = Array.from({ length: 8 }, (_, k) => Math.sin(k * Math.PI / 4));
 export function onCarriageDisc(x, z, r = 0) {
   if (onCarriage(x, z)) return true;
   if (r <= 0) return false;
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (onCarriage(x + Math.cos(a) * r, z + Math.sin(a) * r)) return true; }
+  for (let k = 0; k < 8; k++) if (onCarriage(x + DISC_COS[k] * r, z + DISC_SIN[k] * r)) return true;
   return false;
 }
 // camera pano gần nhất trong bán kính r → {d, x, z} | null
@@ -193,9 +204,131 @@ export function prismFill(body, dx, dz, cx, cz, stop = 0) {
 }
 // đĩa (x,z,r) sạch: không chạm lòng đường, mép đĩa cách camera pano ≥ PANO_R
 // bản rẻ cho đồ đặt trên ô vỉa hè đã kiểm: chỉ TÂM không trên lòng + mép đĩa ≥ PANO_R camera (1 lần surfaceAt có đệm)
-export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !nearPano(x, z, panoR + r) && !onCarriage(x, z); }
+export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !gateClearanceAt(x, z, r) && !bridgeClearanceAt(x, z, r) && !nearPano(x, z, panoR + r) && !onCarriage(x, z); } // HVT1
 export function clearDisc(x, z, r = 0, panoR = CLEAR.PANO_R) {
-  return !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r);
+  return !lotClearanceAt(x,z,r) && !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r); // NQFENCE1
+}
+
+// ROADCLEAR1: decoration is emitted while the production road query is live.
+export function clearRoadDecoration(x, z, halfX, halfZ) {
+  return roadBoxFits(x, z, halfX, halfZ, (px, pz) => onCarriage(px, pz) || !!bridgeClearanceAt(px, pz));
+}
+
+// Decorative lights follow individual surveyed park edges. Never join across a street,
+// a rejected post, or two separate polygons. Check the entire span, including kerb setback.
+export function safeLightRuns(paths, { surfaceAt, groundHeight, isWater, landH, step = 16, setback = .6 }) {
+  const runs = [];
+  const valid = (x, z) => {
+    if (isWater(x,z) || Math.abs(groundHeight(x,z)-landH)>1) return false;
+    for (let k=0;k<9;k++) {
+      const a=k*Math.PI/4,r=k===8?0:setback;
+      const s=surfaceAt(x+Math.cos(a)*r,z+Math.sin(a)*r);
+      if(s>.05 && s<.2) return false;
+    }
+    return true;
+  };
+  for (const path of paths) {
+    for(let j=1;j<path.length;j++) {
+      const a=path[j-1],b=path[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      if(!L) continue;
+      const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+      let run=[],since=0,broken=true;
+      const flush=()=>{if(run.length)runs.push(run);run=[];};
+      for(let d=0;d<=L;d+=.5) {
+        const x=a[0]+ux*d,z=a[1]+uz*d;
+        if(!valid(x,z)) {flush();broken=true;since=0;continue;}
+        if(broken || since>=step) {
+          run.push({x,z,y:groundHeight(x,z)+Math.max(.012,surfaceAt(x,z))});
+          broken=false;since=0;
+        }
+        since+=.5;
+      }
+      flush();
+    }
+  }
+  return runs;
+}
+
+let FOOTPRINTS = new WeakMap(), VARIANT_PARTS = new WeakMap();
+// GFX-N3: đỉnh + tam giác của TỪNG biến thể, tính 1 lần cho mỗi (geometry, variant). Bản cũ mỗi lần gọi (mỗi chậu cây có
+// tham số `green` riêng ⇒ ~9 nghìn lần) duyệt lại MỌI đỉnh và MỌI tam giác của geometry gộp nhiều biến thể.
+// vi = chỉ số đỉnh qua phép lọc aVar (tăng dần — đúng thứ tự duyệt cũ); tri = bộ ba VỊ TRÍ trong vi của các tam giác có
+// đủ 3 đỉnh thuộc biến thể (đúng thứ tự tam giác cũ; tam giác thiếu đỉnh bị bỏ như `tri.some(v=>!v)`).
+function variantParts(geometry, variant) {
+  let byVar = VARIANT_PARTS.get(geometry);
+  if (!byVar) VARIANT_PARTS.set(geometry, byVar = new Map());
+  let part = byVar.get(variant);
+  if (part) return part;
+  const { position:p, aVar } = geometry.attributes;
+  const vi = [], slot = new Int32Array(p.count).fill(-1);
+  for(let i=0;i<p.count;i++) {
+    if(aVar && Math.abs(aVar.getX(i)-variant)>.5) continue;
+    slot[i]=vi.length;vi.push(i);
+  }
+  const index=geometry.index, count=index ? index.count : p.count, tri=[];
+  for(let i=0;i<count;i+=3) {
+    let a=index ? index.getX(i) : i,b=index ? index.getX(i+1) : i+1,c=index ? index.getX(i+2) : i+2;
+    a=slot[a];b=slot[b];c=slot[c];   // ngoài mảng → undefined → bỏ (như vertices[…] === undefined)
+    if(a>=0 && b>=0 && c>=0) tri.push(a,b,c);
+  }
+  byVar.set(variant, part = { vi:Int32Array.from(vi), tri:Int32Array.from(tri) });
+  return part;
+}
+// Geometry-driven support footprint, shared by emission and CPU regression tests.
+// The base/legs matter here; an umbrella canopy or a signal arm may overhang the road.
+export function propFootprint(geometry, variant = 0, green = null, supportHeight = 1.6) {
+  let cache = FOOTPRINTS.get(geometry);
+  if (!cache) FOOTPRINTS.set(geometry, cache = new Map());
+  const key = variant + ':' + supportHeight + ':' + (green ? green.join(',') : '');
+  if (cache.has(key)) return cache.get(key);
+  const { position:p, aPart } = geometry.attributes;
+  const { vi, tri } = variantParts(geometry, variant), nv = vi.length;
+  // toạ độ (đã biến đổi theo `green`) của các đỉnh biến thể theo thứ tự vi; inc = đỉnh có mặt trong `points` cũ
+  const X = new Float64Array(nv), Y = new Float64Array(nv), Z = new Float64Array(nv), inc = new Uint8Array(nv);
+  let bottom=Infinity;
+  for(let q=0;q<nv;q++) {
+    const i=vi[q];
+    let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    if(green && aPart) {
+      const pot=green[1]>=.5?1:0,tr=green[1]>=1.5?1:0;
+      if(aPart.getX(i)<1.5) {if(!pot)continue;x*=tr?2.3:1;z*=tr?.8:1;}
+      else {y=y*green[2]+.4*pot-.06*(1-pot);x*=green[3]*(tr?2.15:1);z*=green[3]*(tr?.8:1);}
+    }
+    bottom=Math.min(bottom,y);X[q]=x;Y[q]=y;Z[q]=z;inc[q]=1;
+  }
+  // Khử trùng theo ô 5 cm, giữ điểm ĐẦU TIÊN theo đúng thứ tự cũ (đỉnh trước, rồi mẫu cạnh theo tam giác). Khoá số
+  // kx·2²⁶+kz đơn ánh khi |kx|,|kz| < 2²⁵ (≡ khoá chuỗi "kx,kz" cũ; −0 ≡ 0 ở cả hai); ngoài khoảng/NaN → khoá chuỗi cũ.
+  const lim=bottom+supportHeight, seen=new Set(), foot=[]; let seenText=null;
+  const add=(x,y,z)=>{
+    if(!(y<=lim)) return;
+    const kx=Math.round(x*20),kz=Math.round(z*20);
+    if(kx>-33554432 && kx<33554432 && kz>-33554432 && kz<33554432) {
+      const k=kx*67108864+kz; if(seen.has(k)) return; seen.add(k);
+    } else {
+      const k=kx+','+kz; if(!seenText) seenText=new Set(); if(seenText.has(k)) return; seenText.add(k);
+    }
+    foot.push([x,z]);
+  };
+  for(let q=0;q<nv;q++) if(inc[q]) add(X[q],Y[q],Z[q]);
+  // Long rails/table feet can straddle an alley with both end vertices outside it.
+  // Sample low triangle edges as well, with at most 0.4 m between probes.
+  for(let t=0;t<tri.length;t+=3) {
+    if(!(inc[tri[t]] && inc[tri[t+1]] && inc[tri[t+2]])) continue;
+    for(let k=0;k<3;k++) {
+      const a=tri[t+k],b=tri[t+(k+1)%3];
+      if(Y[a]>lim || Y[b]>lim) continue;
+      const n=Math.ceil(Math.hypot(X[b]-X[a],Z[b]-Z[a])/.4);
+      for(let j=1;j<n;j++) {const u=j/n;add(X[a]+(X[b]-X[a])*u,Y[a]+(Y[b]-Y[a])*u,Z[a]+(Z[b]-Z[a])*u);}
+    }
+  }
+  cache.set(key,foot);return foot;
+}
+
+// HVT1: final support samples cover long benches as well as their centre.
+const staticSupportHit = (x, z, r) => !!gateClearanceAt(x, z, r) || !!bridgeClearanceAt(x, z, r) || onCarriageDisc(x, z, r);
+export function propFitsCarriageway(foot, item, hit = staticSupportHit, margin = .12) {
+  const c=Math.cos(item.heading||0),s=Math.sin(item.heading||0),sc=item.sc||[1,1,1];
+  return foot.every(([x,z])=>!hit(item.x+x*sc[0]*c+z*sc[2]*s,item.z-x*sc[0]*s+z*sc[2]*c,margin));
 }
 // đoạn phố gần nhất (mọi cấp) → {d, nx, nz (tim → điểm), c, hw, fl}
 export function nearestRoad(x, z, reach = 30) {
@@ -429,6 +562,9 @@ export function corrCount(S, dx, dz) { let k = 0; const B = S.base; for (let i =
 // S.softAlley: ngõ h/w không tính (công trình danh tính); S.occ(dx,dz) → true = dời vào lô đã có nhà ô GIỮ khác (chỉ xét khi
 // dời ≠ 0, sau luật đường/camera); S.thin: tấm mỏng — thêm luật lấp khung ≤ FILL_MAX trong FILL_D (prismFill).
 export function evalShift(S, dx, dz, mode, quick = false) {
+  // NQFENCE1: street assemblies may not occupy the landmark lot. This runs
+  // before the street/pano early-out and never handles the procedural campus.
+  for(let i=0;i<S.base.length;i+=2)if(lotClearanceAt(S.base[i]+dx,S.base[i+1]+dz))return {bad:true,n:1,pen:0,pano:0,fill:0,push:null};
   let n = 0, best = 0, push = null, pen = 0, pano = 0, fill = 0;
   const soft = !!S.softAlley;
   const rad0 = S.x0 !== undefined ? Math.hypot(S.x1 - S.x0, S.z1 - S.z0) / 2 : 0;
@@ -719,7 +855,7 @@ export function sweepAssemblies(objs, cols, fc, opts = {}) {
     rep.tE0 = (rep.tE0 || 0) + (typeof performance !== 'undefined' ? performance : Date).now() - te0;
     if (!e0.bad) { rep.kept++; continue; }
     const where = [+((x0 + x1) / 2).toFixed(1), +((z0 + z1) / 2).toFixed(1)];
-    // (danh tính phố: không — footprint thật CỦA CHÍNH nó nằm dưới, vd KS Harbour View)
+    // (danh tính phố: không — footprint thật CỦA CHÍNH nó nằm dưới, vd khách sạn ven sông pano_041)
     if (opts.occAt && !isIdent) { const md = mode, k0 = occCount(S, 0, 0, md); S.occ = (dx, dz) => occCount(S, dx, dz, md) > k0 + 1; }
     if (mode === 'small') S.corrCap = corrCount(S, 0, 0) + 1;
     // tấm mỏng: chỉ NHÍCH ≤ THIN_SHIFT m (rào tôn dời 8 m dọc phố từng "hợp lệ") — không được thì CẮT đoạn vi phạm (trimThin)
@@ -737,7 +873,7 @@ export function sweepAssemblies(objs, cols, fc, opts = {}) {
       for (const f of fc) if (inAsm(A, f[0], f[1])) { f[0] += sol.dx; f[1] += sol.dz; rep.fcMoved++; rep.fcTouched.add(f); }
       rep.moved.push([name, where, +sol.dx.toFixed(2), +sol.dz.toFixed(2), mode + (S.thin ? '/thin' : '')]);
       // công trình danh tính đã dời: giữ chỗ (claims.js) bao lồi khối chính CŨ ∪ MỚI → lớp nhà thật (WP2) bỏ footprint
-      // nằm dưới — footprint thật trước đây khuất TRONG mô hình (KS Harbour View: kho tôn 4 m trước camera pano_041)
+      // nằm dưới — footprint thật trước đây khuất TRONG mô hình (khách sạn ven sông pano_041: kho tôn 4 m trước camera pano_041)
       if (isIdent && mass.length) { const P = []; for (const H of mass) for (const [x, z] of H) P.push([x, z], [x + sol.dx, z + sol.dz]); (rep.claims || (rep.claims = [])).push([name, hull2(P)]); }
     } else if (isIdent) {
       // danh tính không dời nổi: GỠ chỉ khi KHỐI CHÍNH (mesh cao ≥ 2,5 m) nằm trên lòng phố có vỉa ≥ STREET_ON_MAX;

@@ -1,0 +1,71 @@
+{
+  "at": "2026-10-24T13:13:50.108Z",
+  "players": 8,
+  "elapsedMs": 18014,
+  "bandwidth": [
+    {
+      "player": 1,
+      "streams": 3,
+      "upRtpKbps": 9.885200399689131,
+      "downRtpKbps": 26.505162651271235,
+      "downRtpAndHeaderKbps": 33.582324858443435
+    },
+    {
+      "player": 2,
+      "streams": 6,
+      "upRtpKbps": 7.156655934273343,
+      "downRtpKbps": 60.099034084600866,
+      "downRtpAndHeaderKbps": 74.46119684689685
+    },
+    {
+      "player": 3,
+      "streams": 6,
+      "upRtpKbps": 9.35805484623071,
+      "downRtpKbps": 57.84123459531475,
+      "downRtpAndHeaderKbps": 72.19806816920173
+    },
+    {
+      "player": 4,
+      "streams": 6,
+      "upRtpKbps": 9.990451870767181,
+      "downRtpKbps": 57.216831353391804,
+      "downRtpAndHeaderKbps": 71.48306872432552
+    },
+    {
+      "player": 5,
+      "streams": 6,
+      "upRtpKbps": 10.219606972354836,
+      "downRtpKbps": 56.64039080714999,
+      "downRtpAndHeaderKbps": 70.92794493171978
+    },
+    {
+      "player": 6,
+      "streams": 6,
+      "upRtpKbps": 10.549572554679694,
+      "downRtpKbps": 56.24647496391695,
+      "downRtpAndHeaderKbps": 70.50205395803265
+    },
+    {
+      "player": 7,
+      "streams": 6,
+      "upRtpKbps": 10.188964139002998,
+      "downRtpKbps": 56.66126346175197,
+      "downRtpAndHeaderKbps": 70.95947596313978
+    },
+    {
+      "player": 8,
+      "streams": 3,
+      "upRtpKbps": 9.459309426002,
+      "downRtpKbps": 30.81070278672144,
+      "downRtpAndHeaderKbps": 38.07971577661819
+    }
+  ],
+  "checks": [
+    "Production server issued eligible Cloudflare policy over WebSocket",
+    "Production Cloudflare publish and proximity subscribe connected",
+    "Load media received in every browser",
+    "Load zero JavaScript errors"
+  ],
+  "errors": [],
+  "scope": "Production client and server, actual Cloudflare SFU, one upload per speaker, all PTT held, repeated synthetic 200ms chirp each second. RTP/header bytes exclude UDP/IP/SRTP/TURN. No waveform collection during load."
+}

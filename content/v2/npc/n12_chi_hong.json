@@ -1,0 +1,753 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n12_chi_hong",
+  "row": 12,
+  "name": {
+    "vi": "Chị Hồng",
+    "en": "Hồng"
+  },
+  "zone": "K2",
+  "kept": true,
+  "role": {
+    "vi": "Chủ quán cà phê, người dẫn xuất thân văn phòng",
+    "en": "Cafe owner and guide for former office workers"
+  },
+  "roleTag": "chu_quan_ca_phe",
+  "jobLink": "ca_phe",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Hồng gọn gàng, ấm áp và thích ghi việc ra giấy. Chị lắng nghe người đang đổi nghề mà không giục họ phải quyết ngay.",
+    "en": "Hồng is organised and warm, and likes writing things down. She listens to people changing careers without pushing them to decide at once."
+  },
+  "bio": {
+    "vi": "Chị từng làm văn phòng rồi mở quán cà phê nhỏ ở phố cổ. Chị hướng dẫn người mới xuất thân văn phòng làm quen với nhịp sống khác.",
+    "en": "Hồng left office work to open a small cafe in the old quarter. She helps newcomers from office backgrounds settle into a different rhythm."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: tour_hong",
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Chị Hồng",
+          "en": "Hồng’s home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới quán cà phê",
+          "en": "Street to the cafe"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "cafe",
+        "zone": "K2",
+        "near": "Bưu điện",
+        "label": {
+          "vi": "Quán cà phê nhỏ",
+          "en": "Small cafe"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới quán cà phê",
+          "en": "Street to the cafe"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Chị Hồng",
+          "en": "Hồng’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "ca_phe_hat",
+      "giftKind": "coffee",
+      "vi": "cà phê hạt",
+      "en": "coffee beans"
+    },
+    {
+      "tag": "so_ke_hoach",
+      "giftKind": "stationery",
+      "vi": "sổ ghi việc",
+      "en": "planner"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "coc_nhua",
+      "giftKind": "household",
+      "vi": "cốc nhựa mỏng",
+      "en": "thin plastic cup"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n13_anh_quang",
+      "vi": "Anh Quang là khách quen quán",
+      "en": "Quang is a regular at the cafe"
+    },
+    {
+      "npc": "n17_chi_lan",
+      "vi": "Quen Chị Lan ở khu phố cổ",
+      "en": "Knows Lan in the old quarter"
+    },
+    {
+      "npc": "n20_ba_quynh",
+      "vi": "Biết Bà Quỳnh qua chuyện căn hộ",
+      "en": "Knows Quỳnh through apartment enquiries"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Quán cà phê nghỉ, mở lại lúc 6 giờ.",
+    "en": "Cafe closed. Back at 6."
+  },
+  "lines": [
+    {
+      "id": "n12_chi_hong.d01",
+      "vi": "Sớm thế em, chị vừa kê bàn cạnh cửa xong.",
+      "en": "You are early. I have just set the table by the door.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n12_chi_hong.d02",
+      "vi": "Chào em, sáng nay uống cà phê hay nước ấm?",
+      "en": "Morning! Coffee or warm water today?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n12_chi_hong.d03",
+      "vi": "Chiều rồi, em ngồi bàn trong cho đỡ nắng nhé.",
+      "en": "It is afternoon. Sit inside to get out of the sun.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n12_chi_hong.d04",
+      "vi": "Tối nay quán còn mở, em cứ nghỉ một lát đã.",
+      "en": "The cafe is still open tonight. Rest for a while.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n12_chi_hong.d05",
+      "vi": "Chị lau nốt bàn rồi đóng quán, em về cẩn thận.",
+      "en": "I will wipe the last table and close. Take care on your way.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n12_chi_hong.d06",
+      "vi": "Hôm khác ghé nhé, chị giữ cuốn sổ ở ngăn quen thuộc.",
+      "en": "Come by another time. I will keep the notebook in its usual drawer.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n12_chi_hong.d07",
+      "vi": "Quanh Bưu điện buổi sáng hay đông, em để ý lối người qua.",
+      "en": "The area around the post office is busy in the morning. Mind the pedestrian route.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n12_chi_hong.d08",
+      "vi": "Muốn hỏi căn hộ, em có thể tìm Bà Quỳnh trong khu này.",
+      "en": "For apartments, you can find Quỳnh in this neighbourhood.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n12_chi_hong.d09",
+      "vi": "Đầu cầu Hoàng Văn Thụ thường đông lúc tan tầm, đi chậm nhé.",
+      "en": "The approach to cầu Hoàng Văn Thụ is busy after work. Take care.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n12_chi_hong.d10",
+      "vi": "Mưa rào rồi, chị kéo bàn sát vào trong trước đã.",
+      "en": "A sudden shower! I will pull the tables farther inside.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n12_chi_hong.d11",
+      "vi": "Mất điện thì chị cất phin và chờ đủ sáng mới làm tiếp.",
+      "en": "If the power goes out, I put the filters away and wait for enough light.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n12_chi_hong.d12",
+      "vi": "Chị rót nước chậm để cà phê ngấm đều trong phin.",
+      "en": "I pour slowly so the coffee grounds soak evenly in the filter.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n12_chi_hong.d13",
+      "vi": "Em muốn tập bán cà phê thì bắt đầu từ việc giữ quầy sạch.",
+      "en": "If you want to sell coffee, start by keeping the counter clean.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n12_chi_hong.d14",
+      "vi": "Cuối buổi chị ghi lại đồ cần chuẩn bị cho hôm sau.",
+      "en": "At closing, I write down what needs preparing for tomorrow.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n12_chi_hong.d15",
+      "vi": "Mưa rơi sát cửa, chị lấy khăn lau phần sàn bị ướt.",
+      "en": "Rain is falling near the door. I will wipe the wet floor.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n12_chi_hong.d16",
+      "vi": "Áo em ướt rồi, ngồi trong này uống chút nước ấm nhé.",
+      "en": "Your clothes are wet. Sit inside and have some warm water.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n12_chi_hong.d17",
+      "vi": "Nắng chiếu lên bàn, chị kéo rèm cho em dễ nhìn.",
+      "en": "The sun is on the table. I will draw the curtain so you can see.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n12_chi_hong.d18",
+      "vi": "Trời lạnh thì cốc nóng giúp ấm tay, cứ cầm từ từ.",
+      "en": "A hot cup warms your hands in the cold. Pick it up carefully.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n12_chi_hong.d19",
+      "vi": "Xong ca cảng, em thử cốc nước ấm chị vừa rót nhé.",
+      "en": "Finished at the port? Try the warm water I just poured.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n12_chi_hong.d20",
+      "vi": "Đơn giao cuối có gần quán không? Em ghé lại đúng lúc chị pha.",
+      "en": "Was your last delivery near the cafe? You arrived just as I brewed a pot.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n12_chi_hong.d21",
+      "vi": "Mới làm bếp xong, em kể chị hôm nay thử được món gì.",
+      "en": "After your kitchen shift, tell me what dish you tried today.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n12_chi_hong.d22",
+      "vi": "Hồi làm văn phòng chị hay ghi lịch, giờ vẫn giữ thói quen ấy.",
+      "en": "I used to write schedules at the office. I still do that now.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n12_chi_hong.d23",
+      "vi": "Anh Quang thường ghé quán, có khi em gặp anh ấy ở bàn cửa.",
+      "en": "Quang is a regular. You may find him at the table by the door.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n12_chi_hong.d24",
+      "vi": "Đổi việc không cần vội quyết hết trong một buổi đâu em.",
+      "en": "You do not have to decide everything about a career change in one sitting.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n12_chi_hong.d25",
+      "vi": "Cốc này chị đã tráng nước nóng, đợi nguội chút rồi cầm.",
+      "en": "I rinsed this cup with hot water. Let it cool a little before holding it.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n12_chi_hong.d26",
+      "vi": "Chị Lan may đồ khéo, cần sửa áo em thử hỏi chị ấy.",
+      "en": "Lan is a skilled tailor. Ask her if you need clothing repaired.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n12_chi_hong.d27",
+      "vi": "Chị ghi việc cần làm trên giấy, xong mục nào gạch mục ấy.",
+      "en": "I write tasks on paper and cross them off as I finish.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n12_chi_hong.d28",
+      "vi": "Bàn cạnh cửa còn trống, em thích thoáng thì ngồi ở đó.",
+      "en": "The table by the door is free if you like a little air.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n12_chi_hong.d29",
+      "vi": "Có hôm chị quên uống cà phê của mình vì mải rót cho khách.",
+      "en": "Some days I get so busy serving coffee that I forget my own.",
+      "voiceRole": "f_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n12_chi_hong.d30",
+      "vi": "Em muốn thử vị nhẹ hơn thì chị pha một cốc khác.",
+      "en": "If you prefer a milder taste, I can make another cup.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n12_chi_hong.r01",
+        "vi": "Chị nhớ em rồi, lần trước em ngồi ở bàn cạnh cửa.",
+        "en": "I remember you. You sat at the table by the door last time.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n12_chi_hong.r02",
+        "vi": "Hôm trước em hỏi chuyện đổi việc, giờ thấy thế nào rồi?",
+        "en": "You asked about changing careers. How are you feeling about it now?",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n12_chi_hong.r03",
+        "vi": "Chị còn nhớ em thích chỗ ngồi yên, bàn trong đang trống.",
+        "en": "I remember you like a quiet seat. The inside table is free.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n12_chi_hong.r04",
+        "vi": "Khách quen rồi, chị bớt cho em một chút khi gọi nước nhé.",
+        "en": "You are a regular now. I will give you a small discount on drinks.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n12_chi_hong.r05",
+        "vi": "Em cần ghi kế hoạch thì cứ mượn cuốn sổ và cây bút này.",
+        "en": "Borrow this notebook and pen if you need to make a plan.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n12_chi_hong.r06",
+        "vi": "Chị nhờ em giữ hộ cánh cửa, chị mang khay vào trong.",
+        "en": "Hold the door while I carry the tray inside.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n12_chi_hong.r07",
+        "vi": "Có em ngồi đây, chị kể chuyện đổi nghề dễ hơn. Rảnh ghé nhé.",
+        "en": "It is easier to talk about changing careers with you here. Come by when you can.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n12_chi_hong.r08",
+        "vi": "Chị nhắn em nếu nghe được việc hợp với điều em đang thử.",
+        "en": "I will message you if I hear of work that suits what you are trying.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n12_chi_hong.r09",
+        "vi": "Hôm nào vắng khách, chị kể em nghe ngày đầu mở quán.",
+        "en": "When it is quiet, I will tell you about my first day opening the cafe.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n12_chi_hong.r10",
+        "vi": "Chị nhớ rõ vị em thích rồi. Cốc này chị pha riêng cho em.",
+        "en": "I know exactly how you like it now. I made this cup just for you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n12_chi_hong.r11",
+        "vi": "Nếu em mở quán, chị sang giúp sắp sổ và quầy cho gọn.",
+        "en": "If you open a shop, I can help organise the counter and records.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n12_chi_hong.r12",
+        "vi": "Chiếc cốc này chị để riêng, em ghé là chị lấy ra dùng.",
+        "en": "I keep this cup for you and bring it out whenever you visit.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n12_chi_hong.g01",
+        "vi": "Em chọn đúng thứ chị thích rồi, cảm ơn nhiều nhé.",
+        "en": "You chose just what I like. Thank you so much.",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n12_chi_hong.g02",
+        "vi": "Để chị đặt món này gần quầy, ngày nào cũng thấy.",
+        "en": "I will put this near the counter where I can see it every day.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n12_chi_hong.g03",
+        "vi": "Chị cảm ơn, em ghé chơi đã vui lại còn mang quà.",
+        "en": "Thank you. It is lovely to see you, and you brought a gift too.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n12_chi_hong.g04",
+        "vi": "Món này chị ít dùng, nhưng chị rất quý sự quan tâm của em.",
+        "en": "I rarely use this, but I really appreciate your thoughtfulness.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2411,
+    "estSec": 161.1,
+    "writtenBy": "G13a1"
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_023_h270",
+ "x": 487.2,
+ "z": 51.5,
+ "near": {
+  "d": 6.38,
+  "name": "fab#4116",
+  "kind": "fab",
+  "b": 4116,
+  "flags": "MS|PANO",
+  "y": 1.87,
+  "off": -20,
+  "el": -3,
+  "fpAt": 4116,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.84,
+ "note": "Real centre band shows a shuttered shopfront and tree; nearby building facade about 6 m away.",
+ "usd": 0.002684172
+}

@@ -1,0 +1,725 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n02_chi_thao",
+  "owner": "n02_chi_thao",
+  "zone": "K1",
+  "title": {
+    "vi": "Gian hoa của mẹ",
+    "en": "Mother’s Flower Stall"
+  },
+  "premise": {
+    "vi": "Chị Thảo muốn giữ một thói quen ở gian hoa, nhưng cuốn sổ cũ cứ nằm dưới những bó mới.",
+    "en": "Thảo wants to keep a flower-stall tradition alive, but an old notebook keeps disappearing under the fresh bunches."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n02_chi_thao",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n02_chi_thao.s1",
+      "title": {
+        "vi": "Cuốn sổ dưới giấy gói",
+        "en": "A Notebook Under the Wrapping"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 11
+      },
+      "cast": [
+        "n02_chi_thao",
+        "n01_linh"
+      ],
+      "playMin": 2,
+      "talkMin": 0.9,
+      "estMin": 2.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l01",
+            "vi": "Em giữ mép giấy giúp chị, gió lại lùa rồi.",
+            "en": "Hold that edge for me; the wind is getting in again.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l02",
+            "vi": "Ơ, cuốn sổ này ở dưới bó hoa từ lúc nào?",
+            "en": "Oh, how long has this notebook been under the flowers?",
+            "voiceRole": "f_adult",
+            "emotion": "surprised",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l03",
+            "vi": "Mẹ chị hay ghi ngày có từng loại hoa vào đây.",
+            "en": "My mother used to record when each flower came in.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l04",
+            "vi": "Chị chỉ định đặt tạm, thế là quên mất.",
+            "en": "I only meant to put it down for a moment, then forgot.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l05",
+            "vi": "Hai cánh ép ở trang giữa vẫn còn nguyên này.",
+            "en": "The two pressed petals in the middle are still intact.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l06",
+            "vi": "Chị Thảo, em để quyển sổ tránh xa bình nước nhé?",
+            "en": "Thảo, shall I move the notebook away from the water?",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "chuyen_cu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l07",
+            "vi": "Ừ, đặt lên kệ cao hộ chị.",
+            "en": "Yes, please put it on the high shelf.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.7,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l08",
+            "vi": "Nhìn trang chuyện cũ trong Sổ này hay thật.",
+            "en": "That old-story page in your journal is lovely.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l09",
+            "vi": "Mẹ chị chẳng ghi chuyện lớn đâu, chỉ nhớ từng mùa hoa.",
+            "en": "Mum never wrote about grand events, just the flowers in each season.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l10",
+            "vi": "Vậy mà chị đọc lại, cứ thấy gian hàng hồi ấy.",
+            "en": "Even so, reading it brings the old stall back to me.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l11",
+            "vi": "Chị muốn có một chỗ để sổ, không phải giấu dưới hàng nữa.",
+            "en": "I want a place for the notebook where it will not vanish under stock again.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s1.l12",
+            "vi": "Em giúp chị nghĩ một góc nhỏ được không?",
+            "en": "Could you help me find a little corner for it?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n02_chi_thao"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n02_chi_thao.s2",
+      "title": {
+        "vi": "Một góc không vướng nước",
+        "en": "A Dry Corner"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 11
+      },
+      "cast": [
+        "n02_chi_thao",
+        "n01_linh"
+      ],
+      "playMin": 7,
+      "talkMin": 0.9,
+      "estMin": 7.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l01",
+            "vi": "Cạnh bình hoa đẹp, nhưng nước dễ bắn vào giấy.",
+            "en": "Beside the vase looks nice, but water could splash the pages.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l02",
+            "vi": "Chị thử xếp mấy bó lùi vào trong một chút.",
+            "en": "I will move these bunches a little farther back.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l03",
+            "vi": "Góc kệ này khô ráo hơn đấy.",
+            "en": "This corner of the shelf is drier.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l04",
+            "vi": "Em chụp giúp chị góc hàng trước khi chị đổi cách xếp nhé.",
+            "en": "Could you photograph the stall before I rearrange it?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l05",
+            "vi": "Không cần có mặt khách trong ảnh đâu.",
+            "en": "There is no need to include customers in the picture.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l06",
+            "vi": "Xong em nhận một ca chụp ảnh quanh đây, thử xem ánh sáng thế nào.",
+            "en": "Then take a photography shift nearby and see how the light looks.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4.3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Gian hoa cạnh kệ gỗ",
+              "en": "The flower stall beside the wooden shelf"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "chup_anh",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l07",
+            "vi": "Ảnh rõ cả chỗ nắng rơi trên kệ này.",
+            "en": "The photo even shows where the sunlight falls on the shelf.",
+            "voiceRole": "f_adult",
+            "emotion": "proud",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l08",
+            "vi": "À, chị vừa nhìn ra: để sổ nghiêng thì không che lối lấy hoa.",
+            "en": "Oh, I see it now: tilt the notebook and it will not block the flowers.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l09",
+            "vi": "Chị Thảo, em giữ chồng giấy gói cho.",
+            "en": "Thảo, I will hold the stack of wrapping paper.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l10",
+            "vi": "Cảm ơn Linh, kệ này vừa đủ chỗ rồi.",
+            "en": "Thanks, Linh. The shelf has just enough room now.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l11",
+            "vi": "Để chị kê cuốn sổ bằng miếng bìa cứng.",
+            "en": "I will prop the notebook up with a piece of stiff card.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s2.l12",
+            "vi": "Khách nhìn thấy thì chị kể, không thấy cũng chẳng sao.",
+            "en": "If customers notice, I can tell them about it. If not, that is fine too.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n02_chi_thao"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n02_chi_thao.s3",
+      "title": {
+        "vi": "Hai cánh hoa trong sổ",
+        "en": "Two Petals in a Notebook"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 11
+      },
+      "cast": [
+        "n02_chi_thao",
+        "n01_linh"
+      ],
+      "playMin": 2,
+      "talkMin": 0.8,
+      "estMin": 2.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l01",
+            "vi": "Kệ gọn hẳn, chị lấy hoa cũng không vướng tay.",
+            "en": "The shelf is tidy now, and I can reach the flowers easily.",
+            "voiceRole": "f_adult",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l02",
+            "vi": "Linh ơi, cuốn sổ đứng vững chưa?",
+            "en": "Linh, is the notebook standing securely?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l03",
+            "vi": "Vững rồi chị. Em đứng bên này vẫn đọc được bìa.",
+            "en": "It is. I can read the cover from over here.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l04",
+            "vi": "Ngày trước mẹ ép hai cánh để đánh dấu một buổi mở hàng.",
+            "en": "Mum pressed two petals to mark a day the stall opened.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l05",
+            "vi": "Chị cứ nghĩ phải cất cả hai mới giữ được kỷ niệm.",
+            "en": "I thought I had to hide both away to keep the memory.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l06",
+            "vi": "Giờ một cánh vẫn ở đây, cạnh chỗ chị làm mỗi ngày.",
+            "en": "Now one can stay here, right by where I work.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K1",
+            "near": "Quán hoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l07",
+            "vi": "Cánh còn lại chị gửi em, kẹp vào Sổ nhé.",
+            "en": "I would like you to have the other one. Keep it in your journal.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l08",
+            "vi": "Có người cùng nhớ thì góc nhỏ này càng vui.",
+            "en": "It is nicer knowing someone else remembers this little corner.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l09",
+            "vi": "Mai chị sẽ ghi thêm những bó mới vào trang trống.",
+            "en": "Tomorrow I will add the new bunches to an empty page.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l10",
+            "vi": "Mẹ chị chắc thích cái kệ này lắm.",
+            "en": "I think Mum would have liked this shelf.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n02_chi_thao.s3.l11",
+            "vi": "Cảm ơn em đã giúp chị dọn chỗ cho cuốn sổ.",
+            "en": "Thank you for helping me make room for the notebook.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n02_chi_thao"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n02_chi_thao",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r09_canh_hoa_ep"
+      }
+    ]
+  },
+  "estMin": 13.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1538,
+    "estSec": 102.6,
+    "writtenBy": "G13c"
+  }
+}

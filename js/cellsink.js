@@ -16,13 +16,44 @@
 // nhưng tiết kiệm hơn thế nhờ ~1.100 canvas không vẽ + ~2.600 mesh ít hơn cho freezeStatic.
 import { FLAG } from './buildings_data.js';
 import { rbData, rbGrid } from './rbdata.js';
-import { claimBox } from './claims.js';
+import { claimBox, shapesContain, shapesOverlapFrac } from './claims.js';
+import { matchOwnerPins } from './ownerpins.js';
 import { BRAND_MAP, debrand } from './brands.js';
 import { PARKS } from './mapdata.js';
 import { LM_POLY } from './landmark_polys.js';
 import { heroOfPoly, heroProg, heroesNear, heroFamily, heroProgOfName, HP } from './herokit.js';   // Đợt 3 W5-A HERO-KIT
 import { guardCellPalette, cellCanvasFx, gridFacadeSpec, paintGridFacade } from './cellfacade.js';   // Đợt 3 W3-C: palette guard nhà ô giữ lại
 import { clearanceReady, samplesFromHulls, evalShift, solveShift, sweepAssemblies, flushClearance, massOnStreet, minWidth, thinMeshOf, trimThinWall, corrCount, nearAnyRoad, nearestPano, CLEAR } from './clearance.js';   // Đợt 3 W2-A
+import CELL_CONTENT from '../content/v2/ui/cell_labels.json' with { type: 'json' };
+import LANDMARK_CONTENT from '../content/v2/ui/landmark_labels.json' with { type: 'json' };
+import NUMERIC_CONTENT from '../content/v2/ui/nametags.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiFormat } from './shared/ui_text.js';
+
+const CELL_LABELS = contentTable(CELL_CONTENT, 'content/v2/ui/cell_labels.json');
+const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
+const NUMERIC_LABELS = contentTable(NUMERIC_CONTENT, 'content/v2/ui/nametags.json');
+const cellLabelRefs = new Map();
+for (const [table, keys] of [[CELL_LABELS, Object.keys(CELL_LABELS)], [LANDMARK_LABELS, ['thcsnq', 'thcstp']]]) {
+  for (const key of keys) for (const lang of ['vi', 'en']) cellLabelRefs.set(table[key][lang], { table, key, lang });
+}
+
+function paintCellText(receiver, raw, args, ft, st, stroke) {
+  const ref = cellLabelRefs.get(raw);
+  if (!ref && !(typeof raw === 'number' && Number.isFinite(raw))
+    && !(typeof raw === 'string' && !/\p{L}/u.test(raw) && [...raw].length <= 32)) return;
+  const value = ref ? contentText(ref.table, ref.key, ref.lang) : uiFormat(contentText(NUMERIC_LABELS, 'disc'), { d: raw });
+  let result;
+  // drawUiText chooses the text operation. The proxy supplies the captured method,
+  // original receiver and complete argument tail, including omitted/zero maxWidth.
+  const canvas = new Proxy(Object.create(null), {
+    get(_target, key) {
+      if (key === 'fillText') return text => { result = Reflect.apply(ft, receiver, [text, ...args]); };
+      if (key === 'strokeText') return text => { result = Reflect.apply(st, receiver, [text, ...args]); };
+    },
+  });
+  drawUiText(canvas, value, args[0], args[1], args[2], { stroke });
+  return result;
+}
 
 const _q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams('');
 // ?cellsink=off → chỉ ghi (không gỡ, không claim) để A/B; =debug → như 'on' + giữ hình chiếu cho overlay QA;
@@ -159,8 +190,8 @@ export function makeCellSink(THREE, realScene, realAddCollider, realFC, collider
   const runDraw = (t, L, g) => {
     let texts = null, base = null;
     const ft = g.fillText, st = g.strokeText, fr = g.fillRect, W = L.w, H = L.h;
-    g.fillText = function (s0, ...a) { const s = guardText(s0, stats); (texts || (texts = [])).push(String(s)); return ft.call(this, s, ...a); };
-    g.strokeText = function (s0, ...a) { return st.call(this, guardText(s0, stats), ...a); };
+    g.fillText = function (s0, ...a) { const s = guardText(s0, stats); (texts || (texts = [])).push(String(s)); return paintCellText(this, s, a, ft, st, false); };
+    g.strokeText = function (s0, ...a) { return paintCellText(this, guardText(s0, stats), a, ft, st, true); };
     g.fillRect = function (x, y, ww, hh) { if (base === null && x <= 0 && y <= 0 && ww >= W && hh >= H) base = String(this.fillStyle); return fr.call(this, x, y, ww, hh); };
     try { L.draw(g, W, H); } finally { delete g.fillText; delete g.strokeText; delete g.fillRect; }
     if (texts) t.userData.signTexts = texts;
@@ -357,7 +388,7 @@ function rasterUp(m, yMin, S) {
 const SYS_RE = /^(rd_|tr_hptrees|de_|street_curbs|cloverleaf)/;
 const TREE_RE = /tree|palm|trunk|leaf|canopy|banyan|xacu|foliage|hedge|bougain|cay_|_cay\b|stake/;
 // Tên KHÔNG-PHẢI-NHÀ loại MẠNH (đồ phố/kết cấu nhẹ): không bao giờ là nhà dù khối to — đài phun cb_dbp_fountain_nan
-// 96 ô/6.1 m, giàn hoa cb_garden_pergola 64 ô/4.9 m, giàn giáo w5_summo_scaffold 8 m, dãy cột đèn w3_199_lamppost 94 ô.
+// 96 ô/6.1 m, giàn hoa cb_garden_pergola 64 ô/4.9 m, giàn giáo w5 8 m, dãy cột đèn w3_199_lamppost 94 ô.
 const PROP_RE = /pergola|fountain|fence|pillar|lancan|kerb|curb|promenade|lamppost|globe|stall|kiosk|umbrella|tarp|scaffold|dirt|sanbong/;
 // Tên KHÔNG-PHẢI-NHÀ loại YẾU (không gian mở/tường): các từ này CŨNG nằm trong tên nhà thật — 'TƯỜNG TÂY' (tiệm cưới),
 // 'tường hông', 'curtainwall', 'shpplaza', 'lienke' (liền kề), 'AnAn' — nên chỉ phủ quyết khi khối THẤP/MỎNG/THƯA
@@ -367,9 +398,9 @@ const OPEN_VETO = { H: 4, CELLS: 30, THIN: 3.5, FILL: 0.3 };
 // token (đã bỏ số đuôi) → công trình danh tính. Khớp ĐÚNG token; tiền tố dài khớp startsWith.
 const CIVIC_EXACT = new Set(['ubnd', 'ub', 'nvh', 'cdc', 'hcdc', 'bv', 'bvps', 'cho', 'den', 'dinh', 'chua', 'yte', 'svd',
   'bidv', 'msb', 'acb', 'vib', 'scb', 'vab', 'vcb', 'baoviet', 'gate', 'cong', 'tt', 'thuvien', 'school', 'truong', 'cdkt']);
-const CIVIC_PREFIX = ['congso', 'conso', 'coquan', 'truso', 'chicucthue', 'sotuphap', 'thanhdoan', 'danguy', 'banchqs',
+const CIVIC_PREFIX = ['congso', 'conso', 'coquan', 'truso', 'chicucthue', 'sotuphap', 'thanhdoan', 'danguy',
   'vanhoa', 'nhahoi', 'hoitruong', 'congvu', 'dienluc', 'tramyte', 'ytehongbang', 'benhvien', 'truongcong', 'mamnon', 'thpt',
-  'thcs', 'nhatho', 'chocon', 'market', 'bazaar', 'khachsan', 'nhakhach', 'haiquan', 'hanghai', 'cangvu', 'beboi',
+  'thcs', 'nhatho', 'chocon', 'market', 'bazaar', 'khachsan', 'nhakhach', 'hanghai', 'cangvu', 'beboi',
   'khandai', 'newschool', 'skyline', 'legend',
   'congthu', 'dinhphap', 'congty'];   // công thự / dinh thự Pháp (công sở thời Pháp) + khuôn viên công ty có cổng-cờ
 // cao ốc văn phòng/kính có tên (5-7 tầng, thấp hơn TOWER_H) — dáng riêng nhìn từ pano → giữ như tháp
@@ -381,7 +412,7 @@ const HERIT_RE = /phap|bietthu|biethu|villa|colonial|arcade|mansard|manoir|turre
 // ghi đè tay theo tên đầy đủ (đối chiếu pano: công trình đứng riêng có danh tính / nhà nhầm token)
 const NAME_KIND = {
   nhahang_bocong_hd: 'civic',     // nhà hàng bo cong đứng giữa bãi giải toả Hoàng Diệu (pano_015-021)
-  x46_gate: 'civic', tambac_phothuyen: 'house', cb_lam_block: 'house',
+  tambac_phothuyen: 'house', cb_lam_block: 'house',
   tt_vanhoa: 'civic', samnec: 'house', pico_bachdang: 'house',
   tb_tapthe_cho: 'house', w4_maytinh_hanghai: 'house',   // 'cho'/'hanghai' ở đây là tên phố/tiệm, không phải chợ/cơ quan
   tb_goldstar: 'civic', tb_goldstar_thap: 'civic',       // bệnh viện quốc tế (pano_537-540)
@@ -390,7 +421,6 @@ const NAME_KIND = {
   tb_fiin_wing: 'civic', tb_antra_wing: 'civic',          // cánh VP sau cổng tb_fiin_cong / tb_antra_cong
   // nhà RIÊNG dựng đúng ảnh (không phải dãy sinh tự động) — fabric chung không tái tạo được
   w5_cafe_gach_dth: 'bespoke',                            // quán cà phê tường gạch hoa thông gió (pano_048_h090)
-  v2_haithanh_bld: 'civic',                               // khối VP 5T sau cổng 3 cột cờ (cùng khuôn viên v2_cong_haithanh)
   w5_phonglan_bld: 'tower',                               // cao ốc kính 6T có tên (pano_048)
 };
 // token bỏ số nhà đuôi (kể cả '17a', '246b'): 'w5_cdc17a' → ['w', 'cdc']
@@ -548,13 +578,16 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
   const heroP = (b) => { const r = heroOfPoly(D, b); return heroProg(r.hi); };
   // phản biện W5-A: KHÔNG gỡ nhà ô (a) CHÙA/đền (tên hoặc chương trình nhà thật = chùa: kit chùa fabric không dựng lại được mái
   // nhiều tầng ở khổ 2.190 m² — pano_276 tx_chua_hbt thành hội trường thuộc địa vàng), (b) loại 'heritage', (c) phủ nhà hero
-  // ≥ 1.500 m² (chợ Con, khối VIB/kinh158 2.321 m² lấp sân trước) — trừ khi có trong HERO_ALLOW (đã đối chiếu vệ tinh + pano)
+  // ≥ 1.500 m² (chợ Con, khối ngân hàng/kinh158 2.321 m² lấp sân trước) — trừ khi có trong HERO_ALLOW (đã đối chiếu vệ tinh + pano)
   const HERO_ALLOW = new Set([]);
   // diện tích (xấp xỉ, m²) mỗi nhà thật bị các nhà ô DANH TÍNH còn giữ đè lên — nhà hero mà nhà ô KHÁC (giữ lại) vẫn đè
   // > 15% thì citygen sẽ giết nó theo claim 'cell' ⇒ gỡ nhà ô này chỉ để lại khoảng trống (phản biện r3: pano_510/235 văn phòng
   // b2805 bị biệt thự 'v4_lejardin_villa' đè 20% → 'dl_caooc_mk' phải GIỮ)
-  const coverB = new Map(), stepOf = (it) => Math.max(1, Math.ceil(it.keys.length / 150));
-  for (const o of bl) if (!o.removed && o.kind !== 'house' && o.perB) for (const [b, c] of o.perB) coverB.set(b, (coverB.get(b) || 0) + c * stepOf(o));
+  // WP7-D (22/10/2026): "nhà ô KHÁC giữ lại" = nhà ô SẼ CÒN sau bước này. Bản cũ cộng cả nhà ô ĐANG được gỡ ⇒ 2 nhà ô cùng đè 1
+  // nhà hero CHẶN NHAU, cả hai giữ lại, cả hai nhà hero chết (pano_275 h135/274: 'tx_school' + 'v6_hbt_thuvien151' cùng đè trường
+  // b29597 ⇒ dãy trường 3 tầng b29606 sát vỉa hè bị claim giết, khung thành sân trống + tường trơn nhà sau). Nay lặp tới điểm
+  // bất động: chỉ nhà ô KHÔNG thuộc tập gỡ mới chặn (tập gỡ chỉ co lại ⇒ dừng).
+  const stepOf = (it) => Math.max(1, Math.ceil(it.keys.length / 150)), heroRows = [];
   for (const it of bl) {
     if (it.removed || it.kind === 'house' || it.kind === 'bespoke') continue;
     const n = it.keys.length, tot = it.nS || 1;
@@ -563,8 +596,8 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
       if (!heroB(b)) continue;
       hit += cnt; seen.add(b); area += heroB(b); maxFl = Math.max(maxFl, D.floors[b]);
     }
-    // TÊN nhà ô nói công năng (vib/bidv → ngân hàng, chicucthue → công sở, chua → chùa…): chỉ gỡ khi ảnh xác nhận CÙNG họ công
-    // trình trong 45 m (nhà thật đó sẽ dựng thay) — pano_418 'baoviet' (ngân hàng kính xanh) KHÔNG bị thay bằng công sở trắng
+    // TÊN nhà ô nói công năng (bank → ngân hàng, chicucthue → công sở, chua → chùa…): chỉ gỡ khi ảnh xác nhận CÙNG họ công
+    // trình trong 45 m (nhà thật đó sẽ dựng thay) — ngân hàng kính xanh pano_418 KHÔNG bị thay bằng công sở trắng
     // của chi cục thuế bên cạnh; tên không nói gì → cần ≥ 50% khối đặc nằm trên nhà hero
     const np = heroProgOfName(it.name);
     const fam = np ? heroFamily(np) : 0, famNear = np ? heroesNear(it.cx, it.cz, 45).some((q) => heroFamily(heroProg(q)) === fam) : false;
@@ -579,17 +612,37 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
       for (let j = 0; j < n; j += step) { t2++; const b = G.at(KX(keys[j]) + 0.5, KZ(keys[j]) + 0.5); if (b >= 0 && heroB(b)) h2++; }
       fracS = t2 ? h2 / t2 : 0;
     }
-    let blocked = false;
-    for (const b of seen) { const own = (it.perB.get(b) || 0) * stepOf(it); if ((coverB.get(b) || 0) - own > 0.15 * heroB(b)) blocked = true; }
     let progMax = 0, pa = -1;   // chương trình nhà hero chiếm nhiều khối đặc nhất (báo cáo + luật chùa)
     for (const [b, cnt] of it.perB || []) if (heroB(b) && cnt > pa) { pa = cnt; progMax = heroP(b); }
     let pagoda = np === HP.PAGODA; for (const b of seen) if (heroP(b) === HP.PAGODA) pagoda = true;
     const keepId = !HERO_ALLOW.has(it.name) && (pagoda || it.kind === 'heritage' || area >= 1500);
-    const ok = hOK && !blocked && !keepId && (np ? famNear && fracS >= 0.3 : frac >= 0.5);
-    if (!hit && !ok) continue;
-    heroCand.push([it.name, it.kind, +frac.toFixed(2), n, Math.round(area), +it.height.toFixed(1), [...seen].join('+'), ok ? 1 : 0, Math.round(it.cx), Math.round(it.cz), progMax, keepId ? 1 : 0]);
-    if (!ok) continue;
-    it.removed = 'hero'; nHero++;
+    const ok0 = hOK && !keepId && (np ? famNear && fracS >= 0.3 : frac >= 0.5);   // mọi điều kiện trừ "bị nhà ô còn lại chặn"
+    if (!hit && !ok0) continue;
+    heroRows.push({ it, seen, ok: ok0, row: [it.name, it.kind, +frac.toFixed(2), n, Math.round(area), +it.height.toFixed(1), [...seen].join('+'), 0, Math.round(it.cx), Math.round(it.cz), progMax, keepId ? 1 : 0] });
+  }
+  for (let pass = 0; pass < 16; pass++) {
+    const cov = new Map(), gone = new Set(heroRows.filter((h) => h.ok).map((h) => h.it));
+    for (const o of bl) if (!o.removed && !gone.has(o) && o.kind !== 'house' && o.perB) for (const [b, c] of o.perB) cov.set(b, (cov.get(b) || 0) + c * stepOf(o));
+    let changed = false;
+    for (const h of heroRows) if (h.ok) for (const b of h.seen) if ((cov.get(b) || 0) > 0.15 * heroB(b)) { h.ok = false; changed = true; break; }
+    if (!changed) break;
+  }
+  for (const h of heroRows) {
+    h.row[7] = h.ok ? 1 : 0; heroCand.push(h.row);
+    if (h.ok) { h.it.removed = 'hero'; nHero++; }
+  }
+  // 3d PINNED: owner footprints supersede civic/tower stand-ins before duplicate selection.
+  const ownerPins = matchOwnerPins(D), pinned = []; let nPinned = 0;
+  if (ownerPins instanceof Map) for (const it of bl) {
+    if (it.removed || (it.kind !== 'civic' && it.kind !== 'tower')) continue;
+    const shapes = claimRects(it).map(r => ({ cx: r.cx, cz: r.cz, hx: r.hx + 0.5, hz: r.hz + 0.5, rot: r.rot }));
+    for (const [b, pin] of ownerPins) {
+      const pinPts = []; for (let v = D.vStart[b]; v < D.vStart[b + 1]; v++) pinPts.push([D.x[v], D.z[v]]);
+      const frac = shapesOverlapFrac(pinPts, shapes);
+      if (!shapesContain(shapes, pin.cx, pin.cz) && frac <= 0.2) continue;
+      it.removed = 'pinned'; it.pinnedBy = pin.way; nPinned++;
+      pinned.push([it.name, pin.way, +frac.toFixed(4)]); break;
+    }
   }
   // 4) trùng lặp giữa các nhà còn lại (ưu tiên: danh tính > nhà; khớp nhà thật hơn; chi tiết hơn; vẽ trước)
   const surv = bl.filter((it) => !it.removed);
@@ -987,8 +1040,9 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
     // kinds = TỔNG nhà theo loại (kể cả bản trùng bị gỡ); keptKinds = chỉ nhà GIỮ LẠI (có claim)
     kinds: { civic: cnt((it) => it.bldg && it.kind === 'civic'), tower: cnt((it) => it.bldg && it.kind === 'tower'), heritage: cnt((it) => it.bldg && it.kind === 'heritage'), bespoke: cnt((it) => it.bldg && it.kind === 'bespoke'), house: cnt((it) => it.bldg && it.kind === 'house'),
       tree: cnt((it) => it.kind === 'tree'), open: cnt((it) => it.kind === 'open'), prop: cnt((it) => it.kind === 'prop'), sys: cnt((it) => it.kind === 'sys') },
+    pinned,
     heroCand,   // W5-A: [tên, loại, phần khối đặc trên nhà hero, ô đặc, m² nhà hero, cao, nhà hero, gỡ?, cx, cz, chương trình nhà hero chính, giữ-danh-tính?]
-    removed: { total: nRem, overlap: cnt((it) => it.removed === 'overlap'), near: cnt((it) => it.removed === 'near'), park: cnt((it) => it.removed === 'park'), dup: cnt((it) => it.removed === 'dup'), hero: nHero, attached: propsRemoved },
+    removed: { total: nRem, overlap: cnt((it) => it.removed === 'overlap'), near: cnt((it) => it.removed === 'near'), park: cnt((it) => it.removed === 'park'), dup: cnt((it) => it.removed === 'dup'), hero: nHero, pinned: nPinned, attached: propsRemoved },
     keptBuildings: bl.filter((it) => !it.removed).length,
     keptKinds: bl.filter((it) => !it.removed).reduce((o, it) => { o[it.kind] = (o[it.kind] || 0) + 1; return o; }, {}),
     wings: bl.filter((it) => it.wingOf).map((it) => [it.name, it.wingOf, it.kind]),
@@ -1068,7 +1122,8 @@ function atlasKept(kept, createdTex, THREE) {
       g.drawImage(t.image, c.x + c.G, c.y + c.G, c.w - 2 * c.G, c.h - 2 * c.G);  // ảnh thật 1:1 ở giữa (c.w-2G = w gốc)
       if (fx) g.filter = 'none';
     }
-    const tx = new THREE.CanvasTexture(cv);
+    // hotfix phone-D, iOS T1 only (js/tex_cap.js): page 2048 → 1024 before upload; UV is normalised by AT_PAGE/P.H.
+    const tx = new THREE.CanvasTexture(globalThis.__hpTexCap?.image(cv, true) || cv);
     tx.colorSpace = ref.colorSpace; tx.anisotropy = ref.anisotropy; tx.name = 'cellAtlas' + k;
     return tx;
   });

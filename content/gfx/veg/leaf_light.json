@@ -1,0 +1,230 @@
+{
+ "_source": "XD4 2026-11-05",
+ "package": "XD4",
+ "author": "Claude Design",
+ "date": "2026-11-05",
+ "consumer": "XB6 (js/gfx/veg/*), XB3 (material classes), X0e (texproc/KTX2), XB5 (park dressing placement), X0c (C7 golden scene)",
+ "tokens": {
+  "veg.leaf_green": "XD1 (#2D4A1E/#4A6E2C/#6E8F44)",
+  "veg.flower_phuong": "XD1",
+  "veg.leaf_bang_red": "XD1",
+  "added": {
+   "veg.leaf_flush": {
+    "dark": "#5A7A2A",
+    "typ": "#86A43C",
+    "light": "#A8BE5A",
+    "note": "new leaves; may carry bronze #9A6A3A on bàng/sấu"
+   },
+   "veg.leaf_turn": {
+    "dark": "#7A6A1E",
+    "typ": "#B08E2A",
+    "light": "#D0A83C"
+   },
+   "veg.flower_banglang": {
+    "dark": "#5A3A7A",
+    "typ": "#8A62B0",
+    "light": "#B494D2"
+   },
+   "veg.flower_me": {
+    "dark": "#A04A6A",
+    "typ": "#D07A98",
+    "light": "#EEB8C8"
+   },
+   "veg.pod_phuong": {
+    "dark": "#2E2018",
+    "typ": "#4A3222",
+    "light": "#6A4A30"
+   },
+   "veg.palm_crownshaft": {
+    "typ": "#5E7F3A"
+   },
+   "veg.wash_lime": {
+    "dark": "#BDB8AC",
+    "typ": "#DAD6CB",
+    "light": "#ECE8DE",
+    "note": "lime wash; never pure white (albedo lum <= 0.82)"
+   }
+  }
+ },
+ "speciesTintHSV": "trees.js LEAF_HSV stays the per-species base (xacu 93/0.27/0.57 ...); AI atlas cells are colour-normalised to these medians in texproc (see SPEC §5)",
+ "targets": {
+  "05:45": {
+   "green_lit": "#4C5A4A",
+   "green_shade": "#2B3532",
+   "phuong_lit": "#8A3A2E",
+   "bang_red_lit": "#7E3C2E",
+   "backlit_gain": 0.0,
+   "note": "blue dawn, no direct sun; leaves cool desaturated"
+  },
+  "07:00": {
+   "green_lit": "#5E6D48",
+   "green_shade": "#36432E",
+   "phuong_lit": "#A3402C",
+   "bang_red_lit": "#94462E",
+   "backlit_gain": 0.2,
+   "note": "cloudy C3: soft, low contrast"
+  },
+  "08:30": {
+   "green_lit": "#6F8A45",
+   "green_shade": "#34472A",
+   "phuong_lit": "#D2452A",
+   "bang_red_lit": "#B9502E",
+   "backlit_gain": 0.8,
+   "note": "C7 hero: fresh, sun through phượng = glowing red-orange edges"
+  },
+  "10:00": {
+   "green_lit": "#6E8848",
+   "green_shade": "#33452B",
+   "phuong_lit": "#D04428",
+   "bang_red_lit": "#B44E2D",
+   "backlit_gain": 0.6,
+   "note": "after rain: +8 % saturation, wet spec on glossy leaves"
+  },
+  "12:00": {
+   "green_lit": "#788C4E",
+   "green_shade": "#2E3D25",
+   "phuong_lit": "#D44A2C",
+   "bang_red_lit": "#BC5530",
+   "backlit_gain": 0.3,
+   "note": "harsh noon: tops bright but never lime (H 80-95, S <= 0.48); deep dark undersides"
+  },
+  "15:30": {
+   "green_lit": "#6C8445",
+   "green_shade": "#33452A",
+   "phuong_lit": "#CC4328",
+   "bang_red_lit": "#B04C2C",
+   "backlit_gain": 0.6,
+   "note": "moving cloud shadows modulate whole crowns"
+  },
+  "17:20": {
+   "green_lit": "#7E8240",
+   "green_shade": "#3A3B28",
+   "phuong_lit": "#E0502A",
+   "bang_red_lit": "#C9582C",
+   "backlit_gain": 1.0,
+   "note": "golden hour: warm rim, max translucency glow"
+  },
+  "17:40": {
+   "green_lit": "#7A733A",
+   "green_shade": "#38332A",
+   "phuong_lit": "#D9502A",
+   "bang_red_lit": "#C4542A",
+   "backlit_gain": 1.0,
+   "note": "sunset: orange key, crowns silhouette against sky"
+  },
+  "18:00": {
+   "green_lit": "#5E5638",
+   "green_shade": "#2C2C2A",
+   "phuong_lit": "#A8402C",
+   "bang_red_lit": "#9A442C",
+   "backlit_gain": 0.6,
+   "note": "aerial sunset"
+  },
+  "18:15": {
+   "green_lit": "#3C4440",
+   "green_shade": "#20262A",
+   "phuong_lit": "#6E2E2A",
+   "bang_red_lit": "#6A3028",
+   "backlit_gain": 0.0,
+   "note": "dusk: crowns go to blue-grey silhouette; lamps start"
+  },
+  "19:30": {
+   "green_lit": "#2A3326",
+   "green_shade": "#121A1E",
+   "under_sodium": "#6A5A2A",
+   "under_led": "#4E6A58",
+   "phuong_under_sodium": "#9A4420",
+   "backlit_gain": 0.0,
+   "note": "night: only lamp-lit undersides read; sodium makes leaves olive-amber, LED cool green"
+  },
+  "20:30": {
+   "green_lit": "#1E2622",
+   "green_shade": "#0E1418",
+   "under_sodium": "#5A4C26",
+   "under_led": "#40584A",
+   "backlit_gain": 0.0,
+   "note": "heavy rain night: wet gloss, darker"
+  },
+  "21:00": {
+   "green_lit": "#202822",
+   "green_shade": "#0E1519",
+   "under_sodium": "#665628",
+   "under_led": "#4A6454",
+   "backlit_gain": 0.0
+  },
+  "22:00": {
+   "green_lit": "#1C2420",
+   "green_shade": "#0C1317",
+   "under_sodium": "#625226",
+   "under_led": "#46604F",
+   "under_flood": "#6E7A70",
+   "backlit_gain": 0.0,
+   "note": "port floodlights 4000-5000 K wash"
+  }
+ },
+ "measure": "golden scenes C7/C2/C5, crowns at 20-40 m, median of canopy pixels (mask by gfxSys='veg'), tolerance dE2000 <= 6",
+ "translucency": {
+  "model": "T = albedo * tint * k * pow(saturate(dot(V, -L)), 3) * (1 - 0.7*crownDepth) * sunShadow * sunIntensity; added to diffuse; front face lit by wrap diffuse max(0,(N.L + w)/(1 + w)), w = 0.35",
+  "tint": {
+   "green": [
+    1.15,
+    1.35,
+    0.55
+   ],
+   "red": [
+    1.4,
+    0.8,
+    0.45
+   ],
+   "flower_phuong": [
+    1.45,
+    0.7,
+    0.4
+   ],
+   "purple": [
+    1.1,
+    0.8,
+    1.2
+   ]
+  },
+  "k_by_species": {
+   "xacu": 0.28,
+   "bang": 0.3,
+   "phuong": 0.55,
+   "sau": 0.25,
+   "banglang": 0.35,
+   "cau": 0.45,
+   "catcut": 0.35,
+   "da": 0.2,
+   "non": 0.45,
+   "topi": 0.1,
+   "me": 0.45,
+   "lop": 0.35,
+   "co": 0.4
+  },
+  "crownDepth": "0 at crown surface, 1 at centre (vertex alpha of card, baked at kit build) — inner cards glow less",
+  "clamp": "T <= 0.6 * sun colour luminance (no neon); fog/rain (XD6 wet) multiply k by 0.5",
+  "night": "no sun transmission; lamp light grid (XB4c) uses same wrap term, translucency 0.3*k for lamps above the crown (leaf undersides glow amber)"
+ },
+ "specular": {
+  "roughness_by_species": {
+   "xacu": 0.5,
+   "bang": 0.48,
+   "phuong": 0.7,
+   "sau": 0.45,
+   "banglang": 0.65,
+   "cau": 0.4,
+   "catcut": 0.6,
+   "da": 0.42,
+   "non": 0.6,
+   "topi": 0.55,
+   "me": 0.65,
+   "lop": 0.6,
+   "co": 0.4
+  },
+  "wet": "XD1 veg wet: albedo x0.85, roughness 0.30; drip sparkle off"
+ },
+ "wind": {
+  "base": "existing onBeforeCompile sway kept; amp/freq/flutter per species in species.json; weather multiplies: calm 0.6, breeze 1, rain 1.4, storm 2.2 (ENV5 states via XD6)"
+ }
+}

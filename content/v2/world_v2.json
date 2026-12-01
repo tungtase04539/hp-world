@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "owner": "G15",
+  "busesPerRoute": {
+    "01": 5,
+    "02": 6,
+    "03": 6
+  },
+  "lowTierIndices": [
+    0,
+    2,
+    4
+  ],
+  "streetSeed": "v2-street-events",
+  "bus": {
+    "dwellS": 20,
+    "rampS": 4,
+    "run24Hours": true
+  },
+  "vending": [
+    {
+      "id": "water",
+      "name": {
+        "vi": "Nước lọc",
+        "en": "Water"
+      },
+      "price": 8000
+    },
+    {
+      "id": "tea",
+      "name": {
+        "vi": "Trà đóng chai",
+        "en": "Bottled tea"
+      },
+      "price": 10000
+    },
+    {
+      "id": "juice",
+      "name": {
+        "vi": "Nước trái cây",
+        "en": "Fruit juice"
+      },
+      "price": 12000
+    }
+  ],
+  "fuel": {
+    "authority": "G9",
+    "classMap": {
+      "motorbike": "motorbike",
+      "car": "car",
+      "small_truck": "small_truck",
+      "ba_gac": "motorbike",
+      "container_tractor": null
+    }
+  },
+  "ferryService": {
+    "boats": 2,
+    "cruiseMs": 2.6,
+    "dockS": 45,
+    "crossingS": 87,
+    "openGameHour": 5,
+    "closeGameHour": 22
+  },
+  "interaction": {
+    "teaRadiusM": 3,
+    "vendingFrontM": 1.2,
+    "vendingRadiusM": 1.2,
+    "tapRadiusM": 1,
+    "boardRadiusM": 1.5,
+    "fuelRadiusM": 8
+  }
+}

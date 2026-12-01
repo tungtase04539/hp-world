@@ -1,0 +1,28 @@
+{
+ "id": "pano_147_h315",
+ "x": -581.1,
+ "z": 323.2,
+ "near": {
+  "d": 6.1,
+  "name": "fab#5195",
+  "kind": "fab",
+  "b": 5195,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -12,
+  "el": -3,
+  "fpAt": 5195,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Real centre band is filled by orange shop-house facades and storefronts at about 6 m, with street visible right.",
+ "usd": 0.0037401719999999995
+}

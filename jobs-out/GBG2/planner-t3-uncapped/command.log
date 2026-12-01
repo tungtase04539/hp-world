@@ -1,0 +1,1 @@
+{"profile":"T3","mode":"uncapped","status":"FAIL","error":null,"renderer":{"tier":3,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)","nativeClock":true},"rejection":"Error: Street planning slice 95172.00ms exceeds 300ms","slices":723}

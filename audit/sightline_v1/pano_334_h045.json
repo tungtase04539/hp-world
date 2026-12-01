@@ -1,0 +1,28 @@
+{
+ "id": "pano_334_h045",
+ "x": -478.6,
+ "z": -791.6,
+ "near": {
+  "d": 6.88,
+  "name": "fab#11246",
+  "kind": "fab",
+  "b": 11246,
+  "flags": "SYNTH|LOT",
+  "y": 1.84,
+  "off": 20,
+  "el": -3,
+  "fpAt": 11246,
+  "fpAtFlags": "SYNTH|LOT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "riverside",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.86,
+ "note": "Tree trunk, canal water and moored houseboats; no building or wall within 10 m in centre band.",
+ "usd": 0.002985672
+}

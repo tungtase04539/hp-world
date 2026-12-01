@@ -1,0 +1,54 @@
+[
+  {
+    "args": [
+      "jobs-out/GBG1/inherited-tests.mjs",
+      "browser"
+    ],
+    "log": "inherited-browser-run.log",
+    "cwd": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1",
+    "code": 0,
+    "startedAt": "2026-11-10T05:28:26.775Z",
+    "finishedAt": "2026-11-10T05:29:05.643Z",
+    "timeoutMs": 1200000
+  },
+  {
+    "args": [
+      "jobs-out/GBG1/inherited-tests.mjs",
+      "server"
+    ],
+    "log": "inherited-server-run.log",
+    "cwd": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1",
+    "code": 0,
+    "startedAt": "2026-11-10T05:29:05.645Z",
+    "finishedAt": "2026-11-10T05:29:24.366Z",
+    "timeoutMs": 1200000
+  },
+  {
+    "args": [
+      "--import",
+      "./tests/net/register.mjs",
+      "--test",
+      "tests/gfx_gbg1_gpu.test.mjs"
+    ],
+    "log": "new-test-on-base-final.log",
+    "cwd": "C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base",
+    "code": 1,
+    "startedAt": "2026-11-10T05:29:24.370Z",
+    "finishedAt": "2026-11-10T05:29:24.693Z",
+    "timeoutMs": 1200000
+  },
+  {
+    "args": [
+      "--import",
+      "./tests/net/register.mjs",
+      "--test",
+      "tests/gfx_gbg1_gpu.test.mjs"
+    ],
+    "log": "new-test-green-final.log",
+    "cwd": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1",
+    "code": 0,
+    "startedAt": "2026-11-10T05:29:24.695Z",
+    "finishedAt": "2026-11-10T05:29:25.295Z",
+    "timeoutMs": 1200000
+  }
+]

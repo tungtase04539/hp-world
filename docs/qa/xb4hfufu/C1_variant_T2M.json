@@ -1,0 +1,525 @@
+{
+  "file": "C1_variant_T2M.png",
+  "scene": "C1",
+  "condition": "variant",
+  "pin": "as filed",
+  "camera": "walk",
+  "state": {
+    "applied": {
+      "sceneId": "C1",
+      "condKey": "variant",
+      "camKey": "walk",
+      "condition": {
+        "hour": "21:00",
+        "weather": "clear",
+        "date": "2026-10-04",
+        "label": "Đêm quang"
+      },
+      "camera": {
+        "eye": [
+          -10.7,
+          3.6,
+          75.6
+        ],
+        "target": [
+          -10.699999999999987,
+          3.6,
+          -24.400000000000006
+        ],
+        "fov": 62,
+        "aspect": 0.7222222222222222
+      },
+      "resetSigns": true,
+      "prepare": {
+        "ms": 0,
+        "ticks": 0,
+        "ready": false,
+        "reason": "no virtual clock"
+      }
+    },
+    "dayNight": {
+      "t": 0.875
+    },
+    "weather": {
+      "state": "clear",
+      "wetness": 0,
+      "renderedWetness": 0
+    },
+    "trees": {
+      "month": 10,
+      "day": 4,
+      "doy": 277,
+      "share": [
+        0.02,
+        0.02
+      ]
+    },
+    "camera": {
+      "eye": [
+        -10.7,
+        3.6,
+        75.6
+      ],
+      "matrix": [
+        1,
+        0,
+        1.2434497875801754e-16,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1.2434497875801754e-16,
+        0,
+        1,
+        0,
+        -10.7,
+        3.6,
+        75.6,
+        1
+      ],
+      "projection": [
+        2.304386975562256,
+        0,
+        0,
+        0,
+        0,
+        1.664279482350518,
+        0,
+        0,
+        0,
+        0,
+        -1.0000125000781255,
+        -1,
+        0,
+        0,
+        -0.20000125000781255,
+        0
+      ],
+      "fov": 62
+    },
+    "tier": 2,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "profile": {
+      "id": "T2M",
+      "source": "qaProfile",
+      "reason": "permitted diagnostic override"
+    },
+    "paused": false,
+    "hiddenDynamics": [
+      "Group",
+      "Mesh",
+      "traffic_signal_poles",
+      "traffic_signal_lamps",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "npc4_local",
+      "npc4_impostor",
+      "npc4_riders_far",
+      "traffic_bike_scooter",
+      "traffic_bike_underbone",
+      "traffic_bike_bigscooter",
+      "traffic_bike_skin_scooter",
+      "traffic_bike_skin_underbone",
+      "traffic_bike_skin_bigscooter",
+      "traffic_car_sedan",
+      "traffic_car_hatch",
+      "traffic_car_suv",
+      "traffic_car_mpv",
+      "traffic_car_van",
+      "traffic_car_truck",
+      "traffic_walk_ped",
+      "traffic_bike_far",
+      "traffic_bike_skin_far",
+      "traffic_car_far",
+      "traffic_shadow",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group"
+    ],
+    "clock": {
+      "held": false,
+      "ms": 1793934060000
+    },
+    "queues": {
+      "landmarks": 0,
+      "assets": false,
+      "shopSigns": 0,
+      "cityx": false,
+      "cityxTransitions": 0,
+      "horizon": 0,
+      "cityxError": null,
+      "horizonState": "ready",
+      "landmarkError": null
+    }
+  },
+  "settled": {
+    "frames": 25,
+    "ms": 90000,
+    "settled": false,
+    "calls": 1,
+    "triangles": 1,
+    "samples": [
+      [
+        2,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        3,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        4,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        5,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        6,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        7,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        8,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        9,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        10,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        11,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        12,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        13,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        14,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        15,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        16,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        17,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        18,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        19,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        20,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        21,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        22,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        23,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        24,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ],
+      [
+        25,
+        1,
+        1,
+        1195,
+        256,
+        false,
+        0
+      ]
+    ],
+    "queues": {
+      "landmarks": 0,
+      "assets": false,
+      "shopSigns": 41,
+      "cityx": false,
+      "cityxTransitions": 0,
+      "horizon": 0,
+      "cityxError": null,
+      "horizonState": "ready",
+      "landmarkError": null
+    },
+    "signFade": {
+      "elapsedMs": 0,
+      "ready": false,
+      "drawn": 373
+    },
+    "phases": [
+      "stream",
+      "signFade",
+      "renderStable"
+    ]
+  },
+  "date": {
+    "month": 10,
+    "day": 4,
+    "doy": 277,
+    "share": [
+      0.02,
+      0.02
+    ]
+  },
+  "sha256": "05a92fe8213ae3e87e18b7611b16ca2e388053f74dad11156048d754f141fe15",
+  "dimensions": [
+    390,
+    540
+  ],
+  "renderer": {
+    "tier": 2,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "viewport": [
+      390,
+      540
+    ],
+    "msaa": 0,
+    "antialias": false,
+    "profile": {
+      "id": "T2M",
+      "source": "qaProfile",
+      "reason": "permitted diagnostic override"
+    }
+  },
+  "sourceProtocol": {
+    "seed": 314159,
+    "freezeDt": false,
+    "exhaustive": true,
+    "width": 640,
+    "height": 360,
+    "clockMs": 1793934000000,
+    "baseOverlay": false
+  },
+  "toolSha256": "845428abacd464519fc20ab2539d8bbacf8204359040beda528df2c29dad06d1",
+  "captureEvidence": "final_t2m/on_T2M/summary.json",
+  "accepted": false
+}

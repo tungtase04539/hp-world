@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+const out=path.resolve('C:/Users/Admin/hp-world-work/phaseD/qa/ov8a/build');
+fs.mkdirSync(out,{recursive:true});
+const sha=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).stdout.trim();
+const fd=fs.openSync(path.join(out,'docker-build.log'),'w');
+const r=spawnSync('docker',['build','-f','server/Dockerfile','--build-arg','HPMP_BUILD=ov8a-'+sha.slice(0,8),'-t','hp-ov8a:local','.'],{stdio:['ignore',fd,fd],windowsHide:true,timeout:600000});
+fs.closeSync(fd);
+const row={sourceSha:sha,exit:r.status,error:r.error?.message,image:r.status===0?spawnSync('docker',['image','inspect','hp-ov8a:local','--format','{{.Id}}'],{encoding:'utf8',windowsHide:true}).stdout.trim():null};
+fs.writeFileSync(path.join(out,'docker-build-result.json'),JSON.stringify(row,null,2));
+console.log(JSON.stringify(row));
+if(r.status!==0)process.exit(1);
+const log=fs.openSync(path.join(out,'pages-build.log'),'w');
+const pages=spawnSync(process.execPath,['tools/qa/online_verify_build.mjs'],{env:{...process.env,ONLINE_VERIFY_OUT:out,ONLINE_VERIFY_BUILD_SUFFIX:'-ov8a'},stdio:['ignore',log,log],windowsHide:true,timeout:900000});
+fs.closeSync(log);process.exitCode=pages.status===0?0:1;

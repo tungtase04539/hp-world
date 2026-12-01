@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+const out=path.resolve('C:/Users/Admin/hp-world-work/phaseD/qa/ov10a2/build');
+fs.mkdirSync(out,{recursive:true});
+const sha=spawnSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).stdout.trim();
+const fd=fs.openSync(path.join(out,'docker-build.log'),'w');
+const r=spawnSync('docker',['build','-f','server/Dockerfile','--build-arg','HPMP_BUILD=ov10a2-'+sha.slice(0,8),'-t','hp-ov10a2:local','.'],{stdio:['ignore',fd,fd],windowsHide:true,timeout:600000});
+fs.closeSync(fd);
+fs.writeFileSync(path.join(out,'docker-build-result.json'),JSON.stringify({sourceSha:sha,exit:r.status,error:r.error?.message},null,2));
+if(r.status!==0)throw Error('Production image build failed');
+const log=fs.openSync(path.join(out,'pages-build.log'),'w');
+const pages=spawnSync(process.execPath,['tools/qa/online_verify_build.mjs'],{env:{...process.env,ONLINE_VERIFY_OUT:out,ONLINE_VERIFY_BUILD_SUFFIX:'-ov10a2'},stdio:['ignore',log,log],windowsHide:true,timeout:1800000});
+fs.closeSync(log);
+if(pages.status!==0)throw Error('Pages build failed');

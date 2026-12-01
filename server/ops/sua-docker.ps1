@@ -5,7 +5,9 @@
 # Cách sửa: tắt hẳn Docker, ĐỔI TÊN 2 thư mục chỉ chứa socket đó (không xoá gì — có thể hoàn tác), mở lại Docker, chờ máy chủ Docker.
 # An toàn: chỉ đổi tên khi thư mục CHỈ chứa tệp socket (ReparsePoint); có tệp khác thì dừng và báo.
 # Dùng: nhấp đúp server\ops\sua-docker.cmd  (hoặc: powershell -ExecutionPolicy Bypass -File server\ops\sua-docker.ps1)
+. "$PSScriptRoot\chung.ps1"
 $ErrorActionPreference = 'Stop'
+try {
 function Ok($m) { Write-Host "   [OK] $m" -ForegroundColor Green }
 function Warn($m) { Write-Host "   [CHÚ Ý] $m" -ForegroundColor Yellow }
 
@@ -13,9 +15,22 @@ Write-Host "=== SỬA DOCKER DESKTOP ==="
 $exe = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
 if (-not (Test-Path $exe)) { Warn "Không thấy Docker Desktop ở $exe"; exit 1 }
 
+# `docker info` có thể TREO VÔ HẠN khi máy ảo WSL của Docker đã tắt mà Docker Desktop vẫn chạy (gặp 22/10/2026 sau `wsl --shutdown`)
+# → luôn hỏi qua job có hạn giờ; quá giờ = coi như Docker kẹt.
+function DockerVer([int]$sec = 20) {
+  $j = Start-Job { $o = docker info --format '{{.ServerVersion}}' 2>$null; if ($LASTEXITCODE -eq 0) { $o } }
+  $v = $null
+  if (Wait-Job $j -Timeout $sec) { $v = Receive-Job $j -ErrorAction SilentlyContinue }
+  Remove-Job $j -Force -ErrorAction SilentlyContinue
+  Get-Process -Name docker -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -lt (Get-Date).AddSeconds(-$sec) } |
+    ForEach-Object { try { Stop-Process -Id $_.Id -Force -ErrorAction Stop } catch {} }   # docker.exe treo của lần hỏi trước
+  return ($v | Select-Object -First 1)
+}
+
 # 0. Docker đang chạy tốt thì thôi
-$v = $null; try { $v = docker info --format '{{.ServerVersion}}' 2>$null } catch {}
-if ($LASTEXITCODE -eq 0 -and $v) { Ok "Docker đang chạy bình thường (bản $v) — không cần sửa."; exit 0 }
+$v = DockerVer 20
+if ($v) { Ok "Docker đang chạy bình thường (bản $v) — không cần sửa."; exit 0 }
+Warn "Docker không trả lời trong 20 giây — sửa tiếp"
 
 # 1. tắt hẳn mọi tiến trình Docker
 Write-Host ">> 1/3 Tắt hẳn Docker"
@@ -40,8 +55,9 @@ Write-Host ">> 3/3 Mở lại Docker Desktop (chờ tối đa 3 phút)"
 Start-Process $exe
 for ($i = 0; $i -lt 36; $i++) {
   Start-Sleep -Seconds 5
-  $v = $null; try { $v = docker info --format '{{.ServerVersion}}' 2>$null } catch {}
-  if ($LASTEXITCODE -eq 0 -and $v) { Ok "Docker đã chạy (bản $v) sau $((($i + 1) * 5)) giây. Giờ có thể mở máy chủ game."; exit 0 }
+  $v = DockerVer 10
+  if ($v) { Ok "Docker đã chạy (bản $v) sau khoảng $((($i + 1) * 5)) giây. Giờ có thể mở máy chủ game."; exit 0 }
 }
 Warn "Docker vẫn chưa chạy sau 3 phút. Khởi động lại máy rồi chạy lại tệp này; nếu vẫn lỗi, chụp màn hình gửi lập trình viên."
 exit 4
+} finally { Wait-Dong }

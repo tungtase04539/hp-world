@@ -1,0 +1,110 @@
+{
+  "base": "f6e1f446f64fc6706b24cb35e2c10411e7ec06ce",
+  "method": "actual offline full production world, all landmark publication settled",
+  "tiers": {
+    "1": {
+      "outsideTrees": {
+        "count": 7277,
+        "hash": "0d86da0a7fb48787fbed46a17c11f060f1b6b830b4a3d5f9361777d00719c8d3"
+      },
+      "vegetation": {
+        "trees": 8499,
+        "triangles": 4629032,
+        "calls": 22
+      },
+      "wholeScene": {
+        "triangles": 31011245,
+        "calls": 4880
+      },
+      "updaters": 18,
+      "protectedPalms": [
+        {
+          "x": 464.97911547587995,
+          "z": -152.320387349844,
+          "H": 12.747150479594348,
+          "Rr": 0
+        },
+        {
+          "x": 472.30316252252584,
+          "z": -143.3249254462774,
+          "H": 11.013569841498851,
+          "Rr": 0
+        },
+        {
+          "x": 477.69683747747416,
+          "z": -162.6750745537226,
+          "H": 10.649775802404648,
+          "Rr": 0
+        },
+        {
+          "x": 485.02088452412005,
+          "z": -153.679612650156,
+          "H": 12.984434745190748,
+          "Rr": 0
+        }
+      ],
+      "traffic": {
+        "count": 83,
+        "duplicateIds": 0,
+        "signalsHash": "563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308",
+        "markingMeshes": 61,
+        "markingBuffersHash": "dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b",
+        "crossingsHash": "012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c",
+        "zebraArms": 237
+      }
+    },
+    "3": {
+      "outsideTrees": {
+        "count": 7277,
+        "hash": "f478d0df5187dc49d5276f8a044b7f3e2bac346876493e3b0e334b924e3bb870"
+      },
+      "vegetation": {
+        "trees": 8499,
+        "triangles": 9956719,
+        "calls": 22
+      },
+      "wholeScene": {
+        "triangles": 39026705,
+        "calls": 5492
+      },
+      "updaters": 18,
+      "protectedPalms": [
+        {
+          "x": 464.97911547587995,
+          "z": -152.320387349844,
+          "H": 12.747150479594348,
+          "Rr": 0
+        },
+        {
+          "x": 472.30316252252584,
+          "z": -143.3249254462774,
+          "H": 11.013569841498851,
+          "Rr": 0
+        },
+        {
+          "x": 477.69683747747416,
+          "z": -162.6750745537226,
+          "H": 10.649775802404648,
+          "Rr": 0
+        },
+        {
+          "x": 485.02088452412005,
+          "z": -153.679612650156,
+          "H": 12.984434745190748,
+          "Rr": 0
+        }
+      ],
+      "traffic": {
+        "count": 83,
+        "duplicateIds": 0,
+        "signalsHash": "563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308",
+        "markingMeshes": 61,
+        "markingBuffersHash": "dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b",
+        "crossingsHash": "012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c",
+        "zebraArms": 237
+      }
+    }
+  },
+  "outsideTreesNote": "NQCAMPUS4AF: the required v2b campus tree layout moves four NQ roots across the strip census z=260 boundary (10 to 14). All 8434 roots outside the exact unchanged NQ lot retain identical full-record order/shape hashes at T1/T3 versus c5f28a31196dcf1a86801b0294e9b6dfa64b6dfd; see tree-scope-comparison.json in job evidence. Historical cost/traffic/palm caps remain unchanged.",
+  "outsideTreesHash": "centralstrip-outside-trees/1: numeric fields rounded to safe integers at scale 10000 (0.1 mm for lengths); sorted key/value pairs, publication order preserved; ms excluded; CIFIX105F supersedes raw platform-specific hashes"
+}

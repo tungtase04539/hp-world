@@ -1,0 +1,28 @@
+{
+ "id": "pano_547_h270",
+ "x": -595.6,
+ "z": -216.2,
+ "near": {
+  "d": 6.72,
+  "name": "fab#17770",
+  "kind": "fab",
+  "b": 17770,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.85,
+  "off": -2,
+  "el": -3,
+  "fpAt": 17770,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.5,
+ "confidence": 0.82,
+ "note": "Housefronts with metal gates and white fence fill centre at ~6 m across a paved lane.",
+ "usd": 0.000947172
+}

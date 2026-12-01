@@ -1,0 +1,28 @@
+{
+ "id": "pano_264_h135",
+ "x": -191.4,
+ "z": 388,
+ "near": {
+  "d": 4.28,
+  "name": "fab#26332",
+  "kind": "fab",
+  "b": 26332,
+  "flags": "MS|EDIT",
+  "y": 1.98,
+  "off": 20,
+  "el": -3,
+  "fpAt": 26332,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "covered",
+ "gameBlockerInReal": "partly",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 1.5,
+ "confidence": 0.9,
+ "note": "Centre band is filled by close stationery shelves inside a covered shop; the street opening is on the left, not centre.",
+ "usd": 0.0031806719999999994
+}

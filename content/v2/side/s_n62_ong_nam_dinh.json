@@ -1,0 +1,734 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n62_ong_nam_dinh",
+  "owner": "n62_ong_nam_dinh",
+  "zone": "K7",
+  "title": {
+    "vi": "Chiếc dùi trong hộp gỗ",
+    "en": "A Mallet in a Wooden Box"
+  },
+  "premise": {
+    "vi": "Ông Năm Đình muốn tìm chỗ cất một chiếc dùi cũ và kể lại công việc chuẩn bị cho ngày lễ phố.",
+    "en": "Năm Đình wants to find a place for an old mallet and recall preparing for a neighbourhood celebration."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n62_ong_nam_dinh",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n62_ong_nam_dinh.s1",
+      "title": {
+        "vi": "Hộp đặt bên hiên",
+        "en": "A Box Under the Awning"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n62_ong_nam_dinh",
+        "n64_bac_bang"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l01",
+            "vi": "Chiếc dùi này của ông, từng dùng trong buổi chuẩn bị lễ phố.",
+            "en": "This mallet is mine. I used it while preparing for a neighbourhood celebration.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l02",
+            "vi": "Giờ ông không dùng nó nữa, chỉ giữ làm kỷ niệm.",
+            "en": "I no longer use it. I keep it as a memento.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l03",
+            "vi": "Chiếc hộp để ngoài hiên dễ bị hơi ẩm.",
+            "en": "The box under the awning can get damp.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l04",
+            "vi": "Bác Bằng ghé đình, ông nhờ bác nhìn hộ chỗ cất.",
+            "en": "Bằng stopped by the communal house, so I asked him to look for a storage place.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l05",
+            "vi": "Kệ bên trong khô hơn, vẫn chừa được lối vào.",
+            "en": "The shelf inside is drier and still leaves the entrance clear.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l06",
+            "vi": "Cháu chụp chiếc hộp đóng nắp cho ông xem vị trí nhé.",
+            "en": "Could you photograph the closed box so I can see where it is?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hộp gỗ đóng nắp bên hiên đình",
+              "en": "A closed wooden box under the communal-house awning"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l07",
+            "vi": "Trong ảnh hộp hơi sát lối, ông sẽ đặt lùi vào.",
+            "en": "The box is a little close to the path. I will move it back.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l08",
+            "vi": "Ngày chuẩn bị lễ phố, mọi người cùng dọn sân.",
+            "en": "When we prepared for the neighbourhood celebration, everyone helped clear the courtyard.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l09",
+            "vi": "Ông nhớ nhất lúc người đến sau vẫn có chỗ để đồ.",
+            "en": "I remember most how the people arriving later still had room for their belongings.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l10",
+            "vi": "Dọn xong thì ai cũng biết đường đi và chỗ nghỉ.",
+            "en": "Once it was tidy, everyone knew the paths and places to rest.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l11",
+            "vi": "Ông muốn ghi lại việc chuẩn bị, không bịa nghi thức.",
+            "en": "I want to record the preparation, not invent a ritual.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s1.l12",
+            "vi": "Cháu cùng ông nhìn lối đi bên ngoài trước nhé.",
+            "en": "Come and look at the outside path with me first.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n62_ong_nam_dinh.s2",
+      "title": {
+        "vi": "Chừa lối qua sân",
+        "en": "Leaving a Way Through"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n62_ong_nam_dinh",
+        "n64_bac_bang"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l01",
+            "vi": "Mình đi yên lặng ở phần lối được phép.",
+            "en": "Let us walk quietly on the permitted path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l02",
+            "vi": "Không chạm đồ thờ hay làm gián đoạn người đang sinh hoạt.",
+            "en": "Do not touch worship items or interrupt anyone’s activities.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l03",
+            "vi": "Bác Bằng nhìn từ cửa xem hộp có che lối không.",
+            "en": "Bằng, please look from the entrance and see whether the box blocks the path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l04",
+            "vi": "Tôi thấy rõ lối rồi, đặt hộp lùi vào thêm chút.",
+            "en": "I can see the path. Move the box a little farther back.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l05",
+            "vi": "Cháu chụp khoảng sân trống, tránh chụp mặt người.",
+            "en": "Please photograph the empty courtyard, without showing anyone’s face.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l06",
+            "vi": "Ông muốn giữ ảnh để nhớ cách dọn gọn.",
+            "en": "I want to keep the photograph as a reminder of how to arrange the space.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K7",
+            "near": "Đình Hàng Kênh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối sân trống cạnh Đình Hàng Kênh",
+              "en": "The empty courtyard path beside Đình Hàng Kênh"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l07",
+            "vi": "Người đi qua vẫn có khoảng rộng bên hiên.",
+            "en": "People walking through still have plenty of room by the awning.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l08",
+            "vi": "Chiếc dùi cũ từng nhắc ông kiểm đồ trước ngày đông người.",
+            "en": "The old mallet reminds me to check the equipment before a busy day.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l09",
+            "vi": "Dụng cụ dùng hiện nay để riêng và kiểm trước khi dùng.",
+            "en": "Current equipment is kept separately and checked before use.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l10",
+            "vi": "Chiếc này cất sạch thì không ai cầm nhầm.",
+            "en": "If this one is stored cleanly, nobody will pick it up by mistake.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l11",
+            "vi": "Ông sẽ giữ câu chuyện về việc cùng nhau chuẩn bị.",
+            "en": "I will keep the story about preparing together.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s2.l12",
+            "vi": "Lát nữa mình xem ảnh lối sân một lần nữa.",
+            "en": "In a moment we can look at the courtyard photo again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n62_ong_nam_dinh.s3",
+      "title": {
+        "vi": "Cất một vật nhớ",
+        "en": "Putting Away a Keepsake"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n62_ong_nam_dinh"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l01",
+            "vi": "Cháu mở album cho ông nhìn lối sân nhé.",
+            "en": "Please open the album so I can see the courtyard path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l02",
+            "vi": "Ông đã đặt chiếc hộp trên kệ khô.",
+            "en": "I have put the box on a dry shelf.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l03",
+            "vi": "Dùi là đồ riêng của ông, không phải đồ thờ.",
+            "en": "The mallet is my personal property, not a worship object.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l04",
+            "vi": "Ông từng cầm nó lúc cùng mọi người chuẩn bị.",
+            "en": "I held it while we were preparing together.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l05",
+            "vi": "Bây giờ ông có ảnh và lời ghi nhớ rồi.",
+            "en": "Now I have the photograph and my written memory.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l06",
+            "vi": "Vật cũ này có thể được giữ ở một chỗ khác.",
+            "en": "This old item can be kept somewhere else.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K7",
+            "near": "Đình Hàng Kênh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l07",
+            "vi": "Ông gửi cháu chiếc dùi cũ làm kỷ niệm.",
+            "en": "Please keep my old mallet as a memento.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l08",
+            "vi": "Nó để giữ chuyện chuẩn bị, không dùng vào nghi lễ.",
+            "en": "It preserves a preparation memory; it is not for a ritual.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l09",
+            "vi": "Bác Bằng và ông sẽ tiếp tục giữ lối sân thông.",
+            "en": "Bằng and I will continue to keep the courtyard path clear.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l10",
+            "vi": "Ai đến đây cũng có chỗ đi nhẹ nhàng.",
+            "en": "Anyone visiting will have room to walk comfortably.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n62_ong_nam_dinh.s3.l11",
+            "vi": "Cảm ơn cháu đã cùng ông dọn một góc nhỏ.",
+            "en": "Thank you for helping me tidy this little corner.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n62_ong_nam_dinh"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n62_ong_nam_dinh",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r19_dui_trong_le"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1577,
+    "estSec": 105.1,
+    "writtenBy": "G13c"
+  }
+}

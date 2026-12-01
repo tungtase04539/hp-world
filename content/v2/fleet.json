@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "licencePrice": "number >= 0",
+    "licenceRank": "id",
+    "licenceGroup": "id",
+    "slots": "array",
+    "driverWage": "number >= 0",
+    "taxiApprenticeRental": "number >= 0",
+    "rows": "array"
+  },
+  "rowOwners": {
+    "rows": "G0",
+    "levels": "G9"
+  },
+  "licencePrice": 1000000,
+  "licenceRank": "chu",
+  "licenceGroup": "transport",
+  "slots": [
+    2,
+    4
+  ],
+  "driverWage": 30000,
+  "taxiApprenticeRental": 30000,
+  "rows": [
+    {
+      "id": "motorbike",
+      "name": {
+        "vi": "Xe máy",
+        "en": "Motorbike"
+      },
+      "price": 400000,
+      "passivePerDay": 20000,
+      "legacyVehicleId": "port_bike"
+    },
+    {
+      "id": "car",
+      "name": {
+        "vi": "Ô tô",
+        "en": "Car"
+      },
+      "price": 400000,
+      "passivePerDay": 30000,
+      "legacyVehicleId": "port_car"
+    },
+    {
+      "id": "ba_gac",
+      "name": {
+        "vi": "Xe ba gác",
+        "en": "Cargo tricycle"
+      },
+      "price": 600000,
+      "passivePerDay": 25000
+    },
+    {
+      "id": "small_truck",
+      "name": {
+        "vi": "Xe tải nhỏ",
+        "en": "Small truck"
+      },
+      "price": 3500000,
+      "passivePerDay": 35000
+    }
+  ]
+}

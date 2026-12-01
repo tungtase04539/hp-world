@@ -1,0 +1,1483 @@
+{
+  "version": 1,
+  "owner": "G6",
+  "schema": {
+    "rows": "array",
+    "key": "string",
+    "riverIcons": "array",
+    "reservedSeaIcons": "array",
+    "sources": "object"
+  },
+  "rowOwners": {
+    "rows": "G6",
+    "sources": "respective source owners",
+    "proposals": "G6 proposal; editable, not owner decision"
+  },
+  "rows": [
+    {
+      "id": "fish_ca_doi",
+      "soId": "so.ca.ca01",
+      "rare": false,
+      "weightG": [
+        200,
+        1500
+      ],
+      "catchRules": {
+        "water": "cua_song",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "gio"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-doi-256.png",
+        "sha256": "58eaef5ae421a3cbb16d7b9ace233c0fc5d932bd5248b322fac33ddbd4d549e9",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          20,
+          45
+        ],
+        "weightG": [
+          200,
+          1500
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-doi",
+        "symbol": "d2-fish-ca-doi",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 1800,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/4",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/0",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/0",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "fish_ca_ro_phi",
+      "soId": "so.ca.ca02",
+      "rare": false,
+      "weightG": [
+        150,
+        900
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "trua"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-ro-phi-256.png",
+        "sha256": "d8e646b72e52ae6d6a13e5c4a57a03e21795772bd85fd20045459f3e7a16f341",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          15,
+          30
+        ],
+        "weightG": [
+          150,
+          900
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-ro-phi",
+        "symbol": "d2-fish-ca-ro-phi",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 1400,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/8",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/1",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/1",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "fish_ca_chep",
+      "soId": "so.ca.ca03",
+      "rare": false,
+      "weightG": [
+        500,
+        5000
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "sang_som"
+        ],
+        "bestWeather": [
+          "suong_mu"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-chep-256.png",
+        "sha256": "0d479e332b4a5ce8c8c1361d7923cb72fa11bfd82c95b2fbf29ce9263f892358",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          25,
+          60
+        ],
+        "weightG": [
+          500,
+          5000
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-chep",
+        "symbol": "d2-fish-ca-chep",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 2200,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/1",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/2",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/2",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "fish_ca_bong",
+      "soId": "so.ca.ca04",
+      "rare": false,
+      "weightG": [
+        10,
+        60
+      ],
+      "catchRules": {
+        "water": "cua_song",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "gio"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-bong-256.png",
+        "sha256": "436cc91773b3f888d500c052ef929aabab06b4793486cca8610ab624df27f865",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          6,
+          15
+        ],
+        "weightG": [
+          10,
+          60
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-bong",
+        "symbol": "d2-fish-ca-bong",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 1600,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/5",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/3",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/3",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_05",
+      "soId": "so.ca.ca05",
+      "rare": false,
+      "weightG": [
+        40,
+        250
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_05-256.png",
+        "sha256": "6a45a76bb32b2e958b29caa48b5312afb5fda80eb73572aa75c7f1a24a0b35b5"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          20
+        ],
+        "weightG": [
+          40,
+          250
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.34,
+        "widthRatio": 0.45,
+        "tail": "round",
+        "spinyDorsal": true
+      },
+      "tex": {
+        "back": "#4E5B34",
+        "side": "#8A8A4E",
+        "belly": "#D9D2A0",
+        "pattern": "scales",
+        "patternColor": "#2E331C",
+        "spot": "tail"
+      },
+      "icon": {
+        "id": "fish-ca-ro",
+        "symbol": "d2-fish-ca-ro",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/0",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/4",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/4",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_06",
+      "soId": "so.ca.ca06",
+      "rare": true,
+      "weightG": [
+        1500,
+        15000
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "sang_som"
+        ],
+        "bestWeather": [
+          "suong_mu"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_06-256.png",
+        "sha256": "4a8f5c59519337fc4435c94511a74d6c1095cda153241ac3e584822e85869a26"
+      },
+      "look": {
+        "lengthCm": [
+          40,
+          100
+        ],
+        "weightG": [
+          1500,
+          15000
+        ]
+      },
+      "mesh": {
+        "profile": "spindle",
+        "depthRatio": 0.22,
+        "widthRatio": 0.55,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#4B4F2E",
+        "side": "#A99A62",
+        "belly": "#EEE3C0",
+        "pattern": "scales-bold",
+        "patternColor": "#3A3418"
+      },
+      "icon": {
+        "id": "fish-ca-tram",
+        "symbol": "d2-fish-ca-tram",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/1",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/5",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/5",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_07",
+      "soId": "so.ca.ca07",
+      "rare": false,
+      "weightG": [
+        1000,
+        8000
+      ],
+      "catchRules": {
+        "water": "song_cam",
+        "bestPeriods": [
+          "trua"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_07-256.png",
+        "sha256": "7e03d0665a98a4a703de1b6852bcda134a0f7412679eaf36302f807b15373c5b"
+      },
+      "look": {
+        "lengthCm": [
+          40,
+          80
+        ],
+        "weightG": [
+          1000,
+          8000
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.32,
+        "widthRatio": 0.4,
+        "tail": "fork",
+        "eyeLow": true
+      },
+      "tex": {
+        "back": "#5C6E78",
+        "side": "#C8D2D6",
+        "belly": "#F4F6F4",
+        "pattern": "fine-scales",
+        "patternColor": "#7C8C94"
+      },
+      "icon": {
+        "id": "fish-ca-me",
+        "symbol": "d2-fish-ca-me",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/2",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/6",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/6",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_08",
+      "soId": "so.ca.ca08",
+      "rare": true,
+      "weightG": [
+        1200,
+        12000
+      ],
+      "catchRules": {
+        "water": "song_cam",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "gio"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_08-256.png",
+        "sha256": "3e0ebf7b09a7ee8f97fdb26e288b21a4311af5abfef657bf906065091ba09e89"
+      },
+      "look": {
+        "lengthCm": [
+          40,
+          90
+        ],
+        "weightG": [
+          1200,
+          12000
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.3,
+        "widthRatio": 0.42,
+        "tail": "fork",
+        "bigHead": 0.34,
+        "eyeLow": true
+      },
+      "tex": {
+        "back": "#4A5048",
+        "side": "#9AA096",
+        "belly": "#E6E8E0",
+        "pattern": "mottled",
+        "patternColor": "#262A24"
+      },
+      "icon": {
+        "id": "fish-ca-me-hoa",
+        "symbol": "d2-fish-ca-me-hoa",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/3",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/7",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/7",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_09",
+      "soId": "so.ca.ca09",
+      "rare": false,
+      "weightG": [
+        150,
+        1500
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "mua"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_09-256.png",
+        "sha256": "959bb15d8dc8e3f578b34963eb3b741cc6d5bf10e9a0ea852cbe975e0ef2d88c"
+      },
+      "look": {
+        "lengthCm": [
+          20,
+          45
+        ],
+        "weightG": [
+          150,
+          1500
+        ]
+      },
+      "mesh": {
+        "profile": "spindle",
+        "depthRatio": 0.25,
+        "widthRatio": 0.5,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#4E5A58",
+        "side": "#B9C0B8",
+        "belly": "#EEF0EA",
+        "pattern": "scales",
+        "patternColor": "#4E5A58",
+        "finTint": "#B88A70"
+      },
+      "icon": {
+        "id": "fish-ca-troi",
+        "symbol": "d2-fish-ca-troi",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/4",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/8",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/8",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_10",
+      "soId": "so.ca.ca10",
+      "rare": false,
+      "weightG": [
+        300,
+        4000
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "toi"
+        ],
+        "bestWeather": [
+          "mua"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_10-256.png",
+        "sha256": "3e815909fee0017bcb4384ee5d6135952e7dfbec4838727af2f587317c258f28"
+      },
+      "look": {
+        "lengthCm": [
+          30,
+          70
+        ],
+        "weightG": [
+          300,
+          4000
+        ]
+      },
+      "mesh": {
+        "profile": "eel-flat-head",
+        "depthRatio": 0.17,
+        "widthRatio": 0.7,
+        "tail": "round",
+        "barbels": 8
+      },
+      "tex": {
+        "back": "#40403A",
+        "side": "#7E7A6E",
+        "belly": "#CFC6B2",
+        "pattern": "marbled",
+        "patternColor": "#22201A"
+      },
+      "icon": {
+        "id": "fish-ca-tre",
+        "symbol": "d2-fish-ca-tre",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/5",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/9",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/9",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_11",
+      "soId": "so.ca.ca11",
+      "rare": true,
+      "weightG": [
+        400,
+        3000
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "nong"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_11-256.png",
+        "sha256": "df32d45041886589c78b0ee7887b978ee7e3dd02577da61f5ff086114d9f6bd7"
+      },
+      "look": {
+        "lengthCm": [
+          30,
+          60
+        ],
+        "weightG": [
+          400,
+          3000
+        ]
+      },
+      "mesh": {
+        "profile": "cylinder",
+        "depthRatio": 0.19,
+        "widthRatio": 0.75,
+        "tail": "round"
+      },
+      "tex": {
+        "back": "#3C3A2C",
+        "side": "#7C765C",
+        "belly": "#D8D0B4",
+        "pattern": "blotches",
+        "patternColor": "#1E1C12"
+      },
+      "icon": {
+        "id": "fish-ca-qua",
+        "symbol": "d2-fish-ca-qua",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/6",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/10",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/10",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_12",
+      "soId": "so.ca.ca12",
+      "rare": false,
+      "weightG": [
+        80,
+        600
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "lanh"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_12-256.png",
+        "sha256": "dfb94a371bc770880f75e24dc7deb9c9817039ad594e6fbb3f8b1b67a7f2f843"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          25
+        ],
+        "weightG": [
+          80,
+          600
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.42,
+        "widthRatio": 0.4,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#5A5638",
+        "side": "#B5A57A",
+        "belly": "#ECE2C4",
+        "pattern": "scales",
+        "patternColor": "#3E3A26"
+      },
+      "icon": {
+        "id": "fish-ca-diec",
+        "symbol": "d2-fish-ca-diec",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/7",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/11",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/11",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_13",
+      "soId": "so.ca.ca13",
+      "rare": false,
+      "weightG": [
+        300,
+        2500
+      ],
+      "catchRules": {
+        "water": "song_cam",
+        "bestPeriods": [
+          "trua"
+        ],
+        "bestWeather": [
+          "nong"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_13-256.png",
+        "sha256": "ad345262ab3566289ecdac1d02ffaf0127b6ddaff22b34e6cb07b48c8ecac8c3"
+      },
+      "look": {
+        "lengthCm": [
+          20,
+          40
+        ],
+        "weightG": [
+          300,
+          2500
+        ]
+      },
+      "mesh": {
+        "profile": "disc",
+        "depthRatio": 0.56,
+        "widthRatio": 0.3,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#5E6A70",
+        "side": "#C9D0D2",
+        "belly": "#E8E2D8",
+        "pattern": "fine-scales",
+        "patternColor": "#7C888E"
+      },
+      "icon": {
+        "id": "fish-ca-chim-trang",
+        "symbol": "d2-fish-ca-chim-trang",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/8",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/12",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/12",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_14",
+      "soId": "so.ca.ca14",
+      "rare": false,
+      "weightG": [
+        15,
+        80
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_14-256.png",
+        "sha256": "c0765344effd1b0ba88fd15b6754b7543dfe06f5b66bfb283a95f6ebe76f37c4"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          18
+        ],
+        "weightG": [
+          15,
+          80
+        ]
+      },
+      "mesh": {
+        "profile": "spindle",
+        "depthRatio": 0.2,
+        "widthRatio": 0.45,
+        "tail": "fork",
+        "keelBelly": true
+      },
+      "tex": {
+        "back": "#5A6A6E",
+        "side": "#D0D8D8",
+        "belly": "#F2F4F2",
+        "pattern": "lateral-line",
+        "patternColor": "#8C989C"
+      },
+      "icon": {
+        "id": "fish-ca-muong",
+        "symbol": "d2-fish-ca-muong",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/9",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/13",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/13",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_15",
+      "soId": "so.ca.ca15",
+      "rare": true,
+      "weightG": [
+        10,
+        60
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "toi"
+        ],
+        "bestWeather": [
+          "lanh"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_15-256.png",
+        "sha256": "7a99f0140f0368cb6765b5318f27fd9dda14a70bc4434ae9bc9b5b88607ae853"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          22
+        ],
+        "weightG": [
+          10,
+          60
+        ]
+      },
+      "mesh": {
+        "profile": "eel",
+        "depthRatio": 0.11,
+        "widthRatio": 0.8,
+        "tail": "round",
+        "barbels": 10
+      },
+      "tex": {
+        "back": "#5A4A30",
+        "side": "#9A8458",
+        "belly": "#D8C8A0",
+        "pattern": "speckles",
+        "patternColor": "#3A2E1A"
+      },
+      "icon": {
+        "id": "fish-ca-chach",
+        "symbol": "d2-fish-ca-chach",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/10",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/14",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/14",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_16",
+      "soId": "so.ca.ca16",
+      "rare": false,
+      "weightG": [
+        40,
+        300
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_16-256.png",
+        "sha256": "f7a0d8e12b00826c367c192a3ce13dc606c0a71a106eb2cdcc6a12df8c8f9651"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          22
+        ],
+        "weightG": [
+          40,
+          300
+        ]
+      },
+      "mesh": {
+        "profile": "compressed",
+        "depthRatio": 0.42,
+        "widthRatio": 0.3,
+        "tail": "truncate",
+        "pelvicFilament": true
+      },
+      "tex": {
+        "back": "#4E5A44",
+        "side": "#8E9478",
+        "belly": "#D8D4B8",
+        "pattern": "band+diagonal-bars",
+        "patternColor": "#262C1E"
+      },
+      "icon": {
+        "id": "fish-ca-sac-ran",
+        "symbol": "d2-fish-ca-sac-ran",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/11",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/15",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/15",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    }
+  ],
+  "key": "id",
+  "riverIcons": [
+    "fish-ca-doi",
+    "fish-ca-ro-phi",
+    "fish-ca-chep",
+    "fish-ca-bong",
+    "fish-ca-ro",
+    "fish-ca-tram",
+    "fish-ca-me",
+    "fish-ca-me-hoa",
+    "fish-ca-troi",
+    "fish-ca-tre",
+    "fish-ca-qua",
+    "fish-ca-diec",
+    "fish-ca-chim-trang",
+    "fish-ca-muong",
+    "fish-ca-chach",
+    "fish-ca-sac-ran"
+  ],
+  "reservedSeaIcons": [
+    "fish-ca-vuoc",
+    "fish-ca-chinh",
+    "fish-ca-lang",
+    "fish-ca-thoi-loi",
+    "fish-ca-keo",
+    "fish-ca-he"
+  ],
+  "sources": {
+    "SOURCE_INDEX.json": {
+      "sha256": "8c4828f1c54d8531ff6c3820970f0672a75a4a354da0cf67f8a7331a134d7edb"
+    },
+    "SHA256SUMS": {
+      "sha256": "6f3f0dc710386d77f3cb5d39cfb0c98352b1bda49c86051a4fe8f223a5c5366e"
+    },
+    "APPROACH_G6.md": {
+      "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335",
+      "upstreamSha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335",
+      "selection": "byte-copy"
+    },
+    "D5/SERVICE_EXTRACT.md": {
+      "sha256": "86574dc6e7bd18981d894ed2b6d66ff431d31e843a5a4beb4b5a64baf1b33393",
+      "upstreamSha256": "70bed061c4bc9d73c7b4d1f3ec161fbadd4462e2db78fc03a8f4a0fd01ed48c3",
+      "selection": "verbatim Markdown sections"
+    },
+    "plans/OWNER_UPDATE.md": {
+      "sha256": "b691f4fd12971c6e1bef7f7d1c7c56eddc88b2dea37db6e224906ba60cf99b48",
+      "upstreamSha256": "5dbd843bf32f5196cdbebe71b29fff6cfb751fbc1dc5731b53e901c5770517fe",
+      "selection": "verbatim Markdown sections"
+    },
+    "D5/data/minigames.json": {
+      "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c",
+      "upstreamSha256": "9dc70ccb11d22dab364fb0df5edd987d39cd9cd6d3e14515bdbe627d5b9283d4",
+      "selection": [
+        "/frame",
+        "/jobs [id in chup_anh,huong_dan,sua_xe,ban_hang_cho,ngu_dan_song]",
+        "/groupTasks selected"
+      ]
+    },
+    "D5/data/fish.json": {
+      "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5",
+      "upstreamSha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5",
+      "selection": "byte-copy"
+    },
+    "D5/data/job_props.json": {
+      "sha256": "72dcdd07914f528eb8a851e7de164af6432d8fd0aee81364327bb4af5c15440f",
+      "upstreamSha256": "cd4c29926471411ae582eafbba82e8fc753b3f45aff5976a977def136371cab6",
+      "selection": [
+        "/props selected by jobs[].props"
+      ]
+    },
+    "D5/data/port_props.json": {
+      "sha256": "cd997f58d9389aca2db52658a61215c012680fa77928960230f422c86e178f02",
+      "upstreamSha256": "a09390f899254dd7c988faf63e2ef418c8ebb628083bbd59838c54d7c3a22557",
+      "selection": [
+        "/schema",
+        "/units",
+        "/props/river_boat_ghe"
+      ]
+    },
+    "D5/data/id_map.json": {
+      "sha256": "0b9a38be9970efee76c3e2a64b365ba029cb7d08330099c0a297b5eb20dd39b3",
+      "upstreamSha256": "0b9a38be9970efee76c3e2a64b365ba029cb7d08330099c0a297b5eb20dd39b3",
+      "selection": "byte-copy"
+    },
+    "D5/data/icons_d5.json": {
+      "sha256": "530c7d965c8823a2aaa2106782b7a4c55802e975b811d819ed3cd22a30f903b6",
+      "upstreamSha256": "530c7d965c8823a2aaa2106782b7a4c55802e975b811d819ed3cd22a30f903b6",
+      "selection": "byte-copy"
+    },
+    "D5/data/budgets.json": {
+      "sha256": "518cd1d098457e916fdd24a733459886509c65a378c373370ed49230295421d2",
+      "upstreamSha256": "c6c328d079416e21038df788e6377db67842b8fa78999db11f770814c1e0eeb2",
+      "selection": [
+        "/classes",
+        "/jobs selected",
+        "/tier0Drop"
+      ]
+    },
+    "D5/data/sound_cues.json": {
+      "sha256": "da64b7af7178c788d2c680be01b21c8afee46663ae7a8fb3b21ebb0299370991",
+      "upstreamSha256": "da64b7af7178c788d2c680be01b21c8afee46663ae7a8fb3b21ebb0299370991",
+      "selection": "byte-copy"
+    },
+    "D5/data/d2_icons_add.json": {
+      "sha256": "fdbed89eb5535a1453fa61bb223813717f55c5914a10119d2238c3b49edba437",
+      "upstreamSha256": "fdbed89eb5535a1453fa61bb223813717f55c5914a10119d2238c3b49edba437",
+      "selection": "byte-copy"
+    },
+    "D2/icons.json": {
+      "sha256": "fc625ec7fb6c2af8f40436bea996fdcb5a3f5c3b046ec43cb372cfee955a877c",
+      "upstreamSha256": "fc625ec7fb6c2af8f40436bea996fdcb5a3f5c3b046ec43cb372cfee955a877c",
+      "selection": "byte-copy"
+    },
+    "activities3d/fish/fish.json": {
+      "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29",
+      "upstreamSha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29",
+      "selection": "byte-copy"
+    },
+    "repo:content/v2/jobs.json": {
+      "sha256": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72"
+    },
+    "repo:content/v2/fish.json": {
+      "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+    },
+    "repo:content/v2/so/ca.json": {
+      "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+    },
+    "repo:content/v2/so/cong_trinh.json": {
+      "sha256": "507b7005155e2552a320be5f0c6caaa58c7a3cda5183415a194a65c9bc300e76"
+    },
+    "repo:content/v2/so/chuyen_cu.json": {
+      "sha256": "4de1af7c4f2714c13b96a196623930864118b0a686f7c8c3903e5998ab6445ce"
+    },
+    "repo:content/v2/so_index.json": {
+      "sha256": "3111f7c7c31af4a96644483a3bd1e6f2f3a4597dffa93a815bc3037332d94018"
+    },
+    "repo:js/mapdata.js": {
+      "sha256": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0"
+    },
+    "repo:js/landmarks.js": {
+      "sha256": "62332f30934d65a0ce3cded0c98bb59574ada00b76e854f8c9252729b01a3917"
+    },
+    "repo:js/shared/v2/story/places.js": {
+      "sha256": "f88b48b001157dc4adeb25453fbaddbdbe43e744951ed63733e8c230c4a53459"
+    },
+    "repo:js/shared/life2.js": {
+      "sha256": "1099c983fbb41be8b23b7fcd9c61a8e008697c9b651e0a9bfcbd0dce7659c3bd"
+    },
+    "repo:js/shared/fish_spots.js": {
+      "sha256": "6eeae5b92d9bc91f43f2ea190663a2b9baea6624a15a1ec70ef73182958f7e4b"
+    },
+    "D5/assets/icons/pose-dung-nghieng.svg": {
+      "sha256": "8dd02d09bb23a36fc07b107ce9d401199f9adfd54588a2d4af3a2d3e66e99328",
+      "upstreamSha256": "8dd02d09bb23a36fc07b107ce9d401199f9adfd54588a2d4af3a2d3e66e99328",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-ngoi-ghe-da.svg": {
+      "sha256": "f95bf7e6516da0f1d22bd2aafe606ad2bc72fec6b12e63274c3fe687f0a41194",
+      "upstreamSha256": "f95bf7e6516da0f1d22bd2aafe606ad2bc72fec6b12e63274c3fe687f0a41194",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-tay-chi-xa.svg": {
+      "sha256": "0703f55357868dfd4fecc1594b546959034bbf4b4f221f4ca4207df5b2e02342",
+      "upstreamSha256": "0703f55357868dfd4fecc1594b546959034bbf4b4f221f4ca4207df5b2e02342",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-nhin-qua-vai.svg": {
+      "sha256": "e9cdb50a4b71e24ce57761377e4ebe7d4580275f53890ac03393543476ed1c0b",
+      "upstreamSha256": "e9cdb50a4b71e24ce57761377e4ebe7d4580275f53890ac03393543476ed1c0b",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-cam-non-la.svg": {
+      "sha256": "0f5adcbaf1d33d4f13f97d4038dc42a0db768a9affc51f0b430f79a39cf2c0b7",
+      "upstreamSha256": "0f5adcbaf1d33d4f13f97d4038dc42a0db768a9affc51f0b430f79a39cf2c0b7",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-dua-tay-che-nang.svg": {
+      "sha256": "cca5457c7e9de9cd59624fe515287b986d36a9635b4028b1db42ccce12b9edc9",
+      "upstreamSha256": "cca5457c7e9de9cd59624fe515287b986d36a9635b4028b1db42ccce12b9edc9",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-hai-nguoi-nam-tay.svg": {
+      "sha256": "d43e6d30d79ee4f1d38bfa8446680dc2ea2bfce65e8102066d7797d61263cee2",
+      "upstreamSha256": "d43e6d30d79ee4f1d38bfa8446680dc2ea2bfce65e8102066d7797d61263cee2",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-hai-nguoi-tua-vai.svg": {
+      "sha256": "04af36d6805ee1bd25aedd42704333053eaeb173e21ee74add506630a335aff4",
+      "upstreamSha256": "04af36d6805ee1bd25aedd42704333053eaeb173e21ee74add506630a335aff4",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-nhom-xep-hang.svg": {
+      "sha256": "bb3d0a360051af43d336fe9c7837d03e9a439db972febd5f3c901c88ae020318",
+      "upstreamSha256": "bb3d0a360051af43d336fe9c7837d03e9a439db972febd5f3c901c88ae020318",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-nhom-nhay-len.svg": {
+      "sha256": "a77184939bad55434e8b1f66b6911359283c289ecdd65433186d7fa56f4f7cb9",
+      "upstreamSha256": "a77184939bad55434e8b1f66b6911359283c289ecdd65433186d7fa56f4f7cb9",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-tua-lan-can.svg": {
+      "sha256": "b616d86412097d5ced3d2570326957f26dcb599838f9f5cf0398d33dfe6252f1",
+      "upstreamSha256": "b616d86412097d5ced3d2570326957f26dcb599838f9f5cf0398d33dfe6252f1",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/pose-di-bo-ngoanh-lai.svg": {
+      "sha256": "8af148a783fc5cc1fd2939bc2cd3c1bd37ed5aedc18f2d4af2ff3c4f70892446",
+      "upstreamSha256": "8af148a783fc5cc1fd2939bc2cd3c1bd37ed5aedc18f2d4af2ff3c4f70892446",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/light-xuoi.svg": {
+      "sha256": "7a43e8d3e5785313d309578000b85d81bd308d7c7247355c8fb322b3193983c8",
+      "upstreamSha256": "7a43e8d3e5785313d309578000b85d81bd308d7c7247355c8fb322b3193983c8",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/light-nghieng.svg": {
+      "sha256": "ead6fd6bdc263fa12278508ce09e84b0c55b9dd572ebd5e4344573818c6ad200",
+      "upstreamSha256": "ead6fd6bdc263fa12278508ce09e84b0c55b9dd572ebd5e4344573818c6ad200",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/light-nguoc.svg": {
+      "sha256": "f67edf288b5d18fc30a2b67d2a1cdb2b111ac2fc68138e18079e1a9c597de403",
+      "upstreamSha256": "f67edf288b5d18fc30a2b67d2a1cdb2b111ac2fc68138e18079e1a9c597de403",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/fresh-leaf.svg": {
+      "sha256": "76638cfd921f5423aa75c4e384e17c00272a9deccef92c6ae5071f48ca84dcec",
+      "upstreamSha256": "76638cfd921f5423aa75c4e384e17c00272a9deccef92c6ae5071f48ca84dcec",
+      "selection": "byte-copy"
+    },
+    "D5/assets/icons/wilt-leaf.svg": {
+      "sha256": "5dc9788cd274463d8eb3a8fa3a75253da97bf706a64b5926e718721f6d44e6e6",
+      "upstreamSha256": "5dc9788cd274463d8eb3a8fa3a75253da97bf706a64b5926e718721f6d44e6e6",
+      "selection": "byte-copy"
+    },
+    "repo:assets/uikit/activities/fish/fish-ca-doi-256.png": {
+      "sha256": "58eaef5ae421a3cbb16d7b9ace233c0fc5d932bd5248b322fac33ddbd4d549e9"
+    },
+    "repo:assets/uikit/activities/fish/fish-ca-ro-phi-256.png": {
+      "sha256": "d8e646b72e52ae6d6a13e5c4a57a03e21795772bd85fd20045459f3e7a16f341"
+    },
+    "repo:assets/uikit/activities/fish/fish-ca-chep-256.png": {
+      "sha256": "0d479e332b4a5ce8c8c1361d7923cb72fa11bfd82c95b2fbf29ce9263f892358"
+    },
+    "repo:assets/uikit/activities/fish/fish-ca-bong-256.png": {
+      "sha256": "436cc91773b3f888d500c052ef929aabab06b4793486cca8610ab624df27f865"
+    },
+    "D5/assets/fish/fish-river_05-256.png": {
+      "sha256": "6a45a76bb32b2e958b29caa48b5312afb5fda80eb73572aa75c7f1a24a0b35b5",
+      "upstreamSha256": "6a45a76bb32b2e958b29caa48b5312afb5fda80eb73572aa75c7f1a24a0b35b5",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_06-256.png": {
+      "sha256": "4a8f5c59519337fc4435c94511a74d6c1095cda153241ac3e584822e85869a26",
+      "upstreamSha256": "4a8f5c59519337fc4435c94511a74d6c1095cda153241ac3e584822e85869a26",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_07-256.png": {
+      "sha256": "7e03d0665a98a4a703de1b6852bcda134a0f7412679eaf36302f807b15373c5b",
+      "upstreamSha256": "7e03d0665a98a4a703de1b6852bcda134a0f7412679eaf36302f807b15373c5b",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_08-256.png": {
+      "sha256": "3e0ebf7b09a7ee8f97fdb26e288b21a4311af5abfef657bf906065091ba09e89",
+      "upstreamSha256": "3e0ebf7b09a7ee8f97fdb26e288b21a4311af5abfef657bf906065091ba09e89",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_09-256.png": {
+      "sha256": "959bb15d8dc8e3f578b34963eb3b741cc6d5bf10e9a0ea852cbe975e0ef2d88c",
+      "upstreamSha256": "959bb15d8dc8e3f578b34963eb3b741cc6d5bf10e9a0ea852cbe975e0ef2d88c",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_10-256.png": {
+      "sha256": "3e815909fee0017bcb4384ee5d6135952e7dfbec4838727af2f587317c258f28",
+      "upstreamSha256": "3e815909fee0017bcb4384ee5d6135952e7dfbec4838727af2f587317c258f28",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_11-256.png": {
+      "sha256": "df32d45041886589c78b0ee7887b978ee7e3dd02577da61f5ff086114d9f6bd7",
+      "upstreamSha256": "df32d45041886589c78b0ee7887b978ee7e3dd02577da61f5ff086114d9f6bd7",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_12-256.png": {
+      "sha256": "dfb94a371bc770880f75e24dc7deb9c9817039ad594e6fbb3f8b1b67a7f2f843",
+      "upstreamSha256": "dfb94a371bc770880f75e24dc7deb9c9817039ad594e6fbb3f8b1b67a7f2f843",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_13-256.png": {
+      "sha256": "ad345262ab3566289ecdac1d02ffaf0127b6ddaff22b34e6cb07b48c8ecac8c3",
+      "upstreamSha256": "ad345262ab3566289ecdac1d02ffaf0127b6ddaff22b34e6cb07b48c8ecac8c3",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_14-256.png": {
+      "sha256": "c0765344effd1b0ba88fd15b6754b7543dfe06f5b66bfb283a95f6ebe76f37c4",
+      "upstreamSha256": "c0765344effd1b0ba88fd15b6754b7543dfe06f5b66bfb283a95f6ebe76f37c4",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_15-256.png": {
+      "sha256": "7a99f0140f0368cb6765b5318f27fd9dda14a70bc4434ae9bc9b5b88607ae853",
+      "upstreamSha256": "7a99f0140f0368cb6765b5318f27fd9dda14a70bc4434ae9bc9b5b88607ae853",
+      "selection": "byte-copy"
+    },
+    "D5/assets/fish/fish-river_16-256.png": {
+      "sha256": "f7a0d8e12b00826c367c192a3ce13dc606c0a71a106eb2cdcc6a12df8c8f9651",
+      "upstreamSha256": "f7a0d8e12b00826c367c192a3ce13dc606c0a71a106eb2cdcc6a12df8c8f9651",
+      "selection": "byte-copy"
+    },
+    "D5/assets/layouts/chup_anh.svg": {
+      "sha256": "63739837f2cdd3eada87c15377f1c704b687b1dff99e9e95cf849b3bb03f50df",
+      "upstreamSha256": "63739837f2cdd3eada87c15377f1c704b687b1dff99e9e95cf849b3bb03f50df",
+      "selection": "byte-copy"
+    },
+    "D5/reference/chup_anh.png": {
+      "sha256": "3b85cc8578b1683c690ab5161dd2c140bf7c4591578c298492cb1361b7a2a390",
+      "upstreamSha256": "3b85cc8578b1683c690ab5161dd2c140bf7c4591578c298492cb1361b7a2a390",
+      "selection": "byte-copy"
+    },
+    "D5/assets/layouts/huong_dan.svg": {
+      "sha256": "d5f43afd5a986b97d10498bd3606920b6da2c967d4d2949633f5c20f6702d968",
+      "upstreamSha256": "d5f43afd5a986b97d10498bd3606920b6da2c967d4d2949633f5c20f6702d968",
+      "selection": "byte-copy"
+    },
+    "D5/reference/huong_dan.png": {
+      "sha256": "8b95353f93bf080331b87cfa70d290ffa31fd78f797179e600c20efc8d31c8ff",
+      "upstreamSha256": "8b95353f93bf080331b87cfa70d290ffa31fd78f797179e600c20efc8d31c8ff",
+      "selection": "byte-copy"
+    },
+    "D5/assets/layouts/sua_xe.svg": {
+      "sha256": "a0101c35a0096806dcc22bbf4bc6a74e5864b71a51c13a2a3745789d8e1f4bb6",
+      "upstreamSha256": "a0101c35a0096806dcc22bbf4bc6a74e5864b71a51c13a2a3745789d8e1f4bb6",
+      "selection": "byte-copy"
+    },
+    "D5/reference/sua_xe.png": {
+      "sha256": "3678d836ac98053ce562c9e37a76737d15cf631a47ea4abb34c9214849740c08",
+      "upstreamSha256": "3678d836ac98053ce562c9e37a76737d15cf631a47ea4abb34c9214849740c08",
+      "selection": "byte-copy"
+    },
+    "D5/assets/layouts/ban_hang_cho.svg": {
+      "sha256": "ea5072067de1614859bb91ff0cac4a6300d6ae8025c52d48e37f860963c6a6d7",
+      "upstreamSha256": "ea5072067de1614859bb91ff0cac4a6300d6ae8025c52d48e37f860963c6a6d7",
+      "selection": "byte-copy"
+    },
+    "D5/reference/ban_hang_cho.png": {
+      "sha256": "593fcbde2b72590c31d0ad4583f626fda5c5547a22656c6a31d09dc93d50722b",
+      "upstreamSha256": "593fcbde2b72590c31d0ad4583f626fda5c5547a22656c6a31d09dc93d50722b",
+      "selection": "byte-copy"
+    },
+    "D5/assets/layouts/ngu_dan_song.svg": {
+      "sha256": "6fc5940600bbaadf9651102747512999c5042af76dbda022abf69b0371912a0b",
+      "upstreamSha256": "6fc5940600bbaadf9651102747512999c5042af76dbda022abf69b0371912a0b",
+      "selection": "byte-copy"
+    },
+    "D5/reference/ngu_dan_song.png": {
+      "sha256": "b36323841c6885f5ce20474e0d998aa127a5c4a965596d559ca2d8ba3cdd2245",
+      "upstreamSha256": "b36323841c6885f5ce20474e0d998aa127a5c4a965596d559ca2d8ba3cdd2245",
+      "selection": "byte-copy"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_330_h000",
+ "x": -143.9,
+ "z": -868.6,
+ "near": {
+  "d": 1.11,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.4,
+  "off": -20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Centre band looks over a guardrail to open river, distant roads and bridges; no close facade or wall blocks eye level.",
+ "usd": 0.004517472
+}

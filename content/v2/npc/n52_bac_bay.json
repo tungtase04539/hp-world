@@ -1,0 +1,779 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n52_bac_bay",
+  "row": 52,
+  "name": {
+    "vi": "Bác Bảy",
+    "en": "Bảy"
+  },
+  "zone": "K6",
+  "kept": true,
+  "role": {
+    "vi": "Bảo vệ cổng cảng",
+    "en": "Port gate guard"
+  },
+  "roleTag": "bao_ve_cong_cang",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bác Bảy điềm đạm, nhớ những người ra vào và giữ nguyên tắc ở cổng cảng. Bác kể chuyện cũ từ tốn, không bao giờ nới lỏng quy định an toàn.",
+    "en": "Bảy is calm, remembers people at the gate, and follows port rules. He tells old stories patiently without relaxing safety requirements."
+  },
+  "bio": {
+    "vi": "Bác trực bảo vệ cổng cảng theo ca, nghỉ cùng gia đình khi về nhà. Hàng cẩu bên sông gợi bác nhớ một chuyện cũ vẫn muốn kể lại.",
+    "en": "He guards the port gate in shifts and rests with family at home. The cranes by the river remind him of an old story he would like to tell."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: NPC_IDS (tour_bay)",
+  "hours": "0–24 theo ca",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "cổng cảng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 14,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "cổng cảng",
+        "label": {
+          "vi": "Cổng cảng",
+          "en": "Port gate"
+        }
+      },
+      "rain": "shelter",
+      "note": "Cổng trực cả ngày theo ca; lịch này thể hiện một ca đại diện của bác."
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "cổng cảng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 16,
+      "to": 21,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "trà mạn",
+      "en": "loose-leaf tea"
+    },
+    {
+      "tag": "khan_vai",
+      "giftKind": "household",
+      "vi": "khăn vải sạch",
+      "en": "clean cloth towel"
+    },
+    {
+      "tag": "quyt",
+      "giftKind": "fruit",
+      "vi": "quýt ngọt",
+      "en": "sweet mandarins"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_que",
+      "giftKind": "sweet",
+      "vi": "kẹo quế cay",
+      "en": "spicy cinnamon sweets"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Gặp chú tổ trưởng lúc kiểm người vào ca.",
+      "en": "Sees the loading leader when checking staff entering a shift."
+    },
+    {
+      "npc": "n53_anh_manh",
+      "vi": "Nhận mặt người lái cẩu thường qua cổng.",
+      "en": "Recognises the crane operator who regularly passes the gate."
+    },
+    {
+      "npc": "n56_chi_duyen",
+      "vi": "Biết người nấu bữa cho ca cảng.",
+      "en": "Knows the cook who prepares meals for the port shift."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bác nghỉ ca; cổng cảng vẫn có người trực.",
+    "en": "I am off shift; the port gate remains staffed."
+  },
+  "lines": [
+    {
+      "id": "n52_bac_bay.d01",
+      "vi": "Chào cháu, ca sáng bác vừa nhận cổng.",
+      "en": "Hello. I have just taken over the gate for the morning shift.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n52_bac_bay.d02",
+      "vi": "Đến cảng à cháu? Mình kiểm giấy vào cổng trước.",
+      "en": "Visiting the port? Let us check your entry papers first.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n52_bac_bay.d03",
+      "vi": "Gần trưa rồi, cháu nhớ uống nước ở chỗ nghỉ.",
+      "en": "Nearly noon. Remember to drink water in the rest area.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n52_bac_bay.d04",
+      "vi": "Bác thấy cháu rồi, cứ đi đúng lối quy định.",
+      "en": "I see you. Please use the designated route.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n52_bac_bay.d05",
+      "vi": "Cháu về nhé, đi ngoài lối xe đang ra.",
+      "en": "Take care going home. Keep clear of vehicles leaving the gate.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n52_bac_bay.d06",
+      "vi": "Bác bàn giao cổng đây, gặp lại cháu lần sau.",
+      "en": "I am handing over the gate. See you next time.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n52_bac_bay.d07",
+      "vi": "Trước cổng có xe lớn, cháu đứng vào lề chờ.",
+      "en": "Large vehicles use the gate. Wait at the side.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n52_bac_bay.d08",
+      "vi": "Muốn hỏi việc bốc xếp, cháu gặp Chú Thắng trong tổ.",
+      "en": "To ask about loading work, speak to Chú Thắng on the crew.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n52_bac_bay.d09",
+      "vi": "Tin tàu vào thường do Cô Bích ở điều độ thông báo.",
+      "en": "Cô Bích in dispatch usually announces incoming ships.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n52_bac_bay.d10",
+      "vi": "Có tàu vào, lối cổng nhộn hơn; cháu giữ đúng lối đi bộ.",
+      "en": "A ship is arriving and the gate is busier. Stay on the pedestrian route.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n52_bac_bay.d11",
+      "vi": "Mưa rào kìa, cháu đứng dưới mái đợi đường thoáng.",
+      "en": "A shower is coming. Wait under the awning until the route is clear.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n52_bac_bay.d12",
+      "vi": "Bác kiểm người ra vào theo giấy được cấp.",
+      "en": "I check entry and exit against the proper authorisation.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n52_bac_bay.d13",
+      "vi": "Gặp thẻ lạ, bác đối chiếu rồi mới cho qua.",
+      "en": "If I do not recognise a pass, I verify it before letting anyone through.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n52_bac_bay.d14",
+      "vi": "Bác bàn giao sổ trực để người sau nắm tình hình.",
+      "en": "I hand over the duty log so the next guard knows what is happening.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n52_bac_bay.d15",
+      "vi": "Mưa làm thẻ dễ ướt, cháu cất trong túi kín.",
+      "en": "Rain can wet your pass. Keep it in a closed pocket.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n52_bac_bay.d16",
+      "vi": "Sàn ướt trước cổng, bác đặt biển nhắc mọi người.",
+      "en": "The floor by the gate is wet. I will put out a warning sign.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n52_bac_bay.d17",
+      "vi": "Nắng sáng rọi ngang cổng, bác kéo tấm che bớt chói.",
+      "en": "Morning sun hits the gate, so I draw the shade to cut the glare.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n52_bac_bay.d18",
+      "vi": "Gió làm tờ giấy trực bay, bác chặn bằng cuốn sổ.",
+      "en": "The wind is lifting the duty sheet. I will hold it down with the logbook.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n52_bac_bay.d19",
+      "vi": "Cháu xong ca cảng rồi, để bác ghi giờ ra cổng.",
+      "en": "Finished your port shift? I will record your exit.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n52_bac_bay.d20",
+      "vi": "Cháu vừa làm bếp xong? Bác chừa ghế cho cháu nghỉ.",
+      "en": "Finished working in a kitchen? I will save you a stool to rest.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n52_bac_bay.d21",
+      "vi": "Giao hàng đến cổng thì cháu chờ người nhận xác nhận.",
+      "en": "For a delivery to the gate, wait for the recipient to confirm it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n52_bac_bay.d22",
+      "vi": "Bác nhớ từng tiếng xe khi cảng bắt đầu vào ca.",
+      "en": "I remember the sounds of vehicles as a port shift begins.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n52_bac_bay.d23",
+      "vi": "Người lạ hỏi đường, bác chỉ từ phía ngoài cổng.",
+      "en": "When a visitor asks directions, I point them out from outside the gate.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n52_bac_bay.d24",
+      "vi": "Sổ trực để khô, đến lúc đổi ca còn đọc được.",
+      "en": "Keep the duty log dry so the next shift can read it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n52_bac_bay.d25",
+      "vi": "Nhà bác có người thích nghe chuyện cầu cảng xưa.",
+      "en": "Someone at home likes hearing about the old quay.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n52_bac_bay.d26",
+      "vi": "Bác nhìn hàng cẩu bên sông mà nhớ nhiều chuyện.",
+      "en": "Looking at the cranes by the river brings back many memories.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n52_bac_bay.d27",
+      "vi": "Chú Thắng nói to, ở cổng cũng nghe thấy lúc tổ vào ca.",
+      "en": "Chú Thắng speaks loudly; I can hear him at the gate when the crew starts.",
+      "voiceRole": "m_elder",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n52_bac_bay.d28",
+      "vi": "Bác để ghế lùi vào trong, không chắn người qua.",
+      "en": "I keep the chair back inside, clear of people passing.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n52_bac_bay.d29",
+      "vi": "Thẻ cổng cũ bác cất riêng, không dùng thay thẻ hiện tại.",
+      "en": "I keep an old gate pass separately; it cannot replace a current one.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n52_bac_bay.d30",
+      "vi": "Ai cần chờ bạn thì đứng ở phía được phép nhé cháu.",
+      "en": "If you are waiting for someone, stay in the permitted area.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n52_bac_bay.r01",
+        "vi": "Cháu vừa rút thẻ, bác đã nhận ra người quen.",
+        "en": "As you took out your pass, I recognised a familiar face.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n52_bac_bay.r02",
+        "vi": "Gặp cháu ở cổng, bác nhận ra dáng đi rồi.",
+        "en": "I recognise your walk when you arrive at the gate now.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n52_bac_bay.r03",
+        "vi": "Cháu chờ đúng lối, bác yên tâm.",
+        "en": "You waited in the proper place. I appreciate that.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n52_bac_bay.r04",
+        "vi": "Quen nhau rồi, bác giúp cháu tìm đúng chỗ chờ ở cổng.",
+        "en": "Now we know each other, I can help you find the right waiting area.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n52_bac_bay.r05",
+        "vi": "Cháu bận tay, nhờ bác giữ hộ sổ lúc lấy thẻ.",
+        "en": "If your hands are full, ask me to hold your notebook while you get your pass.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n52_bac_bay.r06",
+        "vi": "Bác có thể giúp cháu hỏi người phụ trách ca.",
+        "en": "I can help you ask for the person in charge of the shift.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n52_bac_bay.r07",
+        "vi": "Nói chuyện với cháu thấy thân lắm, hết ca mình uống trà.",
+        "en": "Talking with you has made us close. Let us have tea after my shift.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n52_bac_bay.r08",
+        "vi": "Bác muốn kể cháu nghe chuyện hàng cẩu bên sông.",
+        "en": "I would like to tell you about the cranes by the river.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n52_bac_bay.r09",
+        "vi": "Cháu nhắn bác trước khi ghé, bác chọn lúc đã bàn giao.",
+        "en": "Message before you visit; I will choose a time after handover.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n52_bac_bay.r10",
+        "vi": "Bác coi cháu như người nhà; cửa hàng cần đón khách cứ gọi.",
+        "en": "You are like family. Call me if the shop needs someone to greet customers.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n52_bac_bay.r11",
+        "vi": "Bác tặng cháu chiếc túi vải nhỏ để cất giấy tờ.",
+        "en": "I would like you to have this little cloth pouch for your papers.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n52_bac_bay.r12",
+        "vi": "Bạn tri kỷ nhờ kiểm cửa quầy, bác sẵn lòng giúp.",
+        "en": "If my closest friend needs the stall door checked, I am glad to help.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n52_bac_bay.g01",
+        "vi": "Trà mạn thơm quá, bác để pha sau ca trực.",
+        "en": "Lovely tea. I will brew it after my guard shift.",
+        "voiceRole": "m_elder",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n52_bac_bay.g02",
+        "vi": "Khăn sạch này bác mang theo ở cổng, cảm ơn cháu.",
+        "en": "I will carry this clean towel at the gate. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n52_bac_bay.g03",
+        "vi": "Cảm ơn cháu đã mang món quà đến tận cổng.",
+        "en": "Thank you for bringing a gift all the way to the gate.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n52_bac_bay.g04",
+        "vi": "Vị này hơi cay với bác, nhưng bác quý tấm lòng cháu.",
+        "en": "This is a little spicy for me, but I appreciate the thought.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2157,
+    "estSec": 143.5,
+    "writtenBy": "G13a3"
+  }
+}

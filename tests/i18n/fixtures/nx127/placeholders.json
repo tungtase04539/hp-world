@@ -1,0 +1,9 @@
+{
+  "rows": [
+    { "vi": "{name} nhận {count}, chào {name}", "en": "Hello {name}, {name} receives {count}" },
+    { "vi": "Chào {name} {name}", "en": "Hello {name}" },
+    { "vi": "Nhận {count}", "en": "Receive {total}" },
+    { "vi": "Chọn", "en": "Choose" },
+    { "vi": "{0} và {0}", "en": "{0} and {0}" }
+  ]
+}

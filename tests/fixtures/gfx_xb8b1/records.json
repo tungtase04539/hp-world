@@ -1,0 +1,940 @@
+[
+  {
+    "src": "cityx",
+    "id": "00005e2d-b1d4-4ef8-b6a5-7c54ab93373e",
+    "seed16": 21184,
+    "footprint": [
+      [
+        3641.92,
+        2898.86
+      ],
+      [
+        3642.1,
+        2894.44
+      ],
+      [
+        3631.39,
+        2894
+      ],
+      [
+        3631.2,
+        2898.42
+      ]
+    ],
+    "area": 47.44169999938458,
+    "width": 4.424073515620421,
+    "rectFill": 0.9994880545944062,
+    "longSide": 10.72902605085892,
+    "cx": 3636.6524028386957,
+    "cz": 2896.4303397769954,
+    "ring": "cityx",
+    "floors": 4,
+    "height": 13.8,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": null
+    },
+    "rb": null,
+    "wallColour": 14141352,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 0,
+    "csvJoined": true,
+    "front": [
+      3631.295,
+      2896.21
+    ],
+    "frontEdge": 2,
+    "frontage": 4.424081825644804,
+    "streetKey": "way:240453657",
+    "streetName": "",
+    "streetClass": "r",
+    "frontDistance": 24.828246554874227,
+    "along": 57.86001258983767,
+    "roadId": 240453657,
+    "edgeRoles": [
+      "side",
+      "side",
+      "front",
+      "side"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "00012b30-c20f-44e8-95e2-c4d70b33e86c",
+    "seed16": 60347,
+    "footprint": [
+      [
+        845.86,
+        2957.87
+      ],
+      [
+        848.93,
+        2960.77
+      ],
+      [
+        857.71,
+        2951.62
+      ],
+      [
+        854.64,
+        2948.71
+      ]
+    ],
+    "area": 53.61174999992363,
+    "width": 4.2299326924467096,
+    "rectFill": 0.997044329107826,
+    "longSide": 12.711906045374008,
+    "cx": 851.7860517520991,
+    "cz": 2954.7411119466474,
+    "ring": "cityx",
+    "floors": 4,
+    "height": 13.8,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": null
+    },
+    "rb": null,
+    "wallColour": 14673635,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 0,
+    "csvJoined": true,
+    "front": [
+      847.395,
+      2959.3199999999997
+    ],
+    "frontEdge": 0,
+    "frontage": 4.223138643236821,
+    "streetKey": "way:239950605",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 20.666984086495376,
+    "along": 8.472024183661722,
+    "roadId": 239950605,
+    "edgeRoles": [
+      "front",
+      "side",
+      "side",
+      "side"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "000e0574-065e-4e29-a0d2-a6cce18c2cf2",
+    "seed16": 57082,
+    "footprint": [
+      [
+        3938.77,
+        1271.49
+      ],
+      [
+        3946.8,
+        1271.42
+      ],
+      [
+        3946.78,
+        1268.89
+      ],
+      [
+        3961.87,
+        1268.78
+      ],
+      [
+        3961.76,
+        1253.35
+      ],
+      [
+        3938.65,
+        1253.5
+      ]
+    ],
+    "area": 377.23119999980554,
+    "width": 17.990362532922518,
+    "rectFill": 0.9070364530205214,
+    "longSide": 23.117562420114155,
+    "cx": 3949.8520880212973,
+    "cz": 1261.6330498398527,
+    "ring": "cityx",
+    "floors": 4,
+    "height": 13.8,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": null
+    },
+    "rb": null,
+    "wallColour": 15784352,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 4,
+    "csvJoined": true,
+    "front": [
+      3942.785,
+      1271.455
+    ],
+    "frontEdge": 0,
+    "frontage": 8.03030510005711,
+    "streetKey": "way:242383166",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 3.9337762446805344,
+    "along": 102.887535571719,
+    "roadId": 242383166,
+    "edgeRoles": [
+      "front",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "000fe7d6-6b48-4ad0-aa20-d6dcad6a6b59",
+    "seed16": 63926,
+    "footprint": [
+      [
+        1052.41,
+        2896.99
+      ],
+      [
+        1054.7,
+        2898.72
+      ],
+      [
+        1057.11,
+        2895.52
+      ],
+      [
+        1055.16,
+        2894.05
+      ]
+    ],
+    "area": 10.636399999726564,
+    "width": 2.8542009820503154,
+    "rectFill": 0.9251215502531739,
+    "longSide": 4.006003557215763,
+    "cx": 1054.81046134929,
+    "cz": 2896.361330910562,
+    "ring": "cityx",
+    "floors": 3,
+    "height": 10.5,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": null
+    },
+    "rb": null,
+    "wallColour": 11126488,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 0,
+    "csvJoined": true,
+    "front": [
+      1053.785,
+      2895.52
+    ],
+    "frontEdge": 3,
+    "frontage": 4.025680066771035,
+    "streetKey": "way:1346099936",
+    "streetName": "",
+    "streetClass": "r",
+    "frontDistance": 5.101442870204558,
+    "along": 215.103850142685,
+    "roadId": 1346099936,
+    "edgeRoles": [
+      "side",
+      "side",
+      "side",
+      "front"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "01dd7a9a-b0ed-454f-a60a-45b268610820",
+    "seed16": 57404,
+    "footprint": [
+      [
+        -1700.01,
+        2768.7
+      ],
+      [
+        -1711.37,
+        2753.28
+      ],
+      [
+        -1703.8,
+        2747.71
+      ],
+      [
+        -1711.18,
+        2737.68
+      ],
+      [
+        -1819.42,
+        2817.26
+      ],
+      [
+        -1800.68,
+        2842.71
+      ],
+      [
+        -1761.39,
+        2813.83
+      ],
+      [
+        -1772.74,
+        2798.41
+      ],
+      [
+        -1768.07,
+        2794.97
+      ],
+      [
+        -1760.51,
+        2805.24
+      ],
+      [
+        -1748.04,
+        2796.07
+      ],
+      [
+        -1744.25,
+        2801.23
+      ],
+      [
+        -1700.12,
+        2768.78
+      ]
+    ],
+    "area": 3856.3635499998927,
+    "width": 31.611944588273218,
+    "rectFill": 0.9080017614739504,
+    "longSide": 134.3507410532584,
+    "cx": -1758.2886707740638,
+    "cz": 2790.946248839785,
+    "ring": "cityx",
+    "floors": 3,
+    "height": 10.5,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": null
+    },
+    "rb": null,
+    "wallColour": 15918003,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 2,
+    "csvJoined": true,
+    "front": [
+      -1700.065,
+      2768.74
+    ],
+    "frontEdge": 12,
+    "frontage": 0.13601470508749822,
+    "streetKey": "way:243119860",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 2.1141571847610336,
+    "along": 154.8822714494363,
+    "roadId": 243119860,
+    "edgeRoles": [
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "front"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "02c8af6e-d209-407a-ab12-20bb5a43c993",
+    "seed16": 64574,
+    "footprint": [
+      [
+        3376.27,
+        -445.41
+      ],
+      [
+        3375.33,
+        -420.72
+      ],
+      [
+        3390.83,
+        -420.14
+      ],
+      [
+        3391.77,
+        -444.83
+      ]
+    ],
+    "area": 383.24019999988377,
+    "width": 15.510844521986655,
+    "rectFill": 0.9995909809495067,
+    "longSide": 24.717997536507028,
+    "cx": 3383.550000000386,
+    "cz": -432.77500000004306,
+    "ring": "cityx",
+    "floors": 5,
+    "height": 17.1,
+    "tags": {
+      "class": "office",
+      "subtype": "commercial",
+      "amenity": null,
+      "building": "office",
+      "name": "Kho hàng"
+    },
+    "rb": null,
+    "wallColour": 15193027,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 3,
+    "csvJoined": true,
+    "front": [
+      3375.8,
+      -433.06500000000005
+    ],
+    "frontEdge": 0,
+    "frontage": 24.70788740463255,
+    "streetKey": "way:886908149",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 8.892949072923425,
+    "along": 26.410118564615978,
+    "roadId": 886908149,
+    "edgeRoles": [
+      "front",
+      "side",
+      "side",
+      "side"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "121cd491-e34f-4e4e-9fee-8dbaea66d174",
+    "seed16": 3781,
+    "footprint": [
+      [
+        1467.3,
+        2244.28
+      ],
+      [
+        1476.65,
+        2266.28
+      ],
+      [
+        1518.97,
+        2248.52
+      ],
+      [
+        1511.43,
+        2230.78
+      ],
+      [
+        1507.08,
+        2232.6
+      ],
+      [
+        1509.7,
+        2238.75
+      ],
+      [
+        1485,
+        2249.11
+      ],
+      [
+        1483.04,
+        2244.49
+      ],
+      [
+        1478.12,
+        2246.55
+      ],
+      [
+        1475.61,
+        2240.64
+      ]
+    ],
+    "area": 739.6685499995947,
+    "width": 24.04493672038143,
+    "rectFill": 0.6686813029624292,
+    "longSide": 46.00386653353098,
+    "cx": 1492.4725691176714,
+    "cz": 2250.2038496347986,
+    "ring": "cityx",
+    "floors": 5,
+    "height": 17.1,
+    "tags": {
+      "class": "hospital",
+      "subtype": "medical",
+      "amenity": null,
+      "building": "hospital",
+      "name": "Bệnh viện Đại học Y Hải Phòng"
+    },
+    "rb": null,
+    "wallColour": 16447472,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 6,
+    "csvJoined": true,
+    "front": [
+      1471.455,
+      2242.46
+    ],
+    "frontEdge": 9,
+    "frontage": 9.07224889429305,
+    "streetKey": "way:933882052",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 1.9264684846139766,
+    "along": 29.26848835880494,
+    "roadId": 933882052,
+    "edgeRoles": [
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "front"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "33179802-dfd3-446e-9d26-74bc14487bad",
+    "seed16": 495,
+    "footprint": [
+      [
+        2718.68,
+        1641.89
+      ],
+      [
+        2701.07,
+        1627.75
+      ],
+      [
+        2687.52,
+        1660.73
+      ],
+      [
+        2670.68,
+        1653.94
+      ],
+      [
+        2661.78,
+        1680.25
+      ],
+      [
+        2701.07,
+        1730.72
+      ],
+      [
+        2727.5,
+        1710.19
+      ],
+      [
+        2740.36,
+        1668.13
+      ],
+      [
+        2713.27,
+        1648.28
+      ]
+    ],
+    "area": 4366.566199999768,
+    "width": 69.45127950298843,
+    "rectFill": 0.7742592056201544,
+    "longSide": 80.38833204085631,
+    "cx": 2702.373406096198,
+    "cz": 1680.9580163482851,
+    "ring": "cityx",
+    "floors": 3,
+    "height": 10.5,
+    "tags": {
+      "class": null,
+      "subtype": "religious",
+      "amenity": null,
+      "building": null,
+      "name": "Chùa An Tường"
+    },
+    "rb": null,
+    "wallColour": 14276303,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 2,
+    "csvJoined": true,
+    "front": [
+      2666.23,
+      1667.095
+    ],
+    "frontEdge": 3,
+    "frontage": 27.774558502341502,
+    "streetKey": "way:1188537341",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 5.48096022609162,
+    "along": 22.653277297753867,
+    "roadId": 1188537341,
+    "edgeRoles": [
+      "side",
+      "side",
+      "side",
+      "front",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side"
+    ]
+  },
+  {
+    "src": "cityx",
+    "id": "8a915d1a-881d-43a3-8b96-dfe6e931709e",
+    "seed16": 17210,
+    "footprint": [
+      [
+        -188.71,
+        2718.04
+      ],
+      [
+        -188.03,
+        2817.09
+      ],
+      [
+        -76.1,
+        2815.56
+      ],
+      [
+        -76.38,
+        2800.18
+      ],
+      [
+        -38.55,
+        2799.99
+      ],
+      [
+        -37.67,
+        2791.16
+      ],
+      [
+        -13.61,
+        2791.16
+      ],
+      [
+        35.91,
+        2832.74
+      ],
+      [
+        24.76,
+        2843.13
+      ],
+      [
+        63.81,
+        2879.51
+      ],
+      [
+        64.16,
+        2941.18
+      ],
+      [
+        150.3,
+        2940.84
+      ],
+      [
+        149.67,
+        2911.96
+      ],
+      [
+        148.9,
+        2876.74
+      ],
+      [
+        140.18,
+        2863.58
+      ],
+      [
+        140.18,
+        2856.65
+      ],
+      [
+        140.18,
+        2825.82
+      ],
+      [
+        138.44,
+        2809.19
+      ],
+      [
+        134.25,
+        2795.68
+      ],
+      [
+        128.33,
+        2780.43
+      ],
+      [
+        121.7,
+        2768.3
+      ],
+      [
+        111.93,
+        2755.48
+      ],
+      [
+        103.91,
+        2746.48
+      ],
+      [
+        101.16,
+        2744.1
+      ],
+      [
+        90.99,
+        2735.31
+      ],
+      [
+        79.51,
+        2728.81
+      ],
+      [
+        62.42,
+        2722.22
+      ],
+      [
+        46.73,
+        2717.38
+      ],
+      [
+        30.33,
+        2715.64
+      ],
+      [
+        14.32,
+        2715.96
+      ],
+      [
+        -1.55,
+        2719.51
+      ],
+      [
+        -13.62,
+        2725.09
+      ],
+      [
+        -20.1,
+        2731.34
+      ],
+      [
+        -82.66,
+        2733.13
+      ],
+      [
+        -83.02,
+        2717.04
+      ]
+    ],
+    "area": 39021.862450000015,
+    "width": 197.32860618414406,
+    "rectFill": 0.5115947067883242,
+    "longSide": 337.4724764217938,
+    "cx": 4.023442357836689,
+    "cz": 2800.716155302789,
+    "ring": "cityx",
+    "floors": 5,
+    "height": 18,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": "Trung tâm thương mại"
+    },
+    "rb": null,
+    "wallColour": 15065559,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "oldCode": 7,
+    "csvJoined": true,
+    "front": [
+      -25.64,
+      2791.16
+    ],
+    "frontEdge": 5,
+    "frontage": 24.060000000000002,
+    "streetKey": "way:1189100873",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 2.9400000000000546,
+    "along": 161.79700354459322,
+    "roadId": 1189100873,
+    "edgeRoles": [
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "front",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side"
+    ]
+  },
+  {
+    "src": "band",
+    "id": "rb:11748:-8192:13993",
+    "index": 9900,
+    "seed16": 11748,
+    "footprint": [
+      [
+        -817.8,
+        1411.1
+      ],
+      [
+        -817.6,
+        1402.5
+      ],
+      [
+        -810.2,
+        1402.7
+      ],
+      [
+        -809.9,
+        1390.5
+      ],
+      [
+        -826,
+        1390.1
+      ],
+      [
+        -826.6,
+        1410.9
+      ]
+    ],
+    "edgeRoles": [
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side"
+    ],
+    "edgeCover": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "area": 272.24967651441693,
+    "width": 16.156712955632656,
+    "rectFill": 0.8080647743276522,
+    "longSide": 20.808534034510558,
+    "cx": -819.2158439218365,
+    "cz": 1399.2574809903963,
+    "ring": "band",
+    "floors": 3,
+    "height": 10.5,
+    "tags": null,
+    "rb": {
+      "styleName": "VILLA",
+      "roofName": "HIP_TILE",
+      "useName": "gate",
+      "roadClass": "",
+      "corner": false,
+      "parcelName": "unknown",
+      "synth": false,
+      "fp": null,
+      "heroProgName": "NONE"
+    },
+    "wallColour": 15918003,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "front": [
+      -826.2999877929688,
+      1400.5
+    ],
+    "frontEdge": 4,
+    "frontage": 20.808700150564555,
+    "streetKey": "way:1207100852",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 17.3292777175205,
+    "along": 21.946195380961885,
+    "roadId": 1207100852,
+    "legacyFrontage": 0,
+    "oldCode": 4
+  }
+]

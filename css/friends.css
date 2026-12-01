@@ -1,0 +1,66 @@
+/* css/friends.css — D1-19: tab Bạn bè, tin riêng, mã kết bạn, mức tin cậy, thẻ trà đá. */
+.frTabs { display: flex; gap: 6px; margin: 0 52px 10px 0; }   /* chừa chỗ nút ✕ của bảng 👥 (Opus, ảnh P9) */
+.frTabs.hidden { display: none; }
+.frTabBtn { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 6px 8px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.28); background: rgba(8,22,36,.9); color: #fff; font: inherit;
+  font-size: 13px; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frTabBtn.on { border-color: rgba(255,210,77,.85); background: rgba(255,210,77,.18); color: #ffe08a; }
+/* Tab Bạn bè: ẩn nội dung "quanh đây" của bảng 👥, chỉ hiện #frPane (chat.js không bị sửa). */
+#playersPanel.fr > :not(.closeX):not(#frTabs):not(#frPane) { display: none !important; }
+#playersPanel:not(.fr) > #frPane { display: none; }
+#frPane { display: block; }
+#frPane h4 { color: #9fbfd8; font-size: 13px; margin: 12px 2px 6px; }
+.frSec { margin-top: 10px; }
+.frList { display: grid; gap: 8px; }
+.frRow { border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.06); }
+.frTop { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.frDot { width: 9px; height: 9px; border-radius: 50%; background: #7a8a99; flex: none; }
+.frDot.on { background: #5fd47a; box-shadow: 0 0 6px rgba(95,212,122,.8); }
+.frName { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frStatus { font-size: 12px; color: #9fbfd8; margin: 2px 0 6px; }
+.frActs { display: flex; gap: 6px; flex-wrap: wrap; }
+.frBtn { min-height: 48px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.28);
+  background: rgba(8,22,36,.9); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.frBtn.warn { color: #ffe08a; }
+.frBtn.danger { color: #ffb3a7; border-color: rgba(255,120,100,.5); }
+.frBtn.frCancel { color: #bfe3ff; }
+.frBtn:disabled { opacity: .55; cursor: progress; }
+.frRow2 { display: flex; gap: 6px; align-items: stretch; margin-top: 8px; }
+.frIn { flex: 1; min-width: 0; min-height: 48px; font-size: 16px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(8,22,36,.88); color: #fff; }
+.frCodeBox { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(255,210,77,.12);
+  border: 1px solid rgba(255,210,77,.35); }
+.frCodeVal { font: 700 26px/1.25 ui-monospace, Consolas, monospace; letter-spacing: 2px; color: #ffe08a; word-break: break-all; }
+.frCodeLeft { font-size: 13px; color: #ffe08a; }
+.frNote { font-size: 12px; line-height: 1.45; color: #9fbfd8; margin-top: 6px; }
+.frErr { font-size: 13px; color: #ffb3a7; margin-top: 6px; }
+.frErr:empty { display: none; }
+.frChk { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 2px; font-size: 13.5px; cursor: pointer; }
+.frChk input { width: 20px; height: 20px; flex: none; }
+.frTrust { display: grid; gap: 4px; }
+.frTrustLine { font-size: 13px; line-height: 1.45; color: #d8e8f4; }
+.frTrustLine:first-child { font-weight: 800; color: #ffe08a; }
+/* Thẻ xác nhận / chọn lý do + thẻ lời mời trà đá: luôn nằm trong màn hình (390×844 và 844×390), cuộn bên trong. */
+.frCard, .frTea { position: fixed; z-index: 47; left: 50%; transform: translateX(-50%); width: min(380px, 92vw);
+  max-height: calc(100vh - 24px); overflow-y: auto; background: rgba(14,30,46,.98); color: #fff;
+  border: 1px solid rgba(255,255,255,.25); border-radius: 16px; padding: 14px;
+  box-shadow: 0 14px 60px rgba(0,0,0,.6); }
+.frCard { top: 50%; transform: translate(-50%, -50%); }
+.frTea { top: max(12px, env(safe-area-inset-top)); }
+.frTeaMsg { font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
+.frSmall { margin-top: 8px; }
+.frSmall .frBtn { font-size: 12px; }
+.frAskTitle { font-size: 14.5px; line-height: 1.55; margin-bottom: 12px; white-space: pre-line; }
+.frRepBtn { margin-left: 6px; min-height: 48px; padding: 0 10px; border-radius: 10px; vertical-align: middle;
+  border: 1px solid rgba(255,255,255,.3); background: rgba(8,22,36,.6); color: #ffd0c8; font: inherit; font-size: 11px; cursor: pointer; }
+/* Thanh tin riêng trong ô chat (trên #chatForm). */
+.frDmBar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-radius: 10px;
+  background: rgba(158,120,230,.22); border: 1px solid rgba(183,155,240,.45); }
+.frDmBar.hidden { display: none; }
+.frDmName { font-weight: 800; color: #d9c8ff; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frDmNote { font-size: 12px; line-height: 1.4; color: #e6d8ff; width: 100%; }
+.frDmNote.hidden { display: none; }
+#frCodeIn { font-size: 16px; }
+@media (max-width: 700px) {
+  .frTabBtn { font-size: 12px; padding: 6px; }
+}

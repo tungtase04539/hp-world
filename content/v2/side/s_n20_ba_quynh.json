@@ -1,0 +1,742 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n20_ba_quynh",
+  "owner": "n20_ba_quynh",
+  "zone": "K2",
+  "title": {
+    "vi": "Căn hộ cũ có cửa sổ ra sông",
+    "en": "The Old Apartment with a River View"
+  },
+  "premise": {
+    "vi": "Bà Quỳnh chuẩn bị một căn hộ cũ cho khách xem và băn khoăn về ô cửa nhìn ra sông.",
+    "en": "Quỳnh is preparing an old apartment for a viewing and is unsure what to do with its river-facing window."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n20_ba_quynh",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n20_ba_quynh.s1",
+      "title": {
+        "vi": "Ô cửa chưa có rèm",
+        "en": "A Window Without Curtains"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Điện Biên",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 9,
+        "to": 16
+      },
+      "cast": [
+        "n20_ba_quynh",
+        "n17_chi_lan"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l01",
+            "vi": "Căn hộ này đang trống, bà mở cửa cho cháu vào xem nhé.",
+            "en": "This apartment is empty. I will open it so you can come in.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l02",
+            "vi": "Cửa sổ nhìn ra sông, buổi sáng có nhiều ánh sáng.",
+            "en": "The window faces the river and gets plenty of morning light.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l03",
+            "vi": "Bà thích để trống cửa, nhưng người thuê có thể cần kín đáo.",
+            "en": "I like the bare window, but a tenant might want some privacy.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l04",
+            "vi": "Chị Lan đến đo rèm giúp bà rồi đấy.",
+            "en": "Lan has come to measure for the curtains.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l05",
+            "vi": "Bà cứ chọn loại kéo sang được, ai ở đây sẽ tự chỉnh.",
+            "en": "Choose curtains that can be drawn aside. The tenant can adjust them.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l06",
+            "vi": "Cháu chụp ô cửa trống cho bà xem lại nhé.",
+            "en": "Could you photograph the bare window so I can look at it again?",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Ô cửa căn hộ nhìn ra sông",
+              "en": "The apartment window facing the river"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l07",
+            "vi": "Ảnh chỉ cần có cửa, không cần nhìn vào nhà khác.",
+            "en": "The photo only needs the window, not anyone else’s home.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l08",
+            "vi": "Lan đo xong rồi à? Mép rèm có chạm bậu không?",
+            "en": "Lan, have you finished measuring? Will the curtain touch the sill?",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l09",
+            "vi": "Em chừa một khoảng để vải không mắc vào chậu cây.",
+            "en": "I will leave a gap so the fabric does not catch on the plant pot.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l10",
+            "vi": "Bà lấy viên ngói cũ chặn giấy cho khỏi bay.",
+            "en": "I will use this old tile to keep the papers from blowing away.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l11",
+            "vi": "Nhưng người ở phải có quyền khép cửa khi muốn.",
+            "en": "But whoever lives here should be able to close the curtains when they wish.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s1.l12",
+            "vi": "Mình qua xem mấy mẫu vải Lan mang tới nhé.",
+            "en": "Let us look at the fabric samples Lan brought.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n20_ba_quynh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n20_ba_quynh.s2",
+      "title": {
+        "vi": "Tấm vải có thể kéo lại",
+        "en": "Fabric That Can Close"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Điện Biên",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 16
+      },
+      "cast": [
+        "n20_ba_quynh",
+        "n17_chi_lan"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l01",
+            "vi": "Bà giữ mẫu vải này lâu vì nó nhẹ tay.",
+            "en": "I have kept this sample because it feels light.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l02",
+            "vi": "Nhưng nếu ánh đèn bật buổi tối thì sao nhỉ?",
+            "en": "But what happens when the light is on at night?",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l03",
+            "vi": "Mẫu dày hơn sẽ kín hơn, vẫn kéo sang hai bên được.",
+            "en": "The thicker sample gives more privacy and can still be drawn aside.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l04",
+            "vi": "Bà muốn người thuê tự quyết lúc nào ngắm sông.",
+            "en": "I want the tenant to decide when to look out at the river.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l05",
+            "vi": "Cháu giúp bà chụp hai mẫu cạnh nhau được không?",
+            "en": "Could you photograph the two samples side by side?",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l06",
+            "vi": "Đặt vải trên bàn thôi, không cần đưa ra ngoài.",
+            "en": "Leave the fabric on the table; there is no need to take it outside.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "phố Điện Biên"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hai mẫu vải rèm trên bàn",
+              "en": "Two curtain samples on the table"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l07",
+            "vi": "Trong ảnh bà thấy mẫu dày che sáng tốt hơn.",
+            "en": "In the photo I can see the thicker sample blocks more light.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l08",
+            "vi": "Em sẽ may mép gọn để rèm kéo không bị vướng.",
+            "en": "I will finish the edge neatly so it slides without catching.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l09",
+            "vi": "Thế bà chọn mẫu ấy, còn màu để nhẹ một chút.",
+            "en": "Then I will choose that one, in a gentle colour.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l10",
+            "vi": "Bà từng ngại hỏi khách chuyện riêng tư.",
+            "en": "I used to hesitate to ask tenants about privacy.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l11",
+            "vi": "Giờ bà sẽ nói rõ từ đầu là rèm khép được.",
+            "en": "Now I will tell them from the start that the curtains can close.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s2.l12",
+            "vi": "Cháu quay lại xem với bà khi rèm được treo nhé.",
+            "en": "Come back and see it with me once the curtains are hung.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n20_ba_quynh.s3",
+      "title": {
+        "vi": "Một vật chặn giấy cũ",
+        "en": "An Old Paperweight"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Điện Biên",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 9,
+        "to": 16
+      },
+      "cast": [
+        "n20_ba_quynh",
+        "n17_chi_lan"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l01",
+            "vi": "Lan treo rèm xong rồi, kéo nhẹ là khép kín.",
+            "en": "Lan has hung the curtains. A gentle pull closes them.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l02",
+            "vi": "Khi mở ra, vẫn nhìn được một khoảng sông.",
+            "en": "When they are open, you can still see a stretch of river.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l03",
+            "vi": "Bà thử cả hai phía xem có dễ kéo không.",
+            "en": "Please try both sides to see whether they move easily.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l04",
+            "vi": "Dễ rồi, cảm ơn Lan đã để khoảng cho chậu cây.",
+            "en": "They do. Thank you for leaving room for the plant, Lan.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l05",
+            "vi": "Cháu mở lại ảnh cửa cũ, bà muốn so một chút.",
+            "en": "Could you open the earlier window photo? I would like to compare.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l06",
+            "vi": "Trước khi đi, bà cất mấy tờ giấy xem phòng đã.",
+            "en": "Before we leave, I will put away the viewing papers.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "phố Điện Biên"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l07",
+            "vi": "Viên ngói này bà dùng chặn giấy mỗi khi mở cửa.",
+            "en": "I used this tile to keep the papers from blowing away when the window was open.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l08",
+            "vi": "Nó là ngói cũ từ nhà bà, giữ lại lúc thay mái.",
+            "en": "It came from my own old house, saved when the roof was replaced.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l09",
+            "vi": "Giờ bà có hộp đựng giấy rồi, cháu cầm làm kỷ niệm nhé.",
+            "en": "I have a paper box now. Please keep the tile as a memento.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l10",
+            "vi": "Người tới xem phòng sẽ tự chọn mở hay khép rèm.",
+            "en": "The next person viewing the apartment can choose whether to open or close the curtains.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n20_ba_quynh.s3.l11",
+            "vi": "Bà mừng vì mình hỏi thêm trước khi quyết định.",
+            "en": "I am glad I asked for help before deciding.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n20_ba_quynh",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r30_ngoi_mai_cu"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1588,
+    "estSec": 105.9,
+    "writtenBy": "G13c"
+  }
+}

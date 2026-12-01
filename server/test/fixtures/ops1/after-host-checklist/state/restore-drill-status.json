@@ -1,0 +1,12 @@
+{
+  "lastSuccessUtc": "2026-11-04T11:00:00Z",
+  "set": "20261104T110000000Z",
+  "from": "onedrive",
+  "degraded": false,
+  "migrations": [
+    {
+      "version": 1,
+      "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

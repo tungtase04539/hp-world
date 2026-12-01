@@ -1,0 +1,35 @@
+{
+  "format": "so16.kites/1",
+  "rows": [
+    {
+      "id": "so.dieu.dkx_canh_cop",
+      "title": {"vi": "Diều cánh cốp", "en": "Classic wing kite"},
+      "body": {"vi": "Đỉnh nhọn nối với sống dọc giữa hai cánh cong. Dưới thân thuôn là một đuôi ngắn uốn nhẹ, giúp nhận ra mẫu diều cánh cốp.", "en": "A pointed top meets a central spine between two curved wings. A short curling tail trails the tapered body of this classic wing kite."}
+    },
+    {
+      "id": "so.dieu.dkx_buom",
+      "title": {"vi": "Diều bướm", "en": "Butterfly kite"},
+      "body": {"vi": "Hai cánh trên tròn rộng, hai cánh dưới nhỏ hơn ôm lấy thân mảnh. Đôi râu nhô lên làm dáng bướm rõ nét ngay cả khi diều nghiêng.", "en": "Two broad rounded upper wings sit above a smaller lower pair around a slim body. Raised antennae keep the butterfly outline clear as the kite tilts."}
+    },
+    {
+      "id": "so.dieu.dkx_ca_chep",
+      "title": {"vi": "Diều cá chép", "en": "Carp kite"},
+      "body": {"vi": "Mắt tròn nổi trên đầu cá, sau mang là nét vảy cong. Đuôi chẻ xòe ra ở cuối thân khiến mẫu cá chép khác hẳn những diều cánh rộng.", "en": "A round eye marks the head, with a curved scale line behind the gill. A forked tail fans out behind the body, setting the carp apart from broad-winged kites."}
+    },
+    {
+      "id": "so.dieu.dkx_sao",
+      "title": {"vi": "Diều sáo", "en": "Flute kite"},
+      "body": {"vi": "Ống sáo có ba lỗ nhỏ nằm ngang phía trên cánh. Sống dọc kéo xuống thân nhọn, tạo nét nhận diện cho mẫu diều sáo trong bộ sưu tập.", "en": "A flute with three small holes lies across the top of the wings. A central spine runs down to a pointed body, giving the flute kite its distinctive profile."}
+    },
+    {
+      "id": "so.dieu.dkx_con_cua",
+      "title": {"vi": "Diều con cua", "en": "Crab kite"},
+      "body": {"vi": "Mai đỏ bè ngang, hai càng giơ cao và các chân chìa sang hai bên. Hai dải đuôi đỏ theo sau làm dáng cua nổi bật trên nền trời.", "en": "A broad red shell sits below two raised claws, with legs reaching out to either side. Two red tails trail behind the crab against the sky."}
+    },
+    {
+      "id": "so.dieu.dkx_hai_au",
+      "title": {"vi": "Diều hải âu", "en": "Seagull kite"},
+      "body": {"vi": "Hai cánh cong hạ về thân nhọn ở giữa, gợi dáng hải âu lượn. Đuôi mang hai sắc xám và trắng ngà, nhẹ theo sau đường cánh.", "en": "Two curved wings sweep down to a pointed central body, suggesting a gliding seagull. Gray and ivory tones mark the tail beneath the wings."}
+    }
+  ]
+}

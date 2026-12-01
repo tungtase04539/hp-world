@@ -1,0 +1,14 @@
+{
+  "graph": {"nodes":[],"edges":[
+    {"w":1,"s":0,"a":1,"b":2,"c":"p","name":"Đường chung","pts":[[0,0],[120,0]],"len":120,"ow":0},
+    {"w":2,"s":0,"a":2,"b":3,"c":"r","name":"Phố Mới","pts":[[0,20],[60,20]],"len":60,"ow":0},
+    {"w":3,"s":0,"a":3,"b":4,"c":"r","name":"Đường làng","pts":[[0,40],[90,40]],"len":90,"ow":0},
+    {"w":4,"s":0,"a":4,"b":5,"c":"s","name":null,"pts":[[1800,0],[1824,0]],"len":24,"ow":1},
+    {"w":5,"s":0,"a":5,"b":6,"c":"r","name":"Phố Ven","pts":[[7200,0],[7248,0]],"len":48,"ow":0},
+    {"w":6,"s":0,"a":6,"b":7,"c":"t","name":null,"pts":[[7200,20],[7272,20]],"len":72,"ow":0}
+  ]},
+  "sectors":[{"key":"4,0","ring":"A","frontStreetKm":0,"busStreetKm":0},{"key":"16,0","ring":"B","frontStreetKm":0,"busStreetKm":0}],
+  "marketCapacities":[{"id":"a","capacity":32},{"id":"b","capacity":16}],
+  "overlappingMarketPolygons":[[[0,0],[9,0],[9,9],[0,9]],[[6,0],[15,0],[15,9],[6,9]]],
+  "adjacentMarketPolygons":[[[0,0],[6,0],[6,9],[0,9]],[[6,0],[12,0],[12,9],[6,9]]]
+}

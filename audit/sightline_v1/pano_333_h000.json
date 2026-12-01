@@ -1,0 +1,28 @@
+{
+ "id": "pano_333_h000",
+ "x": -510,
+ "z": -832.9,
+ "near": {
+  "d": 4.69,
+  "name": "fab#11243",
+  "kind": "fab",
+  "b": 11243,
+  "flags": "SYNTH|LOT",
+  "y": 1.95,
+  "off": 20,
+  "el": -3,
+  "fpAt": 11243,
+  "fpAtFlags": "SYNTH|LOT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.72,
+ "note": "White shop-house front with plants and shuttered shop fill the centre band about 5 m away; road recedes to the left.",
+ "usd": 0.0014148719999999997
+}

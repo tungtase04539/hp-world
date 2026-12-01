@@ -1,0 +1,49 @@
+[
+  {
+    "project": "haiphong3d",
+    "sha": "d3f9fbf8c4c8a70aceb5ab67f86713eeb3d66ec1",
+    "ok": true,
+    "summary": {
+      "files": 2621,
+      "totalBytes": 1354679636,
+      "totalMB": 1291.9,
+      "largest": {
+        "path": "assets/lechan.glb.part0",
+        "MB": 24
+      },
+      "by": {
+        "bin": {
+          "files": 257,
+          "bytes": 14483587
+        },
+        "code": {
+          "files": 495,
+          "bytes": 10380353
+        },
+        "hlod": {
+          "files": 1684,
+          "bytes": 78467570
+        },
+        "glb": {
+          "files": 181,
+          "bytes": 1251347044
+        },
+        "gen": {
+          "files": 4,
+          "bytes": 1082
+        }
+      }
+    },
+    "out": "C:\\Users\\Admin\\hp-world-work\\phaseD\\rel\\golive-build\\haiphong3d\\dist",
+    "mode": "export const PUBLIC_SOLO_SITE = true;",
+    "canonical": [
+      "<link rel=\"canonical\" href=\"https://haiphong3d.legendarytvst-d1d.workers.dev/\">"
+    ]
+  },
+  {
+    "project": "phocang",
+    "sha": "d3f9fbf8c4c8a70aceb5ab67f86713eeb3d66ec1",
+    "ok": false,
+    "error": "TỪ CHỐI DỰNG:\n  - js/demo_content_online.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (10 lần; gần: …ể chơi bằng tài khoản khách và liên kết Google sau để giữ nhân vật khi đổi máy. …) — \"audit/\", \"Street View\", \"Google\" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged."
+  }
+]

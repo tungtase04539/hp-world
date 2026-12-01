@@ -1,0 +1,1296 @@
+{
+  "schema": "hp-xb2ch-identity/1",
+  "before": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t1",
+  "after": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t1",
+  "beforePass": false,
+  "afterPass": true,
+  "tier": 1,
+  "defaultOff": true,
+  "protocol": true,
+  "renderer": true,
+  "comparisonMode": "strict",
+  "behavior": true,
+  "views": [
+    {
+      "id": "C1_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        }
+      ],
+      "after": [
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        },
+        {
+          "calls": 409,
+          "triangles": 1212226
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C1_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        }
+      ],
+      "after": [
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        },
+        {
+          "calls": 415,
+          "triangles": 1222634
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C2_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        }
+      ],
+      "after": [
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        },
+        {
+          "calls": 256,
+          "triangles": 1301394
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C2_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        }
+      ],
+      "after": [
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        },
+        {
+          "calls": 262,
+          "triangles": 1311684
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C3_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        }
+      ],
+      "after": [
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        },
+        {
+          "calls": 666,
+          "triangles": 1455206
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C3_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        }
+      ],
+      "after": [
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        },
+        {
+          "calls": 672,
+          "triangles": 1457096
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C4_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        }
+      ],
+      "after": [
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        },
+        {
+          "calls": 771,
+          "triangles": 1775522
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C4_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        }
+      ],
+      "after": [
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        },
+        {
+          "calls": 777,
+          "triangles": 1777412
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C5_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        }
+      ],
+      "after": [
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        },
+        {
+          "calls": 264,
+          "triangles": 866548
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C5_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        }
+      ],
+      "after": [
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        },
+        {
+          "calls": 270,
+          "triangles": 876826
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C6_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        }
+      ],
+      "after": [
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        },
+        {
+          "calls": 109,
+          "triangles": 505970
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C6_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        }
+      ],
+      "after": [
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        },
+        {
+          "calls": 115,
+          "triangles": 516150
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C7_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        }
+      ],
+      "after": [
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        },
+        {
+          "calls": 285,
+          "triangles": 1226881
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C7_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        }
+      ],
+      "after": [
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        },
+        {
+          "calls": 295,
+          "triangles": 1238215
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C8_day",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        }
+      ],
+      "after": [
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        },
+        {
+          "calls": 259,
+          "triangles": 1214696
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C8_night",
+      "identical": true,
+      "diffPixels": 0,
+      "maxDelta": 0,
+      "bbox": null,
+      "rendererNoise": null,
+      "camera": true,
+      "environment": true,
+      "countsEqual": true,
+      "before": [
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        }
+      ],
+      "after": [
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        },
+        {
+          "calls": 268,
+          "triangles": 1225928
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "pass": false
+}

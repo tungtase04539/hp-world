@@ -1,0 +1,28 @@
+{
+ "id": "pano_452_h270",
+ "x": -546.8,
+ "z": 487,
+ "near": {
+  "d": 6.43,
+  "name": "fab#5795",
+  "kind": "fab",
+  "b": 5795,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.86,
+  "off": -12,
+  "el": -3,
+  "fpAt": 5795,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.5,
+ "confidence": 0.88,
+ "note": "Shop front (Cham salon) fills centre band about 6-7 m away; narrow alley only off to left.",
+ "usd": 0.000852372
+}

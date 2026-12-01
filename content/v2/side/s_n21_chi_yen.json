@@ -1,0 +1,721 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n21_chi_yen",
+  "owner": "n21_chi_yen",
+  "zone": "K3",
+  "title": {
+    "vi": "Hai ấm bên hồ",
+    "en": "Two Teapots by the Lake"
+  },
+  "premise": {
+    "vi": "Chị Yến muốn khách dễ chọn trà đậm hay nhạt mà không phải hỏi lại giữa lúc quán đông.",
+    "en": "Yến wants customers to choose strong or mild tea easily when her lakeside stall gets busy."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n21_chi_yen",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n21_chi_yen.s1",
+      "title": {
+        "vi": "Nhầm hai ấm trà",
+        "en": "Two Similar Pots"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "cafe"
+      },
+      "hours": {
+        "from": 8,
+        "to": 11
+      },
+      "cast": [
+        "n21_chi_yen",
+        "n29_ong_mui"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l01",
+            "vi": "Chị có một ấm trà đậm và một ấm nhạt.",
+            "en": "I have one pot of strong tea and one mild.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l02",
+            "vi": "Hai ấm giống nhau, lúc đông khách chị hay phải mở nắp xem.",
+            "en": "The pots look alike, so when it gets busy I keep checking their lids.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l03",
+            "vi": "Ông Mùi thích nhạt, chị sợ rót nhầm cho ông.",
+            "en": "Mùi likes mild tea. I worry I will pour the wrong one.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l04",
+            "vi": "Ông không vội đâu, nhưng chị bớt phải đoán thì tốt.",
+            "en": "I am in no hurry, but it would be good if you did not have to guess.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l05",
+            "vi": "Chị tính buộc một dải khăn vào quai ấm nhạt.",
+            "en": "I am thinking of tying a strip of cloth to the mild pot’s handle.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l06",
+            "vi": "Em chụp thử hai ấm ở vị trí này cho chị nhé.",
+            "en": "Could you photograph the two pots in these positions?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hai ấm trà đặt trên bàn ven hồ",
+              "en": "Two teapots on a table by the lake"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l07",
+            "vi": "Ảnh rõ cả quai ấm, thế là đủ để so rồi.",
+            "en": "The photo shows both handles, so it is enough for comparison.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l08",
+            "vi": "Khăn phải buộc gọn, đừng chạm vào miệng ấm nóng.",
+            "en": "Tie the cloth neatly and keep it away from the hot spout.",
+            "voiceRole": "m_elder",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l09",
+            "vi": "Ông nhắc đúng, chị sẽ để đầu khăn ngắn.",
+            "en": "Good point. I will keep the ends short.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l10",
+            "vi": "Chị còn muốn biết đặt ấm thế nào cho dễ lấy.",
+            "en": "I also want to know how to place the pots so they are easy to reach.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l11",
+            "vi": "Em phụ chị một ca trà đá rồi nhìn giúp nhé.",
+            "en": "Could you help with an iced-tea shift and take a look?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s1.l12",
+            "vi": "Không cần làm vội, cốc nóng thì để riêng.",
+            "en": "There is no rush. Keep any hot cups separate.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n21_chi_yen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n21_chi_yen.s2",
+      "title": {
+        "vi": "Một ca sau quầy",
+        "en": "A Shift Behind the Counter"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "cafe"
+      },
+      "hours": {
+        "from": 8,
+        "to": 11
+      },
+      "cast": [
+        "n21_chi_yen",
+        "n29_ong_mui"
+      ],
+      "playMin": 5,
+      "talkMin": 0.9,
+      "estMin": 5.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l01",
+            "vi": "Cốc sạch ở phía trong, chỗ khách đứng ở phía ngoài.",
+            "en": "Clean cups are inside; customers stand on the outside.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l02",
+            "vi": "Khi rót nước nóng, mình tránh đưa tay qua người khác.",
+            "en": "When pouring hot water, avoid reaching across another person.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l03",
+            "vi": "Ấm có khăn là trà nhạt, chị sẽ nói rõ với khách.",
+            "en": "The pot with the cloth is mild tea. I will explain it to customers.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l04",
+            "vi": "Ông ngồi đây nhìn giúp chị lối bê khay.",
+            "en": "I will sit here and watch the path where you carry the tray.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l05",
+            "vi": "Cảm ơn ông. Em bắt đầu ca học việc nhé.",
+            "en": "Thanks. You can begin the apprentice shift now.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l06",
+            "vi": "Bán xong mình mới đổi chỗ hai ấm.",
+            "en": "We will move the pots once the shift is finished.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "tra_da",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l07",
+            "vi": "Ấm nhạt ở phía gần tay cầm khay có vẻ dễ lấy.",
+            "en": "The mild pot seems easier to reach near the tray handle.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l08",
+            "vi": "Nhưng đừng đặt sát mép bàn, kẻo ai va phải.",
+            "en": "But do not put it at the edge of the table where someone might knock it.",
+            "voiceRole": "m_elder",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l09",
+            "vi": "Ừ, chị để lùi vào một chút.",
+            "en": "Right, I will move it back a little.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.8,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l10",
+            "vi": "Khách có thể chọn vị, chị cũng đỡ mở nắp liên tục.",
+            "en": "Customers can choose their tea, and I will not have to keep lifting the lid.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l11",
+            "vi": "Chị sẽ chỉ chiếc khăn cho từng người khi mời.",
+            "en": "I will point out the cloth when I offer it to each person.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s2.l12",
+            "vi": "Em xem lại ảnh lúc đầu cùng chị một lần nhé.",
+            "en": "Please look at the first photo with me once more.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n21_chi_yen.s3",
+      "title": {
+        "vi": "Nhớ vị khách thích",
+        "en": "Remembering a Preference"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "cafe"
+      },
+      "hours": {
+        "from": 8,
+        "to": 11
+      },
+      "cast": [
+        "n21_chi_yen",
+        "n29_ong_mui"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l01",
+            "vi": "Mở album giúp chị, tấm hai ấm ở đầu trang ấy.",
+            "en": "Please open the album. The photo of the two pots is at the top.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l02",
+            "vi": "Giờ khoảng giữa bàn rộng hơn trước.",
+            "en": "There is more room in the middle of the table now.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l03",
+            "vi": "Ông Mùi, trà nhạt của ông đây.",
+            "en": "Mùi, here is your mild tea.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l04",
+            "vi": "Cảm ơn chị. Quai ấm có khăn dễ nhận ra thật.",
+            "en": "Thank you. The cloth on the handle really is easy to spot.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n29_ong_mui"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l05",
+            "vi": "Nếu hôm khác ông muốn đậm hơn cứ bảo chị.",
+            "en": "If you want stronger tea another day, just tell me.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l06",
+            "vi": "Chị không đoán thay sở thích của khách nữa.",
+            "en": "I will not guess a customer’s preference for them anymore.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K3",
+            "near": "hồ Tam Bạc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l07",
+            "vi": "Từ nay hai ấm có chỗ riêng trên bàn.",
+            "en": "From now on the two pots have their own places on the table.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l08",
+            "vi": "Khách ngồi nghỉ vẫn còn đủ lối nhìn ra hồ.",
+            "en": "People resting here still have an open view toward the lake.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l09",
+            "vi": "Chị giữ tấm ảnh cũ để nhớ vì sao mình sắp lại.",
+            "en": "I will keep the old photo to remember why we rearranged things.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l10",
+            "vi": "Ông Mùi, lát nữa ông có nghe tin gì ở bàn cờ kể chị với.",
+            "en": "Mùi, tell me later if you hear any neighbourhood news at the chess table.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n21_chi_yen.s3.l11",
+            "vi": "Cảm ơn em đã giúp chị làm một việc nhỏ mà có ích.",
+            "en": "Thank you for helping me make a small, useful change.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n21_chi_yen"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n21_chi_yen",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 13.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1516,
+    "estSec": 100.9,
+    "writtenBy": "G13c"
+  }
+}

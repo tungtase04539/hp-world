@@ -1,0 +1,28 @@
+{
+ "id": "pano_314_h315",
+ "x": 308.6,
+ "z": 316.9,
+ "near": {
+  "d": 5.76,
+  "name": "tree@304.4,312.6",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.9,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.82,
+ "note": "Shop fronts, umbrellas and motorbikes fill centre; no close tree trunk.",
+ "usd": 0.003719172
+}

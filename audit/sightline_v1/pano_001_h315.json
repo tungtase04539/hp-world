@@ -1,0 +1,28 @@
+{
+ "id": "pano_001_h315",
+ "x": -211.7,
+ "z": 114.1,
+ "near": {
+  "d": 6.94,
+  "name": "fab#22185",
+  "kind": "fab",
+  "b": 22185,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.84,
+  "off": 10,
+  "el": -3,
+  "fpAt": 22185,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.05,
+ "note": "IMAGE 1 is a Google Maps load error page; no street view content visible, so centre band unknown.",
+ "usd": 0.000911172
+}

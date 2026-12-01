@@ -1,0 +1,2110 @@
+{
+  "passing": 0,
+  "releaseAllowed": false,
+  "gates": {
+    "seamExclusiveMax": 0.0001278568003835704,
+    "exposureMax": 2,
+    "deltaEMeanMax": 2,
+    "deltaEP95Max": 6,
+    "ghostingMin": 0.85,
+    "albedoMinDb": 32,
+    "rgbaMinDb": 45,
+    "groutMaxPxAt1024": 2,
+    "drainMaxPxAt2048": 2
+  },
+  "decisions": [
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+      "status": "rejected",
+      "reasons": [
+        "full_albedo",
+        "albedo_PSNR"
+      ],
+      "seam": 0,
+      "exposure": 1,
+      "albedoMinPsnr": 30.97138277407084,
+      "rgbaMinPsnr": 50.96208531833982,
+      "requiredGpuMinPsnr": 45,
+      "probeCases": 10,
+      "deterministic": true,
+      "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+      "appearance": {
+        "pixels": 2359296,
+        "band": 256,
+        "mean": 0.672081337284979,
+        "p95": 4.348681926727295,
+        "pass": true
+      },
+      "ghosting": {
+        "method": "mean squared Sobel luma8 / 64, half-offset cross",
+        "band": 256,
+        "inside": 228.25374076909648,
+        "outside": 231.10112616959552,
+        "insidePixels": 1832960,
+        "outsidePixels": 2353156,
+        "ratio": 0.9876790500864567,
+        "min": 0.85,
+        "pass": true
+      },
+      "grout": {
+        "source": {
+          "method": "circular luma projection + every-scanline joint trace/1",
+          "referenceSize": 1024,
+          "maxPx": 2,
+          "required": true,
+          "applicable": true,
+          "detected": true,
+          "reason": null,
+          "axes": [
+            {
+              "axis": "u",
+              "positions": [
+                0.6967756101917075,
+                341.4449775221424,
+                683.1966411003141
+              ],
+              "gaps": [
+                340.7482019119507,
+                341.7516635781717,
+                341.5001345098776
+              ],
+              "pitch": 341.3333333333333,
+              "maxPitchError": 0.5851314213826413,
+              "joints": [
+                {
+                  "center": 0.6967756101917075,
+                  "checked": 1904,
+                  "minContrast": 35.77165927308984,
+                  "maxDeviation": 1.1326915210509512,
+                  "maxMissingRun": 0,
+                  "edgeDeviation": null,
+                  "pass": true
+                },
+                {
+                  "center": 341.4449775221424,
+                  "checked": 1904,
+                  "minContrast": 37.1046927712181,
+                  "maxDeviation": 1.4673294330804083,
+                  "maxMissingRun": 0,
+                  "edgeDeviation": null,
+                  "pass": true
+                },
+                {
+                  "center": 683.1966411003141,
+                  "checked": 1904,
+                  "minContrast": 35.76883561105444,
+                  "maxDeviation": 1.1324800018307997,
+                  "maxMissingRun": 0,
+                  "edgeDeviation": null,
+                  "pass": true
+                }
+              ],
+              "periodic": true,
+              "continuous": true
+            },
+            {
+              "axis": "v",
+              "positions": [
+                339.39699869943615,
+                680.9435619521673,
+                1022.4047633045673
+              ],
+              "gaps": [
+                341.5465632527312,
+                341.46120135239994,
+                340.9922353948689
+              ],
+              "pitch": 341.3333333333333,
+              "maxPitchError": 0.34109793846442926,
+              "joints": [
+                {
+                  "center": 339.39699869943615,
+                  "checked": 1904,
+                  "minContrast": 25.348187140262464,
+                  "maxDeviation": 1.0416630246699583,
+                  "maxMissingRun": 0,
+                  "edgeDeviation": null,
+                  "pass": true
+                },
+                {
+                  "center": 680.9435619521673,
+                  "checked": 1904,
+                  "minContrast": 32.642681769168696,
+                  "maxDeviation": 1.8256595265715987,
+                  "maxMissingRun": 0,
+                  "edgeDeviation": null,
+                  "pass": true
+                },
+                {
+                  "center": 1022.4047633045673,
+                  "checked": 1904,
+                  "minContrast": 21.1328894181685,
+                  "maxDeviation": 1.0816247575755824,
+                  "maxMissingRun": 0,
+                  "edgeDeviation": null,
+                  "pass": true
+                }
+              ],
+              "periodic": true,
+              "continuous": true
+            }
+          ],
+          "intersections": [
+            {
+              "x": 0.6967756101917075,
+              "y": 339.39699869943615,
+              "contrast": 62.547586212158194,
+              "pass": true
+            },
+            {
+              "x": 0.6967756101917075,
+              "y": 680.9435619521673,
+              "contrast": 63.77540000915528,
+              "pass": true
+            },
+            {
+              "x": 0.6967756101917075,
+              "y": 1022.4047633045673,
+              "contrast": 63.85707008361817,
+              "pass": true
+            },
+            {
+              "x": 341.4449775221424,
+              "y": 339.39699869943615,
+              "contrast": 60.599297714233415,
+              "pass": true
+            },
+            {
+              "x": 341.4449775221424,
+              "y": 680.9435619521673,
+              "contrast": 62.728215789794945,
+              "pass": true
+            },
+            {
+              "x": 341.4449775221424,
+              "y": 1022.4047633045673,
+              "contrast": 60.9795477294922,
+              "pass": true
+            },
+            {
+              "x": 683.1966411003141,
+              "y": 339.39699869943615,
+              "contrast": 62.53899017333984,
+              "pass": true
+            },
+            {
+              "x": 683.1966411003141,
+              "y": 680.9435619521673,
+              "contrast": 63.72901008605959,
+              "pass": true
+            },
+            {
+              "x": 683.1966411003141,
+              "y": 1022.4047633045673,
+              "contrast": 63.8392360687256,
+              "pass": true
+            }
+          ],
+          "pass": true
+        },
+        "full": {
+          "processed": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": true,
+            "applicable": true,
+            "detected": true,
+            "reason": null,
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [
+                  0.49297726672011777,
+                  341.20048333642285,
+                  683.0119554344883
+                ],
+                "gaps": [
+                  340.70750606970273,
+                  341.81147209806545,
+                  341.4810218322318
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.6258272636305833,
+                "joints": [
+                  {
+                    "center": 0.49297726672011777,
+                    "checked": 952,
+                    "minContrast": 26.04548472984167,
+                    "maxDeviation": 1.2005034810797497,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 341.20048333642285,
+                    "checked": 952,
+                    "minContrast": 29.96787583594232,
+                    "maxDeviation": 1.3696247463934696,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 683.0119554344883,
+                    "checked": 952,
+                    "minContrast": 25.76996455473061,
+                    "maxDeviation": 1.2298734070587898,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              },
+              {
+                "axis": "v",
+                "positions": [
+                  339.0938741531404,
+                  680.7073169194427,
+                  1022.0590756019774
+                ],
+                "gaps": [
+                  341.61344276630234,
+                  341.35175868253464,
+                  341.034798551163
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.29853478217029306,
+                "joints": [
+                  {
+                    "center": 339.0938741531404,
+                    "checked": 952,
+                    "minContrast": 21.645431294160716,
+                    "maxDeviation": 1.2141193042638747,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 680.7073169194427,
+                    "checked": 952,
+                    "minContrast": 27.208295111562695,
+                    "maxDeviation": 1.7770417930806843,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 1022.0590756019774,
+                    "checked": 952,
+                    "minContrast": 20.634133507223687,
+                    "maxDeviation": 1.2223268805612406,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              }
+            ],
+            "intersections": [
+              {
+                "x": 0.49297726672011777,
+                "y": 339.0938741531404,
+                "contrast": 46.190948486328125,
+                "pass": true
+              },
+              {
+                "x": 0.49297726672011777,
+                "y": 680.7073169194427,
+                "contrast": 50.50706926981607,
+                "pass": true
+              },
+              {
+                "x": 0.49297726672011777,
+                "y": 1022.0590756019774,
+                "contrast": 46.65613110860187,
+                "pass": true
+              },
+              {
+                "x": 341.20048333642285,
+                "y": 339.0938741531404,
+                "contrast": 48.6067034403483,
+                "pass": true
+              },
+              {
+                "x": 341.20048333642285,
+                "y": 680.7073169194427,
+                "contrast": 48.603996700710724,
+                "pass": true
+              },
+              {
+                "x": 341.20048333642285,
+                "y": 1022.0590756019774,
+                "contrast": 47.861048380533845,
+                "pass": true
+              },
+              {
+                "x": 683.0119554344883,
+                "y": 339.0938741531404,
+                "contrast": 46.67385355631512,
+                "pass": true
+              },
+              {
+                "x": 683.0119554344883,
+                "y": 680.7073169194427,
+                "contrast": 50.311797247992615,
+                "pass": true
+              },
+              {
+                "x": 683.0119554344883,
+                "y": 1022.0590756019774,
+                "contrast": 47.3834982977973,
+                "pass": true
+              }
+            ],
+            "pass": true
+          },
+          "decoded": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": true,
+            "applicable": true,
+            "detected": true,
+            "reason": null,
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [
+                  0.5703724393831635,
+                  341.1677540931471,
+                  682.9107197996491
+                ],
+                "gaps": [
+                  340.59738165376393,
+                  341.742965706502,
+                  341.6596526397341
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.7359516795693821,
+                "joints": [
+                  {
+                    "center": 0.5703724393831635,
+                    "checked": 952,
+                    "minContrast": 25.170108421176064,
+                    "maxDeviation": 1.1365021338686052,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 341.1677540931471,
+                    "checked": 952,
+                    "minContrast": 29.630223068536516,
+                    "maxDeviation": 1.5464505423411197,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 682.9107197996491,
+                    "checked": 952,
+                    "minContrast": 24.213354222914717,
+                    "maxDeviation": 1.1970616339510798,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              },
+              {
+                "axis": "v",
+                "positions": [
+                  339.15423814200494,
+                  680.8333816420588,
+                  1021.991077552033
+                ],
+                "gaps": [
+                  341.6791435000539,
+                  341.1576959099741,
+                  341.163160589972
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.3458101667205824,
+                "joints": [
+                  {
+                    "center": 339.15423814200494,
+                    "checked": 952,
+                    "minContrast": 21.09993033315624,
+                    "maxDeviation": 1.262006282378195,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 680.8333816420588,
+                    "checked": 952,
+                    "minContrast": 27.01036198933924,
+                    "maxDeviation": 1.8017495349292858,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 1021.991077552033,
+                    "checked": 952,
+                    "minContrast": 19.97056744145411,
+                    "maxDeviation": 1.0862801264893278,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              }
+            ],
+            "intersections": [
+              {
+                "x": 0.5703724393831635,
+                "y": 339.15423814200494,
+                "contrast": 44.55079735649957,
+                "pass": true
+              },
+              {
+                "x": 0.5703724393831635,
+                "y": 680.8333816420588,
+                "contrast": 48.958128611246735,
+                "pass": true
+              },
+              {
+                "x": 0.5703724393831635,
+                "y": 1021.991077552033,
+                "contrast": 47.7677705552843,
+                "pass": true
+              },
+              {
+                "x": 341.1677540931471,
+                "y": 339.15423814200494,
+                "contrast": 48.80417675442169,
+                "pass": true
+              },
+              {
+                "x": 341.1677540931471,
+                "y": 680.8333816420588,
+                "contrast": 49.12949710422092,
+                "pass": true
+              },
+              {
+                "x": 341.1677540931471,
+                "y": 1021.991077552033,
+                "contrast": 47.733283572726776,
+                "pass": true
+              },
+              {
+                "x": 682.9107197996491,
+                "y": 339.15423814200494,
+                "contrast": 45.90521833631726,
+                "pass": true
+              },
+              {
+                "x": 682.9107197996491,
+                "y": 680.8333816420588,
+                "contrast": 50.8957513173421,
+                "pass": true
+              },
+              {
+                "x": 682.9107197996491,
+                "y": 1021.991077552033,
+                "contrast": 46.05257479349771,
+                "pass": true
+              }
+            ],
+            "pass": true
+          }
+        },
+        "lite": {
+          "processed": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": true,
+            "applicable": true,
+            "detected": true,
+            "reason": null,
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [
+                  340.69364561590965,
+                  682.4946581584231,
+                  1023.9943594227578
+                ],
+                "gaps": [
+                  341.8010125425135,
+                  341.4997012643348,
+                  340.6992861931518
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.634047140181508,
+                "joints": [
+                  {
+                    "center": 340.69364561590965,
+                    "checked": 476,
+                    "minContrast": 29.164454283537687,
+                    "maxDeviation": 1.3706564832212393,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 682.4946581584231,
+                    "checked": 476,
+                    "minContrast": 22.83075219613536,
+                    "maxDeviation": 1.506256686844722,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 1023.9943594227578,
+                    "checked": 476,
+                    "minContrast": 23.602940170853184,
+                    "maxDeviation": 1.469148025193931,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              },
+              {
+                "axis": "v",
+                "positions": [
+                  338.62999842269915,
+                  680.1266378148152,
+                  1021.7537881347903
+                ],
+                "gaps": [
+                  341.4966393921161,
+                  341.62715031997504,
+                  340.87621028790886
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.4571230454244528,
+                "joints": [
+                  {
+                    "center": 338.62999842269915,
+                    "checked": 476,
+                    "minContrast": 19.749743143717424,
+                    "maxDeviation": 1.2964172138592858,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 680.1266378148152,
+                    "checked": 476,
+                    "minContrast": 27.106073450159165,
+                    "maxDeviation": 1.7515176574479483,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 1021.7537881347903,
+                    "checked": 476,
+                    "minContrast": 20.95605793705694,
+                    "maxDeviation": 1.3568772885305407,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              }
+            ],
+            "intersections": [
+              {
+                "x": 340.69364561590965,
+                "y": 338.62999842269915,
+                "contrast": 47.3870735168457,
+                "pass": true
+              },
+              {
+                "x": 340.69364561590965,
+                "y": 680.1266378148152,
+                "contrast": 50.383669111463774,
+                "pass": true
+              },
+              {
+                "x": 340.69364561590965,
+                "y": 1021.7537881347903,
+                "contrast": 44.830068588256864,
+                "pass": true
+              },
+              {
+                "x": 682.4946581584231,
+                "y": 338.62999842269915,
+                "contrast": 41.6031364864773,
+                "pass": true
+              },
+              {
+                "x": 682.4946581584231,
+                "y": 680.1266378148152,
+                "contrast": 52.78723017374672,
+                "pass": true
+              },
+              {
+                "x": 682.4946581584231,
+                "y": 1021.7537881347903,
+                "contrast": 44.8252739376492,
+                "pass": true
+              },
+              {
+                "x": 1023.9943594227578,
+                "y": 338.62999842269915,
+                "contrast": 42.24002011617026,
+                "pass": true
+              },
+              {
+                "x": 1023.9943594227578,
+                "y": 680.1266378148152,
+                "contrast": 51.25821304321289,
+                "pass": true
+              },
+              {
+                "x": 1023.9943594227578,
+                "y": 1021.7537881347903,
+                "contrast": 45.077456580268006,
+                "pass": true
+              }
+            ],
+            "pass": true
+          },
+          "decoded": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": true,
+            "applicable": true,
+            "detected": true,
+            "reason": null,
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [
+                  0.03152337349888512,
+                  340.80667798332206,
+                  682.6116898217701
+                ],
+                "gaps": [
+                  340.7751546098232,
+                  341.8050118384481,
+                  341.41983355172874
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.5581787235101388,
+                "joints": [
+                  {
+                    "center": 0.03152337349888512,
+                    "checked": 476,
+                    "minContrast": 23.989513679786917,
+                    "maxDeviation": 1.785503319455664,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 340.80667798332206,
+                    "checked": 476,
+                    "minContrast": 27.790359214500164,
+                    "maxDeviation": 1.3019608014590744,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 682.6116898217701,
+                    "checked": 476,
+                    "minContrast": 23.488514511673536,
+                    "maxDeviation": 1.6699892606842468,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              },
+              {
+                "axis": "v",
+                "positions": [
+                  338.584046476866,
+                  680.1928701279949,
+                  1021.6882295174519
+                ],
+                "gaps": [
+                  341.6088236511289,
+                  341.495359389457,
+                  340.8958169594141
+                ],
+                "pitch": 341.3333333333333,
+                "maxPitchError": 0.43751637391920895,
+                "joints": [
+                  {
+                    "center": 338.584046476866,
+                    "checked": 476,
+                    "minContrast": 19.691567314995684,
+                    "maxDeviation": 1.433552255420068,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 680.1928701279949,
+                    "checked": 476,
+                    "minContrast": 27.198820467348416,
+                    "maxDeviation": 1.9490043562028632,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  },
+                  {
+                    "center": 1021.6882295174519,
+                    "checked": 476,
+                    "minContrast": 20.54154403121387,
+                    "maxDeviation": 1.4238522765167545,
+                    "maxMissingRun": 0,
+                    "edgeDeviation": null,
+                    "pass": true
+                  }
+                ],
+                "periodic": true,
+                "continuous": true
+              }
+            ],
+            "intersections": [
+              {
+                "x": 0.03152337349888512,
+                "y": 338.584046476866,
+                "contrast": 41.24220784505209,
+                "pass": true
+              },
+              {
+                "x": 0.03152337349888512,
+                "y": 680.1928701279949,
+                "contrast": 52.10715272691516,
+                "pass": true
+              },
+              {
+                "x": 0.03152337349888512,
+                "y": 1021.6882295174519,
+                "contrast": 45.7106255425347,
+                "pass": true
+              },
+              {
+                "x": 340.80667798332206,
+                "y": 338.584046476866,
+                "contrast": 46.4822180006239,
+                "pass": true
+              },
+              {
+                "x": 340.80667798332206,
+                "y": 680.1928701279949,
+                "contrast": 49.38200251261392,
+                "pass": true
+              },
+              {
+                "x": 340.80667798332206,
+                "y": 1021.6882295174519,
+                "contrast": 43.43333562215169,
+                "pass": true
+              },
+              {
+                "x": 682.6116898217701,
+                "y": 338.584046476866,
+                "contrast": 42.15837605794272,
+                "pass": true
+              },
+              {
+                "x": 682.6116898217701,
+                "y": 680.1928701279949,
+                "contrast": 51.44973839653862,
+                "pass": true
+              },
+              {
+                "x": 682.6116898217701,
+                "y": 1021.6882295174519,
+                "contrast": 43.9868409898546,
+                "pass": true
+              }
+            ],
+            "pass": true
+          }
+        }
+      },
+      "stages": {
+        "sourceSha256": "000e9cbf32e460fec609e479dc8a11f76d4871c4feb0ab15dff6918e82187e6c",
+        "toolSha256": "d53c29bfe528235e77483980307a6a220287173696b238b0ac0d797b1deec947",
+        "full": {
+          "processed": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": true,
+              "applicable": true,
+              "detected": true,
+              "reason": null,
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [
+                    0.49297726672011777,
+                    341.20048333642285,
+                    683.0119554344883
+                  ],
+                  "gaps": [
+                    340.70750606970273,
+                    341.81147209806545,
+                    341.4810218322318
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.6258272636305833,
+                  "joints": [
+                    {
+                      "center": 0.49297726672011777,
+                      "checked": 952,
+                      "minContrast": 26.04548472984167,
+                      "maxDeviation": 1.2005034810797497,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 341.20048333642285,
+                      "checked": 952,
+                      "minContrast": 29.96787583594232,
+                      "maxDeviation": 1.3696247463934696,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 683.0119554344883,
+                      "checked": 952,
+                      "minContrast": 25.76996455473061,
+                      "maxDeviation": 1.2298734070587898,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                },
+                {
+                  "axis": "v",
+                  "positions": [
+                    339.0938741531404,
+                    680.7073169194427,
+                    1022.0590756019774
+                  ],
+                  "gaps": [
+                    341.61344276630234,
+                    341.35175868253464,
+                    341.034798551163
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.29853478217029306,
+                  "joints": [
+                    {
+                      "center": 339.0938741531404,
+                      "checked": 952,
+                      "minContrast": 21.645431294160716,
+                      "maxDeviation": 1.2141193042638747,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 680.7073169194427,
+                      "checked": 952,
+                      "minContrast": 27.208295111562695,
+                      "maxDeviation": 1.7770417930806843,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 1022.0590756019774,
+                      "checked": 952,
+                      "minContrast": 20.634133507223687,
+                      "maxDeviation": 1.2223268805612406,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                }
+              ],
+              "intersections": [
+                {
+                  "x": 0.49297726672011777,
+                  "y": 339.0938741531404,
+                  "contrast": 46.190948486328125,
+                  "pass": true
+                },
+                {
+                  "x": 0.49297726672011777,
+                  "y": 680.7073169194427,
+                  "contrast": 50.50706926981607,
+                  "pass": true
+                },
+                {
+                  "x": 0.49297726672011777,
+                  "y": 1022.0590756019774,
+                  "contrast": 46.65613110860187,
+                  "pass": true
+                },
+                {
+                  "x": 341.20048333642285,
+                  "y": 339.0938741531404,
+                  "contrast": 48.6067034403483,
+                  "pass": true
+                },
+                {
+                  "x": 341.20048333642285,
+                  "y": 680.7073169194427,
+                  "contrast": 48.603996700710724,
+                  "pass": true
+                },
+                {
+                  "x": 341.20048333642285,
+                  "y": 1022.0590756019774,
+                  "contrast": 47.861048380533845,
+                  "pass": true
+                },
+                {
+                  "x": 683.0119554344883,
+                  "y": 339.0938741531404,
+                  "contrast": 46.67385355631512,
+                  "pass": true
+                },
+                {
+                  "x": 683.0119554344883,
+                  "y": 680.7073169194427,
+                  "contrast": 50.311797247992615,
+                  "pass": true
+                },
+                {
+                  "x": 683.0119554344883,
+                  "y": 1022.0590756019774,
+                  "contrast": 47.3834982977973,
+                  "pass": true
+                }
+              ],
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 128,
+              "inside": 197.78242471347014,
+              "outside": 199.0928938975589,
+              "insidePixels": 457728,
+              "outsidePixels": 586756,
+              "ratio": 0.993417800312034,
+              "min": 0.85,
+              "pass": true
+            }
+          },
+          "decoded": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": true,
+              "applicable": true,
+              "detected": true,
+              "reason": null,
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [
+                    0.5703724393831635,
+                    341.1677540931471,
+                    682.9107197996491
+                  ],
+                  "gaps": [
+                    340.59738165376393,
+                    341.742965706502,
+                    341.6596526397341
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.7359516795693821,
+                  "joints": [
+                    {
+                      "center": 0.5703724393831635,
+                      "checked": 952,
+                      "minContrast": 25.170108421176064,
+                      "maxDeviation": 1.1365021338686052,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 341.1677540931471,
+                      "checked": 952,
+                      "minContrast": 29.630223068536516,
+                      "maxDeviation": 1.5464505423411197,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 682.9107197996491,
+                      "checked": 952,
+                      "minContrast": 24.213354222914717,
+                      "maxDeviation": 1.1970616339510798,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                },
+                {
+                  "axis": "v",
+                  "positions": [
+                    339.15423814200494,
+                    680.8333816420588,
+                    1021.991077552033
+                  ],
+                  "gaps": [
+                    341.6791435000539,
+                    341.1576959099741,
+                    341.163160589972
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.3458101667205824,
+                  "joints": [
+                    {
+                      "center": 339.15423814200494,
+                      "checked": 952,
+                      "minContrast": 21.09993033315624,
+                      "maxDeviation": 1.262006282378195,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 680.8333816420588,
+                      "checked": 952,
+                      "minContrast": 27.01036198933924,
+                      "maxDeviation": 1.8017495349292858,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 1021.991077552033,
+                      "checked": 952,
+                      "minContrast": 19.97056744145411,
+                      "maxDeviation": 1.0862801264893278,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                }
+              ],
+              "intersections": [
+                {
+                  "x": 0.5703724393831635,
+                  "y": 339.15423814200494,
+                  "contrast": 44.55079735649957,
+                  "pass": true
+                },
+                {
+                  "x": 0.5703724393831635,
+                  "y": 680.8333816420588,
+                  "contrast": 48.958128611246735,
+                  "pass": true
+                },
+                {
+                  "x": 0.5703724393831635,
+                  "y": 1021.991077552033,
+                  "contrast": 47.7677705552843,
+                  "pass": true
+                },
+                {
+                  "x": 341.1677540931471,
+                  "y": 339.15423814200494,
+                  "contrast": 48.80417675442169,
+                  "pass": true
+                },
+                {
+                  "x": 341.1677540931471,
+                  "y": 680.8333816420588,
+                  "contrast": 49.12949710422092,
+                  "pass": true
+                },
+                {
+                  "x": 341.1677540931471,
+                  "y": 1021.991077552033,
+                  "contrast": 47.733283572726776,
+                  "pass": true
+                },
+                {
+                  "x": 682.9107197996491,
+                  "y": 339.15423814200494,
+                  "contrast": 45.90521833631726,
+                  "pass": true
+                },
+                {
+                  "x": 682.9107197996491,
+                  "y": 680.8333816420588,
+                  "contrast": 50.8957513173421,
+                  "pass": true
+                },
+                {
+                  "x": 682.9107197996491,
+                  "y": 1021.991077552033,
+                  "contrast": 46.05257479349771,
+                  "pass": true
+                }
+              ],
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 128,
+              "inside": 186.00665708531633,
+              "outside": 187.0533056721493,
+              "insidePixels": 457728,
+              "outsidePixels": 586756,
+              "ratio": 0.994404543757877,
+              "min": 0.85,
+              "pass": true
+            }
+          }
+        },
+        "lite": {
+          "processed": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": true,
+              "applicable": true,
+              "detected": true,
+              "reason": null,
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [
+                    340.69364561590965,
+                    682.4946581584231,
+                    1023.9943594227578
+                  ],
+                  "gaps": [
+                    341.8010125425135,
+                    341.4997012643348,
+                    340.6992861931518
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.634047140181508,
+                  "joints": [
+                    {
+                      "center": 340.69364561590965,
+                      "checked": 476,
+                      "minContrast": 29.164454283537687,
+                      "maxDeviation": 1.3706564832212393,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 682.4946581584231,
+                      "checked": 476,
+                      "minContrast": 22.83075219613536,
+                      "maxDeviation": 1.506256686844722,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 1023.9943594227578,
+                      "checked": 476,
+                      "minContrast": 23.602940170853184,
+                      "maxDeviation": 1.469148025193931,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                },
+                {
+                  "axis": "v",
+                  "positions": [
+                    338.62999842269915,
+                    680.1266378148152,
+                    1021.7537881347903
+                  ],
+                  "gaps": [
+                    341.4966393921161,
+                    341.62715031997504,
+                    340.87621028790886
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.4571230454244528,
+                  "joints": [
+                    {
+                      "center": 338.62999842269915,
+                      "checked": 476,
+                      "minContrast": 19.749743143717424,
+                      "maxDeviation": 1.2964172138592858,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 680.1266378148152,
+                      "checked": 476,
+                      "minContrast": 27.106073450159165,
+                      "maxDeviation": 1.7515176574479483,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 1021.7537881347903,
+                      "checked": 476,
+                      "minContrast": 20.95605793705694,
+                      "maxDeviation": 1.3568772885305407,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                }
+              ],
+              "intersections": [
+                {
+                  "x": 340.69364561590965,
+                  "y": 338.62999842269915,
+                  "contrast": 47.3870735168457,
+                  "pass": true
+                },
+                {
+                  "x": 340.69364561590965,
+                  "y": 680.1266378148152,
+                  "contrast": 50.383669111463774,
+                  "pass": true
+                },
+                {
+                  "x": 340.69364561590965,
+                  "y": 1021.7537881347903,
+                  "contrast": 44.830068588256864,
+                  "pass": true
+                },
+                {
+                  "x": 682.4946581584231,
+                  "y": 338.62999842269915,
+                  "contrast": 41.6031364864773,
+                  "pass": true
+                },
+                {
+                  "x": 682.4946581584231,
+                  "y": 680.1266378148152,
+                  "contrast": 52.78723017374672,
+                  "pass": true
+                },
+                {
+                  "x": 682.4946581584231,
+                  "y": 1021.7537881347903,
+                  "contrast": 44.8252739376492,
+                  "pass": true
+                },
+                {
+                  "x": 1023.9943594227578,
+                  "y": 338.62999842269915,
+                  "contrast": 42.24002011617026,
+                  "pass": true
+                },
+                {
+                  "x": 1023.9943594227578,
+                  "y": 680.1266378148152,
+                  "contrast": 51.25821304321289,
+                  "pass": true
+                },
+                {
+                  "x": 1023.9943594227578,
+                  "y": 1021.7537881347903,
+                  "contrast": 45.077456580268006,
+                  "pass": true
+                }
+              ],
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 64,
+              "inside": 197.6302098558476,
+              "outside": 197.31114085390266,
+              "insidePixels": 114176,
+              "outsidePixels": 145924,
+              "ratio": 1.001617085586572,
+              "min": 0.85,
+              "pass": true
+            }
+          },
+          "decoded": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": true,
+              "applicable": true,
+              "detected": true,
+              "reason": null,
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [
+                    0.03152337349888512,
+                    340.80667798332206,
+                    682.6116898217701
+                  ],
+                  "gaps": [
+                    340.7751546098232,
+                    341.8050118384481,
+                    341.41983355172874
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.5581787235101388,
+                  "joints": [
+                    {
+                      "center": 0.03152337349888512,
+                      "checked": 476,
+                      "minContrast": 23.989513679786917,
+                      "maxDeviation": 1.785503319455664,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 340.80667798332206,
+                      "checked": 476,
+                      "minContrast": 27.790359214500164,
+                      "maxDeviation": 1.3019608014590744,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 682.6116898217701,
+                      "checked": 476,
+                      "minContrast": 23.488514511673536,
+                      "maxDeviation": 1.6699892606842468,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                },
+                {
+                  "axis": "v",
+                  "positions": [
+                    338.584046476866,
+                    680.1928701279949,
+                    1021.6882295174519
+                  ],
+                  "gaps": [
+                    341.6088236511289,
+                    341.495359389457,
+                    340.8958169594141
+                  ],
+                  "pitch": 341.3333333333333,
+                  "maxPitchError": 0.43751637391920895,
+                  "joints": [
+                    {
+                      "center": 338.584046476866,
+                      "checked": 476,
+                      "minContrast": 19.691567314995684,
+                      "maxDeviation": 1.433552255420068,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 680.1928701279949,
+                      "checked": 476,
+                      "minContrast": 27.198820467348416,
+                      "maxDeviation": 1.9490043562028632,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    },
+                    {
+                      "center": 1021.6882295174519,
+                      "checked": 476,
+                      "minContrast": 20.54154403121387,
+                      "maxDeviation": 1.4238522765167545,
+                      "maxMissingRun": 0,
+                      "edgeDeviation": null,
+                      "pass": true
+                    }
+                  ],
+                  "periodic": true,
+                  "continuous": true
+                }
+              ],
+              "intersections": [
+                {
+                  "x": 0.03152337349888512,
+                  "y": 338.584046476866,
+                  "contrast": 41.24220784505209,
+                  "pass": true
+                },
+                {
+                  "x": 0.03152337349888512,
+                  "y": 680.1928701279949,
+                  "contrast": 52.10715272691516,
+                  "pass": true
+                },
+                {
+                  "x": 0.03152337349888512,
+                  "y": 1021.6882295174519,
+                  "contrast": 45.7106255425347,
+                  "pass": true
+                },
+                {
+                  "x": 340.80667798332206,
+                  "y": 338.584046476866,
+                  "contrast": 46.4822180006239,
+                  "pass": true
+                },
+                {
+                  "x": 340.80667798332206,
+                  "y": 680.1928701279949,
+                  "contrast": 49.38200251261392,
+                  "pass": true
+                },
+                {
+                  "x": 340.80667798332206,
+                  "y": 1021.6882295174519,
+                  "contrast": 43.43333562215169,
+                  "pass": true
+                },
+                {
+                  "x": 682.6116898217701,
+                  "y": 338.584046476866,
+                  "contrast": 42.15837605794272,
+                  "pass": true
+                },
+                {
+                  "x": 682.6116898217701,
+                  "y": 680.1928701279949,
+                  "contrast": 51.44973839653862,
+                  "pass": true
+                },
+                {
+                  "x": 682.6116898217701,
+                  "y": 1021.6882295174519,
+                  "contrast": 43.9868409898546,
+                  "pass": true
+                }
+              ],
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 64,
+              "inside": 189.34605101411987,
+              "outside": 188.24035191184828,
+              "insidePixels": 114176,
+              "outsidePixels": 145924,
+              "ratio": 1.0058738686527178,
+              "min": 0.85,
+              "pass": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained",
+      "status": "rejected",
+      "reasons": [
+        "owner_source_deltaE",
+        "processed_drain_straightness"
+      ],
+      "seam": 0,
+      "exposure": 1,
+      "albedoMinPsnr": 36.612829617143,
+      "rgbaMinPsnr": 52.845837837656056,
+      "requiredGpuMinPsnr": 45,
+      "probeCases": 10,
+      "deterministic": true,
+      "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+      "appearance": {
+        "pixels": 2359296,
+        "band": 256,
+        "mean": 1.8479102423911915,
+        "p95": 12.58389663696289,
+        "pass": false
+      },
+      "ghosting": {
+        "method": "mean squared Sobel luma8 / 64, half-offset cross",
+        "band": 256,
+        "inside": 60.66094371872427,
+        "outside": 67.73787675561984,
+        "insidePixels": 1832960,
+        "outsidePixels": 2353156,
+        "ratio": 0.8955247289130829,
+        "min": 0.85,
+        "pass": true
+      },
+      "straightness": {
+        "center": 1379.5,
+        "width": 76,
+        "measuredRails": [
+          1343,
+          1415
+        ],
+        "measuredWidth": 72,
+        "search": 48,
+        "radius": 32,
+        "frame": "half-offset",
+        "method": "re-detected paired rail troughs; periodic vertical box; parabolic peak",
+        "minStrength": 97.87716923076897,
+        "detected": true,
+        "maxDeviation": 0.4517496212440619,
+        "max": 2,
+        "pass": true
+      },
+      "grout": {
+        "source": {
+          "method": "circular luma projection + every-scanline joint trace/1",
+          "referenceSize": 1024,
+          "maxPx": 2,
+          "required": false,
+          "applicable": false,
+          "detected": false,
+          "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+          "axes": [
+            {
+              "axis": "u",
+              "positions": [
+                177.81312086281832
+              ],
+              "gaps": [
+                1024
+              ],
+              "pitch": 1024,
+              "maxPitchError": 0,
+              "joints": [
+                {
+                  "center": 177.81312086281832,
+                  "checked": 2048,
+                  "minContrast": 1.8510332858923746,
+                  "maxDeviation": 6.186879137181677,
+                  "maxMissingRun": 4.5,
+                  "edgeDeviation": 0.15003816006276338,
+                  "pass": false
+                }
+              ],
+              "periodic": false,
+              "continuous": false
+            },
+            {
+              "axis": "v",
+              "positions": [],
+              "gaps": [],
+              "pitch": null,
+              "maxPitchError": null,
+              "joints": [],
+              "periodic": false,
+              "continuous": false
+            }
+          ],
+          "intersections": [],
+          "pass": null
+        },
+        "full": {
+          "processed": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": false,
+            "applicable": false,
+            "detected": false,
+            "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              },
+              {
+                "axis": "v",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              }
+            ],
+            "intersections": [],
+            "pass": null
+          },
+          "decoded": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": false,
+            "applicable": false,
+            "detected": false,
+            "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              },
+              {
+                "axis": "v",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              }
+            ],
+            "intersections": [],
+            "pass": null
+          }
+        },
+        "lite": {
+          "processed": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": false,
+            "applicable": false,
+            "detected": false,
+            "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              },
+              {
+                "axis": "v",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              }
+            ],
+            "intersections": [],
+            "pass": null
+          },
+          "decoded": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": false,
+            "applicable": false,
+            "detected": false,
+            "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              },
+              {
+                "axis": "v",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              }
+            ],
+            "intersections": [],
+            "pass": null
+          }
+        }
+      },
+      "stages": {
+        "sourceSha256": "f8487c8c71527fa62464d8e3a71fbea37dd030075df9047cb4cb6f4d6a435e70",
+        "toolSha256": "d53c29bfe528235e77483980307a6a220287173696b238b0ac0d797b1deec947",
+        "full": {
+          "processed": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": false,
+              "applicable": false,
+              "detected": false,
+              "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                },
+                {
+                  "axis": "v",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                }
+              ],
+              "intersections": [],
+              "pass": null
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 128,
+              "inside": 34.94047060546473,
+              "outside": 38.030691255565955,
+              "insidePixels": 457728,
+              "outsidePixels": 586756,
+              "ratio": 0.918744031515626,
+              "min": 0.85,
+              "pass": true
+            },
+            "straightness": {
+              "center": 689.75,
+              "width": 38,
+              "measuredRails": [
+                672,
+                707
+              ],
+              "measuredWidth": 35,
+              "search": 24,
+              "radius": 16,
+              "frame": "half-offset",
+              "method": "re-detected paired rail troughs; periodic vertical box; parabolic peak",
+              "minStrength": 9.027993939393937,
+              "detected": true,
+              "maxDeviation": 13.522238487267828,
+              "max": 1,
+              "pass": false
+            },
+            "signedRailStraightness": {
+              "center": 689.75,
+              "width": 38,
+              "search": 24,
+              "radius": 16,
+              "frame": "half-offset",
+              "method": "paired signed rail gradients, periodic vertical box",
+              "minStrength": 12.759533333333275,
+              "detected": true,
+              "maxDeviation": 22.25,
+              "max": 2,
+              "pass": false
+            }
+          },
+          "decoded": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": false,
+              "applicable": false,
+              "detected": false,
+              "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                },
+                {
+                  "axis": "v",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                }
+              ],
+              "intersections": [],
+              "pass": null
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 128,
+              "inside": 31.348169189408274,
+              "outside": 34.23817074532924,
+              "insidePixels": 457728,
+              "outsidePixels": 586756,
+              "ratio": 0.9155912394555944,
+              "min": 0.85,
+              "pass": true
+            },
+            "straightness": {
+              "center": 689.75,
+              "width": 38,
+              "measuredRails": [
+                672,
+                707
+              ],
+              "measuredWidth": 35,
+              "search": 24,
+              "radius": 16,
+              "frame": "half-offset",
+              "method": "re-detected paired rail troughs; periodic vertical box; parabolic peak",
+              "minStrength": 9.1524727272727,
+              "detected": true,
+              "maxDeviation": 13.731636897887483,
+              "max": 1,
+              "pass": false
+            },
+            "signedRailStraightness": {
+              "center": 689.75,
+              "width": 38,
+              "search": 24,
+              "radius": 16,
+              "frame": "half-offset",
+              "method": "paired signed rail gradients, periodic vertical box",
+              "minStrength": 11.902733333333341,
+              "detected": true,
+              "maxDeviation": 23.25,
+              "max": 2,
+              "pass": false
+            }
+          }
+        },
+        "lite": {
+          "processed": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": false,
+              "applicable": false,
+              "detected": false,
+              "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                },
+                {
+                  "axis": "v",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                }
+              ],
+              "intersections": [],
+              "pass": null
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 64,
+              "inside": 27.28386346026667,
+              "outside": 30.677674977193643,
+              "insidePixels": 114176,
+              "outsidePixels": 145924,
+              "ratio": 0.8893719449257482,
+              "min": 0.85,
+              "pass": true
+            },
+            "straightness": {
+              "center": 344.875,
+              "width": 19,
+              "measuredRails": [
+                336,
+                353
+              ],
+              "measuredWidth": 17,
+              "search": 12,
+              "radius": 8,
+              "frame": "half-offset",
+              "method": "re-detected paired rail troughs; periodic vertical box; parabolic peak",
+              "minStrength": 9.889835294117631,
+              "detected": true,
+              "maxDeviation": 11.598143357133495,
+              "max": 0.5,
+              "pass": false
+            },
+            "signedRailStraightness": {
+              "center": 344.875,
+              "width": 19,
+              "search": 12,
+              "radius": 8,
+              "frame": "half-offset",
+              "method": "paired signed rail gradients, periodic vertical box",
+              "minStrength": 13.906341176470601,
+              "detected": true,
+              "maxDeviation": 10.625,
+              "max": 2,
+              "pass": false
+            }
+          },
+          "decoded": {
+            "grout": {
+              "method": "circular luma projection + every-scanline joint trace/1",
+              "referenceSize": 1024,
+              "maxPx": 2,
+              "required": false,
+              "applicable": false,
+              "detected": false,
+              "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+              "axes": [
+                {
+                  "axis": "u",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                },
+                {
+                  "axis": "v",
+                  "positions": [],
+                  "gaps": [],
+                  "pitch": null,
+                  "maxPitchError": null,
+                  "joints": [],
+                  "periodic": false,
+                  "continuous": false
+                }
+              ],
+              "intersections": [],
+              "pass": null
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 64,
+              "inside": 25.0324095070169,
+              "outside": 28.358785168733224,
+              "insidePixels": 114176,
+              "outsidePixels": 145924,
+              "ratio": 0.8827038731763519,
+              "min": 0.85,
+              "pass": true
+            },
+            "straightness": {
+              "center": 344.875,
+              "width": 19,
+              "measuredRails": [
+                336,
+                353
+              ],
+              "measuredWidth": 17,
+              "search": 12,
+              "radius": 8,
+              "frame": "half-offset",
+              "method": "re-detected paired rail troughs; periodic vertical box; parabolic peak",
+              "minStrength": 8.644894117647045,
+              "detected": true,
+              "maxDeviation": 12.192804761841046,
+              "max": 0.5,
+              "pass": false
+            },
+            "signedRailStraightness": {
+              "center": 344.875,
+              "width": 19,
+              "search": 12,
+              "radius": 8,
+              "frame": "half-offset",
+              "method": "paired signed rail gradients, periodic vertical box",
+              "minStrength": 13.369905882352946,
+              "detected": true,
+              "maxDeviation": 10.625,
+              "max": 2,
+              "pass": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

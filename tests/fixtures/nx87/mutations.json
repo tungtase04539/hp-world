@@ -1,0 +1,226 @@
+[
+  {
+    "name": "A1.md",
+    "before": "May touch:",
+    "after": "Must NOT touch:",
+    "kind": "permission",
+    "expectedTest": "real spec: A1.md"
+  },
+  {
+    "name": "A14F.md",
+    "before": "### Widened allowlist",
+    "after": "### Files (read-only)",
+    "kind": "boundary",
+    "expectedTest": "real spec: A14F.md"
+  },
+  {
+    "name": "G0bF-FOLLOWUP.md",
+    "before": "**May edit:**",
+    "after": "**Must NOT edit:**",
+    "kind": "permission",
+    "expectedTest": "real spec: G0bF-FOLLOWUP.md"
+  },
+  {
+    "name": "G2.md",
+    "before": "**May create (allowlist):**",
+    "after": "**Must NOT create (allowlist):**",
+    "kind": "permission",
+    "expectedTest": "real spec: G2.md"
+  },
+  {
+    "name": "G11.md",
+    "before": "**May create:**",
+    "after": "**Must NOT create:**",
+    "kind": "permission",
+    "expectedTest": "real spec: G11.md"
+  },
+  {
+    "name": "G14.md",
+    "before": "**May create (allowlist):**",
+    "after": "**Must NOT create (allowlist):**",
+    "kind": "permission",
+    "expectedTest": "real spec: G14.md"
+  },
+  {
+    "name": "E6.md",
+    "before": "**May edit:**",
+    "after": "**Must NOT edit:**",
+    "kind": "permission",
+    "expectedTest": "real spec: E6.md"
+  },
+  {
+    "name": "E7.md",
+    "before": "js/citygen.js",
+    "after": "js/nx87-mutant.js",
+    "kind": "permission",
+    "expectedTest": "real spec: E7.md"
+  },
+  {
+    "name": "R0a.md",
+    "before": "**May create:**",
+    "after": "**Must NOT create:**",
+    "kind": "permission",
+    "expectedTest": "real spec: R0a.md"
+  },
+  {
+    "name": "R0b.md",
+    "before": "**May create:**",
+    "after": "**Must NOT create:**",
+    "kind": "permission",
+    "expectedTest": "real spec: R0b.md"
+  },
+  {
+    "name": "XB4c.md",
+    "before": "**May create:**",
+    "after": "**Must NOT create:**",
+    "kind": "permission",
+    "expectedTest": "real spec: XB4c.md"
+  },
+  {
+    "name": "XB5F.md",
+    "before": "Allowlist as in XB5",
+    "after": "Allowlist as in NX87_MISSING",
+    "kind": "inheritance",
+    "expectedTest": "real spec: XB5F.md"
+  },
+  {
+    "name": "XB13.md",
+    "before": "**May edit:**",
+    "after": "**Must NOT edit:**",
+    "kind": "permission",
+    "expectedTest": "real spec: XB13.md"
+  },
+  {
+    "name": "E15-FOLLOWUP.md",
+    "before": "chỉ js/models_kit.js",
+    "after": "chỉ js/nx87-mutant.js",
+    "kind": "permission",
+    "expectedTest": "real spec: E15-FOLLOWUP.md"
+  },
+  {
+    "name": "G13a1.md",
+    "before": "## Allowed writes (nothing else may change)",
+    "after": "## Files (read-only)",
+    "kind": "boundary",
+    "expectedTest": "real spec: G13a1.md"
+  },
+  {
+    "name": "G3a.md",
+    "before": "Allowlist (CREATE only):",
+    "after": "Denylist (CREATE only):",
+    "kind": "permission",
+    "expectedTest": "real spec: G3a.md"
+  },
+  {
+    "name": "J1.md",
+    "before": "May touch:",
+    "after": "Must NOT touch:",
+    "kind": "permission",
+    "expectedTest": "real spec: J1.md"
+  },
+  {
+    "name": "XB8a.md",
+    "before": "## Files",
+    "after": "## Files (read-only)",
+    "kind": "boundary",
+    "expectedTest": "real spec: XB8a.md"
+  },
+  {
+    "name": "XB8b1.md",
+    "before": "## Files",
+    "after": "## Files (read-only)",
+    "kind": "boundary",
+    "expectedTest": "real spec: XB8b1.md"
+  },
+  {
+    "name": "XB10b.md",
+    "before": "Deny everything else, especially",
+    "after": "May edit:",
+    "kind": "boundary",
+    "expectedTest": "real spec: XB10b.md"
+  },
+  {
+    "name": "E1aF.md",
+    "before": "6. Files:",
+    "after": "6. Read-only:",
+    "kind": "permission",
+    "expectedTest": "real spec: E1aF.md"
+  },
+  {
+    "name": "G13dF.md",
+    "before": "Write only content/v2/so/*.json",
+    "after": "Read only content/v2/so/*.json",
+    "kind": "permission",
+    "expectedTest": "real spec: G13dF.md"
+  },
+  {
+    "name": "E15FUFUF.md",
+    "before": "Phạm vi:",
+    "after": "Read only:",
+    "kind": "permission",
+    "expectedTest": "real spec: E15FUFUF.md"
+  },
+  {
+    "name": "E15FU-FOLLOWUP.md",
+    "before": "chỉ js/models_kit.js",
+    "after": "chỉ js/nx87-mutant.js",
+    "kind": "permission",
+    "expectedTest": "real spec: E15FU-FOLLOWUP.md"
+  },
+  {
+    "name": "XB10h1.md",
+    "before": "Host repo allowlist:",
+    "after": "Host repo read-only:",
+    "kind": "permission",
+    "expectedTest": "real spec: XB10h1.md"
+  },
+  {
+    "name": "PERF1F.md",
+    "before": "Allowed files are",
+    "after": "Read-only files are",
+    "kind": "permission",
+    "expectedTest": "real spec: PERF1F.md"
+  },
+  {
+    "name": "ACT1.md",
+    "before": "lists only the allowed files:",
+    "after": "lists read-only files:",
+    "kind": "permission",
+    "expectedTest": "real spec: ACT1.md"
+  },
+  {
+    "name": "ASSET1.md",
+    "before": "lists only these files",
+    "after": "lists read-only files",
+    "kind": "permission",
+    "expectedTest": "real spec: ASSET1.md"
+  },
+  {
+    "name": "REL1.md",
+    "before": "lists only these files",
+    "after": "lists read-only files",
+    "kind": "permission",
+    "expectedTest": "real spec: REL1.md"
+  },
+  {
+    "name": "G5a.md",
+    "before": "at KNOWLEDGE.md EOF.",
+    "after": "at docs/NX87_MUTANT.md EOF.",
+    "kind": "permission",
+    "expectedTest": "current service and transport scopes exclude COMMON denylist references"
+  },
+  {
+    "name": "G5b.md",
+    "before": "at KNOWLEDGE.md EOF.",
+    "after": "at docs/NX87_MUTANT.md EOF.",
+    "kind": "permission",
+    "expectedTest": "current service and transport scopes exclude COMMON denylist references"
+  },
+  {
+    "name": "G6a.md",
+    "before": "at EOF KNOWLEDGE.md.",
+    "after": "at EOF docs/NX87_MUTANT.md.",
+    "kind": "permission",
+    "expectedTest": "current service and transport scopes exclude COMMON denylist references"
+  }
+]

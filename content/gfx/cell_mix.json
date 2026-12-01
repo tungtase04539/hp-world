@@ -1,0 +1,20 @@
+{
+  "schema": "hp.gfx.cellmix/1",
+  "familyCap": {
+    "maxShare": 0.85,
+    "minBuildings": 60,
+    "countBy": "family",
+    "source": "E6.md item 4; XB1 spec item 5"
+  },
+  "smallHouseWaiver": {
+    "family": "tube",
+    "footprintRule": "e6_tube",
+    "test": "smallShareAboveCap",
+    "owner": "06/11/2026 decision 3",
+    "neighbour": {
+      "identicalKeysRadiusM": 60,
+      "anyStreet": true,
+      "adjacentMinDistance": "kit.neighbour.minDistance"
+    }
+  }
+}

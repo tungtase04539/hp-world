@@ -1,0 +1,28 @@
+{
+ "id": "pano_316_h270",
+ "x": 396,
+ "z": 233.6,
+ "near": {
+  "d": 5.71,
+  "name": "tree@390.1,232.7",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.9,
+  "off": 8,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Wide street receding >25 m; parked black van and tree foliage in centre, shopfronts only at frame edges.",
+ "usd": 0.001845972
+}

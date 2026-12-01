@@ -1,0 +1,28 @@
+{
+ "id": "pano_331_h270",
+ "x": -524.9,
+ "z": -905.4,
+ "near": {
+  "d": 6.77,
+  "name": "riverbank_shacks",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 14,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.68,
+ "note": "Centre shows a tree trunk with a green corrugated shack/wall behind at about 7 m; shopfront to left.",
+ "usd": 0.005139072
+}

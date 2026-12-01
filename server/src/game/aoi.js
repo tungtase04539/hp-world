@@ -6,7 +6,7 @@
 // Pure module: AoiState is per client; aoiStep() fills an AoiFrame that game/encoder.js turns into bytes.
 // No allocation per snapshot on the hot path (scratch arrays are module-level and grow only).
 import { AOI, MODE_MOUNTED } from '../../../js/shared/constants.js';
-import { SNAPSHOT_HEADER_BYTES, ENTER_RECORD_BYTES, UPDATE_RECORD_BYTES } from '../../../js/shared/codec.js';
+import { SNAPSHOT_HEADER_BYTES, ENTER_RECORD_BYTES, UPDATE_RECORD_BYTES, UPDATE_P2_MAX_BYTES } from '../../../js/shared/codec.js';
 import { cellsInRange } from '../../../js/shared/grid.js';
 
 export const MAX_SLOTS = 255;                 // u8 slot ids on the wire
@@ -42,6 +42,7 @@ export class AoiState {
     this.nFree = 0;
     this.sentK1 = new Uint32Array(MAX_SLOTS);
     this.sentK2 = new Uint32Array(MAX_SLOTS);
+    this.p2 = false;                             // set per snapshot by game/sim.js: connection has CAPS.SNAP2 (budget / §2.3)
     this.prio = new Float32Array(MAX_SLOTS);
     this.d2 = new Float64Array(MAX_SLOTS);
     this.stamp = new Uint32Array(MAX_SLOTS);
@@ -85,6 +86,7 @@ export class AoiFrame {
     this.nLeave = 0; this.leaves = new Uint8Array(MAX_SLOTS);
     this.nEnter = 0; this.enterSlot = new Uint8Array(MAX_SLOTS); this.enterEnt = new Array(MAX_SLOTS).fill(null);
     this.nUpd = 0; this.updSlot = new Uint8Array(MAX_SLOTS); this.updEnt = new Array(MAX_SLOTS).fill(null);
+    this.updPK1 = new Uint32Array(MAX_SLOTS); this.updPK2 = new Uint32Array(MAX_SLOTS);   // P2 prev = sentK BEFORE this record
     this.candidates = 0;       // entities in range (before the cap)
     this.capped = 0;           // in range but not visible because of the cap
     this.deferred = 0;         // changed visible records not sent this snapshot (budget / tier)
@@ -142,6 +144,7 @@ const weightOf = (e) => (MODE_MOUNTED[e.mode] ? 2 : 1);
 //   p = levelParams(level) (+ optional overrides: cap, enterMax, budget)
 // Fills `out` and updates `st` (slot table, sent keys, priorities, names queue). Returns out.
 export function aoiStep(world, self, st, p, out) {
+  const homeNow = Date.now();
   const CAPN = p.cap ?? AOI_CFG.CAP;
   const ENTER_MAX = p.enterMax ?? AOI_CFG.ENTER_MAX;
   const BUDGET = p.budget ?? AOI_CFG.BUDGET;
@@ -157,14 +160,21 @@ export function aoiStep(world, self, st, p, out) {
   //    marked with this step's token first, so the gather needs no Map lookup per candidate.
   const tok = ++MARK;
   for (let s = 0; s < st.hi; s++) { const e = st.slotEnt[s]; if (e) { e._aoiTok = tok; e._aoiSlot = s; } }
+  // Keep the previous count so a shrinking crowd also clears the unused tail
+  // of the module scratch array. Clearing only the current count would retain
+  // entities from the preceding, larger crowd until the array is overwritten.
+  const oldNC = nC;
   nC = 0;
   const nb = NB;
   const nn = cellsInRange(self.x, self.z, rKeep, nb);   // isotropic (NET-5), not the 3×3 of the hysteretic cell
   const sx = self.x, sz = self.z, rKeep2 = rKeep * rKeep, KEEP = AOI_CFG.KEEP;
+  const grid = world.cellsOf(self.channel);             // Đợt 2: only entities of the observer's own channel
   for (let ci = 0; ci < nn; ci++) {
-    const arr = world.cells[nb[ci]];
+    const arr = grid[nb[ci]];
     for (let j = 0; j < arr.length; j++) {
       const e = arr[j];
+      // Interior avatars travel only in the bounded home HTTP snapshot, never street AOI.
+      if ((self.homeUntil || 0) > homeNow || (e.homeUntil || 0) > homeNow) continue;
       const dx = e.x - sx, dz = e.z - sz;
       const d2 = dx * dx + dz * dz;
       if (d2 > rKeep2 || e === self) continue;
@@ -255,7 +265,8 @@ export function aoiStep(world, self, st, p, out) {
     if (d2 > thinD2) { out.deferred++; continue; }
     uSlot[nU] = s; uPrio[nU] = st.prio[s]; nU++;
   }
-  const fit = Math.min(Math.floor(budget / UPDATE_RECORD_BYTES), CAPN - records, nU);
+  // P2 records are 2–10 B; budgeting the worst case keeps the 1,100 B cap for every shape of record.
+  const fit = Math.min(Math.floor(budget / (st.p2 ? UPDATE_P2_MAX_BYTES : UPDATE_RECORD_BYTES)), CAPN - records, nU);
   if (fit < nU) {
     // keep the `fit` highest priorities (simple selection by sorting slot indices)
     for (let i = 0; i < nU; i++) cOrd[i] = i;
@@ -266,12 +277,19 @@ export function aoiStep(world, self, st, p, out) {
   } else {
     for (let i = 0; i < nU; i++) pushUpd(out, st, uSlot[i]);
   }
+  // Scratch is shared across observers. A shrinking/empty crowd must not keep
+  // the departed entities (and their sessions) alive in its unused tail.
+  cE.fill(null, 0, Math.max(oldNC, nC));
   return out;
 }
 
 function pushUpd(out, st, s) {
   const e = st.slotEnt[s];
-  out.updSlot[out.nUpd] = s; out.updEnt[out.nUpd] = e; out.nUpd++;
+  out.updSlot[out.nUpd] = s; out.updEnt[out.nUpd] = e;
+  // §2.3: the P2 base is what THIS connection actually received last (ENTER or a record really pushed). A record
+  // deferred by the byte budget / far tier / L3 never reaches the client, so its sentK is only written below.
+  out.updPK1[out.nUpd] = st.sentK1[s]; out.updPK2[out.nUpd] = st.sentK2[s];
+  out.nUpd++;
   st.sentK1[s] = e.k1; st.sentK2[s] = e.k2; st.prio[s] = 0;
 }
 

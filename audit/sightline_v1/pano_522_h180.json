@@ -1,0 +1,28 @@
+{
+ "id": "pano_522_h180",
+ "x": 383.6,
+ "z": 804.1,
+ "near": {
+  "d": 4.28,
+  "name": "fab#32172",
+  "kind": "fab",
+  "b": 32172,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.98,
+  "off": -8,
+  "el": -3,
+  "fpAt": 32172,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 2.5,
+ "confidence": 0.9,
+ "note": "Shop front with metal roller shutter and glass doors fills the centre band at ~2-3 m.",
+ "usd": 0.000852972
+}

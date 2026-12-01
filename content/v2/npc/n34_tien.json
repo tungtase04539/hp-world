@@ -1,0 +1,766 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n34_tien",
+  "row": 34,
+  "name": {
+    "vi": "Tiến",
+    "en": "Tiến"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Thanh niên đánh lưới ca đêm",
+    "en": "Night-shift river net fisher"
+  },
+  "roleTag": "danh_luoi_dem",
+  "jobLink": "ngu_dan_song",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Tiến nhanh nhẹn, thẳng thắn và biết nghe người có kinh nghiệm. Bạn ấy coi trọng áo phao, ánh sáng và việc đi cùng đội khi làm đêm.",
+    "en": "Tiến is energetic, direct, and listens to experienced people. At night he values life jackets, good light, and staying with the team."
+  },
+  "bio": {
+    "vi": "Tiến làm ca lưới đêm trên sông Cấm và nhận lưới đã vá ở bến Bính. Người nhà để phần cơm trước ca; bạn ấy luôn xem dự báo và điều kiện sông.",
+    "en": "Tiến works night net shifts on the sông Cấm and collects mended nets at bến Bính. His family leaves him a meal before work; he checks river conditions."
+  },
+  "hours": "18–04",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Bến lưới đêm",
+          "en": "Night fishing landing"
+        },
+        "near": "sông Cấm"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 5,
+      "to": 13,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 13,
+      "to": 17,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K4",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 18,
+      "to": 24,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Bến lưới đêm",
+          "en": "Night fishing landing"
+        },
+        "near": "sông Cấm"
+      },
+      "rain": "shelter"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "den_pin",
+      "giftKind": "tool",
+      "vi": "Đèn pin",
+      "en": "Flashlight"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "Trà xanh",
+      "en": "Green tea"
+    },
+    {
+      "tag": "khan_vai",
+      "giftKind": "clothing",
+      "vi": "Khăn vải",
+      "en": "Cloth towel"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_choi_sang",
+      "giftKind": "toy",
+      "vi": "Đồ chơi nhấp nháy",
+      "en": "Flashing toy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n33_co_hoa",
+      "vi": "Nhận lưới được Cô Hoà vá.",
+      "en": "Collects nets mended by Cô Hoà."
+    },
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Gặp Bác Hải khi đến bến.",
+      "en": "Meets Bác Hải at the landing."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Đang nghỉ ca; tối lại ra bến.",
+    "en": "Off shift; back at the landing this evening."
+  },
+  "lines": [
+    {
+      "id": "n34_tien.d01",
+      "vi": "Tối rồi, bạn đứng trong vùng có đèn nhé.",
+      "en": "It is evening. Stay in the lit area.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n34_tien.d02",
+      "vi": "Chào bạn, ca đêm mình đang kiểm lại lưới.",
+      "en": "Hello. I am checking the net for the night shift.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "dem"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n34_tien.d03",
+      "vi": "Chiều mình nghỉ ở nhà, đang chuẩn bị đồ cho ca tối.",
+      "en": "I am resting at home this afternoon and preparing for tonight’s shift.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n34_tien.d04",
+      "vi": "Bạn ra bến tối nay à? Đi cùng lối có đèn nhé.",
+      "en": "At the landing tonight? Use the lit path.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n34_tien.d05",
+      "vi": "Ban đêm nên đi cùng người và chọn đoạn bờ đủ sáng.",
+      "en": "At night, stay with someone and use a well-lit stretch of bank.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n34_tien.d06",
+      "vi": "Chỗ nhận lưới bên bến cần để trống lối đi.",
+      "en": "Keep the path clear at the net collection area.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n34_tien.d07",
+      "vi": "Khi gió lớn hoặc tầm nhìn kém, đội sẽ chờ an toàn.",
+      "en": "In strong winds or poor visibility, the team waits for safe conditions.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n34_tien.d08",
+      "vi": "Cá về bến, mọi người đang chuyển rổ vào trong.",
+      "en": "The catch is in. Everyone is moving the baskets inside.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n34_tien.d09",
+      "vi": "Mưa rào rồi, đội mình thu đồ và tìm chỗ trú.",
+      "en": "A shower is here. Our team is packing up and finding shelter.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d10",
+      "vi": "Trước ca mình kiểm đèn và áo phao cùng đội.",
+      "en": "Before the shift, our team checks lights and life jackets.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d11",
+      "vi": "Mối lưới rối thì gỡ trên bờ, không giật vội.",
+      "en": "Untangle a snagged net on shore; do not yank it.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d12",
+      "vi": "Ai xuống thuyền cũng phải mặc áo phao vừa cỡ.",
+      "en": "Everyone boarding wears a properly fitted life jacket.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n34_tien.d13",
+      "vi": "Đội xác nhận rõ với nhau trước khi chuyển lưới.",
+      "en": "The team checks with each other before moving the net.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n34_tien.d14",
+      "vi": "Mưa làm bến trơn, mình đứng lùi khỏi mép nước.",
+      "en": "Rain makes the landing slippery. I am standing back from the edge.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n34_tien.d15",
+      "vi": "Chưa rõ đường vì mưa thì cứ ở dưới mái chờ.",
+      "en": "If the rain obscures the path, stay under the shelter.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d16",
+      "vi": "Gió đang mạnh, mình báo cả đội xem lại điều kiện.",
+      "en": "The wind is strong. I will ask the team to reassess conditions.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n34_tien.d17",
+      "vi": "Đêm lạnh, mình mặc thêm áo lúc đứng ở bến.",
+      "en": "It is cold tonight, so I wear another layer at the landing.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n34_tien.d18",
+      "vi": "Giao hàng xong rồi à? Bạn nghỉ trước khi đi tiếp.",
+      "en": "Finished your delivery? Rest before moving on.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n34_tien.d19",
+      "vi": "Bốc xếp xong thì đừng vội mang rổ nặng nữa.",
+      "en": "After loading, do not rush to carry another heavy basket.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d20",
+      "vi": "Phụ bếp về nhớ rửa tay rồi hãy cầm dây.",
+      "en": "Wash your hands after kitchen work before handling the line.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n34_tien.d21",
+      "vi": "Cô Hoà vá mối lưới đều, mình nhận là kiểm lại.",
+      "en": "Cô Hoà mends the knots neatly. I check the net when I collect it.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n34_tien.d22",
+      "vi": "Bác Hải hay hỏi ca đêm đã chuẩn bị đèn chưa.",
+      "en": "Bác Hải often asks if our night shift has checked its lights.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d23",
+      "vi": "Mình thích nghe nước chạm bờ khi bến đã vắng.",
+      "en": "I like hearing the water touch the bank when the landing is quiet.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n34_tien.d24",
+      "vi": "Đèn pin cất trong túi riêng cho dễ tìm.",
+      "en": "I keep the flashlight in its own pocket so it is easy to find.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n34_tien.d25",
+      "vi": "Hết ca mình rửa sạch tay rồi mới ăn.",
+      "en": "After my shift I wash my hands before eating.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n34_tien.d26",
+      "vi": "Chiếc giỏ nhẹ để sát tường, không chắn đường.",
+      "en": "The light basket stays by the wall, out of the way.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n34_tien.d27",
+      "vi": "Bạn muốn ngồi chờ thì ghế ở phía có mái.",
+      "en": "If you want to wait, the bench is under the shelter.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n34_tien.d28",
+      "vi": "Mình làm đêm nên ban ngày tranh thủ ngủ đủ.",
+      "en": "Because I work nights, I make sure to sleep during the day.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d29",
+      "vi": "Mình vào ca đây, bạn về theo đường sáng nhé.",
+      "en": "I am starting my shift. Take the well-lit way home.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n34_tien.d30",
+      "vi": "Gặp lại sau nhé, mình phải kiểm đồ cùng đội.",
+      "en": "See you later. I need to check the gear with the team.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n34_tien.r01",
+        "vi": "Bạn ghé mấy tối, mình nhớ mặt rồi.",
+        "en": "You have visited a few evenings. I remember you now.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n34_tien.r02",
+        "vi": "Hôm nay bạn tới trước lúc đội mình bắt đầu.",
+        "en": "You arrived before our team started today.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n34_tien.r03",
+        "vi": "Ghế gần đèn vẫn là chỗ bạn hay ngồi đấy.",
+        "en": "The bench near the light is still your usual spot.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n34_tien.r04",
+        "vi": "Quen rồi, cần mình giữ hộ túi thì cứ nói.",
+        "en": "We know each other now. Ask if you need me to hold your bag.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n34_tien.r05",
+        "vi": "Mình chỉ bạn lối sáng ra khỏi bến nhé.",
+        "en": "I can show you the lit path out of the landing.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n34_tien.r06",
+        "vi": "Cần kiểm dây túi, mình giúp bạn một tay.",
+        "en": "I can help check the strap on your bag.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n34_tien.r07",
+        "vi": "Có bạn hỏi han sau ca, mình thấy gần gũi hơn nhiều.",
+        "en": "Having you check in after a shift makes me feel close to you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n34_tien.r08",
+        "vi": "Lúc mình nghỉ, hẹn bạn uống trà ở bờ nhé.",
+        "en": "When I am off duty, let us meet for tea on shore.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n34_tien.r09",
+        "vi": "Bạn nhắn trước để mình biết lúc nào rảnh.",
+        "en": "Message me first so we know when we are both free.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n34_tien.r10",
+        "vi": "Bạn nhắc mình nghỉ đúng lúc, thế là quý lắm.",
+        "en": "You remind me to rest when I need it. That means a lot.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n34_tien.r11",
+        "vi": "Mình để riêng bạn chiếc móc treo đèn nhỏ.",
+        "en": "I have a little light hook set aside for you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n34_tien.r12",
+        "vi": "Quán bạn cần xếp giỏ, mình qua sau ca giúp.",
+        "en": "If your shop needs baskets arranged, I can help after my shift.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n34_tien.g01",
+        "vi": "Đèn pin này hữu ích thật, cảm ơn bạn.",
+        "en": "This flashlight is really useful. Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n34_tien.g02",
+        "vi": "Khăn khô vừa lúc mình cần, bạn tinh ý ghê.",
+        "en": "A dry cloth is just what I needed. How thoughtful.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n34_tien.g03",
+        "vi": "Cảm ơn bạn, mình cất món này cẩn thận.",
+        "en": "Thanks. I will keep this safe.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n34_tien.g04",
+        "vi": "Cảm ơn bạn, đèn chớp làm mình hơi khó chịu.",
+        "en": "Thank you, but flashing lights bother me a little.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1982,
+    "estSec": 132.2,
+    "writtenBy": "G13a2"
+  }
+}

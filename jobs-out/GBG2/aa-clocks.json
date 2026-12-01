@@ -1,0 +1,7202 @@
+[
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C1_day",
+    "before": {
+      "ms": 66166.66666666698,
+      "timestamp": 1333.333333333333,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 2807415009
+    },
+    "reset": {
+      "ms": 10000000,
+      "timestamp": 10000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 314159
+    },
+    "after": {
+      "ms": 10000266.666666672,
+      "timestamp": 10000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 307641166
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C1_night",
+    "before": {
+      "ms": 10006866.666666776,
+      "timestamp": 10000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 745084840
+    },
+    "reset": {
+      "ms": 11000000,
+      "timestamp": 11000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 314160
+    },
+    "after": {
+      "ms": 11000266.666666672,
+      "timestamp": 11000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 1769083523
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C2_day",
+    "before": {
+      "ms": 11007666.66666679,
+      "timestamp": 11000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 204925
+    },
+    "reset": {
+      "ms": 12000000,
+      "timestamp": 12000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 314161
+    },
+    "after": {
+      "ms": 12000266.666666672,
+      "timestamp": 12000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2969258440
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C2_night",
+    "before": {
+      "ms": 12007666.66666679,
+      "timestamp": 12000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 4052417979
+    },
+    "reset": {
+      "ms": 13000000,
+      "timestamp": 13000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 314162
+    },
+    "after": {
+      "ms": 13000266.666666672,
+      "timestamp": 13000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 3410508221
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C3_day",
+    "before": {
+      "ms": 13004400.000000063,
+      "timestamp": 13000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 606354227
+    },
+    "reset": {
+      "ms": 14000000,
+      "timestamp": 14000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 314163
+    },
+    "after": {
+      "ms": 14000266.666666672,
+      "timestamp": 14000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 1369270891
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C3_night",
+    "before": {
+      "ms": 14004400.000000063,
+      "timestamp": 14000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 1807490206
+    },
+    "reset": {
+      "ms": 15000000,
+      "timestamp": 15000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 314164
+    },
+    "after": {
+      "ms": 15000266.666666672,
+      "timestamp": 15000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 756965623
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C4_day",
+    "before": {
+      "ms": 15003933.333333388,
+      "timestamp": 15000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 2681446872
+    },
+    "reset": {
+      "ms": 16000000,
+      "timestamp": 16000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 314165
+    },
+    "after": {
+      "ms": 16000266.666666672,
+      "timestamp": 16000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 3997525692
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C4_night",
+    "before": {
+      "ms": 16003933.333333388,
+      "timestamp": 16000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 631057915
+    },
+    "reset": {
+      "ms": 17000000,
+      "timestamp": 17000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 314166
+    },
+    "after": {
+      "ms": 17000266.666666657,
+      "timestamp": 17000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 2398390321
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C5_day",
+    "before": {
+      "ms": 17006599.99999979,
+      "timestamp": 17000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2822233019
+    },
+    "reset": {
+      "ms": 18000000,
+      "timestamp": 18000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 314167
+    },
+    "after": {
+      "ms": 18000266.666666657,
+      "timestamp": 18000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2157278434
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C5_night",
+    "before": {
+      "ms": 18006599.99999979,
+      "timestamp": 18000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 4046044521
+    },
+    "reset": {
+      "ms": 19000000,
+      "timestamp": 19000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 314168
+    },
+    "after": {
+      "ms": 19000266.666666657,
+      "timestamp": 19000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 3088788872
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C6_day",
+    "before": {
+      "ms": 19003933.333333224,
+      "timestamp": 19000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 1458296026
+    },
+    "reset": {
+      "ms": 20000000,
+      "timestamp": 20000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 314169
+    },
+    "after": {
+      "ms": 20000266.666666657,
+      "timestamp": 20000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 730825648
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C6_night",
+    "before": {
+      "ms": 20003933.333333224,
+      "timestamp": 20000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 615745375
+    },
+    "reset": {
+      "ms": 21000000,
+      "timestamp": 21000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 314170
+    },
+    "after": {
+      "ms": 21000266.666666657,
+      "timestamp": 21000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 1386272421
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C7_day",
+    "before": {
+      "ms": 21007066.66666644,
+      "timestamp": 21000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 1654304969
+    },
+    "reset": {
+      "ms": 22000000,
+      "timestamp": 22000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 314171
+    },
+    "after": {
+      "ms": 22000266.666666657,
+      "timestamp": 22000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3392442922
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C7_night",
+    "before": {
+      "ms": 22007066.66666644,
+      "timestamp": 22000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 608089105
+    },
+    "reset": {
+      "ms": 23000000,
+      "timestamp": 23000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 314172
+    },
+    "after": {
+      "ms": 23000266.666666657,
+      "timestamp": 23000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 3027697119
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C8_day",
+    "before": {
+      "ms": 23007399.99999976,
+      "timestamp": 23000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 3915909923
+    },
+    "reset": {
+      "ms": 24000000,
+      "timestamp": 24000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 314173
+    },
+    "after": {
+      "ms": 24000266.666666657,
+      "timestamp": 24000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1759092900
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 1,
+    "id": "C8_night",
+    "before": {
+      "ms": 24007399.99999976,
+      "timestamp": 24000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 600432835
+    },
+    "reset": {
+      "ms": 25000000,
+      "timestamp": 25000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 314174
+    },
+    "after": {
+      "ms": 25000266.666666657,
+      "timestamp": 25000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 374154521
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C1_day",
+    "before": {
+      "ms": 65633.33333333372,
+      "timestamp": 1733.3333333333321,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 3363617150
+    },
+    "reset": {
+      "ms": 10000000,
+      "timestamp": 10000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 314159
+    },
+    "after": {
+      "ms": 10000266.666666672,
+      "timestamp": 10000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 1743408839
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C1_night",
+    "before": {
+      "ms": 10006866.666666776,
+      "timestamp": 10000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 566704202
+    },
+    "reset": {
+      "ms": 11000000,
+      "timestamp": 11000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 314160
+    },
+    "after": {
+      "ms": 11000266.666666672,
+      "timestamp": 11000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 1769083523
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C2_day",
+    "before": {
+      "ms": 11007666.66666679,
+      "timestamp": 11000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 3938247469
+    },
+    "reset": {
+      "ms": 12000000,
+      "timestamp": 12000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 314161
+    },
+    "after": {
+      "ms": 12000266.666666672,
+      "timestamp": 12000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2969258440
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C2_night",
+    "before": {
+      "ms": 12007666.66666679,
+      "timestamp": 12000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 4052417979
+    },
+    "reset": {
+      "ms": 13000000,
+      "timestamp": 13000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 314162
+    },
+    "after": {
+      "ms": 13000266.666666672,
+      "timestamp": 13000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 3410508221
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C3_day",
+    "before": {
+      "ms": 13004400.000000063,
+      "timestamp": 13000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 2600787991
+    },
+    "reset": {
+      "ms": 14000000,
+      "timestamp": 14000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 314163
+    },
+    "after": {
+      "ms": 14000266.666666672,
+      "timestamp": 14000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 3060066643
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C3_night",
+    "before": {
+      "ms": 14004400.000000063,
+      "timestamp": 14000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 4079325286
+    },
+    "reset": {
+      "ms": 15000000,
+      "timestamp": 15000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 314164
+    },
+    "after": {
+      "ms": 15000266.666666672,
+      "timestamp": 15000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 756965623
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C4_day",
+    "before": {
+      "ms": 15003933.333333388,
+      "timestamp": 15000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 2681446872
+    },
+    "reset": {
+      "ms": 16000000,
+      "timestamp": 16000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 314165
+    },
+    "after": {
+      "ms": 16000266.666666672,
+      "timestamp": 16000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 3997525692
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C4_night",
+    "before": {
+      "ms": 16003933.333333388,
+      "timestamp": 16000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 631057915
+    },
+    "reset": {
+      "ms": 17000000,
+      "timestamp": 17000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 314166
+    },
+    "after": {
+      "ms": 17000266.666666657,
+      "timestamp": 17000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 2398390321
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C5_day",
+    "before": {
+      "ms": 17006599.99999979,
+      "timestamp": 17000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2979623100
+    },
+    "reset": {
+      "ms": 18000000,
+      "timestamp": 18000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 314167
+    },
+    "after": {
+      "ms": 18000266.666666657,
+      "timestamp": 18000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2157278434
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C5_night",
+    "before": {
+      "ms": 18006599.99999979,
+      "timestamp": 18000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 4046044521
+    },
+    "reset": {
+      "ms": 19000000,
+      "timestamp": 19000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 314168
+    },
+    "after": {
+      "ms": 19000266.666666657,
+      "timestamp": 19000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 3088788872
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C6_day",
+    "before": {
+      "ms": 19003933.333333224,
+      "timestamp": 19000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 1458296026
+    },
+    "reset": {
+      "ms": 20000000,
+      "timestamp": 20000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 314169
+    },
+    "after": {
+      "ms": 20000266.666666657,
+      "timestamp": 20000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 730825648
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C6_night",
+    "before": {
+      "ms": 20003933.333333224,
+      "timestamp": 20000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 4129215421
+    },
+    "reset": {
+      "ms": 21000000,
+      "timestamp": 21000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 314170
+    },
+    "after": {
+      "ms": 21000266.666666657,
+      "timestamp": 21000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 1386272421
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C7_day",
+    "before": {
+      "ms": 21007066.66666644,
+      "timestamp": 21000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3329763903
+    },
+    "reset": {
+      "ms": 22000000,
+      "timestamp": 22000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 314171
+    },
+    "after": {
+      "ms": 22000266.666666657,
+      "timestamp": 22000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3392442922
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C7_night",
+    "before": {
+      "ms": 22007066.66666644,
+      "timestamp": 22000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 608089105
+    },
+    "reset": {
+      "ms": 23000000,
+      "timestamp": 23000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 314172
+    },
+    "after": {
+      "ms": 23000266.666666657,
+      "timestamp": 23000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 3027697119
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C8_day",
+    "before": {
+      "ms": 23007399.99999976,
+      "timestamp": 23000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1065301767
+    },
+    "reset": {
+      "ms": 24000000,
+      "timestamp": 24000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 314173
+    },
+    "after": {
+      "ms": 24000266.666666657,
+      "timestamp": 24000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1759092900
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 2,
+    "id": "C8_night",
+    "before": {
+      "ms": 24007399.99999976,
+      "timestamp": 24000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 3987695208
+    },
+    "reset": {
+      "ms": 25000000,
+      "timestamp": 25000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 314174
+    },
+    "after": {
+      "ms": 25000266.666666657,
+      "timestamp": 25000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 374154521
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C1_day",
+    "before": {
+      "ms": 65633.33333333372,
+      "timestamp": 1666.6666666666656,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 1507845472
+    },
+    "reset": {
+      "ms": 10000000,
+      "timestamp": 10000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 314159
+    },
+    "after": {
+      "ms": 10000266.666666672,
+      "timestamp": 10000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 1743408839
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C1_night",
+    "before": {
+      "ms": 10006866.666666776,
+      "timestamp": 10000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 745084840
+    },
+    "reset": {
+      "ms": 11000000,
+      "timestamp": 11000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 314160
+    },
+    "after": {
+      "ms": 11000266.666666672,
+      "timestamp": 11000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 1769083523
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C2_day",
+    "before": {
+      "ms": 11007666.66666679,
+      "timestamp": 11000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 204925
+    },
+    "reset": {
+      "ms": 12000000,
+      "timestamp": 12000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 314161
+    },
+    "after": {
+      "ms": 12000266.666666672,
+      "timestamp": 12000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2969258440
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C2_night",
+    "before": {
+      "ms": 12007666.66666679,
+      "timestamp": 12000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 2111247555
+    },
+    "reset": {
+      "ms": 13000000,
+      "timestamp": 13000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 314162
+    },
+    "after": {
+      "ms": 13000266.666666672,
+      "timestamp": 13000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 3410508221
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C3_day",
+    "before": {
+      "ms": 13004400.000000063,
+      "timestamp": 13000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 990036222
+    },
+    "reset": {
+      "ms": 14000000,
+      "timestamp": 14000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 314163
+    },
+    "after": {
+      "ms": 14000266.666666672,
+      "timestamp": 14000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 3060066643
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C3_night",
+    "before": {
+      "ms": 14004400.000000063,
+      "timestamp": 14000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 4079325286
+    },
+    "reset": {
+      "ms": 15000000,
+      "timestamp": 15000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 314164
+    },
+    "after": {
+      "ms": 15000266.666666672,
+      "timestamp": 15000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 756965623
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C4_day",
+    "before": {
+      "ms": 15003933.333333388,
+      "timestamp": 15000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 2681446872
+    },
+    "reset": {
+      "ms": 16000000,
+      "timestamp": 16000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 314165
+    },
+    "after": {
+      "ms": 16000266.666666672,
+      "timestamp": 16000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 3997525692
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C4_night",
+    "before": {
+      "ms": 16003933.333333388,
+      "timestamp": 16000700.000000013,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 631057915
+    },
+    "reset": {
+      "ms": 17000000,
+      "timestamp": 17000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 314166
+    },
+    "after": {
+      "ms": 17000266.666666657,
+      "timestamp": 17000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 2398390321
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C5_day",
+    "before": {
+      "ms": 17006599.99999979,
+      "timestamp": 17000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2979623100
+    },
+    "reset": {
+      "ms": 18000000,
+      "timestamp": 18000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 314167
+    },
+    "after": {
+      "ms": 18000266.666666657,
+      "timestamp": 18000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2157278434
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C5_night",
+    "before": {
+      "ms": 18006599.99999979,
+      "timestamp": 18000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 4046044521
+    },
+    "reset": {
+      "ms": 19000000,
+      "timestamp": 19000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 314168
+    },
+    "after": {
+      "ms": 19000266.666666657,
+      "timestamp": 19000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 3088788872
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C6_day",
+    "before": {
+      "ms": 19003933.333333224,
+      "timestamp": 19000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 1458296026
+    },
+    "reset": {
+      "ms": 20000000,
+      "timestamp": 20000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 314169
+    },
+    "after": {
+      "ms": 20000266.666666657,
+      "timestamp": 20000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 730825648
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C6_night",
+    "before": {
+      "ms": 20003933.333333224,
+      "timestamp": 20000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 615745375
+    },
+    "reset": {
+      "ms": 21000000,
+      "timestamp": 21000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 314170
+    },
+    "after": {
+      "ms": 21000266.666666657,
+      "timestamp": 21000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 1386272421
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C7_day",
+    "before": {
+      "ms": 21007066.66666644,
+      "timestamp": 21000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 1654304969
+    },
+    "reset": {
+      "ms": 22000000,
+      "timestamp": 22000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 314171
+    },
+    "after": {
+      "ms": 22000266.666666657,
+      "timestamp": 22000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3392442922
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C7_night",
+    "before": {
+      "ms": 22007066.66666644,
+      "timestamp": 22000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 608089105
+    },
+    "reset": {
+      "ms": 23000000,
+      "timestamp": 23000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 314172
+    },
+    "after": {
+      "ms": 23000266.666666657,
+      "timestamp": 23000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 3027697119
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C8_day",
+    "before": {
+      "ms": 23007399.99999976,
+      "timestamp": 23000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1166834329
+    },
+    "reset": {
+      "ms": 24000000,
+      "timestamp": 24000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 314173
+    },
+    "after": {
+      "ms": 24000266.666666657,
+      "timestamp": 24000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1759092900
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": false,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 3,
+    "repeat": 3,
+    "id": "C8_night",
+    "before": {
+      "ms": 24007399.99999976,
+      "timestamp": 24000699.999999974,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 600432835
+    },
+    "reset": {
+      "ms": 25000000,
+      "timestamp": 25000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 314174
+    },
+    "after": {
+      "ms": 25000266.666666657,
+      "timestamp": 25000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 374154521
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "ao": true,
+      "targets": [
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 192,
+          "h": 108,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        },
+        {
+          "w": 384,
+          "h": 216,
+          "samples": 0,
+          "type": 1016,
+          "colorSpace": ""
+        }
+      ],
+      "passes": [
+        {
+          "type": "SceneAOPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "UnrealBloomPass",
+          "enabled": true,
+          "needsSwap": false,
+          "clear": false,
+          "renderToScreen": false
+        },
+        {
+          "type": "FinalPass",
+          "enabled": true,
+          "needsSwap": true,
+          "clear": false,
+          "renderToScreen": true
+        }
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C1_day",
+    "before": {
+      "ms": 65833.33333333369,
+      "timestamp": 2399.9999999999995,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 219545863
+    },
+    "reset": {
+      "ms": 10000000,
+      "timestamp": 10000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 314159
+    },
+    "after": {
+      "ms": 10000266.666666672,
+      "timestamp": 10000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 307641166
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C1_night",
+    "before": {
+      "ms": 10006833.333333442,
+      "timestamp": 10000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 3314875166
+    },
+    "reset": {
+      "ms": 11000000,
+      "timestamp": 11000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 314160
+    },
+    "after": {
+      "ms": 11000266.666666672,
+      "timestamp": 11000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 1769083523
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C2_day",
+    "before": {
+      "ms": 11007633.333333457,
+      "timestamp": 11000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 329275666
+    },
+    "reset": {
+      "ms": 12000000,
+      "timestamp": 12000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 314161
+    },
+    "after": {
+      "ms": 12000266.666666672,
+      "timestamp": 12000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2969258440
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C2_night",
+    "before": {
+      "ms": 12007633.333333457,
+      "timestamp": 12000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 4207644696
+    },
+    "reset": {
+      "ms": 13000000,
+      "timestamp": 13000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 314162
+    },
+    "after": {
+      "ms": 13000266.666666672,
+      "timestamp": 13000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 3410508221
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C3_day",
+    "before": {
+      "ms": 13004366.66666673,
+      "timestamp": 13000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 851555229
+    },
+    "reset": {
+      "ms": 14000000,
+      "timestamp": 14000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 314163
+    },
+    "after": {
+      "ms": 14000266.666666672,
+      "timestamp": 14000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 4290520783
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C3_night",
+    "before": {
+      "ms": 14004366.66666673,
+      "timestamp": 14000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 175491807
+    },
+    "reset": {
+      "ms": 15000000,
+      "timestamp": 15000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 314164
+    },
+    "after": {
+      "ms": 15000266.666666672,
+      "timestamp": 15000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 3671268484
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C4_day",
+    "before": {
+      "ms": 15003900.000000054,
+      "timestamp": 15000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 4291246328
+    },
+    "reset": {
+      "ms": 16000000,
+      "timestamp": 16000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 314165
+    },
+    "after": {
+      "ms": 16000266.666666672,
+      "timestamp": 16000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 3997525692
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C4_night",
+    "before": {
+      "ms": 16003900.000000054,
+      "timestamp": 16000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 1698216460
+    },
+    "reset": {
+      "ms": 17000000,
+      "timestamp": 17000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 314166
+    },
+    "after": {
+      "ms": 17000266.666666657,
+      "timestamp": 17000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 2398390321
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C5_day",
+    "before": {
+      "ms": 17006566.66666646,
+      "timestamp": 17000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 3229163237
+    },
+    "reset": {
+      "ms": 18000000,
+      "timestamp": 18000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 314167
+    },
+    "after": {
+      "ms": 18000266.666666657,
+      "timestamp": 18000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 1430080343
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C5_night",
+    "before": {
+      "ms": 18006566.66666646,
+      "timestamp": 18000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 2959225191
+    },
+    "reset": {
+      "ms": 19000000,
+      "timestamp": 19000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 314168
+    },
+    "after": {
+      "ms": 19000266.666666657,
+      "timestamp": 19000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 3088788872
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C6_day",
+    "before": {
+      "ms": 19003899.999999892,
+      "timestamp": 19000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 3486763372
+    },
+    "reset": {
+      "ms": 20000000,
+      "timestamp": 20000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 314169
+    },
+    "after": {
+      "ms": 20000266.666666657,
+      "timestamp": 20000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 730825648
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C6_night",
+    "before": {
+      "ms": 20003899.999999892,
+      "timestamp": 20000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 3483755520
+    },
+    "reset": {
+      "ms": 21000000,
+      "timestamp": 21000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 314170
+    },
+    "after": {
+      "ms": 21000266.666666657,
+      "timestamp": 21000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 1386272421
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C7_day",
+    "before": {
+      "ms": 21007033.33333311,
+      "timestamp": 21000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3497594434
+    },
+    "reset": {
+      "ms": 22000000,
+      "timestamp": 22000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 314171
+    },
+    "after": {
+      "ms": 22000266.666666657,
+      "timestamp": 22000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3392442922
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C7_night",
+    "before": {
+      "ms": 22007033.33333311,
+      "timestamp": 22000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 81557754
+    },
+    "reset": {
+      "ms": 23000000,
+      "timestamp": 23000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 314172
+    },
+    "after": {
+      "ms": 23000266.666666657,
+      "timestamp": 23000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 3027697119
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C8_day",
+    "before": {
+      "ms": 23007366.66666643,
+      "timestamp": 23000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 4053792331
+    },
+    "reset": {
+      "ms": 24000000,
+      "timestamp": 24000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 314173
+    },
+    "after": {
+      "ms": 24000266.666666657,
+      "timestamp": 24000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1759092900
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 1,
+    "id": "C8_night",
+    "before": {
+      "ms": 24007366.66666643,
+      "timestamp": 24000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 827102887
+    },
+    "reset": {
+      "ms": 25000000,
+      "timestamp": 25000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 314174
+    },
+    "after": {
+      "ms": 25000266.666666657,
+      "timestamp": 25000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 374154521
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C1_day",
+    "before": {
+      "ms": 65633.33333333372,
+      "timestamp": 1899.9999999999984,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 727150975
+    },
+    "reset": {
+      "ms": 10000000,
+      "timestamp": 10000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 314159
+    },
+    "after": {
+      "ms": 10000266.666666672,
+      "timestamp": 10000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 307641166
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C1_night",
+    "before": {
+      "ms": 10006833.333333442,
+      "timestamp": 10000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 3314875166
+    },
+    "reset": {
+      "ms": 11000000,
+      "timestamp": 11000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 314160
+    },
+    "after": {
+      "ms": 11000266.666666672,
+      "timestamp": 11000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 1769083523
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C2_day",
+    "before": {
+      "ms": 11007633.333333457,
+      "timestamp": 11000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2228479031
+    },
+    "reset": {
+      "ms": 12000000,
+      "timestamp": 12000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 314161
+    },
+    "after": {
+      "ms": 12000266.666666672,
+      "timestamp": 12000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2969258440
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C2_night",
+    "before": {
+      "ms": 12007633.333333457,
+      "timestamp": 12000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 1520670924
+    },
+    "reset": {
+      "ms": 13000000,
+      "timestamp": 13000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 314162
+    },
+    "after": {
+      "ms": 13000266.666666672,
+      "timestamp": 13000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 3410508221
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C3_day",
+    "before": {
+      "ms": 13004366.66666673,
+      "timestamp": 13000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 2309368149
+    },
+    "reset": {
+      "ms": 14000000,
+      "timestamp": 14000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 314163
+    },
+    "after": {
+      "ms": 14000266.666666672,
+      "timestamp": 14000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 4290520783
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C3_night",
+    "before": {
+      "ms": 14004366.66666673,
+      "timestamp": 14000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 175491807
+    },
+    "reset": {
+      "ms": 15000000,
+      "timestamp": 15000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 314164
+    },
+    "after": {
+      "ms": 15000266.666666672,
+      "timestamp": 15000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 756965623
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C4_day",
+    "before": {
+      "ms": 15003900.000000054,
+      "timestamp": 15000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 1770070462
+    },
+    "reset": {
+      "ms": 16000000,
+      "timestamp": 16000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 314165
+    },
+    "after": {
+      "ms": 16000266.666666672,
+      "timestamp": 16000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 3997525692
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C4_night",
+    "before": {
+      "ms": 16003900.000000054,
+      "timestamp": 16000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 1698216460
+    },
+    "reset": {
+      "ms": 17000000,
+      "timestamp": 17000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 314166
+    },
+    "after": {
+      "ms": 17000266.666666657,
+      "timestamp": 17000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 2398390321
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C5_day",
+    "before": {
+      "ms": 17006566.66666646,
+      "timestamp": 17000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 3229163237
+    },
+    "reset": {
+      "ms": 18000000,
+      "timestamp": 18000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 314167
+    },
+    "after": {
+      "ms": 18000266.666666657,
+      "timestamp": 18000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 1430080343
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C5_night",
+    "before": {
+      "ms": 18006566.66666646,
+      "timestamp": 18000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 2959225191
+    },
+    "reset": {
+      "ms": 19000000,
+      "timestamp": 19000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 314168
+    },
+    "after": {
+      "ms": 19000266.666666657,
+      "timestamp": 19000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 3088788872
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C6_day",
+    "before": {
+      "ms": 19003899.999999892,
+      "timestamp": 19000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 3486763372
+    },
+    "reset": {
+      "ms": 20000000,
+      "timestamp": 20000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 314169
+    },
+    "after": {
+      "ms": 20000266.666666657,
+      "timestamp": 20000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 730825648
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C6_night",
+    "before": {
+      "ms": 20003899.999999892,
+      "timestamp": 20000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 3483755520
+    },
+    "reset": {
+      "ms": 21000000,
+      "timestamp": 21000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 314170
+    },
+    "after": {
+      "ms": 21000266.666666657,
+      "timestamp": 21000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 1386272421
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C7_day",
+    "before": {
+      "ms": 21007033.33333311,
+      "timestamp": 21000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 2026255914
+    },
+    "reset": {
+      "ms": 22000000,
+      "timestamp": 22000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 314171
+    },
+    "after": {
+      "ms": 22000266.666666657,
+      "timestamp": 22000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3392442922
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C7_night",
+    "before": {
+      "ms": 22007033.33333311,
+      "timestamp": 22000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 81557754
+    },
+    "reset": {
+      "ms": 23000000,
+      "timestamp": 23000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 314172
+    },
+    "after": {
+      "ms": 23000266.666666657,
+      "timestamp": 23000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 3027697119
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C8_day",
+    "before": {
+      "ms": 23007366.66666643,
+      "timestamp": 23000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1258510126
+    },
+    "reset": {
+      "ms": 24000000,
+      "timestamp": 24000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 314173
+    },
+    "after": {
+      "ms": 24000266.666666657,
+      "timestamp": 24000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1759092900
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 2,
+    "id": "C8_night",
+    "before": {
+      "ms": 24007366.66666643,
+      "timestamp": 24000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 827102887
+    },
+    "reset": {
+      "ms": 25000000,
+      "timestamp": 25000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 314174
+    },
+    "after": {
+      "ms": 25000266.666666657,
+      "timestamp": 25000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 374154521
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C1_day",
+    "before": {
+      "ms": 65633.33333333372,
+      "timestamp": 1966.666666666665,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 727150975
+    },
+    "reset": {
+      "ms": 10000000,
+      "timestamp": 10000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 314159
+    },
+    "after": {
+      "ms": 10000266.666666672,
+      "timestamp": 10000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 60200,
+      "budget": 0,
+      "rng": 307641166
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C1_night",
+    "before": {
+      "ms": 10006833.333333442,
+      "timestamp": 10000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 3314875166
+    },
+    "reset": {
+      "ms": 11000000,
+      "timestamp": 11000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 314160
+    },
+    "after": {
+      "ms": 11000266.666666672,
+      "timestamp": 11000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 65200,
+      "budget": 0,
+      "rng": 1769083523
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C2_day",
+    "before": {
+      "ms": 11007633.333333457,
+      "timestamp": 11000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 935494215
+    },
+    "reset": {
+      "ms": 12000000,
+      "timestamp": 12000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 314161
+    },
+    "after": {
+      "ms": 12000266.666666672,
+      "timestamp": 12000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 70200,
+      "budget": 0,
+      "rng": 2969258440
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C2_night",
+    "before": {
+      "ms": 12007633.333333457,
+      "timestamp": 12000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 4207644696
+    },
+    "reset": {
+      "ms": 13000000,
+      "timestamp": 13000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 314162
+    },
+    "after": {
+      "ms": 13000266.666666672,
+      "timestamp": 13000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 75200,
+      "budget": 0,
+      "rng": 3410508221
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C3_day",
+    "before": {
+      "ms": 13004366.66666673,
+      "timestamp": 13000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 3486942949
+    },
+    "reset": {
+      "ms": 14000000,
+      "timestamp": 14000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 314163
+    },
+    "after": {
+      "ms": 14000266.666666672,
+      "timestamp": 14000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 80200,
+      "budget": 0,
+      "rng": 4290520783
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C3_night",
+    "before": {
+      "ms": 14004366.66666673,
+      "timestamp": 14000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 175491807
+    },
+    "reset": {
+      "ms": 15000000,
+      "timestamp": 15000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 314164
+    },
+    "after": {
+      "ms": 15000266.666666672,
+      "timestamp": 15000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 85200,
+      "budget": 0,
+      "rng": 756965623
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C4_day",
+    "before": {
+      "ms": 15003900.000000054,
+      "timestamp": 15000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 1770070462
+    },
+    "reset": {
+      "ms": 16000000,
+      "timestamp": 16000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 314165
+    },
+    "after": {
+      "ms": 16000266.666666672,
+      "timestamp": 16000266.666666672,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 90200,
+      "budget": 0,
+      "rng": 3997525692
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C4_night",
+    "before": {
+      "ms": 16003900.000000054,
+      "timestamp": 16000666.66666668,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 1698216460
+    },
+    "reset": {
+      "ms": 17000000,
+      "timestamp": 17000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 314166
+    },
+    "after": {
+      "ms": 17000266.666666657,
+      "timestamp": 17000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 95200,
+      "budget": 0,
+      "rng": 3380028678
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C5_day",
+    "before": {
+      "ms": 17006566.66666646,
+      "timestamp": 17000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 2088180554
+    },
+    "reset": {
+      "ms": 18000000,
+      "timestamp": 18000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 314167
+    },
+    "after": {
+      "ms": 18000266.666666657,
+      "timestamp": 18000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 100200,
+      "budget": 0,
+      "rng": 1430080343
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C5_night",
+    "before": {
+      "ms": 18006566.66666646,
+      "timestamp": 18000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 2959225191
+    },
+    "reset": {
+      "ms": 19000000,
+      "timestamp": 19000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 314168
+    },
+    "after": {
+      "ms": 19000266.666666657,
+      "timestamp": 19000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 105200,
+      "budget": 0,
+      "rng": 4039815019
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": false,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C6_day",
+    "before": {
+      "ms": 19003899.999999892,
+      "timestamp": 19000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 2759881023
+    },
+    "reset": {
+      "ms": 20000000,
+      "timestamp": 20000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 314169
+    },
+    "after": {
+      "ms": 20000266.666666657,
+      "timestamp": 20000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 110200,
+      "budget": 0,
+      "rng": 730825648
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C6_night",
+    "before": {
+      "ms": 20003899.999999892,
+      "timestamp": 20000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 3483755520
+    },
+    "reset": {
+      "ms": 21000000,
+      "timestamp": 21000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 314170
+    },
+    "after": {
+      "ms": 21000266.666666657,
+      "timestamp": 21000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 115200,
+      "budget": 0,
+      "rng": 1386272421
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C7_day",
+    "before": {
+      "ms": 21007033.33333311,
+      "timestamp": 21000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3497594434
+    },
+    "reset": {
+      "ms": 22000000,
+      "timestamp": 22000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 314171
+    },
+    "after": {
+      "ms": 22000266.666666657,
+      "timestamp": 22000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 120200,
+      "budget": 0,
+      "rng": 3392442922
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C7_night",
+    "before": {
+      "ms": 22007033.33333311,
+      "timestamp": 22000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 81557754
+    },
+    "reset": {
+      "ms": 23000000,
+      "timestamp": 23000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 314172
+    },
+    "after": {
+      "ms": 23000266.666666657,
+      "timestamp": 23000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 125200,
+      "budget": 0,
+      "rng": 3027697119
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C8_day",
+    "before": {
+      "ms": 23007366.66666643,
+      "timestamp": 23000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1258510126
+    },
+    "reset": {
+      "ms": 24000000,
+      "timestamp": 24000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 314173
+    },
+    "after": {
+      "ms": 24000266.666666657,
+      "timestamp": 24000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 130200,
+      "budget": 0,
+      "rng": 1759092900
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 1,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  },
+  {
+    "tier": 1,
+    "repeat": 3,
+    "id": "C8_night",
+    "before": {
+      "ms": 24007366.66666643,
+      "timestamp": 24000666.66666664,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 70254274
+    },
+    "reset": {
+      "ms": 25000000,
+      "timestamp": 25000000,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 314174
+    },
+    "after": {
+      "ms": 25000266.666666657,
+      "timestamp": 25000266.666666657,
+      "held": true,
+      "stepMs": 33.333333333333336,
+      "visualPhase": 135200,
+      "budget": 0,
+      "rng": 374154521
+    },
+    "rendered": 8,
+    "settings": {
+      "exposure": 4,
+      "toneMapping": 5,
+      "colorSpace": "srgb",
+      "targets": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "resetEqual": true,
+    "afterEqual": true,
+    "settingsEqual": true
+  }
+]

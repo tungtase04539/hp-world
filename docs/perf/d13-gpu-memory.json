@@ -1,0 +1,3837 @@
+{
+  "wddm": {
+    "method": "sampled WDDM GPU-process allocations on the adapter with most committed bytes; includes driver/RT; independent component maxima; not exact per-view VRAM",
+    "groups": [
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "after1",
+        "n": 3,
+        "maxDedicatedBytes": 1925558272,
+        "maxSharedBytes": 901914624,
+        "maxCommittedBytes": 2837643264
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "before1",
+        "n": 4,
+        "maxDedicatedBytes": 54636544,
+        "maxSharedBytes": 3075043328,
+        "maxCommittedBytes": 3129679872
+      },
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "before2",
+        "n": 8,
+        "maxDedicatedBytes": 1930141696,
+        "maxSharedBytes": 897003520,
+        "maxCommittedBytes": 2838142976
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "after1",
+        "n": 8,
+        "maxDedicatedBytes": 55164928,
+        "maxSharedBytes": 3106881536,
+        "maxCommittedBytes": 3162046464
+      },
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "after2",
+        "n": 8,
+        "maxDedicatedBytes": 1934954496,
+        "maxSharedBytes": 949182464,
+        "maxCommittedBytes": 2893320192
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "before2",
+        "n": 8,
+        "maxDedicatedBytes": 54124544,
+        "maxSharedBytes": 2924822528,
+        "maxCommittedBytes": 2978947072
+      },
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "beforeExtra1",
+        "n": 3,
+        "maxDedicatedBytes": 1712263168,
+        "maxSharedBytes": 884154368,
+        "maxCommittedBytes": 2609680384
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "after2",
+        "n": 8,
+        "maxDedicatedBytes": 55463936,
+        "maxSharedBytes": 2924843008,
+        "maxCommittedBytes": 2980331520
+      },
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "afterExtra1",
+        "n": 2,
+        "maxDedicatedBytes": 1611399168,
+        "maxSharedBytes": 789381120,
+        "maxCommittedBytes": 2413670400
+      },
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "beforeExtra2",
+        "n": 2,
+        "maxDedicatedBytes": 1614405632,
+        "maxSharedBytes": 788905984,
+        "maxCommittedBytes": 2416119808
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "beforeExtra1",
+        "n": 3,
+        "maxDedicatedBytes": 48455680,
+        "maxSharedBytes": 2624081920,
+        "maxCommittedBytes": 2672537600
+      },
+      {
+        "slot": "dgpu",
+        "quality": "auto",
+        "phase": "afterExtra2",
+        "n": 4,
+        "maxDedicatedBytes": 1717907456,
+        "maxSharedBytes": 890699776,
+        "maxCommittedBytes": 2623905792
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "afterExtra1",
+        "n": 2,
+        "maxDedicatedBytes": 45326336,
+        "maxSharedBytes": 2695417856,
+        "maxCommittedBytes": 2739212288
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "before1",
+        "n": 7,
+        "maxDedicatedBytes": 1921769472,
+        "maxSharedBytes": 928739328,
+        "maxCommittedBytes": 2831699968
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "beforeExtra2",
+        "n": 3,
+        "maxDedicatedBytes": 48046080,
+        "maxSharedBytes": 2805710848,
+        "maxCommittedBytes": 2853756928
+      },
+      {
+        "slot": "igpu",
+        "quality": "auto",
+        "phase": "afterExtra2",
+        "n": 3,
+        "maxDedicatedBytes": 37560320,
+        "maxSharedBytes": 2639187968,
+        "maxCommittedBytes": 2676748288
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "after1",
+        "n": 7,
+        "maxDedicatedBytes": 1929265152,
+        "maxSharedBytes": 928366592,
+        "maxCommittedBytes": 2843340800
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "before1",
+        "n": 7,
+        "maxDedicatedBytes": 52666368,
+        "maxSharedBytes": 3080609792,
+        "maxCommittedBytes": 3133276160
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "before2",
+        "n": 8,
+        "maxDedicatedBytes": 1932316672,
+        "maxSharedBytes": 946876416,
+        "maxCommittedBytes": 2889179136
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "after1",
+        "n": 8,
+        "maxDedicatedBytes": 43589632,
+        "maxSharedBytes": 3115229184,
+        "maxCommittedBytes": 3158818816
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "after2",
+        "n": 7,
+        "maxDedicatedBytes": 1812041728,
+        "maxSharedBytes": 943169536,
+        "maxCommittedBytes": 2768089088
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "before2",
+        "n": 7,
+        "maxDedicatedBytes": 43147264,
+        "maxSharedBytes": 2963038208,
+        "maxCommittedBytes": 3006185472
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "after2",
+        "n": 10,
+        "maxDedicatedBytes": 50163712,
+        "maxSharedBytes": 3102117888,
+        "maxCommittedBytes": 3153018880
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "beforeExtra1",
+        "n": 3,
+        "maxDedicatedBytes": 1745498112,
+        "maxSharedBytes": 843411456,
+        "maxCommittedBytes": 2603569152
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "afterExtra1",
+        "n": 4,
+        "maxDedicatedBytes": 1638445056,
+        "maxSharedBytes": 741191680,
+        "maxCommittedBytes": 2385100800
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "beforeExtra2",
+        "n": 3,
+        "maxDedicatedBytes": 1672802304,
+        "maxSharedBytes": 818782208,
+        "maxCommittedBytes": 2508759040
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "beforeExtra1",
+        "n": 3,
+        "maxDedicatedBytes": 34193408,
+        "maxSharedBytes": 2735476736,
+        "maxCommittedBytes": 2768809984
+      },
+      {
+        "slot": "dgpu",
+        "quality": "full",
+        "phase": "afterExtra2",
+        "n": 4,
+        "maxDedicatedBytes": 1750618112,
+        "maxSharedBytes": 891453440,
+        "maxCommittedBytes": 2657316864
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "afterExtra1",
+        "n": 3,
+        "maxDedicatedBytes": 32407552,
+        "maxSharedBytes": 2740850688,
+        "maxCommittedBytes": 2773258240
+      },
+      {
+        "slot": "dgpu",
+        "quality": "lite",
+        "phase": "beforeMemory",
+        "n": 2,
+        "maxDedicatedBytes": 653316096,
+        "maxSharedBytes": 271810560,
+        "maxCommittedBytes": 938491904
+      },
+      {
+        "slot": "dgpu",
+        "quality": "lite",
+        "phase": "afterMemory",
+        "n": 3,
+        "maxDedicatedBytes": 383639552,
+        "maxSharedBytes": 216883200,
+        "maxCommittedBytes": 610492416
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "beforeExtra2",
+        "n": 4,
+        "maxDedicatedBytes": 29073408,
+        "maxSharedBytes": 2859786240,
+        "maxCommittedBytes": 2888859648
+      },
+      {
+        "slot": "igpu",
+        "quality": "full",
+        "phase": "afterExtra2",
+        "n": 3,
+        "maxDedicatedBytes": 27054080,
+        "maxSharedBytes": 2746220544,
+        "maxCommittedBytes": 2773274624
+      },
+      {
+        "slot": "igpu",
+        "quality": "lite",
+        "phase": "afterH",
+        "n": 3,
+        "maxDedicatedBytes": 24092672,
+        "maxSharedBytes": 899403776,
+        "maxCommittedBytes": 923496448
+      },
+      {
+        "slot": "igpu",
+        "quality": "lite",
+        "phase": "beforeMemory",
+        "n": 2,
+        "maxDedicatedBytes": 18386944,
+        "maxSharedBytes": 731803648,
+        "maxCommittedBytes": 750190592
+      },
+      {
+        "slot": "igpu",
+        "quality": "lite",
+        "phase": "afterMemory",
+        "n": 2,
+        "maxDedicatedBytes": 26193920,
+        "maxSharedBytes": 838144000,
+        "maxCommittedBytes": 864337920
+      }
+    ]
+  },
+  "samples": [
+    {
+      "at": "2026-10-24T19:57:46.1018638Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25508,
+      "dedicatedBytes": 1792839680,
+      "sharedBytes": 918495232,
+      "committedBytes": 2722947072,
+      "adapters": [
+        {
+          "Name": "pid_25508_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 7307264,
+          "SharedUsage": 16580608,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_25508_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1785532416,
+          "SharedUsage": 901914624,
+          "TotalCommitted": 2699059200
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:57:46.3011779Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "auto",
+      "gpuProcessId": 79036,
+      "dedicatedBytes": 53891072,
+      "sharedBytes": 2882891776,
+      "committedBytes": 2936782848,
+      "adapters": [
+        {
+          "Name": "pid_79036_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 53891072,
+          "SharedUsage": 2882891776,
+          "TotalCommitted": 2936782848
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:02.0065710Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25508,
+      "dedicatedBytes": 1932865536,
+      "sharedBytes": 917790720,
+      "committedBytes": 2861531136,
+      "adapters": [
+        {
+          "Name": "pid_25508_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 7307264,
+          "SharedUsage": 16580608,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_25508_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1925558272,
+          "SharedUsage": 901210112,
+          "TotalCommitted": 2837643264
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:02.0323187Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "auto",
+      "gpuProcessId": 79036,
+      "dedicatedBytes": 53964800,
+      "sharedBytes": 2903076864,
+      "committedBytes": 2957041664,
+      "adapters": [
+        {
+          "Name": "pid_79036_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 53964800,
+          "SharedUsage": 2903076864,
+          "TotalCommitted": 2957041664
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:17.9006109Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25508,
+      "dedicatedBytes": 1786081280,
+      "sharedBytes": 917790720,
+      "committedBytes": 2714746880,
+      "adapters": [
+        {
+          "Name": "pid_25508_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 7307264,
+          "SharedUsage": 16580608,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_25508_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1778774016,
+          "SharedUsage": 901210112,
+          "TotalCommitted": 2690859008
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:17.9449381Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "auto",
+      "gpuProcessId": 79036,
+      "dedicatedBytes": 54636544,
+      "sharedBytes": 3075043328,
+      "committedBytes": 3129679872,
+      "adapters": [
+        {
+          "Name": "pid_79036_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54636544,
+          "SharedUsage": 3075043328,
+          "TotalCommitted": 3129679872
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:33.6384210Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "auto",
+      "gpuProcessId": 79036,
+      "dedicatedBytes": 53997568,
+      "sharedBytes": 2911465472,
+      "committedBytes": 2965463040,
+      "adapters": [
+        {
+          "Name": "pid_79036_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 53997568,
+          "SharedUsage": 2911465472,
+          "TotalCommitted": 2965463040
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:33.6805928Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 13062144,
+      "sharedBytes": 3649536,
+      "committedBytes": 26169344,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 13062144,
+          "SharedUsage": 3649536,
+          "TotalCommitted": 26169344
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:49.3492247Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1652744192,
+      "sharedBytes": 786341888,
+      "committedBytes": 2451369984,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1647534080,
+          "SharedUsage": 767664128,
+          "TotalCommitted": 2427482112
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:58:49.3712185Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 41517056,
+      "sharedBytes": 582594560,
+      "committedBytes": 624111616,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 41517056,
+          "SharedUsage": 582594560,
+          "TotalCommitted": 624111616
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:05.1980977Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1660608512,
+      "sharedBytes": 799055872,
+      "committedBytes": 2474016768,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1655398400,
+          "SharedUsage": 780378112,
+          "TotalCommitted": 2450128896
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:05.2410225Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 47652864,
+      "sharedBytes": 2626998272,
+      "committedBytes": 2674651136,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 47652864,
+          "SharedUsage": 2626998272,
+          "TotalCommitted": 2674651136
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:21.0311687Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1753956352,
+      "sharedBytes": 888913920,
+      "committedBytes": 2653503488,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1748746240,
+          "SharedUsage": 870236160,
+          "TotalCommitted": 2629615616
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:21.0589789Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 53526528,
+      "sharedBytes": 2828214272,
+      "committedBytes": 2881740800,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 53526528,
+          "SharedUsage": 2828214272,
+          "TotalCommitted": 2881740800
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:36.8722086Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1768439808,
+      "sharedBytes": 898433024,
+      "committedBytes": 2677829632,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1763229696,
+          "SharedUsage": 879755264,
+          "TotalCommitted": 2653941760
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:36.9149393Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 54059008,
+      "sharedBytes": 2891407360,
+      "committedBytes": 2945466368,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54059008,
+          "SharedUsage": 2891407360,
+          "TotalCommitted": 2945466368
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:52.8630017Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1783341056,
+      "sharedBytes": 913240064,
+      "committedBytes": 2707709952,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1778130944,
+          "SharedUsage": 894562304,
+          "TotalCommitted": 2683822080
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T19:59:52.8969248Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 54149120,
+      "sharedBytes": 2916573184,
+      "committedBytes": 2970722304,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54149120,
+          "SharedUsage": 2916573184,
+          "TotalCommitted": 2970722304
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:08.7209066Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1935351808,
+      "sharedBytes": 915550208,
+      "committedBytes": 2862030848,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1930141696,
+          "SharedUsage": 896872448,
+          "TotalCommitted": 2838142976
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:08.7529785Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 54493184,
+      "sharedBytes": 2934915072,
+      "committedBytes": 2989408256,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54493184,
+          "SharedUsage": 2934915072,
+          "TotalCommitted": 2989408256
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:24.6531780Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 13808,
+      "dedicatedBytes": 1792643072,
+      "sharedBytes": 915681280,
+      "committedBytes": 2719584256,
+      "adapters": [
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_13808_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1787432960,
+          "SharedUsage": 897003520,
+          "TotalCommitted": 2695696384
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:24.7622635Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 55164928,
+      "sharedBytes": 3106881536,
+      "committedBytes": 3162046464,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 55164928,
+          "SharedUsage": 3106881536,
+          "TotalCommitted": 3162046464
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:40.4834471Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "auto",
+      "gpuProcessId": 25096,
+      "dedicatedBytes": 54525952,
+      "sharedBytes": 2943303680,
+      "committedBytes": 2997829632,
+      "adapters": [
+        {
+          "Name": "pid_25096_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54525952,
+          "SharedUsage": 2943303680,
+          "TotalCommitted": 2997829632
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:56.1467160Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1133666304,
+      "sharedBytes": 311443456,
+      "committedBytes": 1586401280,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1130553344,
+          "SharedUsage": 290668544,
+          "TotalCommitted": 1562513408
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:00:56.1824142Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 36265984,
+      "sharedBytes": 118075392,
+      "committedBytes": 154341376,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 36265984,
+          "SharedUsage": 118075392,
+          "TotalCommitted": 154341376
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:12.0484931Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1662066688,
+      "sharedBytes": 856219648,
+      "committedBytes": 2532651008,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1658953728,
+          "SharedUsage": 835444736,
+          "TotalCommitted": 2508763136
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:12.0802360Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 49233920,
+      "sharedBytes": 2636271616,
+      "committedBytes": 2685505536,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 49233920,
+          "SharedUsage": 2636271616,
+          "TotalCommitted": 2685505536
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:27.9352923Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1748762624,
+      "sharedBytes": 933404672,
+      "committedBytes": 2694123520,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1745649664,
+          "SharedUsage": 912629760,
+          "TotalCommitted": 2670235648
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:27.9708702Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 51691520,
+      "sharedBytes": 2769412096,
+      "committedBytes": 2821103616,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 51691520,
+          "SharedUsage": 2769412096,
+          "TotalCommitted": 2821103616
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:43.7853391Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1766592512,
+      "sharedBytes": 948211712,
+      "committedBytes": 2726678528,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1763479552,
+          "SharedUsage": 927436800,
+          "TotalCommitted": 2702790656
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:43.8173323Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 53936128,
+      "sharedBytes": 2874753024,
+      "committedBytes": 2928689152,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 53936128,
+          "SharedUsage": 2874753024,
+          "TotalCommitted": 2928689152
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:59.7868078Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1785946112,
+      "sharedBytes": 965648384,
+      "committedBytes": 2764161024,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1782833152,
+          "SharedUsage": 944873472,
+          "TotalCommitted": 2740273152
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:01:59.8304033Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 54001664,
+      "sharedBytes": 2893627392,
+      "committedBytes": 2947629056,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54001664,
+          "SharedUsage": 2893627392,
+          "TotalCommitted": 2947629056
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:02:15.6940204Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1938067456,
+      "sharedBytes": 968253440,
+      "committedBytes": 2917208064,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1934954496,
+          "SharedUsage": 947478528,
+          "TotalCommitted": 2893320192
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:02:15.7316029Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 54091776,
+      "sharedBytes": 2916433920,
+      "committedBytes": 2970525696,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54091776,
+          "SharedUsage": 2916433920,
+          "TotalCommitted": 2970525696
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:02:31.5047892Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1792872448,
+      "sharedBytes": 969826304,
+      "committedBytes": 2773585920,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1789759488,
+          "SharedUsage": 949051392,
+          "TotalCommitted": 2749698048
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:02:31.5960459Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 54124544,
+      "sharedBytes": 2924822528,
+      "committedBytes": 2978947072,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54124544,
+          "SharedUsage": 2924822528,
+          "TotalCommitted": 2978947072
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:02:47.1902454Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 36044,
+      "dedicatedBytes": 1797566464,
+      "sharedBytes": 969957376,
+      "committedBytes": 2778275840,
+      "adapters": [
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36044_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1794453504,
+          "SharedUsage": 949182464,
+          "TotalCommitted": 2754387968
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:02:47.2095922Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "auto",
+      "gpuProcessId": 100768,
+      "dedicatedBytes": 54124544,
+      "sharedBytes": 2924822528,
+      "committedBytes": 2978947072,
+      "adapters": [
+        {
+          "Name": "pid_100768_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54124544,
+          "SharedUsage": 2924822528,
+          "TotalCommitted": 2978947072
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:03.0191943Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra1",
+      "quality": "auto",
+      "gpuProcessId": 110744,
+      "dedicatedBytes": 643829760,
+      "sharedBytes": 45985792,
+      "committedBytes": 746196992,
+      "adapters": [
+        {
+          "Name": "pid_110744_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_110744_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 640716800,
+          "SharedUsage": 25210880,
+          "TotalCommitted": 722309120
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:03.0507315Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 40730624,
+      "sharedBytes": 528855040,
+      "committedBytes": 569585664,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 40730624,
+          "SharedUsage": 528855040,
+          "TotalCommitted": 569585664
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:18.8569075Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra1",
+      "quality": "auto",
+      "gpuProcessId": 110744,
+      "dedicatedBytes": 1612574720,
+      "sharedBytes": 809598976,
+      "committedBytes": 2435182592,
+      "adapters": [
+        {
+          "Name": "pid_110744_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_110744_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1609461760,
+          "SharedUsage": 788824064,
+          "TotalCommitted": 2411294720
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:18.8875445Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 48013312,
+      "sharedBytes": 2649706496,
+      "committedBytes": 2705661952,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48013312,
+          "SharedUsage": 2649706496,
+          "TotalCommitted": 2705661952
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:34.7554703Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra1",
+      "quality": "auto",
+      "gpuProcessId": 110744,
+      "dedicatedBytes": 1715376128,
+      "sharedBytes": 904929280,
+      "committedBytes": 2633568256,
+      "adapters": [
+        {
+          "Name": "pid_110744_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_110744_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1712263168,
+          "SharedUsage": 884154368,
+          "TotalCommitted": 2609680384
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:34.7985190Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 53477376,
+      "sharedBytes": 2828926976,
+      "committedBytes": 2882404352,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 53477376,
+          "SharedUsage": 2828926976,
+          "TotalCommitted": 2882404352
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:50.6857321Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 54222848,
+      "sharedBytes": 2892423168,
+      "committedBytes": 2946646016,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54222848,
+          "SharedUsage": 2892423168,
+          "TotalCommitted": 2946646016
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:03:50.7277547Z",
+      "slot": "dgpu",
+      "phase": "afterExtra1",
+      "quality": "auto",
+      "gpuProcessId": 26608,
+      "dedicatedBytes": 1077641216,
+      "sharedBytes": 187318272,
+      "committedBytes": 1370255360,
+      "adapters": [
+        {
+          "Name": "pid_26608_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 1802240,
+          "SharedUsage": 22085632,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_26608_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1075838976,
+          "SharedUsage": 165232640,
+          "TotalCommitted": 1346367488
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:06.4520389Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 54296576,
+      "sharedBytes": 2910248960,
+      "committedBytes": 2964545536,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54296576,
+          "SharedUsage": 2910248960,
+          "TotalCommitted": 2964545536
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:06.4955122Z",
+      "slot": "dgpu",
+      "phase": "afterExtra1",
+      "quality": "auto",
+      "gpuProcessId": 26608,
+      "dedicatedBytes": 1613987840,
+      "sharedBytes": 810680320,
+      "committedBytes": 2437558272,
+      "adapters": [
+        {
+          "Name": "pid_26608_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2588672,
+          "SharedUsage": 21299200,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_26608_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1611399168,
+          "SharedUsage": 789381120,
+          "TotalCommitted": 2413670400
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:22.3563873Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 55463936,
+      "sharedBytes": 2918551552,
+      "committedBytes": 2974015488,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 55463936,
+          "SharedUsage": 2918551552,
+          "TotalCommitted": 2974015488
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:38.2975174Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 54177792,
+      "sharedBytes": 2924843008,
+      "committedBytes": 2980331520,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54177792,
+          "SharedUsage": 2924843008,
+          "TotalCommitted": 2980331520
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:38.3374761Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra2",
+      "quality": "auto",
+      "gpuProcessId": 53876,
+      "dedicatedBytes": 1140928512,
+      "sharedBytes": 307724288,
+      "committedBytes": 1592623104,
+      "adapters": [
+        {
+          "Name": "pid_53876_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_53876_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1137815552,
+          "SharedUsage": 286949376,
+          "TotalCommitted": 1568735232
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:54.0799624Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "auto",
+      "gpuProcessId": 28344,
+      "dedicatedBytes": 54177792,
+      "sharedBytes": 2923270144,
+      "committedBytes": 2980331520,
+      "adapters": [
+        {
+          "Name": "pid_28344_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 54177792,
+          "SharedUsage": 2923270144,
+          "TotalCommitted": 2980331520
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:04:54.1127712Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra2",
+      "quality": "auto",
+      "gpuProcessId": 53876,
+      "dedicatedBytes": 1617518592,
+      "sharedBytes": 809680896,
+      "committedBytes": 2440007680,
+      "adapters": [
+        {
+          "Name": "pid_53876_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_53876_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1614405632,
+          "SharedUsage": 788905984,
+          "TotalCommitted": 2416119808
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:09.9007052Z",
+      "slot": "igpu",
+      "phase": "beforeExtra1",
+      "quality": "auto",
+      "gpuProcessId": 94868,
+      "dedicatedBytes": 40460288,
+      "sharedBytes": 585216000,
+      "committedBytes": 625676288,
+      "adapters": [
+        {
+          "Name": "pid_94868_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 40460288,
+          "SharedUsage": 585216000,
+          "TotalCommitted": 625676288
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:09.9395170Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 94932,
+      "dedicatedBytes": 26779648,
+      "sharedBytes": 21913600,
+      "committedBytes": 72740864,
+      "adapters": [
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2555904,
+          "SharedUsage": 12664832,
+          "TotalCommitted": 23060480
+        },
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 24223744,
+          "SharedUsage": 9248768,
+          "TotalCommitted": 49680384
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:25.7820441Z",
+      "slot": "igpu",
+      "phase": "beforeExtra1",
+      "quality": "auto",
+      "gpuProcessId": 94868,
+      "dedicatedBytes": 47923200,
+      "sharedBytes": 2614120448,
+      "committedBytes": 2662043648,
+      "adapters": [
+        {
+          "Name": "pid_94868_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 47923200,
+          "SharedUsage": 2614120448,
+          "TotalCommitted": 2662043648
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:25.8326066Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 94932,
+      "dedicatedBytes": 1641492480,
+      "sharedBytes": 800137216,
+      "committedBytes": 2453946368,
+      "adapters": [
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1638379520,
+          "SharedUsage": 779362304,
+          "TotalCommitted": 2430058496
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:33.0767993Z",
+      "slot": "igpu",
+      "phase": "beforeExtra1",
+      "quality": "auto",
+      "gpuProcessId": 94868,
+      "dedicatedBytes": 48455680,
+      "sharedBytes": 2624081920,
+      "committedBytes": 2672537600,
+      "adapters": [
+        {
+          "Name": "pid_94868_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48455680,
+          "SharedUsage": 2624081920,
+          "TotalCommitted": 2672537600
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:33.1682666Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 94932,
+      "dedicatedBytes": 1612460032,
+      "sharedBytes": 811106304,
+      "committedBytes": 2436657152,
+      "adapters": [
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1609347072,
+          "SharedUsage": 790331392,
+          "TotalCommitted": 2412769280
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:05:48.8700801Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 94932,
+      "dedicatedBytes": 1721020416,
+      "sharedBytes": 911474688,
+      "committedBytes": 2647793664,
+      "adapters": [
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_94932_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1717907456,
+          "SharedUsage": 890699776,
+          "TotalCommitted": 2623905792
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:04.7014312Z",
+      "slot": "igpu",
+      "phase": "afterExtra1",
+      "quality": "auto",
+      "gpuProcessId": 94844,
+      "dedicatedBytes": 45326336,
+      "sharedBytes": 2125516800,
+      "committedBytes": 2170843136,
+      "adapters": [
+        {
+          "Name": "pid_94844_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 45326336,
+          "SharedUsage": 2125516800,
+          "TotalCommitted": 2170843136
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:04.7416470Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 643125248,
+      "sharedBytes": 47583232,
+      "committedBytes": 746958848,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 640012288,
+          "SharedUsage": 26808320,
+          "TotalCommitted": 723070976
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:20.4140094Z",
+      "slot": "igpu",
+      "phase": "afterExtra1",
+      "quality": "auto",
+      "gpuProcessId": 94844,
+      "dedicatedBytes": 43794432,
+      "sharedBytes": 2695417856,
+      "committedBytes": 2739212288,
+      "adapters": [
+        {
+          "Name": "pid_94844_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 43794432,
+          "SharedUsage": 2695417856,
+          "TotalCommitted": 2739212288
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:20.4381143Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 1692151808,
+      "sharedBytes": 855384064,
+      "committedBytes": 2563358720,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1689038848,
+          "SharedUsage": 834609152,
+          "TotalCommitted": 2539470848
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:35.9781500Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 1779511296,
+      "sharedBytes": 933584896,
+      "committedBytes": 2723745792,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1776398336,
+          "SharedUsage": 912809984,
+          "TotalCommitted": 2699857920
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:36.0007658Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "auto",
+      "gpuProcessId": 91844,
+      "dedicatedBytes": 18292736,
+      "sharedBytes": 434745344,
+      "committedBytes": 453038080,
+      "adapters": [
+        {
+          "Name": "pid_91844_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 18292736,
+          "SharedUsage": 434745344,
+          "TotalCommitted": 453038080
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:51.7655810Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 1797582848,
+      "sharedBytes": 949514240,
+      "committedBytes": 2758262784,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1794469888,
+          "SharedUsage": 928739328,
+          "TotalCommitted": 2734374912
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:06:51.8589894Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "auto",
+      "gpuProcessId": 91844,
+      "dedicatedBytes": 40751104,
+      "sharedBytes": 2633097216,
+      "committedBytes": 2673848320,
+      "adapters": [
+        {
+          "Name": "pid_91844_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 40751104,
+          "SharedUsage": 2633097216,
+          "TotalCommitted": 2673848320
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:07.8378395Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 1805860864,
+      "sharedBytes": 920043520,
+      "committedBytes": 2737532928,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1802747904,
+          "SharedUsage": 899268608,
+          "TotalCommitted": 2713645056
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:07.9177449Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "auto",
+      "gpuProcessId": 91844,
+      "dedicatedBytes": 48046080,
+      "sharedBytes": 2805710848,
+      "committedBytes": 2853756928,
+      "adapters": [
+        {
+          "Name": "pid_91844_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48046080,
+          "SharedUsage": 2805710848,
+          "TotalCommitted": 2853756928
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:23.6739845Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 1924882432,
+      "sharedBytes": 919076864,
+      "committedBytes": 2855587840,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1921769472,
+          "SharedUsage": 898301952,
+          "TotalCommitted": 2831699968
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:23.7142475Z",
+      "slot": "igpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 101972,
+      "dedicatedBytes": 23203840,
+      "sharedBytes": 678014976,
+      "committedBytes": 701218816,
+      "adapters": [
+        {
+          "Name": "pid_101972_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 23203840,
+          "SharedUsage": 678014976,
+          "TotalCommitted": 701218816
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:39.3183685Z",
+      "slot": "dgpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 83144,
+      "dedicatedBytes": 1807966208,
+      "sharedBytes": 917340160,
+      "committedBytes": 2736934912,
+      "adapters": [
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83144_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1804853248,
+          "SharedUsage": 896565248,
+          "TotalCommitted": 2713047040
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:39.3474152Z",
+      "slot": "igpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 101972,
+      "dedicatedBytes": 37560320,
+      "sharedBytes": 2639187968,
+      "committedBytes": 2676748288,
+      "adapters": [
+        {
+          "Name": "pid_101972_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 37560320,
+          "SharedUsage": 2639187968,
+          "TotalCommitted": 2676748288
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:07:54.8871416Z",
+      "slot": "igpu",
+      "phase": "afterExtra2",
+      "quality": "auto",
+      "gpuProcessId": 101972,
+      "dedicatedBytes": 10182656,
+      "sharedBytes": 300265472,
+      "committedBytes": 329322496,
+      "adapters": [
+        {
+          "Name": "pid_101972_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 10182656,
+          "SharedUsage": 300265472,
+          "TotalCommitted": 329322496
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:10.6757905Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1678700544,
+      "sharedBytes": 798363648,
+      "committedBytes": 2490257408,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1673490432,
+          "SharedUsage": 779685888,
+          "TotalCommitted": 2466369536
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:10.6963302Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 39993344,
+      "sharedBytes": 2697400320,
+      "committedBytes": 2737393664,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 39993344,
+          "SharedUsage": 2697400320,
+          "TotalCommitted": 2737393664
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:26.4484266Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1769758720,
+      "sharedBytes": 928235520,
+      "committedBytes": 2710589440,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1764548608,
+          "SharedUsage": 909557760,
+          "TotalCommitted": 2686701568
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:26.4813610Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 42733568,
+      "sharedBytes": 2815512576,
+      "committedBytes": 2858246144,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 42733568,
+          "SharedUsage": 2815512576,
+          "TotalCommitted": 2858246144
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:42.3470836Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1798631424,
+      "sharedBytes": 947044352,
+      "committedBytes": 2757259264,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1793421312,
+          "SharedUsage": 928366592,
+          "TotalCommitted": 2733371392
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:42.3851203Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 51838976,
+      "sharedBytes": 2918211584,
+      "committedBytes": 2970050560,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 51838976,
+          "SharedUsage": 2918211584,
+          "TotalCommitted": 2970050560
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:58.2912766Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1810436096,
+      "sharedBytes": 908066816,
+      "committedBytes": 2730586112,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1805225984,
+          "SharedUsage": 889389056,
+          "TotalCommitted": 2706698240
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:08:58.3449575Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 51847168,
+      "sharedBytes": 2921095168,
+      "committedBytes": 2972942336,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 51847168,
+          "SharedUsage": 2921095168,
+          "TotalCommitted": 2972942336
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:09:14.3492150Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1812860928,
+      "sharedBytes": 919097344,
+      "committedBytes": 2743762944,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1807650816,
+          "SharedUsage": 900419584,
+          "TotalCommitted": 2719875072
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:09:14.5099021Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 52133888,
+      "sharedBytes": 2943180800,
+      "committedBytes": 2995314688,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 52133888,
+          "SharedUsage": 2943180800,
+          "TotalCommitted": 2995314688
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:09:30.5889940Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1934475264,
+      "sharedBytes": 920948736,
+      "committedBytes": 2867228672,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1929265152,
+          "SharedUsage": 902270976,
+          "TotalCommitted": 2843340800
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:09:30.6544767Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 52666368,
+      "sharedBytes": 3080609792,
+      "committedBytes": 3133276160,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 52666368,
+          "SharedUsage": 3080609792,
+          "TotalCommitted": 3133276160
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:09:46.4278410Z",
+      "slot": "dgpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 73008,
+      "dedicatedBytes": 1821364224,
+      "sharedBytes": 923881472,
+      "committedBytes": 2757050368,
+      "adapters": [
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_73008_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1816154112,
+          "SharedUsage": 905203712,
+          "TotalCommitted": 2733162496
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:09:46.4599797Z",
+      "slot": "igpu",
+      "phase": "before1",
+      "quality": "full",
+      "gpuProcessId": 112236,
+      "dedicatedBytes": 52158464,
+      "sharedBytes": 2951110656,
+      "committedBytes": 3003269120,
+      "adapters": [
+        {
+          "Name": "pid_112236_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 52158464,
+          "SharedUsage": 2951110656,
+          "TotalCommitted": 3003269120
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:10:17.8412960Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1292750848,
+      "sharedBytes": 583118848,
+      "committedBytes": 2028834816,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1289637888,
+          "SharedUsage": 562343936,
+          "TotalCommitted": 2004946944
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:10:17.8693412Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 32305152,
+      "sharedBytes": 1583222784,
+      "committedBytes": 1675386880,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 32305152,
+          "SharedUsage": 1583222784,
+          "TotalCommitted": 1675386880
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:10:33.6494869Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1692139520,
+      "sharedBytes": 855265280,
+      "committedBytes": 2563227648,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1689026560,
+          "SharedUsage": 834490368,
+          "TotalCommitted": 2539339776
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:10:33.7670366Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 39927808,
+      "sharedBytes": 2770059264,
+      "committedBytes": 2811432960,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 39927808,
+          "SharedUsage": 2770059264,
+          "TotalCommitted": 2811432960
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:10:49.8887487Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1779634176,
+      "sharedBytes": 933851136,
+      "committedBytes": 2723725312,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1776521216,
+          "SharedUsage": 913076224,
+          "TotalCommitted": 2699837440
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:10:49.9808852Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 41574400,
+      "sharedBytes": 2914422784,
+      "committedBytes": 2955997184,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 41574400,
+          "SharedUsage": 2914422784,
+          "TotalCommitted": 2955997184
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:05.7556591Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1797009408,
+      "sharedBytes": 949207040,
+      "committedBytes": 2756640768,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1793896448,
+          "SharedUsage": 928432128,
+          "TotalCommitted": 2732752896
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:05.7891745Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 41713664,
+      "sharedBytes": 2951401472,
+      "committedBytes": 2993115136,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 41713664,
+          "SharedUsage": 2951401472,
+          "TotalCommitted": 2993115136
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:21.5551288Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1813893120,
+      "sharedBytes": 964833280,
+      "committedBytes": 2790367232,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1810780160,
+          "SharedUsage": 944058368,
+          "TotalCommitted": 2766479360
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:21.5828250Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 43081728,
+      "sharedBytes": 2984480768,
+      "committedBytes": 3027562496,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 43081728,
+          "SharedUsage": 2984480768,
+          "TotalCommitted": 3027562496
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:37.5381768Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1935429632,
+      "sharedBytes": 965996544,
+      "committedBytes": 2913067008,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1932316672,
+          "SharedUsage": 945221632,
+          "TotalCommitted": 2889179136
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:37.5801650Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 43589632,
+      "sharedBytes": 3115229184,
+      "committedBytes": 3158818816,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 43589632,
+          "SharedUsage": 3115229184,
+          "TotalCommitted": 3158818816
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:53.3295579Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1819963392,
+      "sharedBytes": 967438336,
+      "committedBytes": 2799042560,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1816850432,
+          "SharedUsage": 946663424,
+          "TotalCommitted": 2775154688
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:11:53.3645875Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 43106304,
+      "sharedBytes": 2991497216,
+      "committedBytes": 3034603520,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 43106304,
+          "SharedUsage": 2991497216,
+          "TotalCommitted": 3034603520
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:12:09.4010831Z",
+      "slot": "dgpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 36516,
+      "dedicatedBytes": 1834668032,
+      "sharedBytes": 967651328,
+      "committedBytes": 2813825024,
+      "adapters": [
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_36516_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1831555072,
+          "SharedUsage": 946876416,
+          "TotalCommitted": 2789937152
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:12:09.4495300Z",
+      "slot": "igpu",
+      "phase": "after1",
+      "quality": "full",
+      "gpuProcessId": 33312,
+      "dedicatedBytes": 43106304,
+      "sharedBytes": 2988875776,
+      "committedBytes": 3034603520,
+      "adapters": [
+        {
+          "Name": "pid_33312_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 43106304,
+          "SharedUsage": 2988875776,
+          "TotalCommitted": 3034603520
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:12:33.1384923Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1673973760,
+      "sharedBytes": 797544448,
+      "committedBytes": 2484711424,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1668763648,
+          "SharedUsage": 778866688,
+          "TotalCommitted": 2460823552
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:12:33.1634764Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 34226176,
+      "sharedBytes": 2690355200,
+      "committedBytes": 2724581376,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 34226176,
+          "SharedUsage": 2690355200,
+          "TotalCommitted": 2724581376
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:12:48.8433020Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1760649216,
+      "sharedBytes": 911380480,
+      "committedBytes": 2683822080,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1755439104,
+          "SharedUsage": 892702720,
+          "TotalCommitted": 2659934208
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:12:48.8649467Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 40771584,
+      "sharedBytes": 2863521792,
+      "committedBytes": 2904293376,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 40771584,
+          "SharedUsage": 2863521792,
+          "TotalCommitted": 2904293376
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:04.5638399Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1800192000,
+      "sharedBytes": 947679232,
+      "committedBytes": 2759090176,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1794981888,
+          "SharedUsage": 929001472,
+          "TotalCommitted": 2735202304
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:04.5863746Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 42999808,
+      "sharedBytes": 2927648768,
+      "committedBytes": 2970648576,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 42999808,
+          "SharedUsage": 2927648768,
+          "TotalCommitted": 2970648576
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:20.7568137Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1817063424,
+      "sharedBytes": 961847296,
+      "committedBytes": 2791976960,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1811853312,
+          "SharedUsage": 943169536,
+          "TotalCommitted": 2768089088
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:20.8347828Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 43147264,
+      "sharedBytes": 2963038208,
+      "committedBytes": 3006185472,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 43147264,
+          "SharedUsage": 2963038208,
+          "TotalCommitted": 3006185472
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:37.0402876Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1814147072,
+      "sharedBytes": 922390528,
+      "committedBytes": 2748170240,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1808936960,
+          "SharedUsage": 903712768,
+          "TotalCommitted": 2724282368
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:37.1076035Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 42852352,
+      "sharedBytes": 2955173888,
+      "committedBytes": 2998026240,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 42852352,
+          "SharedUsage": 2955173888,
+          "TotalCommitted": 2998026240
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:53.0256035Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1817251840,
+      "sharedBytes": 921128960,
+      "committedBytes": 2750013440,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1812041728,
+          "SharedUsage": 902451200,
+          "TotalCommitted": 2726125568
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:13:53.0808038Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 42876928,
+      "sharedBytes": 2961465344,
+      "committedBytes": 3004342272,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 42876928,
+          "SharedUsage": 2961465344,
+          "TotalCommitted": 3004342272
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:08.8110802Z",
+      "slot": "dgpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 83172,
+      "dedicatedBytes": 1817116672,
+      "sharedBytes": 920014848,
+      "committedBytes": 2748764160,
+      "adapters": [
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 5210112,
+          "SharedUsage": 18677760,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_83172_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1811906560,
+          "SharedUsage": 901337088,
+          "TotalCommitted": 2724876288
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:08.8433339Z",
+      "slot": "igpu",
+      "phase": "before2",
+      "quality": "full",
+      "gpuProcessId": 94044,
+      "dedicatedBytes": 42876928,
+      "sharedBytes": 2961465344,
+      "committedBytes": 3004342272,
+      "adapters": [
+        {
+          "Name": "pid_94044_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 42876928,
+          "SharedUsage": 2961465344,
+          "TotalCommitted": 3004342272
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:24.7447707Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 15089664,
+      "sharedBytes": 27111424,
+      "committedBytes": 52457472,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 15089664,
+          "SharedUsage": 27111424,
+          "TotalCommitted": 52457472
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:41.1278390Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 26734592,
+      "sharedBytes": 821473280,
+      "committedBytes": 848207872,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 26734592,
+          "SharedUsage": 821473280,
+          "TotalCommitted": 848207872
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:41.2605696Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra1",
+      "quality": "full",
+      "gpuProcessId": 64640,
+      "dedicatedBytes": 1121148928,
+      "sharedBytes": 301453312,
+      "committedBytes": 1545441280,
+      "adapters": [
+        {
+          "Name": "pid_64640_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_64640_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1118035968,
+          "SharedUsage": 280678400,
+          "TotalCommitted": 1521553408
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:57.1948411Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 42708992,
+      "sharedBytes": 2779099136,
+      "committedBytes": 2823254016,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 42708992,
+          "SharedUsage": 2779099136,
+          "TotalCommitted": 2823254016
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:14:57.2661025Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra1",
+      "quality": "full",
+      "gpuProcessId": 64640,
+      "dedicatedBytes": 1642434560,
+      "sharedBytes": 810532864,
+      "committedBytes": 2467172352,
+      "adapters": [
+        {
+          "Name": "pid_64640_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_64640_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1639321600,
+          "SharedUsage": 789757952,
+          "TotalCommitted": 2443284480
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:15:13.3158521Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 48291840,
+      "sharedBytes": 2876268544,
+      "committedBytes": 2924560384,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48291840,
+          "SharedUsage": 2876268544,
+          "TotalCommitted": 2924560384
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:15:13.3724293Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra1",
+      "quality": "full",
+      "gpuProcessId": 64640,
+      "dedicatedBytes": 1748611072,
+      "sharedBytes": 864186368,
+      "committedBytes": 2627457024,
+      "adapters": [
+        {
+          "Name": "pid_64640_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_64640_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1745498112,
+          "SharedUsage": 843411456,
+          "TotalCommitted": 2603569152
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:15:29.4673111Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 48652288,
+      "sharedBytes": 2934628352,
+      "committedBytes": 2983280640,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48652288,
+          "SharedUsage": 2934628352,
+          "TotalCommitted": 2983280640
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:15:29.5208065Z",
+      "slot": "dgpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 84048,
+      "dedicatedBytes": 468758528,
+      "sharedBytes": 37998592,
+      "committedBytes": 515854336,
+      "adapters": [
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 465645568,
+          "SharedUsage": 17223680,
+          "TotalCommitted": 491966464
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:15:45.5269023Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 48701440,
+      "sharedBytes": 2948259840,
+      "committedBytes": 2996961280,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48701440,
+          "SharedUsage": 2948259840,
+          "TotalCommitted": 2996961280
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:15:45.5766708Z",
+      "slot": "dgpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 84048,
+      "dedicatedBytes": 1641558016,
+      "sharedBytes": 744677376,
+      "committedBytes": 2399268864,
+      "adapters": [
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1638445056,
+          "SharedUsage": 723902464,
+          "TotalCommitted": 2375380992
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:01.9767138Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 48799744,
+      "sharedBytes": 2973687808,
+      "committedBytes": 3022487552,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48799744,
+          "SharedUsage": 2973687808,
+          "TotalCommitted": 3022487552
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:02.0608658Z",
+      "slot": "dgpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 84048,
+      "dedicatedBytes": 1633488896,
+      "sharedBytes": 761966592,
+      "committedBytes": 2408988672,
+      "adapters": [
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1630375936,
+          "SharedUsage": 741191680,
+          "TotalCommitted": 2385100800
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:18.1850286Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 49328128,
+      "sharedBytes": 3102117888,
+      "committedBytes": 3153018880,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 49328128,
+          "SharedUsage": 3102117888,
+          "TotalCommitted": 3153018880
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:18.2531065Z",
+      "slot": "dgpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 84048,
+      "dedicatedBytes": 1625214976,
+      "sharedBytes": 424628224,
+      "committedBytes": 2059202560,
+      "adapters": [
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 0,
+          "SharedUsage": 0,
+          "TotalCommitted": 4096
+        },
+        {
+          "Name": "pid_84048_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1625214976,
+          "SharedUsage": 424628224,
+          "TotalCommitted": 2059198464
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:34.2955989Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 48852992,
+      "sharedBytes": 2980483072,
+      "committedBytes": 3030908928,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 48852992,
+          "SharedUsage": 2980483072,
+          "TotalCommitted": 3030908928
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:34.4227951Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 31788,
+      "dedicatedBytes": 874115072,
+      "sharedBytes": 46632960,
+      "committedBytes": 930037760,
+      "adapters": [
+        {
+          "Name": "pid_31788_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2064384,
+          "SharedUsage": 21823488,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_31788_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 872050688,
+          "SharedUsage": 24809472,
+          "TotalCommitted": 906149888
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:50.3254772Z",
+      "slot": "igpu",
+      "phase": "after2",
+      "quality": "full",
+      "gpuProcessId": 35108,
+      "dedicatedBytes": 50163712,
+      "sharedBytes": 2979172352,
+      "committedBytes": 3030908928,
+      "adapters": [
+        {
+          "Name": "pid_35108_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 50163712,
+          "SharedUsage": 2979172352,
+          "TotalCommitted": 3030908928
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:16:50.3696199Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 31788,
+      "dedicatedBytes": 1641373696,
+      "sharedBytes": 810680320,
+      "committedBytes": 2466127872,
+      "adapters": [
+        {
+          "Name": "pid_31788_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2850816,
+          "SharedUsage": 21037056,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_31788_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1638522880,
+          "SharedUsage": 789643264,
+          "TotalCommitted": 2442240000
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:06.2204351Z",
+      "slot": "dgpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 31788,
+      "dedicatedBytes": 1675653120,
+      "sharedBytes": 839819264,
+      "committedBytes": 2532646912,
+      "adapters": [
+        {
+          "Name": "pid_31788_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2850816,
+          "SharedUsage": 21037056,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_31788_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1672802304,
+          "SharedUsage": 818782208,
+          "TotalCommitted": 2508759040
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:22.2364262Z",
+      "slot": "igpu",
+      "phase": "beforeExtra1",
+      "quality": "full",
+      "gpuProcessId": 61976,
+      "dedicatedBytes": 16965632,
+      "sharedBytes": 431108096,
+      "committedBytes": 448073728,
+      "adapters": [
+        {
+          "Name": "pid_61976_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 16965632,
+          "SharedUsage": 431108096,
+          "TotalCommitted": 448073728
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:22.2939701Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 84060,
+      "dedicatedBytes": 88547328,
+      "sharedBytes": 35631104,
+      "committedBytes": 133193728,
+      "adapters": [
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 1802240,
+          "SharedUsage": 22085632,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 86745088,
+          "SharedUsage": 13545472,
+          "TotalCommitted": 109305856
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:38.3765575Z",
+      "slot": "igpu",
+      "phase": "beforeExtra1",
+      "quality": "full",
+      "gpuProcessId": 61976,
+      "dedicatedBytes": 34193408,
+      "sharedBytes": 2695630848,
+      "committedBytes": 2729824256,
+      "adapters": [
+        {
+          "Name": "pid_61976_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 34193408,
+          "SharedUsage": 2695630848,
+          "TotalCommitted": 2729824256
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:38.5050351Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 84060,
+      "dedicatedBytes": 992481280,
+      "sharedBytes": 88268800,
+      "committedBytes": 1215950848,
+      "adapters": [
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2588672,
+          "SharedUsage": 21299200,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 989892608,
+          "SharedUsage": 66969600,
+          "TotalCommitted": 1192062976
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:54.2698994Z",
+      "slot": "igpu",
+      "phase": "beforeExtra1",
+      "quality": "full",
+      "gpuProcessId": 61976,
+      "dedicatedBytes": 33333248,
+      "sharedBytes": 2735476736,
+      "committedBytes": 2768809984,
+      "adapters": [
+        {
+          "Name": "pid_61976_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 33333248,
+          "SharedUsage": 2735476736,
+          "TotalCommitted": 2768809984
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:17:54.2955631Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 84060,
+      "dedicatedBytes": 1645064192,
+      "sharedBytes": 812097536,
+      "committedBytes": 2470957056,
+      "adapters": [
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2850816,
+          "SharedUsage": 21037056,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1642213376,
+          "SharedUsage": 791060480,
+          "TotalCommitted": 2447069184
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:10.0818605Z",
+      "slot": "dgpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 84060,
+      "dedicatedBytes": 1753468928,
+      "sharedBytes": 912490496,
+      "committedBytes": 2681204736,
+      "adapters": [
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2850816,
+          "SharedUsage": 21037056,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_84060_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 1750618112,
+          "SharedUsage": 891453440,
+          "TotalCommitted": 2657316864
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:10.1091932Z",
+      "slot": "igpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 100112,
+      "dedicatedBytes": 29237248,
+      "sharedBytes": 542486528,
+      "committedBytes": 571723776,
+      "adapters": [
+        {
+          "Name": "pid_100112_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 29237248,
+          "SharedUsage": 542486528,
+          "TotalCommitted": 571723776
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:26.0893405Z",
+      "slot": "igpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 100112,
+      "dedicatedBytes": 32210944,
+      "sharedBytes": 2689994752,
+      "committedBytes": 2722205696,
+      "adapters": [
+        {
+          "Name": "pid_100112_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 32210944,
+          "SharedUsage": 2689994752,
+          "TotalCommitted": 2722205696
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:26.2148371Z",
+      "slot": "dgpu",
+      "phase": "beforeMemory",
+      "quality": "lite",
+      "gpuProcessId": 33176,
+      "dedicatedBytes": 655642624,
+      "sharedBytes": 231170048,
+      "committedBytes": 962379776,
+      "adapters": [
+        {
+          "Name": "pid_33176_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 2326528,
+          "SharedUsage": 21561344,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_33176_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 653316096,
+          "SharedUsage": 209608704,
+          "TotalCommitted": 938491904
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:42.2258688Z",
+      "slot": "igpu",
+      "phase": "afterExtra1",
+      "quality": "full",
+      "gpuProcessId": 100112,
+      "dedicatedBytes": 32407552,
+      "sharedBytes": 2740850688,
+      "committedBytes": 2773258240,
+      "adapters": [
+        {
+          "Name": "pid_100112_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 32407552,
+          "SharedUsage": 2740850688,
+          "TotalCommitted": 2773258240
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:42.2836237Z",
+      "slot": "dgpu",
+      "phase": "beforeMemory",
+      "quality": "lite",
+      "gpuProcessId": 33176,
+      "dedicatedBytes": 506343424,
+      "sharedBytes": 292585472,
+      "committedBytes": 808742912,
+      "adapters": [
+        {
+          "Name": "pid_33176_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_33176_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 503230464,
+          "SharedUsage": 271810560,
+          "TotalCommitted": 784855040
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:58.1764389Z",
+      "slot": "dgpu",
+      "phase": "afterMemory",
+      "quality": "lite",
+      "gpuProcessId": 33980,
+      "dedicatedBytes": 252346368,
+      "sharedBytes": 36937728,
+      "committedBytes": 298381312,
+      "adapters": [
+        {
+          "Name": "pid_33980_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_33980_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 249233408,
+          "SharedUsage": 16162816,
+          "TotalCommitted": 274493440
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:18:58.2231687Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 16004,
+      "dedicatedBytes": 21045248,
+      "sharedBytes": 129871872,
+      "committedBytes": 150917120,
+      "adapters": [
+        {
+          "Name": "pid_16004_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 21045248,
+          "SharedUsage": 129871872,
+          "TotalCommitted": 150917120
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:19:14.2760937Z",
+      "slot": "dgpu",
+      "phase": "afterMemory",
+      "quality": "lite",
+      "gpuProcessId": 33980,
+      "dedicatedBytes": 386752512,
+      "sharedBytes": 237658112,
+      "committedBytes": 634380288,
+      "adapters": [
+        {
+          "Name": "pid_33980_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 3112960,
+          "SharedUsage": 20774912,
+          "TotalCommitted": 23887872
+        },
+        {
+          "Name": "pid_33980_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 383639552,
+          "SharedUsage": 216883200,
+          "TotalCommitted": 610492416
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:19:14.3417236Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 16004,
+      "dedicatedBytes": 27860992,
+      "sharedBytes": 1865138176,
+      "committedBytes": 2150395904,
+      "adapters": [
+        {
+          "Name": "pid_16004_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 27860992,
+          "SharedUsage": 1865138176,
+          "TotalCommitted": 2150395904
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:19:30.1772307Z",
+      "slot": "dgpu",
+      "phase": "afterMemory",
+      "quality": "lite",
+      "gpuProcessId": 33980,
+      "dedicatedBytes": 37273600,
+      "sharedBytes": 1228800,
+      "committedBytes": 47456256,
+      "adapters": [
+        {
+          "Name": "pid_33980_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 0,
+          "SharedUsage": 0,
+          "TotalCommitted": 4096
+        },
+        {
+          "Name": "pid_33980_luid_0x00000000_0x00017A95_phys_0",
+          "DedicatedUsage": 37273600,
+          "SharedUsage": 1228800,
+          "TotalCommitted": 47452160
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:19:30.2228677Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 16004,
+      "dedicatedBytes": 28262400,
+      "sharedBytes": 2684915712,
+      "committedBytes": 2713178112,
+      "adapters": [
+        {
+          "Name": "pid_16004_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 28262400,
+          "SharedUsage": 2684915712,
+          "TotalCommitted": 2713178112
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:19:46.3002528Z",
+      "slot": "igpu",
+      "phase": "beforeExtra2",
+      "quality": "full",
+      "gpuProcessId": 16004,
+      "dedicatedBytes": 29073408,
+      "sharedBytes": 2859786240,
+      "committedBytes": 2888859648,
+      "adapters": [
+        {
+          "Name": "pid_16004_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 29073408,
+          "SharedUsage": 2859786240,
+          "TotalCommitted": 2888859648
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:20:02.4273657Z",
+      "slot": "igpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 53152,
+      "dedicatedBytes": 9166848,
+      "sharedBytes": 442085376,
+      "committedBytes": 451252224,
+      "adapters": [
+        {
+          "Name": "pid_53152_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 9166848,
+          "SharedUsage": 442085376,
+          "TotalCommitted": 451252224
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:20:18.5504286Z",
+      "slot": "igpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 53152,
+      "dedicatedBytes": 25169920,
+      "sharedBytes": 2702811136,
+      "committedBytes": 2727981056,
+      "adapters": [
+        {
+          "Name": "pid_53152_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 25169920,
+          "SharedUsage": 2702811136,
+          "TotalCommitted": 2727981056
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:20:34.5180896Z",
+      "slot": "igpu",
+      "phase": "afterExtra2",
+      "quality": "full",
+      "gpuProcessId": 53152,
+      "dedicatedBytes": 27054080,
+      "sharedBytes": 2746220544,
+      "committedBytes": 2773274624,
+      "adapters": [
+        {
+          "Name": "pid_53152_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 27054080,
+          "SharedUsage": 2746220544,
+          "TotalCommitted": 2773274624
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:20:50.4637407Z",
+      "slot": "igpu",
+      "phase": "afterH",
+      "quality": "lite",
+      "gpuProcessId": 19268,
+      "dedicatedBytes": 12173312,
+      "sharedBytes": 269856768,
+      "committedBytes": 282030080,
+      "adapters": [
+        {
+          "Name": "pid_19268_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 12173312,
+          "SharedUsage": 269856768,
+          "TotalCommitted": 282030080
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:21:06.3955601Z",
+      "slot": "igpu",
+      "phase": "afterH",
+      "quality": "lite",
+      "gpuProcessId": 19268,
+      "dedicatedBytes": 18976768,
+      "sharedBytes": 735440896,
+      "committedBytes": 754417664,
+      "adapters": [
+        {
+          "Name": "pid_19268_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 18976768,
+          "SharedUsage": 735440896,
+          "TotalCommitted": 754417664
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:21:22.3713180Z",
+      "slot": "igpu",
+      "phase": "afterH",
+      "quality": "lite",
+      "gpuProcessId": 19268,
+      "dedicatedBytes": 24092672,
+      "sharedBytes": 899403776,
+      "committedBytes": 923496448,
+      "adapters": [
+        {
+          "Name": "pid_19268_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 24092672,
+          "SharedUsage": 899403776,
+          "TotalCommitted": 923496448
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:21:38.2366807Z",
+      "slot": "igpu",
+      "phase": "beforeMemory",
+      "quality": "lite",
+      "gpuProcessId": 62472,
+      "dedicatedBytes": 12640256,
+      "sharedBytes": 263565312,
+      "committedBytes": 276205568,
+      "adapters": [
+        {
+          "Name": "pid_62472_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 12640256,
+          "SharedUsage": 263565312,
+          "TotalCommitted": 276205568
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:21:54.0998326Z",
+      "slot": "igpu",
+      "phase": "beforeMemory",
+      "quality": "lite",
+      "gpuProcessId": 62472,
+      "dedicatedBytes": 18386944,
+      "sharedBytes": 731803648,
+      "committedBytes": 750190592,
+      "adapters": [
+        {
+          "Name": "pid_62472_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 18386944,
+          "SharedUsage": 731803648,
+          "TotalCommitted": 750190592
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:22:25.8082713Z",
+      "slot": "igpu",
+      "phase": "afterMemory",
+      "quality": "lite",
+      "gpuProcessId": 81692,
+      "dedicatedBytes": 18358272,
+      "sharedBytes": 369471488,
+      "committedBytes": 387829760,
+      "adapters": [
+        {
+          "Name": "pid_81692_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 18358272,
+          "SharedUsage": 369471488,
+          "TotalCommitted": 387829760
+        }
+      ]
+    },
+    {
+      "at": "2026-10-24T20:22:41.5879809Z",
+      "slot": "igpu",
+      "phase": "afterMemory",
+      "quality": "lite",
+      "gpuProcessId": 81692,
+      "dedicatedBytes": 26193920,
+      "sharedBytes": 838144000,
+      "committedBytes": 864337920,
+      "adapters": [
+        {
+          "Name": "pid_81692_luid_0x00000000_0x00015AA2_phys_0",
+          "DedicatedUsage": 26193920,
+          "SharedUsage": 838144000,
+          "TotalCommitted": 864337920
+        }
+      ]
+    }
+  ]
+}

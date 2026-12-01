@@ -1,0 +1,28 @@
+{
+ "id": "pano_434_h225",
+ "x": -262.3,
+ "z": -140,
+ "near": {
+  "d": 6.31,
+  "name": "tree@-267.2,-135.6",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.87,
+  "off": 4,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.72,
+ "note": "Tan shopfront wall, door and awning fill centre; tree trunk is offset far left, not central.",
+ "usd": 0.0012975719999999999
+}

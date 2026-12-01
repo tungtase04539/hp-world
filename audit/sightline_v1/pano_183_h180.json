@@ -1,0 +1,28 @@
+{
+ "id": "pano_183_h180",
+ "x": -504.8,
+ "z": -463.4,
+ "near": {
+  "d": 4.54,
+  "name": "fab#1351",
+  "kind": "fab",
+  "b": 1351,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 3,
+  "off": -2,
+  "el": 10,
+  "fpAt": 1351,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.93,
+ "note": "Shop front (ZARA, 31 Bạch Đằng) with glass doors fills centre band at ~4-5 m.",
+ "usd": 0.000843672
+}

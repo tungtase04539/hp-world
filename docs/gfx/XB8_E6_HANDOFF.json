@@ -1,0 +1,55 @@
+{
+  "disposition": "cancelled_folded",
+  "date": "2026-11-07",
+  "baseSha": "50076d59ce42ec8d6962b22a6cfe474502517791",
+  "authority": "orchestrator 2026-11-06 01:00",
+  "queueEvidence": {
+    "reference": "/work/attach/XB8b1-in/QUEUE_EVIDENCE.json",
+    "sha256": "4137ba68bfcf01490da4a387a08e7c9a1635f8ee2340fe9ec0027e926cad9545"
+  },
+  "foldedEvidence": {
+    "reference": "/work/attach/XB8b1-in/FOLDED_E6.json",
+    "sha256": "eaaa27c6cc50b6f4e1e2b98b69ef1a0c4d25d596f7f600b278982b001341075e"
+  },
+  "sourceSpec": {
+    "path": "phaseD/jobs/E6.md",
+    "sha256": "e9f555f4c30a40431fd5dc010497da5bb99a21c68f6a3b7a3174730d701c4490"
+  },
+  "items": [
+    {
+      "item": "4",
+      "owner": "XB1",
+      "consumer": "XB8b1",
+      "scope": "typing/CITYX_TYPES projection, tags, area/width/aspect, render names; no classifier edits in XB8"
+    },
+    {
+      "item": "5",
+      "owner": "XB8b1",
+      "scope": "shophouse awnings within 12 m, XB5 density supersedes count; sign caps and +/-12% retained"
+    },
+    {
+      "item": "6",
+      "owner": "XB8b1",
+      "scope": "3/4.8 m relief, masks/contact/grounding, >=2.8 m range, >=4% RMS, <=22% edge"
+    },
+    {
+      "item": "7a",
+      "owner": "XB8b1",
+      "scope": "avenue clearance 0.02-0.03 m, lower<=0.1 m, 0 local and <=0.1% global failing samples"
+    },
+    {
+      "item": "7b",
+      "owner": "XB8b1",
+      "scope": "no whole-quad land soil switch; per-vertex ramp, channel step<=18/255"
+    },
+    {
+      "item": "7c",
+      "owner": "XB8b1 + XB8b2",
+      "scope": "GFX2 stride 4/8, runtime thin.stride, separate SHA/cost guards; old guards/pins untouched"
+    }
+  ],
+  "awningDensity": "XB5 STREET_RULES supersedes numeric target; other E6 predicates retained",
+  "acceptance": "E6 acceptance 1-7 carried into b1/b2 tests, separate GFX2 data commit and host gate; legacy remains unchanged",
+  "gateB": "external; no approval claimed",
+  "e6Merge": false
+}

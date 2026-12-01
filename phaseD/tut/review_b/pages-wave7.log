@@ -1,0 +1,176 @@
+✔ quest release compression preserves the public ESM API and practice observations (361.9517ms)
+✔ glob: ** nhiều cấp, * một tên, {a,b}, không phân biệt hoa thường (0.9244ms)
+✔ cấm cứng: audit/, server/, docs/, .env, khoá, .md, node_modules, .claude, ảnh — dù manifest có cho phép (1.4632ms)
+✔ manifest cho phép audit/** / docs/** / server/** → TỪ CHỐI (refused), không lặng lẽ chép (12.2278ms)
+✔ tools/ và ảnh: chỉ miễn khi ghi ĐÍCH DANH trong include (glob rộng vẫn bị cấm) (12.9251ms)
+✔ exclude: khớp include nhưng cố ý không phát hành (không lỗi) (1.2929ms)
+✔ giới hạn Cloudflare Pages: > 25 MiB/tệp, > 20.000 tệp, trùng tên → lỗi; manifest không nới được (103.2458ms)
+✔ đồ thị tham chiếu: import thiếu → báo; importmap; chú thích không tính (1.4074ms)
+✔ _headers: assets revalidate, index/version.json không cache, không có CSP/COEP làm hỏng Worker/WebSocket (0.3267ms)
+✖ kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD (60932.4538ms)
+✔ kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind 'bin' (chép nguyên byte, không qua chuỗi UTF-8) (53210.2337ms)
+✔ URL phông có ?v=<n> ≥ 2 (woff2 hỏng đã bị cache immutable 1 năm trước 22/10/2026), cùng v ở style.css và privacy.html, tệp có thật (5.7562ms)
+✔ buildPages (repo git tạm): tệp nhị phân trong dist TRÙNG TỪNG BYTE blob git; tệp không UTF-8 với đuôi lạ → TỪ CHỐI (2135.8713ms)
+✔ kế hoạch dựng với manifest cho phép audit/** → có lỗi, buildPages sẽ không ghi (54083.1414ms)
+✖ deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản (47680.5885ms)
+✔ js/assets.js ASSET_SRC: github.io → cdn; *.workers.dev / *.pages.dev / tên miền riêng / IP LAN / host lạ → pages (cùng origin; cờ ?assetsrc bị bỏ qua); localhost → local, cờ chỉ có tác dụng ở đây (1.0633ms)
+✔ lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Users → cấm; ảnh thử 1×1 nhỏ thì qua (1.0185ms)
+✔ lưới nội dung: SAU khi gỡ chú thích "audit/" / Street View / Google bị cấm ở MỌI tệp; chỉ cụm ghi công đã duyệt qua (0.6423ms)
+✔ gỡ chú thích bằng esbuild: js gỡ hết (giữ chuỗi giống chú thích), lib/ giữ giấy phép, HTML gỡ <!-- --> + chú thích script/style nội tuyến (11.9712ms)
+✔ chữ giống biển hiệu trong MỌI tệp mã: tên cửa hàng thật MỚI → từ chối; từ chung / đã biết / được duyệt → qua (4.5965ms)
+✔ vòng sửa 1 (21/10): chữ THƯỜNG/ASCII đưa vào hàm vẽ biển cũng bị quét (Fan Shop, anhtran design, A B 3) (13.1318ms)
+✔ pages_sign_baseline.json: chỉ BĂM (không chép tên thật), chỉ THU NHỎ; world.js SẠCH, chỉ còn danh sách chặn brands.js (38.5374ms)
+✔ ghi công trong game: không nói "ghi công các tác giả" khi chưa có tên tác giả; không nói mọi mô hình từ Commons (1.0406ms)
+✔ biển hiệu: tên kinh doanh / tên người → từ chung theo loại; địa danh công cộng giữ; js/shopsigns.js chỉ có từ chung (50.0748ms)
+✔ deploy_pages: cấu hình wrangler cạnh dist + địa chỉ THẬT trong đầu ra wrangler deploy (workers.dev / tên miền riêng) (3.1139ms)
+✔ stub wrangler deploy: đọc cấu hình, in địa chỉ workers.dev mà deploy_pages đọc được (120.2312ms)
+✔ check_cdn_gone: repo công khai / không rõ → không hỏi jsDelivr; riêng tư → báo URL còn phát (130.6449ms)
+✔ mirror GitHub Pages: bỏ tools/ docs/ tests/ *.md ảnh; commit mirror không có cha (2.5729ms)
+✔ parseOversize / parseGlbPartBytes đọc đúng mã nguồn; PART client = PART bản dựng, < giới hạn Cloudflare (2.0802ms)
+✔ splitPlan: khoảng liền nhau, phần cuối là phần còn lại, đúng N = ceil(size/PART) (0.5365ms)
+✔ verifyParts: tổng = blob, magic glTF, header length = cỡ; từ chối phần quá cỡ / thiếu / blob không phải GLB (0.5817ms)
+✔ checkOutput: tệp KHÔNG phải OVERSIZE > 25 MiB vẫn bị từ chối; các phần ≤ 25 MiB qua (1.1759ms)
+✔ client: glbPartURL giữ truy vấn ?v= + ghi cỡ phần &p=; nối các phần TRÙNG TỪNG BYTE; phần thiếu / sai cỡ / sai magic → lỗi (1.7749ms)
+✔ assets.js: tải hỏng thử lại CÓ GIỚI HẠN + giãn cách, lỗi dữ liệu bỏ cuộc ngay, 'failed' không chặn lite/busy (0.3978ms)
+✔ sw.js: các phần GLB (.glb.part<i>?v=<SHA>) là tệp nặng bất biến — cache-first như GLB nguyên tệp (53.3595ms)
+✖ kế hoạch dựng từ HEAD: bản gốc OVERSIZE được phát hành = các phần (không còn tệp nguyên), lite nguyên tệp, mọi tệp ≤ 25 MiB (61158.8292ms)
+✔ buildPages với một repo git tạm: chia phần đúng byte, sha256 khớp, marker liệt kê phần (2590.2634ms)
+✔ atlas: ≤ 8×14 ô, tên mới C3 + bí danh (0.9164ms)
+✔ SIGN_EXT: mọi mô-đun có dải biển M_SIGN trong SIGN_Y (2.7809ms)
+✔ OPEN_BOX: mô-đun có thật, hộp trong bay (0.9407ms)
+✔ C4: độ chói vùng tường ô U_/S_/P_ ≥ 0,85 (3.9977ms)
+✔ W7D-01 lô ≥ 3 m và LÁT KÍN mặt phố [0, L] (3.000 dãy ngẫu nhiên) (60.1497ms)
+✔ W7D-02 mỗi lô có ≤ 1 nhà quan sát trội (không 2 quan sát khác nhau cách ≥ 3 m trong cùng lô) — trừ lô gộp do luật ≥ 3 m (≤ 5 %) (29.1236ms)
+✔ W7D-03 cắt đa giác: mảnh LÁT KÍN (tổng diện tích = gốc), mỗi mảnh nằm trong dải của nó, đơn, cùng chiều (27.6756ms)
+✔ W7D-10 bộ sinh: tách dãy đạt chỉ tiêu + tự kiểm hình học trên dữ liệu thật (0.8405ms)
+✔ W7D-11 phủ quyết nhà thật theo ảnh: trần 150, đếm khớp (0.2923ms)
+✔ W7D-12 nhà nhỏ đứng riêng (ki-ốt) chỉ 1 tầng: không tăng vọt, toàn file ≥ 1 tầng (23.5166ms)
+✔ W7D-13 RB_PARCELS: kiểu cổng 0..4, cổng trang trọng rộng 5,5–7 m, tường ≥ 2 đỉnh (0.4463ms)
+✔ W7D-15 (FIXER) tách dãy không làm mất hero: hero giữ còn chỗ bám, hero cửa hàng chuyển sang lô (1.167ms)
+✔ W7D-16 (FIXER) MONO_RX: không ký tự điều khiển, ranh giới từ thật (0.786ms)
+﹣ W7D-14 audit/facade_fp.json: cột mono (0/1/2) ở cuối obs và open (1.3899ms) # không có audit/facade_fp.json (sparse checkout)
+✔ image overlay maps conventional PNG rows into bottom-up atlas and preserves semantic glass mask (1.5604ms)
+✔ overlay validation is atomic and excludes ground/sign modules (1.6281ms)
+✔ disabled, missing and malformed assets retain procedural pixels (0.8592ms)
+✔ opaque RGB and separate masks decode successfully without modifying other cells (0.328ms)
+✔ pale neutral image borders receive wall tint; colored trim and actual panes retain classes (0.271ms)
+✔ glass membership cannot be synthesized by filtering wall and keep class IDs (0.1771ms)
+✔ bounds, aliased cell overlap and non-opaque semantic pixels fail atomically (0.3954ms)
+✔ hung fetch releases procedural fallback and aborts network request (5.0811ms)
+✔ decoder finishing after timeout cannot change or use transferred fallback pixels (20.6208ms)
+✔ WG-01 bằng chứng âm: view giữa khung không có cây gần ⇒ cấm (pano_251 θ +9° h270; chỉ h315 ở mép θ −35,7° thấy) (1.6184ms)
+✔ WG-02 cây gần CÓ THẬT vẫn trồng được (pano_121 h135 giữa khung có nhóm 2 cây lớn; 189 h000 nhóm phủ gốc dù hẹp) (0.3185ms)
+✔ WG-03 mỗi nhóm bụi thật một lần trong một camera: không còn 2 nhóm view khác nhau cùng camera trùng phương ±6° (12.2697ms)
+✔ WG-04 hàng rào là thuộc tính NHÓM: chỉ nhóm bụi/chậu mang cờ (+4), đủ rộng (≥ 6°), và không phải mọi nhóm của view (2.3137ms)
+✔ D4-01 mọi chữ SHOP_SIGNS là TỪ CHUNG/địa danh được phép (0 chữ ngoài danh sách) (1.3175ms)
+✔ D4-02 quét thương hiệu SHOP_SIGNS = 0 (BRAND_MAP + BRAND_WATCH) (446.7537ms)
+✔ D4-03 khối SHOP_SIGNS giữ lưới an toàn thương hiệu + dùng nền ảnh + bỏ nhà vân tay không biển (1.194ms)
+✔ D1-01 mặt nạ mặt: bit hợp lệ, chỉ trên chương trình có mặt nạ, hàm runtime khớp (1.7016ms)
+✔ D1-02 hero không mặt nạ (giữ) nhận mọi mặt; buildHero bỏ mặt chống (0.557ms)
+✔ D1-03 heroAt vẫn khớp mọi hero (khoá tâm không đổi vì mặt nạ) (0.4385ms)
+✔ W7R-01 WallSet: gợi ý cổng trên ĐOẠN NGẮN của polyline vẫn thành cổng tại đúng điểm tia (2.0402ms)
+✔ W7R-02 WallSet: 2 gợi ý cách xa trên một dãy = 2 cổng; gợi ý trùng chỗ không chồng cổng (0.7193ms)
+✔ W7R-03 WallSet: không gợi ý ⇒ luật cũ (dãy ≥ 10 m, 1 cổng giữa đoạn dài nhất, ev = false); dãy 6–10 m không cổng (0.6617ms)
+✔ W7R-04 RB_PARCELS: cổng trang trọng ⇒ có bằng chứng ảnh (ev = 1); cổng không chồng nhau; có ≥ 1 cổng trang trọng (16.7357ms)
+✔ W7R-05 ki-ốt không ảnh không áp lên nhà có mặt phố (pano_007 h315: nhà ống 2 T dãy Quang Trung) (36.1085ms)
+✔ S1 mọi mô-đun có dải biển (SIGN_EXT) đều có bảng chữ, chữ trong phạm vi WORDS hoặc −2 (0.7853ms)
+✔ S2 chữ ĂN UỐNG chỉ trên mô-đun quán; NHÀ NGHỈ không bao giờ ở dải biển trệt (0.2652ms)
+✔ S3 bộ trệt theo ảnh không lẫn loại: FG1/FG2/FG4 (bán lẻ/kính) không có mô-đun quán; FG11 (quán ăn) toàn mô-đun quán (trừ quán mở) (1.4493ms)
+✔ S4 số mâu thuẫn chữ ↔ bộ trệt = 0 trên MỌI bộ (G*, GH, FG*): mô-đun nào cũng ra chữ hợp với chính nó (0.3754ms)
+✔ S5 dải biển trệt cao ≤ min(1,2 m; 0,3·tầng trệt) (0.0909ms)
+ℹ tests 80
+ℹ suites 0
+ℹ pass 76
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 219503.8647
+
+✖ failing tests:
+
+test at tests\pages\build_pages.test.mjs:131:1
+✖ kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD (60932.4538ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   `js/coach/catalog.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …step("mic",5,.5,"Đủ tuổi và đã liên kết Google thì thử mic nhé.","social.mic","s…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`,
+  +   `js/coach/catalog.js: 1 chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: 'W A S D' — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`,
+  +   `js/coach/copy.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …:"Try the mic if eligible and linked to Google.",feedback:"Open Feedback and tel…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-tut/tests/pages/build_pages.test.mjs:133:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ `js/coach/catalog.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …step("mic",5,.5,"Đủ tuổi và đã liên kết Google thì thử mic nhé.","social.mic","s…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`, `js/coach/catalog.js: 1 chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: 'W A S D' — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`, `js/coach/copy.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …:"Try the mic if eligible and linked to Google.",feedback:"Open Feedback and tel…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\pages\build_pages.test.mjs:326:1
+✖ deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản (47680.5885ms)
+  AssertionError [ERR_ASSERTION]:
+  CHƯA ĐĂNG NHẬP Cloudflare. Làm MỘT LẦN (chủ dự án, trên máy này):
+    1. Mở PowerShell trong C:\Users\Admin\hp-world
+    2. Gõ:  npx --yes wrangler@4 login
+       → trình duyệt mở trang Cloudflare → đăng nhập tài khoản Cloudflare của anh → bấm "Allow".
+    3. Chạy lại:  node tools/deploy_pages.mjs
+  (Hướng dẫn đầy đủ: docs/multiplayer/VAN_HANH.md mục 17.)
+  TỪ CHỐI DỰNG:
+    - js/coach/catalog.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …step("mic",5,.5,"Đủ tuổi và đã liên kết Google thì thử mic nhé.","social.mic","s…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.
+    - js/coach/catalog.js: 1 chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: 'W A S D' — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".
+    - js/coach/copy.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …:"Try the mic if eligible and linked to Google.",feedback:"Open Feedback and tel…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.
+
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-tut/tests/pages/build_pages.test.mjs:346:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\pages\glb_parts.test.mjs:156:1
+✖ kế hoạch dựng từ HEAD: bản gốc OVERSIZE được phát hành = các phần (không còn tệp nguyên), lite nguyên tệp, mọi tệp ≤ 25 MiB (61158.8292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   `js/coach/catalog.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …step("mic",5,.5,"Đủ tuổi và đã liên kết Google thì thử mic nhé.","social.mic","s…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`,
+  +   `js/coach/catalog.js: 1 chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: 'W A S D' — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`,
+  +   `js/coach/copy.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …:"Try the mic if eligible and linked to Google.",feedback:"Open Feedback and tel…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-tut/tests/pages/glb_parts.test.mjs:158:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ `js/coach/catalog.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …step("mic",5,.5,"Đủ tuổi và đã liên kết Google thì thử mic nhé.","social.mic","s…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.`, `js/coach/catalog.js: 1 chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: 'W A S D' — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`, `js/coach/copy.js:1: còn chữ 'Google' trong tệp phát hành SAU khi gỡ chú thích (1 lần; gần: …:"Try the mic if eligible and linked to Google.",feedback:"Open Feedback and tel…) — "audit/", "Street View", "Google" không được phát hành (ghi chú nguồn để trong chú thích; đổi tên khoá/chuỗi). Chỉ cụm ghi công giấy phép chủ dự án duyệt mới vào pages_manifest.json provenanceAcknowledged.` ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

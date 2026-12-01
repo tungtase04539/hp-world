@@ -1,0 +1,285 @@
+{
+  "assets": [
+    {
+      "file": "assets/brand/og-tri-an.jpg",
+      "sha256": "fe17f39bb5db7d806a62f0951575d1b013d9d581aaed8fb27a3c9ae3f9a06bde",
+      "bytes": 188529,
+      "source": "hp-world-work/jobs-out/PROMO_SHARED/og/og.html",
+      "sourceSha256": "edca67e7de6cd911122096b262de8d81db0aaa8db31c1d4465ac7daaa0fd41c0",
+      "generation": "OG1: rendered from HTML with project fonts and project art, 19/11/2026; orchestrator-approved original composition using assets/brand/tri-an/skyline-wide-night.webp and the project brand mark; no third-party material.",
+      "transform": {
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg"
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/hero-day.webp",
+      "sha256": "1fe7f0f10514a7280c3da6eebacb1c88ce4a3e2bf66656b6dfe77713e18bd97d",
+      "bytes": 338184,
+      "source": "design/v3/img/heroDay.jpg",
+      "sourceSha256": "8160148149442045c2375d58092b1439e89fa3b2ebd7ef6c0c1fdc5d517b2ec3",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Wide cinematic key art for a cozy city-life game, modern painterly illustration: a sunny Vietnamese French-era boulevard in early summer lined with flamboyant trees in full scarlet bloom, petals drifting, yellow colonial facades with green shutters, a grand cream-coloured neoclassical opera-style theatre with columns in the distance, scooters and pedestrians as small silhouettes, warm light, generous calm sky on the left third for a title, no text, no signs, no logos",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 1536,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/hero-night.webp",
+      "sha256": "bd080b79ecb5a0693b3dc80ef9eaab8e465b1257bcf50a372f85dd135db80eca",
+      "bytes": 240488,
+      "source": "design/v3/img/heroNight.jpg",
+      "sourceSha256": "954b18d1be3dd2e0ac439a034f4923fd13cd65381161eb41efbb846de81ccb74",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Wide cinematic key art for a cozy city-life game, modern painterly illustration: blue-hour view of a river port city, tall gantry cranes lit with warm amber lights, an arched bridge, calm water reflections, a row of French-era shophouses with lit windows and a flamboyant tree in red bloom in the foreground, gentle haze, deep navy with amber and teal glows, generous calm sky on the left third for a title, no text, no signs, no logos",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 1536,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/wall-day.webp",
+      "sha256": "9f66c2bb7bdd9f8ea0e05b773ac98413a224691aebddc38daa8783075944f239",
+      "bytes": 235024,
+      "source": "design/v3/img/wallA.jpg",
+      "sourceSha256": "c74fe4461f8284f9c9e1fb62ed19fccf2ceca7cd2f495685bcbed74951e98aef",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Portrait phone wallpaper illustration: a sunny Vietnamese colonial-era street in summer, rows of flamboyant trees in full red bloom, petals drifting, pastel yellow shophouses with green shutters, soft painterly modern illustration, warm light, lots of calm sky space at top, no text, no signs, no people faces",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 780,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/wall-night.webp",
+      "sha256": "3a15c2dd7c355fb1a582b33b8b57c6ea677cbee79756c45deddd9cf3faa99116",
+      "bytes": 74502,
+      "source": "design/v3/img/wallB.jpg",
+      "sourceSha256": "b09ef68ec9bb4d472b55285dfa66e217e5ceec35c30a4ff1cf28bb8195e9bada",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Portrait phone wallpaper: a river port at blue hour, tall gantry cranes with warm amber lights reflected on calm dark water, an arched bridge in the distance, cinematic, minimal, deep navy tones with amber and teal glows, soft haze, no text, no logos",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 780,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/entry-male.webp",
+      "sha256": "20d61fe6e2628e12a1c5c89fe1be9c69621f4fb924d0f66c47b1bccb76164d58",
+      "bytes": 7754,
+      "source": "char/concept/2026-10-23T18-04-25-748Z-concept_v1_gpt-image-2.5-sunburst-0.png",
+      "sourceSha256": "9dc951c3ebb616cc7179ffb195317b5618dd63991a4720db2325a86e64063cdf",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Character design sheet for an original stylized semi-realistic 3D game set in a modern Vietnamese port city. Two characters side by side: a young Vietnamese man (about 1.75 m, friendly face, short neat black hair) and a young Vietnamese woman (about 1.63 m, long black hair in a loose low ponytail, gentle smile). Each shown in front view, three-quarter view, side view and back view, standing in a relaxed A-pose. Outfit: original modern casual streetwear in red, cream and navy colors inspired by red flame-tree flowers and the sea: a light jacket with a subtle wave pattern, plain t-shirt, slim trousers, clean sneakers without any logo. Realistic human proportions (about 7.5 heads tall), attractive but natural faces, clean high-quality game art rendering, soft studio lighting, plain light grey background, no text, no logos.",
+      "generation": "Owner request 28/10/2026 (\"Lấy ngay hình mặc định 2 nhân vật nam nữ trong game\", \"Tìm 2 hình gốc gpt\"): front face close-up cropped from the original GPT concept sheet of the default N1 characters (the sheet Meshy used to build N1_Nam/N1_Nu); crop padded to square with the sheet background colour. Original fictional characters; prompt logged in hp-world-work/openai/spend.jsonl.",
+      "transform": {
+        "crop": [
+          16,
+          722,
+          172,
+          968
+        ],
+        "upscale": 3,
+        "backgroundRemoval": "OpenCV GrabCut + colour-distance alpha, edge colour decontaminated (owner 28/10: \"Xóa phông đi\")",
+        "padToSquare": "transparent",
+        "width": 192,
+        "format": "webp",
+        "quality": 90
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/entry-female.webp",
+      "sha256": "c5efe93f2d0c5ecac5c82374ceeafffbc3df690b088fd454f89e536cb875a0db",
+      "bytes": 8214,
+      "source": "char/concept/2026-10-23T18-04-25-748Z-concept_v1_gpt-image-2.5-sunburst-0.png",
+      "sourceSha256": "9dc951c3ebb616cc7179ffb195317b5618dd63991a4720db2325a86e64063cdf",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Character design sheet for an original stylized semi-realistic 3D game set in a modern Vietnamese port city. Two characters side by side: a young Vietnamese man (about 1.75 m, friendly face, short neat black hair) and a young Vietnamese woman (about 1.63 m, long black hair in a loose low ponytail, gentle smile). Each shown in front view, three-quarter view, side view and back view, standing in a relaxed A-pose. Outfit: original modern casual streetwear in red, cream and navy colors inspired by red flame-tree flowers and the sea: a light jacket with a subtle wave pattern, plain t-shirt, slim trousers, clean sneakers without any logo. Realistic human proportions (about 7.5 heads tall), attractive but natural faces, clean high-quality game art rendering, soft studio lighting, plain light grey background, no text, no logos.",
+      "generation": "Owner request 28/10/2026 (\"Lấy ngay hình mặc định 2 nhân vật nam nữ trong game\", \"Tìm 2 hình gốc gpt\"): front face close-up cropped from the original GPT concept sheet of the default N1 characters (the sheet Meshy used to build N1_Nam/N1_Nu); crop padded to square with the sheet background colour. Original fictional characters; prompt logged in hp-world-work/openai/spend.jsonl.",
+      "transform": {
+        "crop": [
+          800,
+          722,
+          943,
+          968
+        ],
+        "upscale": 3,
+        "backgroundRemoval": "OpenCV GrabCut + colour-distance alpha, edge colour decontaminated (owner 28/10: \"Xóa phông đi\")",
+        "padToSquare": "transparent",
+        "width": 192,
+        "format": "webp",
+        "quality": 90
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/skyline-day.webp",
+      "sha256": "c010dfe77cb63822be3503af2217c94ea799711192bfa2dbbd618aecd156c3db",
+      "bytes": 118310,
+      "source": "hp-world-work/design/landing_symbols/raw/sky_day_b_1795079575948.png",
+      "sourceSha256": "03dd5a682ce5fac7fc5730fbe97199c3c848c1974cd2c703bcb813cf614c5ef2",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A very wide panoramic skyline band of the port city of Hai Phong, Vietnam, seen as one harmonious horizon silhouette with three layers of depth, on a fully transparent background (no sky, nothing above the rooftops). Every element stands on one straight horizontal ground line near the bottom edge; the ground strip below that line is flat solid deep indigo navy running the full width. From left to right: (1) a small white-and-cream lighthouse on a low rounded hill in the far distance; (2) tall ship-to-shore container gantry cranes of the port with raised booms, a few stacked containers and one cargo ship with a funnel moored beside them; (3) a long red steel tied-arch road bridge: a single large graceful red arch rising above a flat deck with thin vertical hangers, spanning a river; (4) in the centre and largest, the Hai Phong opera house: a symmetrical two-storey French colonial neoclassical theatre with a row of tall arched doors on the ground floor, arched windows and a balcony above, a slightly projecting central bay, pale cream walls with gold trim and a dark slate mansard roof with a small central rounded gable; (5) a small octagonal bandstand pavilion with slender columns and a pointed tiled roof on a low stepped base; (6) a monument: the dark bronze silhouette of a standing woman general in long robes holding a sword point-down at her side, on a tall stone plinth; (7) several flamboyant trees (royal poinciana) with wide umbrella canopies full of red-orange blossoms spread between the landmarks and at both ends. Far layer in mid indigo blue silhouettes of low town roofs; main landmarks in cream and gold; red arch and red-orange blossoms as the only strong colour. Generous empty transparent space above the skyline. The composition fills the whole width edge to edge. Daytime version: cream facades, gold outlines, bright red-orange blossoms, clear and light. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people. Strong simple shapes that stay readable when the image is shown small on a phone.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 1640,
+        "height": 295,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/skyline-night.webp",
+      "sha256": "6ce5095536b8193018337111794ee7323dee102bfffe0771e4f4db5580579a17",
+      "bytes": 118588,
+      "source": "hp-world-work/design/landing_symbols/raw/sky_night_a_1795079550979.png",
+      "sourceSha256": "6e3946834a8fed96d8eefeda9d4dfc28e9713786f743ee4048278c356790beb5",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A very wide panoramic skyline band of the port city of Hai Phong, Vietnam, seen as one harmonious horizon silhouette with three layers of depth, on a fully transparent background (no sky, nothing above the rooftops). Every element stands on one straight horizontal ground line near the bottom edge; the ground strip below that line is flat solid deep indigo navy running the full width. From left to right: (1) a small white-and-cream lighthouse on a low rounded hill in the far distance; (2) tall ship-to-shore container gantry cranes of the port with raised booms, a few stacked containers and one cargo ship with a funnel moored beside them; (3) a long red steel tied-arch road bridge: a single large graceful red arch rising above a flat deck with thin vertical hangers, spanning a river; (4) in the centre and largest, the Hai Phong opera house: a symmetrical two-storey French colonial neoclassical theatre with a row of tall arched doors on the ground floor, arched windows and a balcony above, a slightly projecting central bay, pale cream walls with gold trim and a dark slate mansard roof with a small central rounded gable; (5) a small octagonal bandstand pavilion with slender columns and a pointed tiled roof on a low stepped base; (6) a monument: the dark bronze silhouette of a standing woman general in long robes holding a sword point-down at her side, on a tall stone plinth; (7) several flamboyant trees (royal poinciana) with wide umbrella canopies full of red-orange blossoms spread between the landmarks and at both ends. Far layer in mid indigo blue silhouettes of low town roofs; main landmarks in cream and gold; red arch and red-orange blossoms as the only strong colour. Generous empty transparent space above the skyline. The composition fills the whole width edge to edge. Night version: buildings are deep indigo and dusky blue silhouettes with thin gold outlines, many small warm amber lit windows, glowing street lamps with soft warm halos, the bridge arch outlined by a string of warm lights, crane lights glowing, blossoms in deep coral red; overall darker and deeper indigo than a day scene, with the warm lights as the brightest elements. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 1640,
+        "height": 283,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/skyline-wide-day.webp",
+      "sha256": "b0b285633e3036bcccac9304cf674c0eaa0eef5396a0b93eaa3c4ea80deb0f22",
+      "bytes": 115426,
+      "source": "hp-world-work/design/landing_symbols/raw/sky2_day_a_1795079651989.png",
+      "sourceSha256": "167a40ca2e5f5df0dc0e8f425d5e0782311980f6b2cc28b8e4578fc3f752ec72",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A very wide panoramic skyline band of the port city of Hai Phong, Vietnam, as one harmonious horizon silhouette with layered depth, on a fully transparent background (no sky, nothing above the rooftops). Every element stands on one straight horizontal ground line near the bottom edge; the ground strip below that line is flat solid deep indigo navy running the full width. The composition has two groups with an open gap in the exact centre: the middle fifth of the width shows only the low flat quay line and calm water, with no building, no tree and no object there. LEFT group, from the left edge towards the centre: a flamboyant tree with a wide umbrella canopy of red-orange blossoms; tall ship-to-shore container gantry cranes of the port with raised booms and a cargo ship with a funnel; then a long red steel tied-arch road bridge, a single large graceful red arch rising above a flat deck with thin vertical hangers. RIGHT group, from the centre towards the right edge: the Hai Phong opera house, a symmetrical two-storey French colonial neoclassical theatre with a row of tall arched doors on the ground floor, arched windows and a balcony above, a slightly projecting central bay, pale cream walls with gold trim and a dark slate mansard roof with a small central rounded gable; then a small octagonal bandstand pavilion with slender columns and a pointed tiled roof; then a monument, the dark bronze silhouette of a standing woman general in long robes holding a sword point-down at her side on a tall stone plinth; then a flamboyant tree with red-orange blossoms and, far away at the right edge, a small lighthouse on a low hill. Far layer in mid indigo blue silhouettes of low town roofs behind both groups; main landmarks in cream and gold; the red arch and the red-orange blossoms are the only strong colour. Generous empty transparent space above the skyline. The two groups are balanced in height and weight. Daytime version: cream facades, gold outlines, bright red-orange blossoms, clear and light. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 1638,
+        "height": 286,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/skyline-wide-night.webp",
+      "sha256": "c58a1ed460fd2f5e80e15d87be73f1f1fbf8de5abad0972ce3b425876ae04152",
+      "bytes": 115386,
+      "source": "hp-world-work/design/landing_symbols/raw/sky2_night_a_1795079653340.png",
+      "sourceSha256": "acb6de84f4d430c0b7865deba6249f51d9ace24513a9eaa85a4893ba4d319092",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A very wide panoramic skyline band of the port city of Hai Phong, Vietnam, as one harmonious horizon silhouette with layered depth, on a fully transparent background (no sky, nothing above the rooftops). Every element stands on one straight horizontal ground line near the bottom edge; the ground strip below that line is flat solid deep indigo navy running the full width. The composition has two groups with an open gap in the exact centre: the middle fifth of the width shows only the low flat quay line and calm water, with no building, no tree and no object there. LEFT group, from the left edge towards the centre: a flamboyant tree with a wide umbrella canopy of red-orange blossoms; tall ship-to-shore container gantry cranes of the port with raised booms and a cargo ship with a funnel; then a long red steel tied-arch road bridge, a single large graceful red arch rising above a flat deck with thin vertical hangers. RIGHT group, from the centre towards the right edge: the Hai Phong opera house, a symmetrical two-storey French colonial neoclassical theatre with a row of tall arched doors on the ground floor, arched windows and a balcony above, a slightly projecting central bay, pale cream walls with gold trim and a dark slate mansard roof with a small central rounded gable; then a small octagonal bandstand pavilion with slender columns and a pointed tiled roof; then a monument, the dark bronze silhouette of a standing woman general in long robes holding a sword point-down at her side on a tall stone plinth; then a flamboyant tree with red-orange blossoms and, far away at the right edge, a small lighthouse on a low hill. Far layer in mid indigo blue silhouettes of low town roofs behind both groups; main landmarks in cream and gold; the red arch and the red-orange blossoms are the only strong colour. Generous empty transparent space above the skyline. The two groups are balanced in height and weight. Night version: buildings are deep indigo and dusky blue silhouettes with thin gold outlines, many small warm amber lit windows, glowing street lamps with soft warm halos, the bridge arch outlined by a string of warm lights, crane lights glowing, blossoms in deep coral red; overall darker and deeper indigo than a day scene, with the warm lights as the brightest elements. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 1638,
+        "height": 268,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/sym-nhahat.webp",
+      "sha256": "04712e7bcf9c9746a3567e161773760f1c0ed168d7e2ded5c7c18423b86b014c",
+      "bytes": 21152,
+      "source": "hp-world-work/design/landing_symbols/raw/v_nhahat_1795079574673.png",
+      "sourceSha256": "a719ecf5a9b7ab3cf9364346fb4ea19b1bceebb9a7e71b771716eebb4272df1a",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A single round medallion vignette, perfectly circular, centred, with a thin soft-gold rim; inside the circle a deep indigo navy field; everything outside the circle fully transparent. Inside the circle, one subject only: the Hai Phong opera house seen straight from the front: a symmetrical two-storey French colonial neoclassical theatre with a row of tall arched doors on the ground floor, arched windows and a balcony on the upper floor, a slightly projecting central bay, pale cream walls with gold trim, and a dark slate mansard roof with a small central rounded gable. The subject is centred, large and clearly readable at small size, with simple bold shapes and a few red-orange flamboyant blossoms as accent near the lower edge of the circle. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 240,
+        "height": 240,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/sym-cau.webp",
+      "sha256": "7ad01e314617eb112059cbaafe9ec35341d5b6e78d74ddaf4ebc8e9c98740239",
+      "bytes": 20194,
+      "source": "hp-world-work/design/landing_symbols/raw/v_cau_1795079574848.png",
+      "sourceSha256": "10a6cb97a7dc7e74e27a7fcbd35c22b2ee4f5f8a02ba118a1e361737055223ec",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A single round medallion vignette, perfectly circular, centred, with a thin soft-gold rim; inside the circle a deep indigo navy field; everything outside the circle fully transparent. Inside the circle, one subject only: a red steel tied-arch road bridge crossing a calm river: one single large graceful red arch rising above a flat deck, joined to it by thin vertical hangers, low piers at both ends, cream reflections on indigo water. The subject is centred, large and clearly readable at small size, with simple bold shapes and a few red-orange flamboyant blossoms as accent near the lower edge of the circle. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 240,
+        "height": 240,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/sym-cang.webp",
+      "sha256": "377b977a852ea71e0d5458bdbf6202bc8fdaf2b2c9243828d434c1aff6fdd8b1",
+      "bytes": 20722,
+      "source": "hp-world-work/design/landing_symbols/raw/v_cang_1795079600102.png",
+      "sourceSha256": "7aed47791e5ea78bb9ff932d931df9d28a97b5f27434e20d4e43fdfc3d3e8d9d",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A single round medallion vignette, perfectly circular, centred, with a thin soft-gold rim; inside the circle a deep indigo navy field; everything outside the circle fully transparent. Inside the circle, one subject only: a container sea port: two tall ship-to-shore gantry cranes with raised booms in cream and gold, a cargo ship with a funnel loaded with a few container blocks in cream, gold and red-orange, calm indigo water. The subject is centred, large and clearly readable at small size, with simple bold shapes and a few red-orange flamboyant blossoms as accent near the lower edge of the circle. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 240,
+        "height": 240,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/sym-lechan.webp",
+      "sha256": "e69b404a53107a7a9ca821e20ddbeb9aa8f65f14d93eaab263b8f9f36d0f6a31",
+      "bytes": 18512,
+      "source": "hp-world-work/design/landing_symbols/raw/v_lechan_1795079617154.png",
+      "sourceSha256": "2a0f34dcb0cd4c2bea233cda93dc76544791297491cf6657fa87dc2fe8448abc",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A single round medallion vignette, perfectly circular, centred, with a thin soft-gold rim; inside the circle a deep indigo navy field; everything outside the circle fully transparent. Inside the circle, one subject only: a city monument: the bronze statue of a legendary woman general standing upright in long flowing robes and a traditional headdress, one hand holding a sword point-down at her side, shown as a simple dark-gold and cream silhouette without facial detail, on a tall cream stone plinth with steps. Exactly two arms, one sword. The subject is centred, large and clearly readable at small size, with simple bold shapes and a few red-orange flamboyant blossoms as accent near the lower edge of the circle. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 240,
+        "height": 240,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/sym-nhaken.webp",
+      "sha256": "1e2596866886032372adf611322183c4aec3933c73b431a4ee3666f1a7ce2d4c",
+      "bytes": 21742,
+      "source": "hp-world-work/design/landing_symbols/raw/v_nhaken2_1795079889153.png",
+      "sourceSha256": "11bf718267e77a6d2f09b0fddd06debb8ee47c4e4823b49ece89bdd65511ee8f",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A single round medallion vignette, perfectly circular, centred, with a thin soft-gold rim; inside the circle a deep indigo navy field; everything outside the circle fully transparent. Inside the circle, one subject only: a small octagonal open bandstand pavilion in a park: eight slender cream columns, a low balustrade, a pointed eight-sided roof of terracotta red-orange tiles with a small gold finial, standing on a raised octagonal base with a few steps; walls and columns in cream and gold. The subject is centred, large and clearly readable at small size, with simple bold shapes and a few red-orange flamboyant blossoms as accent near the lower edge of the circle. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 240,
+        "height": 240,
+        "format": "webp"
+      }
+    },
+    {
+      "file": "assets/brand/tri-an/sym-phuong.webp",
+      "sha256": "958caa7d62b32c24d9c423620d1bd2539c16cbe590966db28391eba05549935c",
+      "bytes": 24924,
+      "source": "hp-world-work/design/landing_symbols/raw/v_phuong_1795079644753.png",
+      "sourceSha256": "89763ac7d66c36a72db713c876a6f81b9fdea3914df6dbf4c20b230cb3769cd7",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "A single round medallion vignette, perfectly circular, centred, with a thin soft-gold rim; inside the circle a deep indigo navy field; everything outside the circle fully transparent. Inside the circle, one subject only: a branch of the flamboyant tree (royal poinciana): feathery fern-like green-gold leaves and generous clusters of five-petalled red-orange blossoms with cream-speckled upper petals, a few petals drifting. The branch fills the circle gracefully and is clearly readable at small size. Flat paper-cut poster illustration made of layered cut-paper shapes with crisp clean edges and very subtle paper shadow between layers. Strictly limited palette: deep indigo navy, mid indigo blue, warm cream, soft gold line work, and red-orange flamboyant-flower accents. Elegant, calm, festive, hand-crafted look. Not photorealistic, no 3D render, no gradients except gentle paper shading. Absolutely no text, no letters, no numbers, no signs, no logos, no flags, no people.",
+      "generation": "LANDING2 19/11/2026: owner-requested original art for the Tri an 20/11 landing (text prompt only, no reference image, transparent background, quality high); details in assets/brand/tri-an/SOURCES.md.",
+      "transform": {
+        "tool": "tools/landing_symbols_pack.py",
+        "width": 240,
+        "height": 240,
+        "format": "webp"
+      }
+    }
+  ]
+}

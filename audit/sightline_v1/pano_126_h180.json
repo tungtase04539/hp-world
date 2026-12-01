@@ -1,0 +1,28 @@
+{
+ "id": "pano_126_h180",
+ "x": -558.1,
+ "z": 100.3,
+ "near": {
+  "d": 4.62,
+  "name": "fab#3998",
+  "kind": "fab",
+  "b": 3998,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.96,
+  "off": -2,
+  "el": -3,
+  "fpAt": 3998,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.6,
+ "confidence": 0.82,
+ "note": "Shop front with blue awning and clothing racks fills the centre band at ~4-5 m.",
+ "usd": 0.000851172
+}

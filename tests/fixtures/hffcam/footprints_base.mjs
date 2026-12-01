@@ -1,0 +1,163 @@
+// footprints.js — CHỈ MỤC FOOTPRINT NHÀ THẬT cho gameplay (Đợt 3 WP8): camera chống xuyên tường, người đi bộ không
+// đi xuyên nhà, chỗ xuống xe/gọi xe không nằm trong nhà. Không dựng hình — chỉ tra cứu 2D + chiều cao.
+//
+// CHỈ dùng dữ liệu của cái ĐANG ĐƯỢC VẼ:
+//  - nhà thật RB01: `world.rbData` (decodeRB, cờ D.dead của claims/vùng cấm đã chốt) + `world.rbGrid` (makeFootprintGrid
+//    dựng SAU khi chốt D.dead → at()/near() bỏ nhà dead) do bộ dựng fabric WP2 đặt (world.js, sau buildRealFabric).
+//    KHÔNG tự giải mã RB_B64: nhánh chưa có WP2 vẽ nhà OSM/thủ tục cũ → footprint RB01 là nhà VÔ HÌNH (camera co lại
+//    trước khoảng trống, chỗ xuống xe bị chặn giữa quảng trường); bản giải mã riêng còn bỏ qua D.dead của WP2 và tốn
+//    thêm ~35 MB heap. Không có world.rbData → chỉ còn địa danh.
+//  - 19 địa danh OSM (js/landmark_polys.js) — GLB địa danh luôn được vẽ.
+import { makeFootprintGrid, heightOf, PARAPET_H } from '../../../js/buildings_data.js';
+import { LM_POLY } from '../../../js/landmark_polys.js';
+
+const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà thật đặt ở đây
+// Chiều cao THÂN chính của địa danh (m, ước theo ảnh/pano; tháp chuông/vòm nhỏ không tính — chỉ dùng cho camera).
+const LM_H = {
+  opera: 20, quanhoa: 6, cathedral: 22, postoffice: 14, museum: 14, market: 16, ubnd: 16, rap78: 12, dinhhk: 9,
+  chuahang: 9, dentamky: 8, nhnn: 14, thptnq: 12, thcsnq: 12, thcstp: 12, station_bldg: 12, trienlam: 12, viettiep: 14,
+  bvviettiep: 12,   // BV Hữu nghị Việt Tiệp — chỉ dự phòng: khối thủ tục đẩy lmMasses riêng (sân/bãi xe không là vật cản)
+};
+
+function pip(pts, x, z) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], zi = pts[i][1], xj = pts[j][0], zj = pts[j][1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+
+export function footprintIndex(world = {}) {
+  const t0 = performance.now();
+  const D = world.rbData || null;
+  const grid = D ? (world.rbGrid || makeFootprintGrid(D)) : null;
+  const bAt = grid ? (x, z) => grid.at(x, z) : () => -1;
+  const lms = [];
+  const addLm = (k, pts, h) => {
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    lms.push({ k, pts, x0, z0, x1, z1, top: LAND_H + h });
+  };
+  // Đợt 3 W2-E: khuôn viên (THPT/THCS, chùa Hàng, UBND, Việt Tiệp, ga, chợ Sắt…) dựng thành CÁC KHỐI riêng (world.lmMasses
+  // {key, ring, h}) — sân trong/vườn trước KHÔNG còn là vật cản (người đi bộ, xuống xe, cần camera). Địa danh chỉ có GLB vẫn
+  // lấy cả đa giác LM_POLY.
+  const massKeys = new Set();
+  for (const m of (world.lmMasses || [])) { massKeys.add(m.key); addLm(m.key, m.ring, m.h); }
+  for (const k in LM_POLY) {
+    if (!LM_H[k] || massKeys.has(k)) continue;
+    addLm(k, LM_POLY[k], LM_H[k]);
+  }
+  const lmAt = (x, z) => {
+    for (const l of lms) if (x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1 && pip(l.pts, x, z)) return l;
+    return null;
+  };
+  // Cao độ đỉnh vật cản tại (x,z) (m, toạ độ thế giới) hoặc −1. skipB/skipL: bỏ qua nhà/địa danh chứa điểm xuất phát
+  // (nhân vật đứng trong footprint — dữ liệu lệch vài m, hiên nhà — không được làm camera co sát đầu).
+  function topAt(x, z, skipB = -1, skipL = null) {
+    const b = bAt(x, z);
+    if (b >= 0 && b !== skipB) return LAND_H + heightOf(D.floors[b] || 1) + PARAPET_H;
+    const l = lmAt(x, z);
+    if (l && l !== skipL) return l.top;
+    if (world.cityx) return world.cityx.topAt(x,z);
+    return -1;
+  }
+  function slabRay(tx, ty, tz, dx, dy, dz, maxD) {
+    const slabs = world.camSlabs;
+    if (!slabs?.length) return maxD;
+    let first = Infinity;
+    const endX = tx + dx * maxD, endZ = tz + dz * maxD;
+    for (let n = 0; n < slabs.length; n++) {
+      const slab = slabs[n], ring = slab.ring;
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, area = 0;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[j], b = ring[i];
+        x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[0]);
+        z0 = Math.min(z0, b[1]); z1 = Math.max(z1, b[1]);
+        area += a[0] * b[1] - b[0] * a[1];
+      }
+      if (Math.max(tx, endX) < x0 || Math.min(tx, endX) > x1 || Math.max(tz, endZ) < z0 || Math.min(tz, endZ) > z1) continue;
+      let lo = 0, hi = maxD;
+      if (dy === 0) {
+        if (ty < slab.y0 - 0.3 || ty > slab.y1 + 0.3) continue;
+      } else {
+        const a = (slab.y0 - 0.3 - ty) / dy, b = (slab.y1 + 0.3 - ty) / dy;
+        lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b));
+      }
+      const sign = Math.sign(area);
+      for (let i = 0, j = ring.length - 1; i < ring.length && lo <= hi; j = i++) {
+        const a = ring[j], b = ring[i], ex = b[0] - a[0], ez = b[1] - a[1];
+        const v = sign * (ex * (tz - a[1]) - ez * (tx - a[0])), d = sign * (ex * dz - ez * dx);
+        if (d === 0) { if (v < 0) hi = -Infinity; }
+        else if (d > 0) lo = Math.max(lo, -v / d);
+        else hi = Math.min(hi, -v / d);
+      }
+      if (lo <= hi) first = Math.min(first, lo);
+    }
+    return first < Infinity ? Math.max(0.6, first - 0.6) : maxD;
+  }
+
+  const idx = {
+    D, grid, ms: 0,
+    buildingAt: bAt,
+    real: !!D,   // false = chỉ địa danh (chưa có fabric RB01 được vẽ)
+    landmarkAt: lmAt,
+    topAt,
+    // Điểm (x,z) có nằm trong nhà thật/địa danh không (cho chỗ xuống xe, người đi bộ).
+    blocked(x, z) { return bAt(x, z) >= 0 || !!lmAt(x, z) || !!(world.cityx && world.cityx.topAt(x,z)>=0); },
+    // CẦN BOOM CAMERA: tia từ tâm nhìn T theo hướng đơn vị (dx,dy,dz) dài maxD — trả độ dài cho phép (≥ minD).
+    // Raymarch 2D bước 0,45 m trên lưới footprint (đo: ~80 mẫu × vài nhà/ô ≈ 20-40 µs/khung).
+    boom(tx, ty, tz, dx, dy, dz, maxD, minD = 1.2) {
+      const startB = bAt(tx, tz), startL = lmAt(tx, tz);
+      for (let s = 0.45; s <= maxD; s += 0.45) {
+        const x = tx + dx * s, z = tz + dz * s;
+        const top = topAt(x, z, startB, startL);
+        if (top < 0) continue;
+        if (ty + dy * s < top + 0.3) return Math.max(minD, s - 0.6);
+      }
+      return maxD;
+    },
+    // Convex roof rings are read live: idle landmark plans can arrive after
+    // this index. Clip the ray exactly, including its target (no mass skip).
+    slabBoom(tx, ty, tz, dx, dy, dz, maxD, near = 0, fov = 60, aspect = 16 / 9) {
+      if (!world.camSlabs?.length) return maxD;
+      let allow = slabRay(tx, ty, tz, dx, dy, dz, maxD);
+      if (!near || !maxD) return allow;
+      // Four target-to-near-corner rays, in addition to the centre ray.
+      const horizontal = Math.hypot(dx, dz), rx = horizontal ? dz / horizontal : 1, rz = horizontal ? -dx / horizontal : 0;
+      const vx = dy * rz, vy = dz * rx - dx * rz, vz = -dy * rx;
+      const hh = near * Math.tan(fov * Math.PI / 360), hw = hh * aspect, scale = 1 - near / maxD;
+      for (let x = -1; x <= 1; x += 2) for (let y = -1; y <= 1; y += 2) {
+        allow = Math.min(allow, slabRay(tx, ty, tz,
+          dx * scale + (x * rx * hw + y * vx * hh) / maxD,
+          dy * scale + y * vy * hh / maxD,
+          dz * scale + (x * rz * hw + y * vz * hh) / maxD, maxD));
+      }
+      return allow;
+    },
+    slabCap(x, z, yRef, tx = x, tz = z, desiredY = yRef, near = 0, fov = 60, aspect = 16 / 9) {
+      const slabs = world.camSlabs;
+      if (!slabs?.length) return Infinity;
+      let cap = Infinity;
+      const hh = near * Math.tan(fov * Math.PI / 360);
+      const radius2 = near * near + hh * hh * (1 + aspect * aspect);
+      for (let n = 0; n < slabs.length; n++) {
+        const slab = slabs[n], ring = slab.ring;
+        // Include lower covered rows; keep street/vehicle targets unchanged.
+        if (yRef <= LAND_H + 2.2 || yRef >= slab.y1) continue;
+        let covered = pip(ring, x, z);
+        for (let i = 0, j = ring.length - 1; !covered && i < ring.length; j = i++) {
+          const a = ring[j], b = ring[i], ex = b[0] - a[0], ez = b[1] - a[1];
+          const at = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez)));
+          covered = (x - a[0] - at * ex) ** 2 + (z - a[1] - at * ez) ** 2 <= radius2;
+        }
+        // A segment can cross the roof even when both endpoints lie outside.
+        if (covered || slabRay(tx, yRef, tz, x - tx, desiredY - yRef, z - tz, 1) < 1) cap = Math.min(cap, slab.y0 - .35);
+      }
+      return cap;
+    },
+  };
+  idx.ms = Math.round(performance.now() - t0);
+  console.info('[footprints]', D ? D.nB + ' nhà thật (world.rbData)' : 'không có world.rbData → chỉ', '+', lms.length, 'địa danh —', idx.ms, 'ms');
+  return idx;
+}

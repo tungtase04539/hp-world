@@ -1,0 +1,28 @@
+{
+ "id": "pano_519_h045",
+ "x": -450.6,
+ "z": -751.9,
+ "near": {
+  "d": 3.62,
+  "name": "fab#11827",
+  "kind": "fab",
+  "b": 11827,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 2.01,
+  "off": 4,
+  "el": -3,
+  "fpAt": 11827,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.95,
+ "note": "Real shows a shophouse facade with blue folding doors directly ahead, about 4 m away.",
+ "usd": 0.0009105719999999999
+}

@@ -1,0 +1,1881 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "civic",
+  "familyNo": 7,
+  "source": {
+    "file": "civic.json",
+    "sha256": "e77d2287e74e319bd1fdfbb19d6597ec048fc0890c0b1ac15b7d25b038276ad9"
+  },
+  "generated": true,
+  "rngMode": "salted",
+  "params": {
+    "ring": {
+      "type": "choice",
+      "values": [
+        "core"
+      ],
+      "weights": [
+        1
+      ],
+      "ctxOnly": true,
+      "default": "core",
+      "sig": false
+    },
+    "programme": {
+      "type": "choice",
+      "values": [
+        "school",
+        "hospital",
+        "office"
+      ],
+      "weights": [
+        0.45,
+        0.2,
+        0.35
+      ],
+      "sig": true
+    },
+    "style": {
+      "type": "choice",
+      "values": [
+        "fr",
+        "xhcn",
+        "moi"
+      ],
+      "weights": [
+        0.25,
+        0.45,
+        0.3
+      ],
+      "weightsKey": "ring",
+      "weightsBy": {
+        "core": [
+          0.25,
+          0.45,
+          0.3
+        ],
+        "ringA": [
+          0.05,
+          0.5,
+          0.45
+        ],
+        "ringB": [
+          0,
+          0.45,
+          0.55
+        ]
+      },
+      "sig": true
+    },
+    "floors": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "weights": [
+            0.12,
+            0.6,
+            0.28
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "weights": [
+            0.12,
+            0.33,
+            0.35,
+            0.2
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "weights": [
+            0.2,
+            0.28,
+            0.24,
+            0.14,
+            0.07,
+            0.04,
+            0.03
+          ]
+        }
+      },
+      "sig": true
+    },
+    "floorH.ground": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "range",
+          "min": 4.8,
+          "max": 5.4,
+          "q": 0.1
+        },
+        "xhcn": {
+          "type": "range",
+          "min": 3.6,
+          "max": 4.2,
+          "q": 0.1
+        },
+        "moi": {
+          "type": "range",
+          "min": 3.9,
+          "max": 4.5,
+          "q": 0.1
+        }
+      },
+      "sig": false
+    },
+    "floorH.upper": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "range",
+          "min": 4.2,
+          "max": 4.8,
+          "q": 0.1
+        },
+        "xhcn": {
+          "type": "range",
+          "min": 3.5,
+          "max": 3.9,
+          "q": 0.1
+        },
+        "moi": {
+          "type": "range",
+          "min": 3.6,
+          "max": 3.9,
+          "q": 0.1
+        }
+      },
+      "sig": false
+    },
+    "plinthH": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "range",
+          "min": 0.6,
+          "max": 1.1,
+          "q": 0.05
+        },
+        "xhcn": {
+          "type": "range",
+          "min": 0.3,
+          "max": 0.6,
+          "q": 0.05
+        },
+        "moi": {
+          "type": "range",
+          "min": 0.45,
+          "max": 0.9,
+          "q": 0.05
+        }
+      },
+      "sig": false
+    },
+    "bay": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "range",
+          "min": 3.6,
+          "max": 4.5,
+          "q": 0.05
+        },
+        "xhcn": {
+          "type": "range",
+          "min": 3.3,
+          "max": 3.9,
+          "q": 0.1
+        },
+        "moi": {
+          "type": "range",
+          "min": 3.6,
+          "max": 4.2,
+          "q": 0.1
+        }
+      },
+      "sigBucket": 0.1,
+      "sig": true
+    },
+    "wall": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "civ.wall.ochre",
+            "civ.wall.ochre_aged",
+            "civ.wall.cream"
+          ],
+          "weights": [
+            0.5,
+            0.32,
+            0.18
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "civ.wall.cream",
+            "civ.wall.ochre",
+            "civ.wall.paleblue",
+            "civ.wall.mint",
+            "civ.concrete.precast"
+          ],
+          "weights": [
+            0.36,
+            0.24,
+            0.2,
+            0.12,
+            0.08
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            "civ.clad.ceramic_white",
+            "civ.wall.cream",
+            "civ.clad.terracotta",
+            "civ.wall.paleblue",
+            "civ.wall.mint",
+            "civ.clad.acp"
+          ],
+          "weights": [
+            0.32,
+            0.22,
+            0.14,
+            0.14,
+            0.08,
+            0.1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "trimColour": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "#F1EAD6",
+            "#E9DCAE"
+          ],
+          "weights": [
+            0.7,
+            0.3
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "#E8E2D2",
+            "#BFC3BD"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "shutter": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "#3F6A4E",
+            "#2E5240",
+            "#4C6E7A",
+            "#7A4B2E"
+          ],
+          "weights": [
+            0.5,
+            0.2,
+            0.15,
+            0.15
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roof": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "hipTileFR",
+            "flatBalustrade"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "flatParapet",
+            "flatParapet_tonAddon",
+            "lowHipTon"
+          ],
+          "weights": [
+            0.62,
+            0.28,
+            0.1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            "crownHipRed",
+            "fullHipRed",
+            "flatACP"
+          ],
+          "weights": [
+            0.45,
+            0.2,
+            0.35
+          ]
+        }
+      },
+      "sig": true
+    },
+    "roofTile": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "civ.roof.tile_fr"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "windows": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "civ.atlas.win_colonial"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "civ.atlas.win_socialist"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            "civ.atlas.win_contemporary"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "winKind": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "fr_tall_shutter",
+            "fr_arch",
+            "fr_tall_juliet"
+          ],
+          "weights": [
+            0.55,
+            0.25,
+            0.2
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "soc_grille",
+            "soc_louvre",
+            "soc_hood"
+          ],
+          "weights": [
+            0.45,
+            0.3,
+            0.25
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            "moi_alu",
+            "moi_curtain",
+            "moi_louvre",
+            "moi_grille"
+          ],
+          "weights": [
+            0.45,
+            0.2,
+            0.2,
+            0.15
+          ]
+        }
+      },
+      "sig": true
+    },
+    "pavilion": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "bool",
+          "p": 0.7
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "pavilion.bays": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            1,
+            3
+          ],
+          "weights": [
+            0.3,
+            0.7
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "pavilion.proj": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "range",
+          "min": 0.6,
+          "max": 1.2,
+          "q": 0.1
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "pavilion.extraH": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "range",
+          "min": 0.8,
+          "max": 1.6,
+          "q": 0.1
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "pavilion.top": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            "pediment",
+            "attic_balustrade",
+            "segmental"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "cornerPavilions": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "bool",
+          "p": 0.3
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "loggia": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "bool",
+          "p": 0.45
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "rustication": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "bool",
+          "p": 0.5
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "gallery": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "switch",
+          "key": "programme",
+          "cases": {
+            "school": {
+              "type": "bool",
+              "p": 0.85
+            },
+            "hospital": {
+              "type": "bool",
+              "p": 0.45
+            },
+            "office": {
+              "type": "bool",
+              "p": 0.35
+            }
+          }
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "gallery.side": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "front",
+            "back"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "gallery.depth": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "range",
+          "min": 1.8,
+          "max": 2.4,
+          "q": 0.1
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "gallery.parapet": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "solid",
+            "breeze_geo",
+            "breeze_circle",
+            "rail_steel"
+          ],
+          "weights": [
+            0.35,
+            0.35,
+            0.2,
+            0.1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "fins": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "switch",
+          "key": "programme",
+          "cases": {
+            "school": {
+              "type": "bool",
+              "p": 0.15
+            },
+            "hospital": {
+              "type": "bool",
+              "p": 0.2
+            },
+            "office": {
+              "type": "bool",
+              "p": 0.55
+            }
+          }
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "fins.every": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            1,
+            0.5
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "fins.depth": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "range",
+          "min": 0.45,
+          "max": 0.8,
+          "q": 0.05
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairTower": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "bool",
+          "p": 0.7
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairTower.pos": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "end",
+            "centre"
+          ],
+          "weights": [
+            0.55,
+            0.45
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairTower.claustra": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            "civ.vent.geo",
+            "civ.vent.circle"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "porch": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "bool",
+          "p": 0.6
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "repaint": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "bool",
+          "p": 0.35
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "accent": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            "#B23A2A",
+            "#1F5E8C",
+            "#2F7D5B",
+            "#D9A441"
+          ],
+          "weights": [
+            0.4,
+            0.25,
+            0.15,
+            0.2
+          ]
+        }
+      },
+      "sig": true
+    },
+    "entrance": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "bool",
+          "p": 0.85
+        }
+      },
+      "sig": true
+    },
+    "entrance.columns": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            2,
+            4,
+            6
+          ],
+          "weights": [
+            0.3,
+            0.6,
+            0.1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "entrance.floorsTall": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "weights": [
+            0.3,
+            0.6,
+            0.1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "entrance.clad": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "xhcn": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "moi": {
+          "type": "choice",
+          "values": [
+            "civ.stone.granite_red",
+            "civ.stone.granite_grey",
+            "civ.clad.ceramic_white"
+          ],
+          "weights": [
+            0.55,
+            0.3,
+            0.15
+          ]
+        }
+      },
+      "sig": false
+    },
+    "plan": {
+      "type": "switch",
+      "key": "programme",
+      "cases": {
+        "school": {
+          "type": "choice",
+          "values": [
+            "bar",
+            "L",
+            "U",
+            "two_bars"
+          ],
+          "weights": [
+            0.45,
+            0.3,
+            0.2,
+            0.05
+          ]
+        },
+        "hospital": {
+          "type": "choice",
+          "values": [
+            "bar",
+            "T",
+            "H",
+            "two_blocks_link"
+          ],
+          "weights": [
+            0.3,
+            0.25,
+            0.2,
+            0.25
+          ]
+        },
+        "office": {
+          "type": "choice",
+          "values": [
+            "bar",
+            "L",
+            "courtyard"
+          ],
+          "weights": [
+            0.55,
+            0.25,
+            0.2
+          ]
+        }
+      },
+      "sig": false
+    },
+    "depth": {
+      "type": "switch",
+      "key": "programme",
+      "cases": {
+        "school": {
+          "type": "range",
+          "min": 7.2,
+          "max": 9,
+          "q": 0.3
+        },
+        "hospital": {
+          "type": "range",
+          "min": 12,
+          "max": 18,
+          "q": 0.5
+        },
+        "office": {
+          "type": "range",
+          "min": 10,
+          "max": 14,
+          "q": 0.5
+        }
+      },
+      "sig": false
+    },
+    "barLen": {
+      "type": "switch",
+      "key": "programme",
+      "cases": {
+        "school": {
+          "type": "range",
+          "min": 30,
+          "max": 72,
+          "q": 3
+        },
+        "hospital": {
+          "type": "range",
+          "min": 24,
+          "max": 80,
+          "q": 3
+        },
+        "office": {
+          "type": "range",
+          "min": 18,
+          "max": 60,
+          "q": 3
+        }
+      },
+      "sig": false
+    },
+    "items.inoxTank.dims.0": {
+      "type": "choice",
+      "values": [
+        1.1
+      ],
+      "weights": [
+        1
+      ],
+      "sig": false
+    },
+    "items.inoxTank.dims.1": {
+      "type": "choice",
+      "values": [
+        1.4
+      ],
+      "weights": [
+        1
+      ],
+      "sig": false
+    },
+    "items.inoxTank.dims.2": {
+      "type": "choice",
+      "values": [
+        1.1
+      ],
+      "weights": [
+        1
+      ],
+      "sig": false
+    },
+    "items.inoxTank.perRoof": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "weights": [
+        0.2,
+        0.35,
+        0.3,
+        0.15
+      ],
+      "sig": false
+    },
+    "items.acCondenser.perRoof100m2": {
+      "type": "range",
+      "min": 0,
+      "max": 3,
+      "q": 0.01,
+      "sig": false
+    },
+    "items.antennaMast": {
+      "type": "bool",
+      "p": 0.35,
+      "sig": false
+    },
+    "items.lightningRod": {
+      "type": "bool",
+      "p": 0.8,
+      "sig": false
+    },
+    "items.tonShed": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "xhcn": {
+          "type": "bool",
+          "p": 0.28
+        },
+        "moi": {
+          "type": "bool",
+          "p": 0.08
+        },
+        "fr": {
+          "type": "bool",
+          "p": 0
+        }
+      },
+      "sig": false
+    },
+    "items.solarHeater": {
+      "type": "bool",
+      "p": 0.1,
+      "sig": false
+    },
+    "items.waterproofPatch": {
+      "type": "bool",
+      "p": 0.6,
+      "sig": false
+    },
+    "age": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "fr": {
+          "type": "normal",
+          "mu": 0.6,
+          "sd": 0.2,
+          "min": 0.2,
+          "max": 1,
+          "q": 0.01
+        },
+        "xhcn": {
+          "type": "normal",
+          "mu": 0.65,
+          "sd": 0.2,
+          "min": 0.25,
+          "max": 1,
+          "q": 0.01
+        },
+        "moi": {
+          "type": "normal",
+          "mu": 0.2,
+          "sd": 0.2,
+          "min": 0,
+          "max": 0.7,
+          "q": 0.01
+        }
+      },
+      "sigBucket": 0.2,
+      "sig": true
+    }
+  },
+  "sigKeys": [
+    "style",
+    "programme",
+    "floors",
+    "bay",
+    "wall",
+    "roof",
+    "winKind",
+    "pavilion",
+    "gallery",
+    "entrance",
+    "age",
+    "accent"
+  ],
+  "neighbour": {
+    "keys": [
+      "style",
+      "programme",
+      "floors",
+      "bay",
+      "wall",
+      "roof",
+      "winKind",
+      "pavilion",
+      "gallery",
+      "entrance",
+      "age",
+      "accent"
+    ],
+    "minDistance": 1,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "typing": {
+      "rb": "STYLE CIVIC (265 in core) → civic; RB use=office on non-TUBE/OLD → civic.office; style_civic_french_villa → civic.style=fr",
+      "osm": {
+        "amenity=school|college|kindergarten|university": "school",
+        "amenity=hospital|clinic|healthcare=*": "hospital",
+        "office=government|amenity=townhall|courthouse|police|post_office|building=public|civic|government": "office"
+      },
+      "untagged": "never chosen for untagged Overture rows unless footprint ≥ 900 m², rectangular (area/bbox ≥ 0.8), long side ≥ 30 m AND a gate/forecourt gap ≥ 6 m on the street side (XB1 rule civic_guess, weight ≤ 3 % of a cell)",
+      "excluded": "footprints owned by js/lm/* landmarks (registry) are never kitted"
+    }
+  },
+  "unmapped": [],
+  "paramSources": {
+    "ring": "styles.*.share",
+    "programme": "programmes",
+    "style": "styles",
+    "floors": {
+      "fr": "styles.fr.floors",
+      "xhcn": "styles.xhcn.floors",
+      "moi": "styles.moi.floors"
+    },
+    "floorH.ground": {
+      "fr": "styles.fr.floorH.ground",
+      "xhcn": "styles.xhcn.floorH.ground",
+      "moi": "styles.moi.floorH.ground"
+    },
+    "floorH.upper": {
+      "fr": "styles.fr.floorH.upper",
+      "xhcn": "styles.xhcn.floorH.upper",
+      "moi": "styles.moi.floorH.upper"
+    },
+    "plinthH": {
+      "fr": "styles.fr.plinthH",
+      "xhcn": "styles.xhcn.plinthH",
+      "moi": "styles.moi.plinthH"
+    },
+    "bay": {
+      "fr": "styles.fr.bay",
+      "xhcn": "styles.xhcn.bay",
+      "moi": "styles.moi.bay"
+    },
+    "wall": {
+      "fr": "styles.fr.wall",
+      "xhcn": "styles.xhcn.wall",
+      "moi": "styles.moi.wall"
+    },
+    "trimColour": {
+      "fr": "styles.fr.trimColour",
+      "xhcn": "styles.xhcn.trimColour",
+      "moi": null
+    },
+    "shutter": {
+      "fr": "styles.fr.shutter",
+      "xhcn": null,
+      "moi": null
+    },
+    "roof": {
+      "fr": "styles.fr.roof",
+      "xhcn": "styles.xhcn.roof",
+      "moi": "styles.moi.roof"
+    },
+    "roofTile": {
+      "fr": "styles.fr.roofTile",
+      "xhcn": null,
+      "moi": null
+    },
+    "windows": {
+      "fr": "styles.fr.windows",
+      "xhcn": "styles.xhcn.windows",
+      "moi": "styles.moi.windows"
+    },
+    "winKind": {
+      "fr": "styles.fr.winKind",
+      "xhcn": "styles.xhcn.winKind",
+      "moi": "styles.moi.winKind"
+    },
+    "pavilion": {
+      "fr": "styles.fr.pavilion",
+      "xhcn": null,
+      "moi": null
+    },
+    "pavilion.bays": {
+      "fr": "styles.fr.pavilion.bays",
+      "xhcn": null,
+      "moi": null
+    },
+    "pavilion.proj": {
+      "fr": "styles.fr.pavilion.proj",
+      "xhcn": null,
+      "moi": null
+    },
+    "pavilion.extraH": {
+      "fr": "styles.fr.pavilion.extraH",
+      "xhcn": null,
+      "moi": null
+    },
+    "pavilion.top": {
+      "fr": "styles.fr.pavilion.top",
+      "xhcn": null,
+      "moi": null
+    },
+    "cornerPavilions": {
+      "fr": "styles.fr.cornerPavilions",
+      "xhcn": null,
+      "moi": null
+    },
+    "loggia": {
+      "fr": "styles.fr.loggia",
+      "xhcn": null,
+      "moi": null
+    },
+    "rustication": {
+      "fr": "styles.fr.rustication",
+      "xhcn": null,
+      "moi": null
+    },
+    "gallery": {
+      "fr": null,
+      "xhcn": "styles.xhcn.gallery",
+      "moi": null
+    },
+    "gallery.side": {
+      "fr": null,
+      "xhcn": "styles.xhcn.gallery.side",
+      "moi": null
+    },
+    "gallery.depth": {
+      "fr": null,
+      "xhcn": "styles.xhcn.gallery.depth",
+      "moi": null
+    },
+    "gallery.parapet": {
+      "fr": null,
+      "xhcn": "styles.xhcn.gallery.parapet",
+      "moi": null
+    },
+    "fins": {
+      "fr": null,
+      "xhcn": "styles.xhcn.fins",
+      "moi": null
+    },
+    "fins.every": {
+      "fr": null,
+      "xhcn": "styles.xhcn.fins.every",
+      "moi": null
+    },
+    "fins.depth": {
+      "fr": null,
+      "xhcn": "styles.xhcn.fins.depth",
+      "moi": null
+    },
+    "stairTower": {
+      "fr": null,
+      "xhcn": "styles.xhcn.stairTower",
+      "moi": null
+    },
+    "stairTower.pos": {
+      "fr": null,
+      "xhcn": "styles.xhcn.stairTower.pos",
+      "moi": null
+    },
+    "stairTower.claustra": {
+      "fr": null,
+      "xhcn": "styles.xhcn.stairTower.claustra",
+      "moi": null
+    },
+    "porch": {
+      "fr": null,
+      "xhcn": "styles.xhcn.porch",
+      "moi": null
+    },
+    "repaint": {
+      "fr": null,
+      "xhcn": "styles.xhcn.repaint",
+      "moi": null
+    },
+    "accent": {
+      "fr": null,
+      "xhcn": null,
+      "moi": "styles.moi.accent"
+    },
+    "entrance": {
+      "fr": null,
+      "xhcn": null,
+      "moi": "styles.moi.entrance"
+    },
+    "entrance.columns": {
+      "fr": null,
+      "xhcn": null,
+      "moi": "styles.moi.entrance.columns"
+    },
+    "entrance.floorsTall": {
+      "fr": null,
+      "xhcn": null,
+      "moi": "styles.moi.entrance.floorsTall"
+    },
+    "entrance.clad": {
+      "fr": null,
+      "xhcn": null,
+      "moi": "styles.moi.entrance.clad"
+    },
+    "plan": {
+      "school": "programmes.school.plan",
+      "hospital": "programmes.hospital.plan",
+      "office": "programmes.office.plan"
+    },
+    "depth": {
+      "school": "programmes.school.depth",
+      "hospital": "programmes.hospital.depth",
+      "office": "programmes.office.depth"
+    },
+    "barLen": {
+      "school": "programmes.school.barLen",
+      "hospital": "programmes.hospital.barLen",
+      "office": "programmes.office.barLen"
+    },
+    "items.inoxTank.dims.0": "roofClutter.items.inoxTank.dims.0",
+    "items.inoxTank.dims.1": "roofClutter.items.inoxTank.dims.1",
+    "items.inoxTank.dims.2": "roofClutter.items.inoxTank.dims.2",
+    "items.inoxTank.perRoof": "roofClutter.items.inoxTank.perRoof",
+    "items.acCondenser.perRoof100m2": "roofClutter.items.acCondenser.perRoof100m2",
+    "items.antennaMast": "roofClutter.items.antennaMast",
+    "items.lightningRod": "roofClutter.items.lightningRod",
+    "items.tonShed": "roofClutter.items.tonShed",
+    "items.solarHeater": "roofClutter.items.solarHeater",
+    "items.waterproofPatch": "roofClutter.items.waterproofPatch",
+    "age": {
+      "fr": "age.dist",
+      "xhcn": "age.dist",
+      "moi": "age.dist"
+    }
+  },
+  "declaredAliases": {},
+  "signatureSources": {
+    "style": "style",
+    "programme": "programme",
+    "floors": "floors",
+    "bay": "bayW (0.1)",
+    "wall": "wall",
+    "roof": "roof",
+    "winKind": "winKind",
+    "pavilion": "pavilion|gallery|entrance",
+    "gallery": "pavilion|gallery|entrance",
+    "entrance": "pavilion|gallery|entrance",
+    "age": "age (0.2 bucket)",
+    "accent": "accent"
+  }
+}

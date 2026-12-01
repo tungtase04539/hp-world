@@ -1,0 +1,725 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n56_chi_duyen",
+  "owner": "n56_chi_duyen",
+  "zone": "K6",
+  "title": {
+    "vi": "Cặp lồng ở cuối kệ",
+    "en": "The Food Carrier at the End of the Shelf"
+  },
+  "premise": {
+    "vi": "Chị Duyên tìm lại cặp lồng cũ và muốn bữa cơm ca có chỗ ngồi dễ dùng hơn.",
+    "en": "Duyên finds an old food carrier and wants a more comfortable place for the crew to eat."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n56_chi_duyen",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n56_chi_duyen.s1",
+      "title": {
+        "vi": "Cặp lồng đã rửa sạch",
+        "en": "A Clean Food Carrier"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 14
+      },
+      "cast": [
+        "n56_chi_duyen",
+        "n51_chu_thang"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l01",
+            "vi": "Cặp lồng này của chị, đã rửa sạch và cất khô.",
+            "en": "This food carrier is mine. It has been washed and stored dry.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l02",
+            "vi": "Ngày đầu làm bếp ca, chị mang nó theo mỗi buổi.",
+            "en": "When I first worked in the shift kitchen, I brought it every day.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l03",
+            "vi": "Giờ bếp có khay riêng, chị để nó lại làm nhớ.",
+            "en": "The kitchen has its own trays now, so I kept it as a memento.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l04",
+            "vi": "Chú Thắng vừa đến xem chỗ ngồi của tổ.",
+            "en": "Thắng has come to look at the crew’s seating area.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l05",
+            "vi": "Lối bê khay phải trống, ghế không đặt sát nồi.",
+            "en": "Keep the tray route clear, and do not put chairs close to the pots.",
+            "voiceRole": "m_middle",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l06",
+            "vi": "Em chụp góc bàn trống để chị xem lại nhé.",
+            "en": "Could you photograph the empty table corner so I can review it?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Bàn trống ở bếp ăn ca",
+              "en": "An empty table in the shift kitchen"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l07",
+            "vi": "Ảnh cho thấy ghế cuối bàn đang chắn lối.",
+            "en": "The photo shows the chair at the end of the table blocking the path.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l08",
+            "vi": "Chị kê nó vào trong sẽ rộng hơn.",
+            "en": "I can move it inward to make more room.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l09",
+            "vi": "Mỗi người có chỗ ngồi thì nghỉ ca cũng đỡ cuống.",
+            "en": "A place for everyone to sit makes the break less hurried.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l10",
+            "vi": "Hồi mang cặp lồng, chị thường ăn ở góc quầy.",
+            "en": "When I carried that food container, I often ate at the corner of the counter.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l11",
+            "vi": "Chị muốn người ca sau được ngồi ngay ngắn hơn.",
+            "en": "I want the next crew to have a better place to sit.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s1.l12",
+            "vi": "Em phụ chị một ca bếp rồi xem lại lối nhé.",
+            "en": "Help me with a kitchen shift, then we can check the path again.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n56_chi_duyen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n56_chi_duyen.s2",
+      "title": {
+        "vi": "Chia cơm không vội",
+        "en": "Serving Without a Rush"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 14
+      },
+      "cast": [
+        "n56_chi_duyen",
+        "n51_chu_thang"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l01",
+            "vi": "Rửa tay và xếp khay sạch ở phía trong.",
+            "en": "Wash your hands and stack the clean trays on the inside.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l02",
+            "vi": "Nồi nóng để người phụ trách bê, đừng với qua.",
+            "en": "The person in charge carries the hot pot. Do not reach across it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l03",
+            "vi": "Chú Thắng nhắc tổ chờ lượt lấy cơm.",
+            "en": "Thắng will ask the crew to wait their turn for food.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l04",
+            "vi": "Tổ đứng ngoài vạch, không chen vào bếp.",
+            "en": "The crew will stand outside the line and not crowd the kitchen.",
+            "voiceRole": "m_middle",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l05",
+            "vi": "Em nhận ca phụ bếp học việc nhé.",
+            "en": "Please take the apprentice kitchen shift.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l06",
+            "vi": "Khay sạch và đồ nóng mình đi hai lối riêng.",
+            "en": "We will use separate paths for clean trays and hot food.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "phu_bep",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l07",
+            "vi": "Tổ có thể lấy khay mà không đi sát nồi.",
+            "en": "The crew can collect trays without walking close to the pot.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l08",
+            "vi": "Ghế cuối bàn lùi vào làm lối thông hẳn.",
+            "en": "Moving the end chair inward really cleared the path.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l09",
+            "vi": "Chị sẽ giữ khoảng này sau mỗi lượt dọn.",
+            "en": "I will keep this space clear after each cleanup.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l10",
+            "vi": "Cặp lồng cũ vẫn để trên kệ khô, không dùng phục vụ.",
+            "en": "The old carrier stays on the dry shelf, not in serving use.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l11",
+            "vi": "Nó nhắc chị ngày trước cũng cần một chỗ ngồi.",
+            "en": "It reminds me that I needed a place to sit back then too.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s2.l12",
+            "vi": "Mình ăn một bữa rồi nhìn xem có dễ lấy nước không.",
+            "en": "Let us eat and see whether the water is easy to reach.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n56_chi_duyen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n56_chi_duyen.s3",
+      "title": {
+        "vi": "Một chỗ ngồi nghỉ",
+        "en": "A Place to Sit and Rest"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 14
+      },
+      "cast": [
+        "n56_chi_duyen",
+        "n51_chu_thang"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l01",
+            "vi": "Em ngồi phía này, tránh lối bê thức ăn nóng.",
+            "en": "Sit on this side, away from the hot-food route.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l02",
+            "vi": "Cốc nước đặt trong tầm tay, không sát mép bàn.",
+            "en": "The water cup is within reach, not at the edge of the table.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l03",
+            "vi": "Chú Thắng, cả tổ dùng chỗ này ổn chứ?",
+            "en": "Thắng, does this space work for the crew?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l04",
+            "vi": "Ổn, ai cần thêm chỗ cứ nói để mình đổi.",
+            "en": "It does. Anyone who needs more room can tell us and we will adjust.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l05",
+            "vi": "Chị thích nghe mọi người góp ý hơn là tự đoán.",
+            "en": "I prefer hearing people’s suggestions to guessing for them.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l06",
+            "vi": "Ăn xong mình nhìn lại ảnh góc bàn cũ nhé.",
+            "en": "After eating, let us look at the old table photo.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "eat",
+            "zone": "K6",
+            "near": "Cảng Hoàng Diệu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l07",
+            "vi": "Lối rộng hơn mà vẫn đủ chỗ ngồi.",
+            "en": "There is more room to pass and still enough seating.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l08",
+            "vi": "Chị tặng em cặp lồng cũ đã rửa sạch này.",
+            "en": "I would like you to have this clean old food carrier.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l09",
+            "vi": "Nó nhắc chị phải dành thời gian ngồi ăn cùng mọi người.",
+            "en": "It reminds me to make time to sit and eat with everyone.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l10",
+            "vi": "Chị giữ ảnh chiếc bàn trước lúc sắp lại.",
+            "en": "I will keep the photo of the table from before we rearranged it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n56_chi_duyen.s3.l11",
+            "vi": "Cảm ơn em đã giúp bữa cơm ca thong thả hơn.",
+            "en": "Thank you for making the shift meal less hurried.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n56_chi_duyen"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n56_chi_duyen",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r16_cap_long_com_ca"
+      }
+    ]
+  },
+  "estMin": 14.5,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1472,
+    "estSec": 98.1,
+    "writtenBy": "G13c"
+  }
+}

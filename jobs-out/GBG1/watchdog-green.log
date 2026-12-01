@@ -1,0 +1,11 @@
+✔ FIX2FU external watchdog terminates a blocked child event loop and records a failed partial run (3732.7926ms)
+✔ FIX2FU idle watchdog also kills owned descendants with separate process groups (6205.8512ms)
+✔ FIX2FU watchdog preserves the probe exit and summary on normal completion (2169.5386ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12221.727

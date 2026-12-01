@@ -1,0 +1,4 @@
+.life2-tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin:.7rem 0}.life2-tabs .pc-btn{flex:1;min-width:5.5rem;padding:.55rem}
+.life2-card{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.45rem 0;padding:.65rem;border:1px solid var(--pc-color-line,#877);border-radius:12px}
+.life2-card small{display:block;flex-basis:100%;line-height:1.4}.life2-card .pc-btn{margin-left:auto}
+.life2-notice{min-height:1.5rem;color:var(--pc-color-sun,#e5a23b)}.life2-bob{font-weight:700;color:var(--pc-color-sun,#e5a23b)}

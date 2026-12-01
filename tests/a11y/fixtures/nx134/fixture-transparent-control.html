@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Transparent native control with visible proxy</title>
+<style>
+body{background:white;color:black;font:18px sans-serif}
+label{display:inline-flex;align-items:center;gap:12px;position:relative;padding:12px;background:white}
+input{position:absolute;opacity:0;width:1px;height:1px}
+.track{display:block;width:40px;height:24px;background:white;border:1px solid black}
+input:focus-visible+.track{box-shadow:0 0 0 4px blue}
+</style><main id="fixture"><label>Named check<input type="checkbox" id="check"><span class="track" aria-hidden="true"></span></label></main></html>

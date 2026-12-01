@@ -1,0 +1,28 @@
+{
+ "id": "pano_201_h090",
+ "x": -267.3,
+ "z": -233.2,
+ "near": {
+  "d": 5.85,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.23,
+  "off": 4,
+  "el": 10,
+  "fpAt": 2367,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.8,
+ "confidence": 0.95,
+ "note": "Real centre band is the Walking Guys shop facade and signs, about 5-6 m across the sidewalk.",
+ "usd": 0.001086372
+}

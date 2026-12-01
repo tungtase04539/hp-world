@@ -1,0 +1,5 @@
+[
+  {"id":"venues","gdd":"§4","promise":"Venue rank gate","consumer":{"file":"server/src/game/jobs4/port.js","symbol":"ctx.venues"},"producer":null,"test":null},
+  {"id":"no-test","gdd":"§5","promise":"Producer needs a test","consumer":{"file":"js/consumer.js","symbol":"stories"},"producer":{"file":"js/producer.js","pattern":"function produce"},"test":null},
+  {"id":"complete","gdd":"§11","promise":"Matched producer and test","consumer":{"file":"js/consumer.js","symbol":"stories"},"producer":{"file":"js/producer.js","pattern":"function produce"},"test":{"file":"tests/actions.test.mjs","pattern":"checksProduce"}}
+]

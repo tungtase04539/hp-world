@@ -1,0 +1,14 @@
+logs/
+run/
+*.log
+*.state.json
+*.off
+*.pid
+mac.enabled
+gpusmoke.enabled
+noibo/
+noibo.lockdir/
+jobs/queue*/
+jobs/wt/
+box/queue*/
+box/*.state/

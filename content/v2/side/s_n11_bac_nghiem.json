@@ -1,0 +1,717 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n11_bac_nghiem",
+  "owner": "n11_bac_nghiem",
+  "zone": "K2",
+  "title": {
+    "vi": "Phong thư trong túi áo",
+    "en": "The Letter in the Pocket"
+  },
+  "premise": {
+    "vi": "Bác Nghiêm tìm một phong thư của chính bác, cất lẫn đâu đó từ lâu giữa những ngày bận ở Bưu điện.",
+    "en": "Nghiêm is looking for a letter addressed to him, misplaced long ago among his belongings at the post office."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n11_bac_nghiem",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n11_bac_nghiem.s1",
+      "title": {
+        "vi": "Một bức thư của bác",
+        "en": "His Own Letter"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n11_bac_nghiem",
+        "n18_chu_tam"
+      ],
+      "playMin": 2.5,
+      "talkMin": 0.9,
+      "estMin": 3.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l01",
+            "vi": "Bác tìm một lá thư cũ mẹ viết riêng cho bác.",
+            "en": "I am looking for an old letter my mother wrote to me.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l02",
+            "vi": "Nó không nằm trong chồng thư của khách đâu.",
+            "en": "It is not among the customers’ mail.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l03",
+            "vi": "Bác nhớ mình cất nó cùng chiếc áo khoác đã cũ.",
+            "en": "I remember putting it away with an old jacket.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l04",
+            "vi": "Chú Tâm vừa đưa bác túi đồ bác để quên.",
+            "en": "Tâm has just brought me a bag I left behind.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l05",
+            "vi": "Túi vẫn buộc nguyên, bác tự kiểm tra nhé.",
+            "en": "The bag is still tied shut. Please check it yourself.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n18_chu_tam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l06",
+            "vi": "Cháu đi cùng bác tới chỗ để đồ, rồi hỏi chú Tâm giúp nhé.",
+            "en": "Walk with me to the storage place, then ask Tâm what he remembers.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "Bưu điện"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n18_chu_tam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l07",
+            "vi": "Chú chỉ tìm thấy túi áo, không mở giấy bên trong.",
+            "en": "I only found the clothing bag. I did not open any papers inside.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n18_chu_tam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l08",
+            "vi": "Thế là phải rồi, thư riêng để người nhận tự xem.",
+            "en": "That was right. Private letters are for their recipients to open.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l09",
+            "vi": "Áo vẫn còn đây, nhưng các túi đều gấp vào trong.",
+            "en": "The jacket is here, but its pockets are folded inward.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l10",
+            "vi": "Lát nữa bác kiểm tra kỹ, giờ quầy có người chờ.",
+            "en": "I will check carefully in a moment. Someone is waiting at the counter.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l11",
+            "vi": "Cháu giúp bác một lượt giao hàng thường trước được không?",
+            "en": "Could you help with an ordinary delivery shift first?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s1.l12",
+            "vi": "Không mang theo lá thư riêng của bác đâu nhé.",
+            "en": "It will not involve carrying my personal letter.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n11_bac_nghiem"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n11_bac_nghiem.s2",
+      "title": {
+        "vi": "Một ca ở Bưu điện",
+        "en": "A Shift at the Post Office"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n11_bac_nghiem",
+        "n18_chu_tam"
+      ],
+      "playMin": 5,
+      "talkMin": 0.9,
+      "estMin": 5.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l01",
+            "vi": "Đơn giao hàng này đã có thông tin người nhận trong hệ thống.",
+            "en": "The delivery system already has the recipient information for this shift.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l02",
+            "vi": "Kiểm lại gói trước khi đi, đừng mở ra.",
+            "en": "Check the package before leaving, but do not open it.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l03",
+            "vi": "Nếu dùng xe, dừng hẳn rồi mới xem địa chỉ.",
+            "en": "If you use a vehicle, stop completely before checking the address.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l04",
+            "vi": "Tôi đứng đây giữ túi áo cho bác.",
+            "en": "I will stay here and look after the jacket bag.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n18_chu_tam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l05",
+            "vi": "Cảm ơn chú Tâm, bác sẽ quay lại sau lượt khách.",
+            "en": "Thank you, Tâm. I will return after helping these customers.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l06",
+            "vi": "Cháu đi cẩn thận, không cần chạy vội.",
+            "en": "Take care on the way. There is no need to hurry.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "giao_hang",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l07",
+            "vi": "Giao xong rồi à? Để bác kiểm tra túi áo nhé.",
+            "en": "The shift is done? Let me check the jacket pocket.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l08",
+            "vi": "Có một mép giấy kẹt sâu trong lớp lót này.",
+            "en": "There is an edge of paper caught deep in the lining.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l09",
+            "vi": "Đúng nét chữ mẹ bác trên phong bì rồi.",
+            "en": "That is my mother’s handwriting on the envelope.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l10",
+            "vi": "Bác tìm được thì tốt quá.",
+            "en": "I am glad you found it.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.7,
+            "speaker": "n18_chu_tam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l11",
+            "vi": "Chú Tâm để bác tự mở, cháu cũng không cần xem chữ.",
+            "en": "Tâm let me open it myself, and you do not need to read it either.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s2.l12",
+            "vi": "Bác chỉ muốn có một ảnh ngoài phong bì để nhớ lúc tìm thấy.",
+            "en": "I only want a photo of the outside to remember finding it.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n11_bac_nghiem"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n11_bac_nghiem.s3",
+      "title": {
+        "vi": "Giữ lại lời thăm hỏi",
+        "en": "Keeping the Greeting"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n11_bac_nghiem"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l01",
+            "vi": "Bác đã che phần địa chỉ trên phong bì rồi.",
+            "en": "I have covered the address on the envelope.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l02",
+            "vi": "Cháu chụp mặt ngoài thôi, không cần chụp nội dung.",
+            "en": "Please photograph only the outside, not the letter inside.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l03",
+            "vi": "Mẹ viết khi bác mới bắt đầu làm ở Bưu điện.",
+            "en": "Mother wrote it when I had just started working at the post office.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l04",
+            "vi": "Bức thư chỉ hỏi bác ăn uống có đều không.",
+            "en": "The letter simply asked whether I was eating properly.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l05",
+            "vi": "Hồi ấy bác bận quá, gấp lại rồi quên mất.",
+            "en": "I was so busy back then that I folded it away and forgot.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l06",
+            "vi": "Nay đọc lại, bác thấy câu hỏi ấy vẫn ấm.",
+            "en": "Reading it now, that question still feels warm.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Mặt ngoài phong bì đã che địa chỉ",
+              "en": "The outside of an envelope with its address covered"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l07",
+            "vi": "Bác đã chép lại lời mẹ vào sổ riêng rồi.",
+            "en": "I have copied her words into my own notebook.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l08",
+            "vi": "Bác muốn gửi cháu lá thư này để giữ trong Sổ.",
+            "en": "I would like you to keep this letter in your journal.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l09",
+            "vi": "Đây là thư của bác, bác tự chọn trao cho cháu.",
+            "en": "It is my letter, and giving it to you is my choice.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l10",
+            "vi": "Mỗi lần thấy nó, nhớ nghỉ ăn giữa buổi làm nhé.",
+            "en": "Whenever you see it, remember to take a meal break during work.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n11_bac_nghiem"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n11_bac_nghiem.s3.l11",
+            "vi": "Cảm ơn cháu đã đợi và tôn trọng chuyện riêng của bác.",
+            "en": "Thank you for waiting and respecting my privacy.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n11_bac_nghiem"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n11_bac_nghiem",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r01_thu_cu_that_lac"
+      }
+    ]
+  },
+  "estMin": 13.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1566,
+    "estSec": 104.2,
+    "writtenBy": "G13c"
+  }
+}

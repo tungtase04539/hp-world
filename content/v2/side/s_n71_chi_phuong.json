@@ -1,0 +1,727 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n71_chi_phuong",
+  "owner": "n71_chi_phuong",
+  "zone": "K8",
+  "title": {
+    "vi": "Bếp cho người khó",
+    "en": "A Kitchen for Hard Times"
+  },
+  "premise": {
+    "vi": "Chị Phương muốn người cần một bữa cơm biết cách ghé quán mà không phải kể chuyện riêng.",
+    "en": "Phương wants people who need a meal to know they can visit without explaining their private circumstances."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n71_chi_phuong",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n71_chi_phuong.s1",
+      "title": {
+        "vi": "Một chỗ ngồi kín đáo",
+        "en": "A Discreet Place to Sit"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 10,
+        "to": 14
+      },
+      "cast": [
+        "n71_chi_phuong",
+        "n73_ong_trung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l01",
+            "vi": "Chị muốn ai cần bữa cơm cũng biết có thể ghé quán.",
+            "en": "I want anyone who needs a meal to know they can come by.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l02",
+            "vi": "Không ai phải kể chuyện riêng ở trước đông người.",
+            "en": "Nobody has to explain their private situation in front of others.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l03",
+            "vi": "Ông Trung giúp chị báo giờ mở cửa trong khu.",
+            "en": "Trung helps me share the opening hours around the neighbourhood.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l04",
+            "vi": "Tôi chỉ nói giờ phục vụ, không hỏi tên người đến.",
+            "en": "I only share the serving hours. I do not ask for visitors’ names.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l05",
+            "vi": "Chị muốn xem bàn gần cửa có đủ yên không.",
+            "en": "I want to see whether the table near the door is quiet enough.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l06",
+            "vi": "Em chụp bàn trống, đừng chụp mặt khách nhé.",
+            "en": "Could you photograph the empty table without showing any guests?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Bàn trống gần cửa bếp phường",
+              "en": "An empty table near the community kitchen entrance"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l07",
+            "vi": "Bàn này không chắn lối, nhưng sát chỗ bê nồi.",
+            "en": "This table does not block the path, but it is close to where pots are carried.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l08",
+            "vi": "Chị dịch ghế vào phía trong sẽ yên hơn.",
+            "en": "Moving the chairs farther inside would be quieter.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l09",
+            "vi": "Ừ, chị sẽ để khách tự chọn chỗ nếu còn bàn.",
+            "en": "Yes. I will let guests choose a seat when one is available.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l10",
+            "vi": "Nồi đất cũ của chị đang nằm trên kệ dưới.",
+            "en": "My old clay pot is on the lower shelf.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l11",
+            "vi": "Nó gợi chị nhớ những bữa cơm chia cùng hàng xóm.",
+            "en": "It reminds me of meals shared with neighbours.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s1.l12",
+            "vi": "Em phụ chị một ca rồi mình thử ngồi ở bàn này.",
+            "en": "Help me with a shift, then let us try sitting at this table.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n71_chi_phuong"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n71_chi_phuong.s2",
+      "title": {
+        "vi": "Một ca trong bếp",
+        "en": "A Shift in the Kitchen"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 10,
+        "to": 14
+      },
+      "cast": [
+        "n71_chi_phuong",
+        "n73_ong_trung"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l01",
+            "vi": "Rửa tay trước, bát sạch ở kệ trong cùng.",
+            "en": "Wash your hands first. The clean bowls are on the inside shelf.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l02",
+            "vi": "Nồi nóng do chị bê, em chừa lối giúp chị.",
+            "en": "I will carry the hot pot. Please keep the path clear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l03",
+            "vi": "Ông Trung chờ ở ngoài, không nhìn vào giấy của khách.",
+            "en": "Trung will wait outside and will not look at guests’ papers.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l04",
+            "vi": "Tôi chỉ kiểm lối đi để mọi người ra vào thuận.",
+            "en": "I will only check the entrance so everyone can come and go easily.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l05",
+            "vi": "Em nhận ca phụ bếp có hướng dẫn nhé.",
+            "en": "Please take the supervised kitchen shift.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l06",
+            "vi": "Mình phục vụ từng người bình thường, không hỏi lý do họ đến.",
+            "en": "We will serve each person normally, without asking why they came.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "phu_bep",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l07",
+            "vi": "Bàn trong yên hơn, lối bê đồ cũng không bị chắn.",
+            "en": "The inside table is quieter, and the food-carrying route stays clear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l08",
+            "vi": "Ai muốn ngồi gần cửa vẫn có thể chọn bàn khác.",
+            "en": "Anyone who prefers the door can choose another table.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l09",
+            "vi": "Tôi sẽ chỉ giờ mở cửa, để khách tự quyết định.",
+            "en": "I will share the hours and let visitors decide for themselves.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l10",
+            "vi": "Cảm ơn ông. Chị không muốn biến sự giúp đỡ thành lời hỏi dồn.",
+            "en": "Thank you. I do not want help to turn into intrusive questions.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l11",
+            "vi": "Nồi đất cũ đã rửa sạch, giờ chị không đun bằng nó nữa.",
+            "en": "The old clay pot is clean, and I no longer cook with it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s2.l12",
+            "vi": "Mình ăn một bữa ở bàn này rồi xem có cần đổi gì.",
+            "en": "Let us eat at this table and see whether anything needs changing.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n71_chi_phuong"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n71_chi_phuong.s3",
+      "title": {
+        "vi": "Bữa cơm không cần giải thích",
+        "en": "A Meal Without Explaining"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 10,
+        "to": 14
+      },
+      "cast": [
+        "n71_chi_phuong"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l01",
+            "vi": "Em ngồi chỗ mình thấy thoải mái nhé.",
+            "en": "Sit wherever you feel comfortable.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l02",
+            "vi": "Bát nóng thì để nguội một chút.",
+            "en": "Let the hot bowl cool a little.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l03",
+            "vi": "Chị đã chuyển thông tin giờ mở cho ông Trung.",
+            "en": "I have given Trung the opening hours.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l04",
+            "vi": "Khách cần gì cứ nói nhỏ với chị, không cần kể thêm.",
+            "en": "If a guest needs something, they can tell me quietly without explaining further.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l05",
+            "vi": "Nồi đất này là đồ riêng chị giữ từ bếp cũ.",
+            "en": "This clay pot is my own keepsake from the old kitchen.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l06",
+            "vi": "Chị chụp ảnh nó trước khi cất đi được không?",
+            "en": "Could we photograph it before I put it away?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "eat",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Nồi đất cũ trên kệ bếp phường",
+              "en": "An old clay pot on the community kitchen shelf"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l07",
+            "vi": "Chị tặng em chiếc nồi cũ đã làm sạch này.",
+            "en": "I would like you to have this cleaned old pot.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l08",
+            "vi": "Nó để giữ chuyện bếp, không dùng thay nồi nấu hiện tại.",
+            "en": "It keeps the kitchen’s story; it does not replace our current cooking pots.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l09",
+            "vi": "Chị sẽ giữ chỗ ngồi kín đáo mà không gắn nhãn cho ai.",
+            "en": "I will keep a discreet seat without labelling anyone.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l10",
+            "vi": "Ông Trung chỉ cần báo đúng giờ phục vụ như mình đã bàn.",
+            "en": "Trung only needs to share the serving hours, as agreed.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n71_chi_phuong.s3.l11",
+            "vi": "Cảm ơn em đã giúp chị giữ cho bữa cơm được bình thường.",
+            "en": "Thank you for helping me keep the meal ordinary and welcoming.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n71_chi_phuong"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n71_chi_phuong",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r29_noi_dat_bep_phuong"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1625,
+    "estSec": 108.5,
+    "writtenBy": "G13c"
+  }
+}

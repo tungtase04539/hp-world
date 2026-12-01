@@ -1,0 +1,368 @@
+{
+  "schema": "schoolpack/1",
+  "id": "thpt_ngo_quyen",
+  "short": "nq",
+  "level": "THPT",
+  "gradeSpan": 3,
+  "founded": 1920,
+  "names": {
+    "full": {
+      "vi": "Trường THPT Ngô Quyền",
+      "en": "Ngo Quyen High School"
+    },
+    "short": {
+      "vi": "THPT Ngô Quyền",
+      "en": "THPT Ngô Quyền"
+    },
+    "tag": {
+      "vi": "NQ",
+      "en": "NQ"
+    },
+    "schoolNames": [
+      "Ngô Quyền",
+      "Ngo Quyen",
+      "NQ"
+    ]
+  },
+  "map": {
+    "lmKey": "thptnq",
+    "schoolsLayerKey": "thptnq",
+    "center": {
+      "x": -247.599,
+      "z": 284.695
+    },
+    "site": {
+      "module": "js/nq/site.js"
+    },
+    "activeRadius": 150,
+    "landmark": {
+      "flagClothMesh": "lmp_thptnq_flat"
+    }
+  },
+  "colors": {
+    "shirt": "#f7f8fa",
+    "lower": "#152d56",
+    "accent": "#7a1e2a",
+    "ink": "#152d56"
+  },
+  "logo": {
+    "file": "refs/ngoquyen/logo_thpt_ngoquyen_owner_20261114.jpg",
+    "sha256": "172d6bdf39ce9dd97eaf9ea9acbbe59dd818d713ae930d5005a94a23741cf1ac",
+    "built": {
+      "albedo512": null,
+      "planned": "assets/n2/nq_logo_512.png"
+    },
+    "permission": {
+      "grantedBy": "owner",
+      "via": "session chat",
+      "at": "2026-11-14T05:35+07:00",
+      "quote": "Logo áo hs đây, cứ lấy đi, được phép",
+      "scope": [
+        "shirt_sleeve_right"
+      ],
+      "elsewhere": "ask_owner",
+      "extensions": [
+        {
+          "at": "2026-11-14T07:20+07:00",
+          "quote": "Tay phải áo khoác cũng có nhãn logo trường",
+          "scope": [
+            "jacket_sleeve_right"
+          ]
+        }
+      ]
+    },
+    "provenance": "owner-permitted school logo 14/11/2026"
+  },
+  "uniforms": [
+    {
+      "key": "hs",
+      "label": {
+        "vi": "Đồng phục học sinh",
+        "en": "Student uniform"
+      },
+      "season": "summer",
+      "roles": [
+        "student",
+        "alumni"
+      ],
+      "assets": {
+        "male": "nq_hs_male",
+        "female": "nq_hs_female"
+      },
+      "logo": "shirt_sleeve_right",
+      "routeM": [
+        "NQO_P1_nq_hs_m",
+        "NQO_P2_nq_hs_f"
+      ]
+    },
+    {
+      "key": "hsw",
+      "label": {
+        "vi": "Áo khoác mùa đông",
+        "en": "Winter jacket"
+      },
+      "season": "winter",
+      "roles": [
+        "student",
+        "alumni"
+      ],
+      "assets": {
+        "male": "nq_hsw_male",
+        "female": "nq_hsw_female"
+      },
+      "logo": "jacket_sleeve_right",
+      "routeM": [
+        "NQO_P7_nq_hsw_m",
+        "NQO_P8_nq_hsw_f"
+      ]
+    },
+    {
+      "key": "cn",
+      "label": {
+        "vi": "Áo cử nhân",
+        "en": "Graduation gown"
+      },
+      "season": "ceremony",
+      "roles": [
+        "alumni"
+      ],
+      "assets": {
+        "male": "nq_cn_male",
+        "female": "nq_cn_female"
+      },
+      "extras": [
+        "cap"
+      ],
+      "routeM": [
+        "NQO_P3_nq_cn_m",
+        "NQO_P4_nq_cn_f"
+      ]
+    },
+    {
+      "key": "le",
+      "label": {
+        "vi": "Lễ phục",
+        "en": "Ceremony outfit"
+      },
+      "season": "ceremony",
+      "roles": [
+        "student",
+        "alumni"
+      ],
+      "assets": {
+        "male": "nq_le_male",
+        "female": "nq_le_female"
+      },
+      "extras": [
+        "bow"
+      ],
+      "routeM": [
+        "NQO_P5_nq_le_m",
+        "NQO_P6_nq_le_f"
+      ]
+    }
+  ],
+  "identity": {
+    "roles": [
+      "student",
+      "alumni",
+      "guest"
+    ],
+    "require": {
+      "student": [
+        "name",
+        "khoa"
+      ],
+      "alumni": [
+        "name",
+        "khoa"
+      ],
+      "guest": []
+    },
+    "name": {
+      "min": 2,
+      "max": 50,
+      "minWords": 2,
+      "chars": "vi_letters_space_hyphen"
+    },
+    "khoa": {
+      "span": "gradeSpan",
+      "minStart": "founded",
+      "studentEnd": ">=schoolYearEnd",
+      "alumniEnd": "<=calendarYear"
+    },
+    "display": {
+      "self": "full",
+      "student": "given",
+      "alumni": "full",
+      "alumniOptOut": "none",
+      "under18Account": "given"
+    },
+    "selfDeclaredLabel": {
+      "vi": "tự khai",
+      "en": "self-declared"
+    },
+    "privacy": {
+      "alumniShareDefault": true,
+      "alumniOptOutToggle": true,
+      "storage": "local",
+      "serverDefault": false,
+      "logs": false,
+      "analytics": false
+    }
+  },
+  "rooms": [
+    {
+      "id": "hanh_lang",
+      "archetype": "hanh_lang",
+      "json": "content/nq/rooms/hanh_lang.json"
+    },
+    {
+      "id": "lop_hoc",
+      "archetype": "lop_hoc",
+      "json": "content/nq/rooms/lop_hoc.json"
+    },
+    {
+      "id": "truyen_thong",
+      "archetype": "truyen_thong",
+      "json": "content/nq/rooms/truyen_thong.json"
+    },
+    {
+      "id": "hoi_truong",
+      "archetype": "hoi_truong",
+      "json": "content/nq/rooms/hoi_truong.json"
+    }
+  ],
+  "teachers": {
+    "json": "content/nq/teachers.json",
+    "fictional": true,
+    "gatePost": "nq_t04"
+  },
+  "activities": [
+    "flag_salute",
+    "board",
+    "wall",
+    "flowers",
+    "stage_show",
+    "photo_spot",
+    "duty_water",
+    "visit_badge",
+    "ceremony_2011"
+  ],
+  "content": {
+    "roles": "content/nq/roles.json",
+    "uniform": "content/nq/uniform.json",
+    "integration": "content/nq/integration.json",
+    "interior": "content/nq/interior.json",
+    "world": "content/nq/world.json",
+    "yard": "content/nq/yard.json",
+    "captions": "content/nq/captions.json",
+    "history": "content/nq/history.json",
+    "plaques": "content/nq/plaques.json",
+    "visit": "content/nq/visit.json",
+    "board_templates": "content/nq/board_templates.json",
+    "board_seed": "content/nq/board_seed.json",
+    "wall_seed": "content/nq/wall_seed.json",
+    "ceremony": "content/nq/ceremony.json"
+  },
+  "legacy": {
+    "storagePrefix": "hp3d.nq",
+    "storageKeys": {
+      "board": "hp3d.nq.board.v1",
+      "flowers": "hp3d.nq.flowers.v1",
+      "visit": "hp3d.nq.visit.v1",
+      "role": "hp3d.nq.role.v1",
+      "wall": "hp3d.nq.wall.v1",
+      "roletasks": "hp3d.nq.roletasks.v1",
+      "sync": "hp3d.nq.sync.v1",
+      "uniform": "hp3d.nq.uniform.v1"
+    },
+    "event": "hp3d:nq",
+    "flag": {
+      "param": "nq2011",
+      "syncParam": "nq2011sync",
+      "default": false,
+      "syncDefault": false,
+      "qaDate": "nq2011date",
+      "qaCeremony": "nq2011ceremony"
+    },
+    "cellPrefix": "nq_",
+    "teacherPrefix": "nq_t",
+    "qaApiKey": "nq",
+    "server": {
+      "board": "/v1/nq/board",
+      "table": "nq_board_entries"
+    },
+    "visit": {
+      "titleId": "title_nq2011_ve_tham_truong",
+      "badgeId": "nq2011_visit"
+    },
+    "cellIds": {
+      "HANH_LANG": "nq_hanh_lang",
+      "TRUYEN_THONG": "nq_truyen_thong",
+      "LOP_HOC": "nq_lop_hoc",
+      "HOI_TRUONG": "nq_hoi_truong"
+    },
+    "teacherIds": [
+      "nq_t01",
+      "nq_t02",
+      "nq_t03",
+      "nq_t04"
+    ],
+    "serverPlanned": {
+      "look": "/v1/nq/look",
+      "id": "/v1/nq/id"
+    },
+    "site": {
+      "module": "js/nq/site.js",
+      "poly": [
+        [
+          -204.2,
+          216.3
+        ],
+        [
+          -223.3,
+          220.7
+        ],
+        [
+          -270.4,
+          230.4
+        ],
+        [
+          -290.7,
+          234.1
+        ],
+        [
+          -271.8,
+          334.9
+        ],
+        [
+          -192.1,
+          324
+        ]
+      ],
+      "gate": {
+        "x": -198.25,
+        "z": 274.6,
+        "yaw": -83.6
+      },
+      "flagpole": {
+        "x": -255.3,
+        "z": 291.47,
+        "base": 0.8,
+        "h": 11.4,
+        "r": 0.4
+      },
+      "centre": {
+        "x": -247.599,
+        "z": 284.695
+      }
+    }
+  },
+  "sources": {
+    "photos": [],
+    "texts": [],
+    "logoPermission": "refs/ngoquyen/LOGO_PERMISSION.md"
+  },
+  "tierLevel": "L3"
+}

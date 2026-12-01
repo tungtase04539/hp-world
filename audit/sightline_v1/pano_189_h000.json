@@ -1,0 +1,28 @@
+{
+ "id": "pano_189_h000",
+ "x": -494,
+ "z": 884,
+ "near": {
+  "d": 4.82,
+  "name": "s2_duhang150_a",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.95,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Real centre band is dominated by the Kim Nail shopfront and adjoining pharmacy facade about 5 m away; street visible left.",
+ "usd": 0.0029745719999999995
+}

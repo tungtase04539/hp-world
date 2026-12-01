@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-10-26T21:31:03.713Z",
+  "productSha": "6dcf5a1c51037a1431a1f1c74a31812ef39f6028",
+  "imageId": "sha256:3cd44610e7004400dbcab2ca23c14ded2a32fa84c3a9eafc721ff51a3683099b",
+  "files": [
+    {
+      "path": "build-final/build-ov6-final.json",
+      "bytes": 1608,
+      "sha256": "b6d3d9f0955a44ea526ff97c3fb6667e32dafc4f77da369c21e8bfa6329c2149"
+    },
+    {
+      "path": "product-equivalence-final.json",
+      "bytes": 35517,
+      "sha256": "efe949d321816b49148ef8c8d8323c560faa36e75cc6ab4e5133d802ca41ba7d"
+    },
+    {
+      "path": "snapshot-final.log",
+      "bytes": 352,
+      "sha256": "dfa09a1065e934ca6c6fff169202110b6602a7452b07b650e39adf0a9f98df4d"
+    },
+    {
+      "path": "journey-certified/real-online-phone.json",
+      "bytes": 1982,
+      "sha256": "69ce6ad9e8706679a9006f40e96f44dfb9b5652f30714e21fdc100dc9374dc17"
+    },
+    {
+      "path": "journey-certified/progress-db.json",
+      "bytes": 2047,
+      "sha256": "0d6548045bb62ffe7b4dbab20c2b836759a6bfaf5bd54bd4570cedc66fe523ac"
+    },
+    {
+      "path": "journey-certified/compose-result.json",
+      "bytes": 3922,
+      "sha256": "0d536bd23fd8868ceb9d43a88068bd11da8ed6fc35a153cb67d60a5a8df86b33"
+    },
+    {
+      "path": "journey-certified/browser.json",
+      "bytes": 362999,
+      "sha256": "0a98f1351d3260d1f47a88f149687aa7eddad893e63d1ffc236ec184f00f72df"
+    },
+    {
+      "path": "journey-certified/journey-checks.json",
+      "bytes": 5295,
+      "sha256": "2dfbfee6a13319d4d17c795533181231bc5675fd6476ec7db438b81af8bc08d5"
+    },
+    {
+      "path": "group-final/compose-result.json",
+      "bytes": 420403,
+      "sha256": "a5eddbd63d86dc0bb95dba16f6cdb502dd2ae9e999e509ab58e9b304ddec207f"
+    },
+    {
+      "path": "group-final/browser-summary.json",
+      "bytes": 343747,
+      "sha256": "d0a0db2918f78b878bb8a97ffc8355c089b413b34c620d94ee4211f96d476723"
+    },
+    {
+      "path": "places-final/browser.json",
+      "bytes": 5659,
+      "sha256": "cdc01c79a32f8e1915e4f69ecf2de34e369d1b27bcda8fdcb4c0029babcb52c6"
+    },
+    {
+      "path": "places-final/world-wallet.json",
+      "bytes": 3626,
+      "sha256": "965d37acef6bce1077328cce22ce6ddbb12ad164ee7ab1efda4ec3143a5668cd"
+    },
+    {
+      "path": "clubs-final/club-photos.json",
+      "bytes": 921,
+      "sha256": "14f87a7ab75b444b79536a97a4d54dc790959fd2d3d19d13860cb94204403360"
+    },
+    {
+      "path": "talents-final/talents.json",
+      "bytes": 1020,
+      "sha256": "026e1369521cb67e64a1e950e4f3a0c44d340ac53ec8be644645363092c9bf13"
+    },
+    {
+      "path": "voice/production_e2e.json",
+      "bytes": 91699,
+      "sha256": "fb9dd65601f55bf0dca205813586cd1bb479f542083d88e90d6a9621d1b661e2"
+    },
+    {
+      "path": "diag/lite.log",
+      "bytes": 1249,
+      "sha256": "44a3e93657e487696b9dbd5ca39d3d7323ecd9d27049b1eeb981a03036ca96be"
+    },
+    {
+      "path": "diag/full.log",
+      "bytes": 1270,
+      "sha256": "d72711a0730b4c5150e0b72e70858e9dfdb77efb759e8283da5471f91ad40caf"
+    },
+    {
+      "path": "gates-final/server-final.log",
+      "bytes": 132775,
+      "sha256": "aba8ebd19bcecedc351f640aa067072fa817d20286cfceaf4ad3cc7d1c37008c"
+    },
+    {
+      "path": "gates-final/server-final-result.json",
+      "bytes": 195,
+      "sha256": "bf2844473875cc83bf13b61056beac3fafc1525c5241e3a586e13637772bd67e"
+    },
+    {
+      "path": "gates-final/pg.log",
+      "bytes": 13316,
+      "sha256": "4a818c2cbf36e064c28fbd2bf403754f7c88e65c0cc2689f6a7f7ffef3e5cf6e"
+    },
+    {
+      "path": "gates-final/net-final-idle.log",
+      "bytes": 56584,
+      "sha256": "c8e49d849fbcc34fbb151edade84ac2aa7eb75b02019b85f8787d16344e73ddd"
+    },
+    {
+      "path": "gates-final/net-final-idle-result.json",
+      "bytes": 221,
+      "sha256": "7179dd3c74704e5ad5fb7b831ea2be5709bc49dc804f641a0a497410b476d1c0"
+    },
+    {
+      "path": "gates-final/client.log",
+      "bytes": 28860,
+      "sha256": "a1ca4f75332dfdd81fa71881ee0187aa858be0761573a6218485ef2fe5b95d34"
+    },
+    {
+      "path": "gates-final/client-dom.log",
+      "bytes": 1898,
+      "sha256": "741af4fe708a093168b50cc718f5c48baa43bb5e69cf7de505d2860774f2abf4"
+    },
+    {
+      "path": "gates-final/talent.log",
+      "bytes": 12206,
+      "sha256": "7ea4a29100fc8fcb373a082ac6f8daecc2ab30e5321d0556a4af1a284b098107"
+    },
+    {
+      "path": "gates-final/pages-wave7.log",
+      "bytes": 10534,
+      "sha256": "fee46ecca9e60928befe77e503dda6b1240d4e91a52ece970f31374e821390f9"
+    },
+    {
+      "path": "audio-status.json",
+      "bytes": 331,
+      "sha256": "3c280d4e3891cf3cbea92a453c31d8a5a890050460407f0a0f9f1d978789195b"
+    }
+  ]
+}

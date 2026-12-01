@@ -1,0 +1,28 @@
+{
+ "id": "pano_074_h225",
+ "x": -387.2,
+ "z": -497.6,
+ "near": {
+  "d": 1.72,
+  "name": "bridge_group_deck2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.11,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Wide bridge road continues into the distance; palms and railing line the left side, with no close central obstruction.",
+ "usd": 0.001931772
+}

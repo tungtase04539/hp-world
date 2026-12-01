@@ -1,0 +1,28 @@
+{
+ "id": "pano_100_h135",
+ "x": -822,
+ "z": -425.5,
+ "near": {
+  "d": 4.68,
+  "name": "fab#14933",
+  "kind": "fab",
+  "b": 14933,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.95,
+  "off": -20,
+  "el": -3,
+  "fpAt": 14933,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 11,
+ "confidence": 0.63,
+ "note": "Real centre shows a fenced substation yard with transformer equipment; nearest building/wall is a yellow facade about 10-12 m to the right.",
+ "usd": 0.016731371999999998
+}

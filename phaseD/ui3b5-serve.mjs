@@ -1,0 +1,12 @@
+import * as HPW from './env.mjs';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+const root=`${HPW.HPW_WORK}/phaseC/wt`;
+const fallback=`${HPW.HPW_WORK}/rel/dist-merge`;
+const port=Number(process.env.UI3B5_DIAG_PORT||15954);
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.glb':'model/gltf-binary','.ogg':'audio/ogg','.bin':'application/octet-stream'};
+const safe=(base,rel)=>{const p=path.resolve(base,'.'+rel);return p.startsWith(path.resolve(base)+path.sep)?p:null;};
+const find=(rel)=>{const a=safe(root,rel);if(a&&fs.existsSync(a))return {file:a};const b=safe(fallback,rel);if(b&&fs.existsSync(b))return {file:b};if(rel.startsWith('/assets/')&&rel.endsWith('.glb')){const p0=safe(fallback,rel+'.part0'),p1=safe(fallback,rel+'.part1');if(p0&&p1&&fs.existsSync(p0)&&fs.existsSync(p1))return {parts:[p0,p1]};}return null;};
+const server=http.createServer((req,res)=>{try{const rel=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);const hit=find(rel==='/'?'/index.html':rel);if(!hit){res.writeHead(404);res.end();return;}const ext=path.extname(rel);res.writeHead(200,{'Content-Type':mime[ext]||'application/octet-stream','Cache-Control':'no-store'});if(hit.parts){res.end(Buffer.concat(hit.parts.map(fs.readFileSync)));}else{res.end(fs.readFileSync(hit.file));}}catch{res.writeHead(404);res.end();}});
+server.listen(port,'127.0.0.1',()=>console.log(`ui3b5 server ${port}`));

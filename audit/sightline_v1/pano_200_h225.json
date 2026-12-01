@@ -1,0 +1,28 @@
+{
+ "id": "pano_200_h225",
+ "x": -256,
+ "z": -291.7,
+ "near": {
+  "d": 3.13,
+  "name": "v1_kedong_cabinet",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.04,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "riverside",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.8,
+ "note": "Open riverside promenade with water and railing; grey utility cabinet is left of centre, not blocking.",
+ "usd": 0.004720272
+}

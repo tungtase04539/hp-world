@@ -1,0 +1,54 @@
+{
+  "dennghe": {
+    "vi": "ĐỀN NGHÈ",
+    "en": "NGHE TEMPLE"
+  },
+  "dinhhk": {
+    "vi": "ĐÌNH HÀNG KÊNH",
+    "en": "HANG KENH COMMUNAL HOUSE"
+  },
+  "heritage": {
+    "vi": "DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA",
+    "en": "NATIONAL HISTORICAL AND CULTURAL SITE"
+  },
+  "chuahang": {
+    "vi": "CHÙA DƯ HÀNG",
+    "en": "DU HANG PAGODA"
+  },
+  "cinema": {
+    "vi": "RẠP THÁNG TÁM",
+    "en": "THANG TAM CINEMA"
+  },
+  "thcsnq": {
+    "vi": "THCS NGÔ QUYỀN",
+    "en": "NGO QUYEN SECONDARY SCHOOL"
+  },
+  "thcstp": {
+    "vi": "THCS TRẦN PHÚ",
+    "en": "TRAN PHU SECONDARY SCHOOL"
+  },
+  "ubnd": {
+    "vi": "ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG",
+    "en": "HAI PHONG CITY PEOPLE’S COMMITTEE"
+  },
+  "guesthouse": {
+    "vi": "NHÀ KHÁCH",
+    "en": "GUEST HOUSE"
+  },
+  "office": {
+    "vi": "TRỤ SỞ CƠ QUAN",
+    "en": "GOVERNMENT OFFICE"
+  },
+  "petrol": {
+    "vi": "CÂY XĂNG",
+    "en": "PETROL STATION"
+  },
+  "fuel": {
+    "vi": "XĂNG DẦU",
+    "en": "PETROL AND DIESEL"
+  },
+  "dummy": {
+    "vi": "LMPROC — KIỂM HẠ TẦNG",
+    "en": "LMPROC — INFRASTRUCTURE CHECK"
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G5e fuel chip QA</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:var(--font-ui);color:var(--ink);background:var(--bg)}
+main{width:min(100%,760px)}h1{font-size:20px;font-weight:700}p{color:var(--ink-2);font-size:14px}
+</style></head><body><main><h1>Xe đội xe</h1><p>Quãng đường còn lại và tình trạng xe</p><div id="chip"></div></main>
+<script type="module">
+import {mountFuelChip} from '/js/jobs4/transport/fuel_chip.js';
+import {runningEffects} from '/js/shared/v2/jobs/transport/running.js';
+const [running,economy]=await Promise.all(['fleet_running','economy'].map(async name=>{const r=await fetch(`/content/v2/${name}.json`);if(!r.ok)throw Error('missing table');return r.json();}));
+const defaults={tables:{running,economy},weakAccelMultiplier:.7,pushSpeedMs:1.2};
+const chip=mountFuelChip(document.getElementById('chip'),{onRefill:()=>({ok:false,code:'insufficient_funds'}),onRepair:()=>({ok:true})});
+function configure({fuel=120,condition=100,night=false,lang='vi'}={}){
+ document.documentElement.dataset.theme=night?'night':'day';document.documentElement.lang=lang;
+ const v={id:'vehicle.1',kind:'motorbike',fuel,condition};const effects=runningEffects(v,defaults);
+ chip.update({...v,...effects,weak:effects.accelMul<1,lang});
+}
+window.__g5e={configure,dispose:chip.dispose};configure();
+</script></body></html>

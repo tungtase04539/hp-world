@@ -49,13 +49,19 @@ function init(c) {
   for (const spec of c.bots) pending.push(spec);
   pending.sort((a, b) => a.startAt - b.startAt);
   last = { ...W.c }; lastCpu = cpuNow(); lastElu = performance.eventLoopUtilization();
-  timer = setInterval(loop, c.tickMs || 20);
-  secTimer = setInterval(second, 1000);
+  if (!c.deferredStart) begin();
   dbg('init');
   // HPBOT_INSPECT_STALL=1: open the inspector so the parent can pause a stalled worker and log its stack
   let inspectUrl = null;
   if (process.env.HPBOT_INSPECT_STALL === '1') { try { inspector.open(0, '127.0.0.1'); inspectUrl = inspector.url(); } catch { /* ignore */ } }
   port.post({ type: 'ready', workerId: c.workerId, graphNodes: graph.nodes, graphMs: graph.buildMs, baseRss: process.memoryUsage().rss, inspectUrl });
+}
+
+function begin() {
+  if (timer) return;
+  t0 = performance.now();
+  timer = setInterval(loop, cfg.tickMs || 20);
+  secTimer = setInterval(second, 1000);
 }
 
 function loop() {
@@ -140,6 +146,7 @@ port.on((m) => {
   if (!m || typeof m !== 'object') return;
   if (m.type !== 'init') dbg('msg ' + m.type);
   if (m.type === 'init') init(m.cfg);
+  else if (m.type === 'start') begin();
   else if (m.type === 'event') onEvent(m.ev);
   else if (m.type === 'finish') finish();
 });

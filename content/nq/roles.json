@@ -1,0 +1,107 @@
+{
+  "roles": {
+    "student": {"vi": "Học sinh đang học", "en": "Current student"},
+    "alumni": {"vi": "Cựu học sinh", "en": "Alumni"},
+    "guest": {"vi": "Khách", "en": "Guest"}
+  },
+  "picker": {
+    "title": {"vi": "Bạn về trường với vai nào?", "en": "What brings you to school?"},
+    "help": {"vi": "Chọn vai để cùng tham gia; học sinh và cựu học sinh cần họ tên và năm vào trường.", "en": "Choose a role to join; students and alumni need a full name and starting year."},
+    "years": {"vi": "Năm vào trường", "en": "Starting year"},
+    "yearsHelp": {"vi": "Nhập năm vào trường (ví dụ 2024), hoặc cả niên khóa 2024–2027.", "en": "Enter the starting year (for example 2024), or the full cohort 2024–2027."},
+    "save": {"vi": "Chọn vai này", "en": "Use this role"},
+    "close": {"vi": "Đóng", "en": "Close"},
+    "name": {"vi": "Họ và tên", "en": "Full name"},
+    "share": {"vi": "Cho người khác thấy họ tên đầy đủ", "en": "Show my full name to others"},
+    "selfDeclared": {"vi": "Thông tin tự khai, không xác minh, không cần giấy tờ. Lưu trên máy này; khi chơi trực tuyến, người khác chỉ thấy tên gọi (học sinh) hoặc họ tên (cựu học sinh, có thể tắt).", "en": "Self-declared information, unverified, with no documents required. Saved on this device; online, others see a given name (students) or full name (alumni, optional)."},
+    "clear": {"vi": "Xoá họ tên & niên khóa", "en": "Clear name and school years"},
+    "cleared": {"vi": "Đã xoá họ tên và niên khóa trên máy này.", "en": "Name and school years cleared on this device."},
+    "pending": {"vi": "Tên của bạn tạm thời chưa hiện với bạn khác. Vai và niên khóa vẫn hiện.", "en": "Your name is not shown to other players for now. Your role and cohort still show."},
+    "endYear": {"vi": "→ {end}", "en": "→ {end}"},
+    "grade": {"vi": " · Lớp {grade}", "en": " · Grade {grade}"}
+  },
+  "errors": {
+    "format": {"vi": "Nhập năm vào trường gồm 4 chữ số (ví dụ 2024), hoặc cả niên khóa (ví dụ 2024–2027).", "en": "Enter a four-digit starting year (for example 2024), or the full cohort (for example 2024–2027)."},
+    "range": {"vi": "Trường thành lập năm {founded}.", "en": "The school was founded in {founded}."},
+    "length": {"vi": "Niên khóa kéo dài {span} năm (ví dụ 2024–2027).", "en": "A cohort spans {span} years (for example 2024–2027)."},
+    "future": {"vi": "Khóa này chưa tốt nghiệp. Bạn có thể chọn vai học sinh.", "en": "This cohort has not graduated. You can choose the student role."},
+    "past": {"vi": "Khóa này đã ra trường. Bạn có thể chọn vai cựu học sinh.", "en": "This cohort has graduated. You can choose the alumni role."},
+    "role": {"vi": "Hãy chọn một trong ba vai.", "en": "Please choose one of the three roles."},
+    "invalid_time": {"vi": "Chưa đọc được ngày hiện tại. Mời bạn thử lại.", "en": "The current date is unavailable. Please try again."},
+    "name_required": {"vi": "Hãy nhập họ và tên.", "en": "Please enter your full name."},
+    "name_length": {"vi": "Họ và tên cần từ 2 đến 50 ký tự.", "en": "Full names must have 2 to 50 characters."},
+    "name_words": {"vi": "Hãy nhập đủ họ và tên (2–6 từ).", "en": "Enter your full name (2–6 words)."},
+    "name_chars": {"vi": "Họ và tên chỉ gồm chữ cái tiếng Việt, dấu cách; có thể có dấu gạch nối hoặc dấu nháy (như H'Hen).", "en": "Use Vietnamese letters and spaces; hyphens or apostrophes are allowed (as in H'Hen)."},
+    "name_blocked": {"vi": "Tên chưa phù hợp. Hãy nhập họ và tên của bạn.", "en": "This name is not suitable. Please enter your own full name."},
+    "khoa_required": {"vi": "Hãy nhập năm vào trường.", "en": "Please enter your starting year."},
+    "not_started": {"vi": "Khóa này chưa bắt đầu (năm học mới từ 5/9).", "en": "This cohort has not started (the school year begins on 5 September)."},
+    "too_old": {"vi": "Năm vào trường cần từ {minStart} trở đi.", "en": "The starting year must be {minStart} or later."}
+  },
+  "nametag": {
+    "student": {"vi": "Học sinh NQ", "en": "NQ student"},
+    "alumniYears": {"vi": "Cựu học sinh NQ · khóa {khoa}", "en": "NQ alumni · class {khoa}"},
+    "alumni": {"vi": "Cựu học sinh NQ", "en": "NQ alumni"},
+    "studentYears": {"vi": "Học sinh NQ · Lớp {grade} · khóa {khoa}", "en": "NQ student · Grade {grade} · cohort {khoa}"},
+    "ellipsis": {"vi": "…", "en": "…"}
+  },
+  "classroom": {
+    "years": {"vi": "Chào mừng khóa {khoa} về thăm lớp", "en": "Welcome back to class, {khoa}"},
+    "noYears": {"vi": "Chào mừng cựu học sinh về thăm lớp", "en": "Welcome back to class, alumni"}
+  },
+  "activities": {
+    "drum": {
+      "title": {"vi": "Trực trống", "en": "Drum duty"},
+      "hint": {"vi": "Đến trống trường ở chân cầu thang góc sân, đánh một hồi đạt từ 70 % đúng nhịp trở lên.", "en": "Go to the school drum by the stairs at the corner of the yard and play one call with at least 70% on the beat."}
+    },
+    "flag": {
+      "title": {"vi": "Cùng chào cờ", "en": "Join the flag ceremony"},
+      "hint": {"vi": "Lễ chào cờ diễn ra ngày 20/11 lúc 7:30, 12:00, 17:30, 19:30 và 21:00. Hãy đứng ở sân, gần cột cờ, khi lễ bắt đầu.", "en": "The flag ceremony runs on 20 November at 7:30, 12:00, 17:30, 19:30 and 21:00. Stand in the yard near the flagpole when it begins."}
+    },
+    "seat": {
+      "title": {"vi": "Vào chỗ trong lớp", "en": "Take your classroom seat"},
+      "hint": {"vi": "Vào lớp học (qua cửa có biển “Hành lang lớp học”) và ngồi vào chỗ được chọn cho hôm nay.", "en": "Enter the classroom (through the door with the “Classroom corridor” plaque) and sit in your assigned seat for today."}
+    },
+    "duty": {
+      "title": {"vi": "Cùng trực nhật", "en": "Help with classroom duties"},
+      "hint": {"vi": "Lau bảng trong lớp học rồi tưới chậu cây giữa sân trường; mỗi việc đứng yên bên cạnh 3 giây.", "en": "Clean the blackboard in the classroom, then water the potted plant in the middle of the yard; stay beside each for 3 seconds."}
+    },
+    "visit": {
+      "title": {"vi": "Về thăm trường", "en": "Visit your school"},
+      "hint": {"vi": "Hoàn thành bảy bước của hành trình thăm trường (danh sách ở đầu thẻ này) để nhận kỷ niệm chương.", "en": "Finish all 7 steps of the school visit (listed at the top of this card) to receive a keepsake badge."}
+    },
+    "reunion": {
+      "title": {"vi": "Gặp lại thầy cô", "en": "Meet the school staff again"},
+      "hint": {"vi": "Ghé chào một thầy cô hoặc bác bảo vệ.", "en": "Greet a teacher or the school caretaker."}
+    },
+    "old_class": {
+      "title": {"vi": "Xem lại lớp cũ", "en": "Return to the classroom"},
+      "hint": {"vi": "Vào lớp học (qua cửa có biển “Hành lang lớp học”) và ngồi lại một chút.", "en": "Enter the classroom (through the door with the “Classroom corridor” plaque) and take a seat for a moment."}
+    },
+    "tour": {
+      "title": {"vi": "Dạo thăm trường", "en": "Explore the school"},
+      "hint": {"vi": "Mời bạn ghé sân rồi bước vào lớp học hoặc một phòng bất kỳ của trường.", "en": "Visit the yard, then step into the classroom or any other room of the school."}
+    },
+    "flowers": {
+      "title": {"vi": "Gửi một bó hoa", "en": "Offer a bouquet"},
+      "hint": {"vi": "Nhận hoa ở quầy “Hoa tri ân” gần cổng, rồi trò chuyện với một thầy hoặc cô và chọn “Tặng hoa”.", "en": "Collect flowers at the “Thank-you flowers” stall near the gate, then talk to a teacher and choose “Give flowers”."}
+    }
+  },
+  "alumniLines": {
+    "nq_t01": [
+      {"vi": "Cô chủ nhiệm: Mừng em trở lại lớp. Mời em ngồi một chút.", "en": "Homeroom teacher: Welcome back to class. Please take a seat for a moment."},
+      {"vi": "Cô chủ nhiệm: Những lần trở về làm căn phòng thêm ấm áp.", "en": "Homeroom teacher: Each return brings warmth to this room."}
+    ],
+    "nq_t02": [
+      {"vi": "Thầy dạy Sử: Mừng em ghé lại. Cùng xem những mốc của trường nhé.", "en": "History teacher: Welcome back. Let us look at the school's milestones."},
+      {"vi": "Thầy dạy Sử: Mỗi thế hệ đều góp một phần vào ký ức chung.", "en": "History teacher: Each generation adds to our shared memories."}
+    ],
+    "nq_t03": [
+      {"vi": "Cô dạy Văn: Mời em ngồi nghe một tiết mục cùng mọi người.", "en": "Literature teacher: Please sit and enjoy a performance with everyone."},
+      {"vi": "Cô dạy Văn: Một lời hỏi thăm cũng là món quà ấm lòng.", "en": "Literature teacher: A kind greeting is a heartwarming gift."}
+    ],
+    "nq_t04": [
+      {"vi": "Bác bảo vệ: Mừng cháu về thăm trường. Mời cháu vào sân.", "en": "Caretaker: Welcome back to school. Please come into the yard."},
+      {"vi": "Bác bảo vệ: Có bó hoa ở đây, cháu mang gửi thầy cô nhé.", "en": "Caretaker: Here is a bouquet for you to offer the teachers."}
+    ]
+  }
+}

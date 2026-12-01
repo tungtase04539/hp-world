@@ -1,0 +1,13 @@
+{
+  "cmd": "node",
+  "args": [
+    "jobs-out/GBG1/driver.mjs",
+    "prepare"
+  ],
+  "startedAt": "2026-11-10T03:43:32.437Z",
+  "finishedAt": "2026-11-10T03:43:42.339Z",
+  "timeoutMs": 660000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

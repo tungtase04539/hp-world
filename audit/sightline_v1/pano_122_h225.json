@@ -1,0 +1,28 @@
+{
+ "id": "pano_122_h225",
+ "x": -755.8,
+ "z": 140.4,
+ "near": {
+  "d": 6.1,
+  "name": "tree@-761.4,143.6",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.88,
+  "off": 16,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.78,
+ "note": "Shopfront and awning fill much of the centre band close; road continues right with trees.",
+ "usd": 0.011417171999999998
+}

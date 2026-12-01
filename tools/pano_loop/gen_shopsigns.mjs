@@ -1,4 +1,5 @@
-// Sinh js/shopsigns.js: biển hiệu TÊN THẬT từ catalog 551 pano (audit/audit_enriched.json)
+// Sinh js/shopsigns.js: VỊ TRÍ biển hiệu từ catalog 551 pano (audit/audit_enriched.json); CHỮ = từ chung theo loại hàng
+// (tools/pano_loop/sign_generic.mjs — 21/10/2026: không phát hành tên kinh doanh/tên người đọc từ biển thật).
 // Vị trí = pano + 14m theo heading công trình; chữ lấy trong dấu nháy ở features.
 // W3-C (AUDIT3 SIGNTXT): regex cũ /'([^']{2,26})'/g ghép NHẦM cặp nháy khi tên > 26 ký tự → 55/954 biển rác
 // ("'; CỬA HÀNG XE ĐẠP'", "'(CHỮ'", "', MÁI HIÊN BẠT XANH'"...). Nay: cặp nháy CHẶT /'([^']*)'/g, bỏ dấu "..."/"…" (tên bị cắt
@@ -12,6 +13,7 @@
 // thương hiệu nổi tiếng rộng hơn — tên nào lọt BRAND_MAP mà khớp WATCH thì phải thêm vào BRAND_MAP rồi chạy lại).
 import fs from 'fs';
 import { debrand, isBrand, brandWatchHit } from '../../js/brands.js';   // danh sách chặn thương hiệu DÙNG CHUNG
+import { genericSign, isAllowedSignText } from './sign_generic.mjs';   // chữ biển = TỪ CHUNG theo loại (không tên kinh doanh thật)
 const arr = JSON.parse(fs.readFileSync('audit/audit_enriched.json', 'utf8'));
 const out = [], seen = new Set();
 // ===== BRAND FILTER (cấm tên thương hiệu trên biển) — danh sách chặn DÙNG CHUNG ở js/brands.js =====
@@ -85,7 +87,9 @@ for (const p of arr) {
       if (seen.has(key)) continue;
       seen.add(key);
       // biển quay MẶT về phía pano (ngược heading): góc quay game cho pháp tuyến -heading
-      out.push([x, z, +(-rad).toFixed(3), t]);
+      // CHỮ = từ chung theo loại (sign_generic.mjs; CLAUDE.md 21/10/2026: không tên kinh doanh thật). Khử trùng lặp vẫn theo
+      // chữ đọc được (key ở trên) → số biển + vị trí y như trước, chỉ đổi chữ.
+      out.push([x, z, +(-rad).toFixed(3), genericSign(t)]);
     }
   }
 }
@@ -94,6 +98,8 @@ const bad = out.filter((e) => /^[\s,;:(.…\-–—&/]/.test(e[3]) || /[\s,;:(\-
 if (bad.length) { console.error('gen_shopsigns: ' + bad.length + ' biển lỗi định dạng', bad.slice(0, 8)); process.exit(1); }
 const brand = out.filter((e) => isBrand(e[3]) || brandWatchHit(e[3]));
 if (brand.length) { console.error('gen_shopsigns: ' + brand.length + ' biển còn tên THƯƠNG HIỆU (thêm vào js/brands.js BRAND_MAP)', brand.map((e) => e[3] + ' ⇐ ' + (brandWatchHit(e[3]) || 'BRAND_MAP'))); process.exit(1); }
+const named = out.filter((e) => !isAllowedSignText(e[3]));
+if (named.length) { console.error('gen_shopsigns: ' + named.length + ' biển KHÔNG phải từ chung (sign_generic.mjs)', named.slice(0, 8)); process.exit(1); }
 fs.writeFileSync('js/shopsigns.js', '// SINH TỰ ĐỘNG bởi tools/pano_loop/gen_shopsigns.mjs — ĐỪNG SỬA TAY\n'
   + 'export const SHOP_SIGNS = ' + JSON.stringify(out) + ';\n');
-console.log('signs:', out.length, '(tên thô', raw + ', bỏ', dropped, '; kiểm định dạng + thương hiệu: 0 lỗi)');
+console.log('signs:', out.length, '(tên thô', raw + ', bỏ', dropped, '; kiểm định dạng + thương hiệu + từ chung: 0 lỗi)');

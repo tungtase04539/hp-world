@@ -1,0 +1,28 @@
+{
+ "id": "pano_530_h315",
+ "x": -593.2,
+ "z": -185.5,
+ "near": {
+  "d": 5.28,
+  "name": "fab#2702",
+  "kind": "fab",
+  "b": 2702,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.92,
+  "off": -18,
+  "el": -3,
+  "fpAt": 2702,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.55,
+ "note": "White picket fence and tree planter fill centre at ~6 m; street continues past, house set back behind garden.",
+ "usd": 0.004862472
+}

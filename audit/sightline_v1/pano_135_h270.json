@@ -1,0 +1,28 @@
+{
+ "id": "pano_135_h270",
+ "x": -335.1,
+ "z": -61.8,
+ "near": {
+  "d": 6.57,
+  "name": "fab#20247",
+  "kind": "fab",
+  "b": 20247,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": 20247,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.9,
+ "note": "Real centre band is filled by a shophouse facade with roller shutters and awnings, about 4-5 m away.",
+ "usd": 0.0012345720000000002
+}

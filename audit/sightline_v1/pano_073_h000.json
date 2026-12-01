@@ -1,0 +1,28 @@
+{
+ "id": "pano_073_h000",
+ "x": -348,
+ "z": -505.3,
+ "near": {
+  "d": 2.83,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.05,
+  "off": -12,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.8,
+ "note": "Bridge railing ~3 m ahead at eye level, then open canal and far bank buildings 30+ m away.",
+ "usd": 0.0015966719999999997
+}

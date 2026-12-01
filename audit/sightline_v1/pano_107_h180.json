@@ -1,0 +1,28 @@
+{
+ "id": "pano_107_h180",
+ "x": -569.1,
+ "z": -143.2,
+ "near": {
+  "d": 4.9,
+  "name": "fab#19478",
+  "kind": "fab",
+  "b": 19478,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.94,
+  "off": -14,
+  "el": -3,
+  "fpAt": 19478,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.86,
+ "note": "Two-storey white shophouse facade with barred doors/windows fills the centre band roughly 5 m ahead.",
+ "usd": 0.0011373719999999998
+}

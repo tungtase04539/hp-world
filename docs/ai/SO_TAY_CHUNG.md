@@ -8,15 +8,82 @@
 - **Không trùng KNOWLEDGE.md:** kiến thức KỸ THUẬT của game nằm ở `KNOWLEDGE.md`, và DeepSeek hiểu app qua `docs/ai/DS_HIEU_APP.md`. Sổ này chỉ ghi CÁCH PHỐI HỢP và NĂNG LỰC ĐÃ KIỂM CHỨNG.
 
 ## 1. Đang làm / cần làm (bảng việc — Claude cập nhật)
+- **[22/10 — việc còn treo sau các đợt hình ảnh 6/7 + cây]** (đã phát hành 5ee27ed; (1)–(4) GỘP ở nhánh `w7rint`, xem KNOWLEDGE §10):
+  (1) ~~góc tour `nhnn`~~ XONG (w7ra: tour đi bộ 2D trên footprint + claim `ben_binh` thôi cắt khối thuộc địa; tour nay thấy toà NHNN);
+  (2) ~~pano_275 h135~~ XONG (w7rd: cellsink điểm bất động, dãy trường 3 tầng sống lại); (3) ~~cây sát camera / bụi chậu~~ XONG phần
+  chính (w7rt: cổng ảnh thay PANO_CLEAR, 1.644 nhóm bụi/chậu) — FIXER w7rint vòng 1: view giữa khung không có cây gần ⇒ cấm (bằng
+  chứng âm), ~~chậu dày hơn ảnh~~ (mỗi bụi thật một lần, hàng rào là thuộc tính nhóm); còn: hạt cây trên vạch hố cây khi cây thật xa
+  hơn (thử bề rộng góc theo nhãn tán → giám khảo thua 3:21, bỏ; w2-minor 23/10 thử chân thân trong ảnh → thua 12:24, bỏ — VẪN TREO), chậu ban công (citygen); ~~biển catalog mất ở 471_h135 'HẢI SẢN'/388_h180 'TẠP HÓA' do luật vân tay D4~~
+  XONG w2-minor (biển theo tia ảnh); ~~Đền Nghè dải diêm đen~~ XONG; ~~góc tour sát thân cây~~ XONG (còn bụi ở `bridge`); (4) đợt 7 phần còn lại: B3/B5/B6 + WP7-C atlas + WP7-D GỘP; CÒN: B4 tắt (thua 2 bản, chờ vân tay có ghi chú
+  ảnh), B7 trệt mở có chiều sâu (dùng `OPEN_BOX`/`OPEN_GROUND`), 4 ô atlas C3 chưa SETS nào chọn, mip gamma-đúng; (5) Đợt 1 D1-24 (tư thế cử chỉ trong
+  shader người) nay mở được vì đợt 7 đã gộp; (6) phần MÁY CHỦ của Đợt 0 chạy ở lần bật máy chủ tới — sao lưu Postgres trước, Docker
+  Desktop cần khởi động lại (treo 22/10). (7) Đợt 1 đã gộp vào nhánh `dot1int` (23/10, KNOWLEDGE §10) — chờ phiên chính gộp vào
+  dot3; `mp2_nonet` đỏ do `js/dot1.js` import tĩnh `js/ui/*` + `js/net/social.js` (cần chủ dự án chọn hướng); phần MÁY CHỦ Đợt 1
+  (migration 050–054, khoá env SERVER §11.5) chạy cùng lần bật máy chủ tới.
+- **[ĐÃ ĐO 21/10 → GIỮ BẬT SUY LUẬN khi đọc ảnh]** Chủ dự án: "thử đi, không ổn thì hoàn tác". 30 góc đọc lại `--no-thinking`
+  (0,0017 USD/ảnh, 13 s) so với bản bật suy luận (0,0047 USD/ảnh); Opus chấm MÙ 8 nhóm trường × 30 góc với ảnh thật: BẬT thắng 71,
+  TẮT thắng 17, ngang 152; bịa/sai lớn: bật 7 góc, tắt 12. Tắt kém rõ ở số tầng (13:2), cây (14:1), đất trống (10:1), tầng trệt (10:3)
+  → KHÔNG dùng tắt suy luận cho đọc ảnh; lượt đọc 4.385 góc giữ nguyên (chưa từng đổi, không cần hoàn tác). Dữ liệu: `hp-world-work/wave6/think_ab/`.
 - **[sẵn sàng dùng]** Phương pháp phối hợp `docs/ai/PHOI_HOP.md` (bảng quyết định loại việc → giao thức) + công cụ
   `tools/ai/ds_fanout.mjs` / `ds_panel.mjs` / `ds_bestof.mjs` (test offline `node --test --test-concurrency=1 "tests/ai/*.test.mjs"` (39 test, ~34 s)).
   Mặc định cho GĐ3: phản biện = `ds_panel` bổ sung cho Opus (tạm thời, n = 3 × 1 lần); sửa lỗi = F1 + Opus kiểm ĐỘC LẬP; lỗi khó/mức 4 = `--diverse` + kiểm thử chấp nhận Opus viết MÙ + Opus đọc CẢ HAI diff — F4 đã đo thực địa n = 14 (PHOI_HOP §1.5).
 - **[cần đo thêm]** F4 so với kiểm thử ẩn từ commit sửa thật (thực địa 19/10 chỉ có kiểm thử Opus viết mù); thêm ca đua/thứ tự vào kiểm thử chấp nhận rồi đo lại xem có tách được ứng viên sai không; đối chứng phản biện cùng chi phí (hợp 3×R1 so với R2; ds_panel có/không brief, ≥ 2 lần/đợt); ds_panel thật trên đợt mã GĐ3 đầu tiên.
-- **[chờ chủ dự án chốt]** Giai đoạn 3 "Đời sống thành phố" (docs/multiplayer/KE_HOACH.md §5).
+- **[ĐÃ DUYỆT 21/10]** Lối chơi: chủ dự án duyệt toàn bộ phương án đề xuất (`docs/research/NGHIEN_CUU_LOI_CHOI_2026-10.md` §0: chat mở dần theo tin cậy, 12+, 60 phút/ngày cho dưới 18, tắt mua bán giữa người chơi, kênh dự phòng khi quá tải). Thứ tự làm theo §4.1 (Đợt 0 tuân thủ + an toàn trước). Giai đoạn 3 "Đời sống thành phố" theo KE_HOACH §5 + SS-1, NV-1.
   Vai trò dự kiến của DeepSeek: phản biện chéo mọi kế hoạch/đợt mã; viết test có kiểm bằng cài lỗi; rà lệch hằng số/tài liệu; soát bảo mật tĩnh; soạn nội dung tiếng Việt (thực đơn, lời thoại), luôn có Claude duyệt.
 - **[tạm dừng]** DS-1 vùng cách ly tự viết (docs/ai/DEEPSEEK_SPEC.md). Đã thay bằng DeepSeek chạy trong Claude Code (`tools/ai/ds_cc.mjs`).
 
 ## 2. Đã làm (mới nhất ở trên)
+- **2026-10-22 ĐỢT 1 "THẤY NHAU" — 24/25 GÓI + VÒNG SỬA 1 (nhánh `dot1`, chưa triển khai; `hp-world-work/dot1/`):** thang tin cậy 3 mức,
+  bạn bè (trà đá + mã trao tay), tin riêng chỉ giữa bạn, ghế đá, 24 cử chỉ + tủ đồ nhập vai, link hẹn theo tuổi, điều khiển chạm thế hệ 2,
+  gõ tiếng Việt, cài như app, VL-A (D1-24 để sau trên `dot1b`). 7 sóng `ds_bestof` (F4 k = 2 cho gói an toàn, F1 cho phần còn lại) rồi
+  **vòng sửa 1**: 20 phát hiện phản biện đã xác nhận — 2 mức 4 qua F4 k = 2 song song (xoá tài khoản giữ bằng chứng báo cáo mở: chọn
+  c2, loại c1 vì chỉ giữ khi dòng chat_log còn sống; chữ chat ≤ 420 byte: chọn c2), 18 chỗ Opus tự sửa (≤ ~30 dòng mỗi chỗ) TRONG LÚC
+  DeepSeek chạy, + 1 lỗi ngoài danh sách do `tests/pages` bắt (`spawns.js` bị loại khỏi bản dựng). Suite máy chủ 474 test, 472 qua,
+  1 bỏ qua (SO-9), 1 trượt chập chờn có sẵn ở mốc (`gw_busy_mount` "farming BUSY", chạy riêng 3/3 qua); chấp nhận mù 102/102 (11 tệp +
+  `r1_fix`); `tests/net` 329/329; `tests/pages` 24/24. **DeepSeek cả Đợt 1: $3,86 (7 sóng: A 0,61 · B 0,72 · C 0,72 · D 0,80 ·
+  E 0,50 · F 0,38 · G 0,14) + $0,17 vòng sửa 1 (r1b 0,057 + r1e 0,108) = ~$4,03** (deepseek-flash, chỉ giờ thấp điểm). Bài học phối hợp:
+  1. **`acc.mjs --pattern` áp mẫu tên cho MỌI tệp trong cùng lệnh:** chấm r1b dùng `--pattern ^B r1_fix a10_client_pure` nên test ime
+     của a10 (kỳ vọng cũ 140 emoji) bị bỏ qua và "acceptOk" là giả. Tệp có mẫu → một `--accept` riêng; tệp cũ chạy đủ ở lệnh khác.
+  2. **Phát hiện đổi hợp đồng ⇒ grep MỌI kỳ vọng cũ trước khi giao** (test repo, test Đợt 0, kiểm thử chấp nhận mù) và ghi vào đề "các
+     test này PHẢI đổi, ghi rõ lý do". Không ghi thì: một ứng viên báo specGaps đúng (social_client 140 emoji) nhưng trượt suite; ứng
+     viên kia lách test Đợt 0 bằng điều kiện sai ("chỉ giữ khi dòng chat còn") — đạt suite mà hỏng đúng ca phát hiện nhắm tới.
+  3. **F4 cho việc ≤ 30 dòng vẫn đáng khi là mức 4:** 2 lần chạy chỉ $0,17 và Opus làm 18 chỗ khác song song; giá trị nằm ở việc ĐỌC hai
+     bản (một bản sai tinh vi), không ở số dòng.
+  4. **Bộ đếm/cache "chưa nạp" phải đóng, và kiểm chặn bằng PHIÊN chứ không bằng id** — 4/20 phát hiện cùng gốc này (prefs, DM, link
+     hẹn, trà đá); thêm vào checklist đọc diff gói xã hội đợt sau (chi tiết KNOWLEDGE §8d "Vòng sửa 1").
+- **2026-10-22 ĐỢT 0 — VÒNG SỬA 2 (2 phát hiện còn sót sau vòng 1; nhánh `dot0`, chưa triển khai):** (a) chữ Latin giả mức 4 — vòng 1 vá
+  bằng bảng liệt kê nên "ⱬalo", "ᶎalo", "zaᶅo" vẫn lọt chat: nay luật CHUNG theo thuộc tính Unicode (mọi chữ `Script=Latin` ngoài
+  ASCII không phải chữ Việt ⇒ `mixed_script`, và đứng thay được BẤT KỲ chữ nào khi so với tên nền tảng ⇒ `handle`), test duyệt hết
+  1.176 chữ Latin U+0080–U+1FFFF (F4 `ds_bestof` k=2, chọn c2 = đề có ghi chú; cả hai đạt chấm, c2 có chặn "?"/"??" khớp "fb" và giữ
+  ngoại lệ "line" đúng ghi chú); (b) phủ quyết "nhà 2 vợ chồng" của vòng 1 che tên phố viết thường ("ở 15 hàng kênh") — Opus tự sửa
+  (~35 dòng). Suite máy chủ + chấp nhận mù a1–a8, a10, a15 xanh. **DeepSeek cả Đợt 0: $2,02 (15 gói) + $0,56 (vòng 1) + $0,17 (vòng 2)
+  = ~$2,75** (deepseek-flash, chỉ giờ thấp điểm). Bài học phối hợp:
+  1. **Lỗi "thiếu một mục trong danh sách" phải sửa bằng THUỘC TÍNH, kèm test DUYỆT HẾT miền:** đề vòng 1 chỉ nêu ví dụ ⇒ DeepSeek thêm
+     đúng các ví dụ vào bảng, phản biện tìm ngay chữ kế bên. Đề vòng 2 ghi "tính chất bắt buộc" + "test liệt kê mọi code point" ⇒ cả hai
+     ứng viên làm luật chung, chạy < 3 s.
+  2. **Sửa một dương tính giả an toàn trẻ em phải kèm câu "vẫn phải chặn" cùng TIỀN TỐ:** phủ quyết "vợ/hàng/bà…" vòng 1 không có test
+     nào với tên phố bắt đầu bằng chính các từ đó ("hàng kênh", "võ nguyên giáp") — nay mỗi từ phủ quyết có cặp câu qua/chặn.
+  3. **Xếp hạng tự động của `ds_bestof` (cùng đạt) không thay được việc đọc diff:** công cụ chọn c1 (rẻ hơn), Opus chọn c2 vì c1 thiếu
+     hai chặn biên ghi trong đề (khớp "??" với tên 2 chữ, "line" cần ngữ cảnh) mà kiểm thử ẩn không đo.
+  4. **Việc ≤ ~30 dòng mà Opus đã đọc mã thì Opus tự làm song song lúc DeepSeek chạy** (khác vùng mã, `git apply --3way`): tiết kiệm một
+     lần chấm suite ~6 phút/ứng viên; xung đột chỉ ở đuôi tệp fixture, gộp tay giữ cả hai phía.
+- **2026-10-22 ĐỢT 0 — TUÂN THỦ + AN TOÀN TRẺ EM (nhánh `dot0`, chưa triển khai; `hp-world-work/dot0/`):** 15 gói việc (D0-1…D0-15:
+  nhóm tuổi tự khai + chặn dưới 12, 60 phút/ngày cho dưới 18, cổng chat tạm thời + 44 câu soạn sẵn, lọc địa chỉ/trường, leo thang báo
+  cáo đêm đầu + hạn xoá, tắt mua bán, vỏ app + biểu tượng, trang chính sách, trang quản trị, yêu cầu xoá tài khoản trong game) rồi
+  **vòng sửa 1** cho 25 phát hiện phản biện (4 lần `ds_bestof` SONG SONG chia theo TỆP: bộ lọc F4 k=2, xoá tài khoản/báo cáo F1,
+  đua lúc vào game + giờ chơi qua 0 giờ F1, client F1; Opus tự viết `privacy.html` + tài liệu). Kiểm thử chấp nhận mù 52/52, suite
+  máy chủ 334 test 0 trượt mới, test client 168. **DeepSeek: ~$2,02 cho 15 gói + $0,56 vòng sửa 1 = ~$2,58** (deepseek-flash, chỉ giờ
+  thấp điểm). Bài học phối hợp:
+  1. **Chứng minh lệnh chấm trên bản sao chưa sửa, đủ cả PHẦN DỰNG** — không chỉ kiểm `DOT0_WT` trỏ đúng bản sao. `harness/acc.mjs`
+     không tạo junction `server/node_modules` mà `_lib.mjs` cần ⇒ a4/a5 "trượt" giả lúc chấm (2 lần chạy); chạy lại trong worktree mới thấy
+     xanh. Lệnh chấm test máy chủ dùng chung một script có junction (`acc15.mjs`).
+  2. **Chia việc theo TỆP, không theo phát hiện:** 25 phát hiện gom thành 4 phạm vi không chung tệp (mỗi đề ghi rõ "KHÔNG sửa …, người khác
+     đang sửa") ⇒ chạy song song ~45 phút, gộp `git apply --3way` 0 xung đột. Tài liệu + trang chính sách để Opus viết sau cùng (câu chữ
+     phụ thuộc quyết định của mọi nhánh).
+  3. **Khối DECISIONS trong đề** (quyết định Opus ghi đè spec, kèm câu "phải chặn / phải qua" nguyên văn) cho F1 k=1 đạt ngay ở cả 3 gói
+     (0 lần chạy sửa lại); ghi chú v2 đúng gốc ("so stop-word theo DẤU", phủ quyết danh từ trước "số") làm bản k=2 có ghi chú tốt hơn rõ.
+  4. **Vẫn phải tự dò câu thật sau khi test xanh:** cả hai ứng viên bộ lọc đều chặn nhầm "rẽ phải ở ngã 3 Lạch Tray", "ở map 2 …",
+     "hẻm ba con mèo" (luật mới mở rộng cửa sổ ngữ cảnh) vì corpus không có câu chỉ đường/trong game — Opus thêm phủ quyết + test.
 - **2026-10-19 R1 VÒNG SỬA PHẢN BIỆN (9 phát hiện sau tích hợp G1–G7; `hp-world-work/sweep/r1fix/`):** F1 ×3 (net, session, css) +
   F4 `--diverse --k 2` ×2 (lọc chat mức 4 + báo cáo tự hại); tài liệu VAN_HANH do Opus viết. DeepSeek ~$0,47, 3–5 phút mỗi lần chạy.
   F4: cả hai lần chọn bản CÓ spec (lọc chat: bản không spec trượt chấp nhận; báo cáo tự hại: cả hai đạt, chọn spec vì đúng hợp đồng
@@ -101,6 +168,11 @@
 - **(R1) Bộ lọc an toàn: khi finding đề xuất luật rộng ("không bao giờ đổi nhãn nếu có ngôi 1 ở bất kỳ đâu"), dò HEAD với câu xúi
   giục rõ có ngôi 1 ở chỗ khác** (`tao nói thật mày tự tử đi`) trước khi viết spec — luật rộng sẽ thả chúng. Spec chọn phạm vi hẹp
   (ngôi 1 GIỮA đại từ và hành vi, hoặc lời hẹn với/cùng) và ghi cả hai phía thành kiểm thử chấp nhận.
+- **(21/10, phản biện Đợt 6) Hội đồng `ds_panel` trên diff > 100 KB:** lượt 1 ($0,59) cả 3 người hết max-turns, KHÔNG JSON; lượt 2 ghi
+  NGÂN SÁCH lời gọi tường minh (35 lời gọi) + danh sách tệp từng lăng kính + `--max-turns 50` ⇒ $0,22, 7 phát hiện (Opus xét: 3 nhận,
+  2 đúng nhưng nhẹ, 2 bác). Phát hiện panel vẫn phải kiểm mã: D3 đọc nhầm bit 2048 của r[8] (hiên quán, hợp lệ) thành bit đông người.
+- **(21/10) `ds_cc --budget` tính theo GIÁ CLAUDE** (Claude Code không biết giá deepseek-flash) ⇒ `--budget 1` dừng sau 18 lượt
+  (`error_max_budget_usd`) dù thực chi DeepSeek vài xu. Việc sửa: `--budget 5` trở lên; giới hạn thật bằng `--max-turns`.
 
 ## 5. Bài học riêng
 ### Claude rút ra (để DeepSeek biết cách Claude làm việc)

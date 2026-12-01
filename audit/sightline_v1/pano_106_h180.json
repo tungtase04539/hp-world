@@ -1,0 +1,28 @@
+{
+ "id": "pano_106_h180",
+ "x": -398.1,
+ "z": -225,
+ "near": {
+  "d": 4.69,
+  "name": "fab#2354",
+  "kind": "fab",
+  "b": 2354,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.95,
+  "off": -20,
+  "el": -3,
+  "fpAt": 2354,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.65,
+ "note": "Row of close shopfronts (green facade, tarps, awnings) fills centre; road visible only at right edge.",
+ "usd": 0.0019725719999999997
+}

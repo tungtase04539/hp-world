@@ -19,22 +19,30 @@
 // 'sidewalk_x,z' (mặt vỉa hè, mặt đứng bó vỉa, mép lưng, nắp). Thuộc tính đỉnh:
 //   position, normal, uv (dải: u dọc m, v ngang m có dấu; vỉa hè: u dọc, d cách bó vỉa; mặt đứng: u, cao),
 //   aSurf = (lớp texture, mã vạch kẻ, nửa lòng hw, d cách bó vỉa), aZeb = (u bắt đầu vùng zebra đầu, u đầu vùng zebra cuối).
+//   Riêng mặt nhựa: kênh d = số làn một chiều đã xác nhận (1..6), hoặc 99 cho bố trí vạch cũ.
 // Vạch kẻ vẽ TRONG shader (roadtex.js) theo (u, v) → 0 tam giác thêm, không z-fight.
 import { ROAD_TOP, SIDEWALK_TOP, roadHW, sidewalkW } from './xsection.js';
+import { buildSignalPlans } from './signal_plan.js';
+import { signalDisplayLines } from './signal_display.js';
+// ROADCLEAR3: producer identity stays here so server road queries do not gain
+// the client paving/bridge dependencies. No serialized vertex/schema change.
+const junctionPaving = new WeakMap();
+export function markJunctionPaving(geometry, triangles) { junctionPaving.set(geometry, new Set(triangles)); }
+export function junctionPavingTriangles(geometry) { return junctionPaving.get(geometry); }
 
 const STREET = { p: 1, s: 1, t: 1, r: 1 };
 const RANK = { p: 5, s: 4, t: 3, r: 2, w: 1, h: 0 };
 // bán kính bo bó vỉa góc phố (m) theo cấp THẤP hơn của 2 nhánh — phố HP: góc bo nhỏ 3-7 m
 const CORNER_R = { p: 7, s: 6, t: 4.5, r: 3, w: 1.2, h: 1.2 };
 // lớp trong DataArrayTexture (roadtex.js)
-export const RL = { ASPHALT: 0, CONCRETE: 1, GACH_XAM: 2, CARO_DO_XAM: 3, TERRACOTTA: 4, CON_SAU: 5, CURB: 6, DECAL: 7, MACRO: 8 };
+export const RL = { ASPHALT: 0, CONCRETE: 1, GACH_XAM: 2, CARO_DO_XAM: 3, TERRACOTTA: 4, CON_SAU: 5, CURB: 6, DECAL: 7, MACRO: 8, KE_HO: 9 };
 const SW_LAYER = { gach_xam: 2, caro_do_xam: 3, terracotta: 4, con_sau: 5 };
 // mã vạch kẻ (bit) — shader roadtex.js giải mã
 export const MK = {
   CDY: 1,        // tim vàng đứt (vạch 1.1 vàng — QCVN 41:2019 phân 2 chiều)
   CDBL: 2,       // tim vàng đôi liền
   EDGE: 4,       // vạch mép trắng liền cách bó vỉa 0,45 m
-  LANES: 8,      // vạch phân làn trắng đứt ở ±hw/2
+  LANES: 8,      // vạch trắng đứt: chia đều lòng một chiều đã xác nhận, nếu không thì ±hw/2
   CDW: 16,       // tim trắng đứt (đường cũ)
   STOP0: 32,     // vạch dừng ở ĐẦU dải (xe đi về đầu dải, nửa v<0)
   STOP1: 64,     // vạch dừng ở CUỐI dải (nửa v>0)
@@ -44,6 +52,7 @@ export const MK = {
   BACK: 1024,    // mặt đứng mép LƯNG vỉa hè (tối hơn)
   ZEB0: 2048,    // zebra ở đầu dải (u − aZeb.x ∈ [0,8; 3,8])
   ZEB1: 4096,    // zebra ở cuối dải
+  FADED: 1 << 21, // Đợt 6 W6-B: tim đường MỜ (nhãn ảnh 256) — trên seed (bit 13..20); shader roadtex.js giải mã (P >> 21) & 1
   PAINT: 2048,   // (vỉa hè/mặt đứng) bó vỉa sơn sọc ĐỎ-TRẮNG — trên cầu (pano_074 cầu qua sông Tam Bạc)
   // bit 13+: seed của đoạn chạy (nắp cống/vá đường không lặp giữa các phố)
 };
@@ -180,13 +189,18 @@ export function buildRoadNet(ROADS_DT, deps) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   const { groundHeightNoDeck: ghN, isWater } = deps;
   const LAND_H = deps.LAND_H ?? 2, R = deps.R ?? 1600, T = deps.T ?? 450;
+  // CITYX offline emission only. Keep R (junction/signalling decisions) fixed to
+  // preserve every existing core primitive and the traffic comparison baseline.
+  const emitR = deps.emitRadius ?? R;
   const MEDIANS = deps.MEDIANS || [], MARKS = deps.MARKS || [];
   // W3-D: bằng chứng vạch kẻ — nhãn nhìn ảnh pano (tim Y/D/W/N), node OSM đèn tín hiệu / vạch qua đường (js/roadmarks.js)
   const LABELS = deps.LABELS || [], OSM_SIG = deps.OSM_SIGNALS || [], OSM_X = deps.OSM_CROSSINGS || [], PAVE = deps.PAVE || [];
+  const OWN_SIG = deps.OWNER_SIGNALS ?? OSM_SIG.owner ?? [];
+  const LAB_R = 250;   // Đợt 6 W6-B: tầm lan nhãn ảnh dọc way (m) — xem emitRun
   const PARKS = deps.PARKS || [];   // đa giác công viên/vườn hoa (mapdata PARKS): ô vỉa hè giáp vườn lấy lớp "phía công viên" (PAVE[3])
   const gh = (x, z) => Math.max(ghN(x, z), LAND_H);
   const stats = { tsnap: 0, tsnapIns: 0, xcross: 0, nodes: 0, junctions: 0, miters: 0, driveways: 0, deadEnds: 0, signals: 0, zebraArms: 0, runs: 0, waterGaps: 0, chordCorners: 0,
-    sigOsm: 0, sigEv: 0, zebOsm: 0, zebSig: 0, zebEv: 0, midX: 0, marks: { def: 0, lab: 0, ev: 0, none: 0, dual: 0 } };
+    sigOsm: 0, sigOwner: 0, sigEv: 0, zebOsm: 0, zebSig: 0, zebEv: 0, midX: 0, marks: { def: 0, lab: 0, ev: 0, none: 0, dual: 0 } };
   const gapQuads = [];   // W2-A: [4 đỉnh XZ của mẩu nhựa khe, mặt nhựa so với nền] × n → surfaceAt (makeQueries)
 
   // ---------- 0) way ----------
@@ -303,7 +317,10 @@ export function buildRoadNet(ROADS_DT, deps) {
       for (const dir of [1, -1]) {
         const j = k + dir; if (j < 0 || j >= n) continue;
         const dx = w.pts[j][0] - w.pts[k][0], dz = w.pts[j][1] - w.pts[k][1], L = Math.hypot(dx, dz);
-        const arm = { wi, k, dir, c: w.c, hw, sw, swType, d: [dx / L, dz / L], ang: Math.atan2(dz, dx), len: L, node: w.node[k], spec: null };
+        // Arm points OUT of the junction; inbound travel has the opposite way direction.
+        const oneway = ROADS_DT[w.ri].traffic?.oneway || 0;
+        const inbound = !oneway || oneway === (dir > 0 ? 2 : 1);
+        const arm = { wi, k, dir, inbound, ri: w.ri, c: w.c, hw, sw, swType, d: [dx / L, dz / L], ang: Math.atan2(dz, dx), len: L, node: w.node[k], spec: null };
         if (dir > 0) w.armF[k] = arm; else w.armB[k] = arm;
         w.node[k].arms.push(arm);
       }
@@ -338,7 +355,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       return out;
     };
   };
-  const marksNear = ptGrid(MARKS), sigNear = ptGrid(OSM_SIG), xNear = ptGrid(OSM_X);
+  const marksNear = ptGrid(MARKS), sigNear = ptGrid(OSM_SIG), ownNear = ptGrid(OWN_SIG), xNear = ptGrid(OSM_X);
   const swSpec = (e, cut, cap) => ({ e, cut, cap });
   // điểm trên đường mép: gốc O (nút của nhánh) + pháp tuyến·off + hướng·t
   const lineAt = (O, nx, nz, off, d, t) => [O[0] + nx * off + d[0] * t, O[1] + nz * off + d[1] * t];
@@ -545,6 +562,7 @@ export function buildRoadNet(ROADS_DT, deps) {
     J.rankSum = arms.reduce((s, a) => s + RANK[a.c], 0);
     J.inside = Math.hypot(cx, cz) < R;
     J.osmS = sigNear(cx, cz, Math.min(49, J.rad + 10)).length > 0;
+    J.ownS = ownNear(cx, cz, Math.min(49, J.rad + 10)).length > 0;
     J.xPts = xNear(cx, cz, Math.min(49, J.rad + 10));
     J.evS = false; J.evZ = false;
     junctions.push(J);
@@ -577,24 +595,29 @@ export function buildRoadNet(ROADS_DT, deps) {
   }
   for (const J of junctions) {
     if (J.degenerate || !J.xPts) { J.signal = J.zebra = false; continue; }
-    J.signal = J.inside && J.nSt >= 3 && (J.osmS || (J.evS && J.nPST >= 2));
+    J.signal = J.inside && J.nSt >= 3 && (J.osmS || J.ownS || (J.evS && J.nPST >= 2));
     J.zebra = J.inside && J.nSt >= 3 && (J.signal || J.xPts.length > 0 || J.evZ);
   }
   // đèn tín hiệu: nút cách nhau ≥ 45 m (cụm sát nhau chỉ giữ 1: OSM > pano > nhiều nhánh/cấp cao)
   {
     const sig = junctions.filter((J) => J.signal);
-    const score = (J) => (J.osmS ? 200 : 0) + (J.evS ? 100 : 0) + J.rankSum;
+    const score = (J) => (J.osmS || J.ownS ? 200 : 0) + (J.evS ? 100 : 0) + J.rankSum;
     sig.sort((p, q) => score(q) - score(p));
     const kept = [];
     for (const J of sig) {
       if (kept.some((K) => Math.hypot(K.x - J.x, K.z - J.z) < 45)) { J.signal = false; continue; }
       kept.push(J);
+      J.sigSrc = J.osmS ? 'osm' : J.ownS ? 'owner' : 'pano';
     }
     stats.signals = kept.length;
-    stats.sigOsm = kept.filter((J) => J.osmS).length; stats.sigEv = kept.length - stats.sigOsm;
+    stats.sigOsm = kept.filter((J) => J.sigSrc === 'osm').length;
+    stats.sigOwner = kept.filter((J) => J.sigSrc === 'owner').length;
+    stats.sigEv = kept.length - stats.sigOsm - stats.sigOwner;
     // nút bị bỏ đèn (cụm < 45 m) chỉ còn zebra nếu có node OSM / bằng chứng chữ zebra
     for (const J of junctions) if (J.zebra && !J.signal) J.zebra = J.xPts.length > 0 || J.evZ;
   }
+  // Signal phases are derived once from the final signal set and shared by controls and poles.
+  buildSignalPlans(junctions, ways, ROADS_DT);
   // zebra theo NHÁNH: node OSM rơi trên nhánh (gần vị trí vạch: gốc + setback + 2,3 m) → nhánh đó; nút có đèn → mọi nhánh
   // phố (như ảnh thật: ngã tư đèn luôn kẻ đủ); node OSM ở tâm nút / bằng chứng chữ → các nhánh p/s/t
   for (const J of junctions) {
@@ -619,6 +642,8 @@ export function buildRoadNet(ROADS_DT, deps) {
       if (hitArm.has(a)) stats.zebOsm++; else if (J.signal) stats.zebSig++; else stats.zebEv++;
     }
     for (const a of st) if (J.signal) a.spec.stop = true;
+    // Control keeps its authored anchor; visible lines come from the final entries.
+    if(J.plan)for(const a of J.arms)if(a.spec)a.spec.displayStop=false;
   }
 
   // ---------- 3e) W3-D: bằng chứng theo WAY — nhãn tim đường (nhìn ảnh pano) + vạch qua đường GIỮA KHỐI ----------
@@ -667,7 +692,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       const d = Math.hypot(px - ax - dx * tt, pz - az - dz * tt), gap = d - wHW(w0) - wHW(o);
       if (d > 20 || gap <= -0.5 || gap >= 8) return;
       got.add(wj);
-      const F = [L[0], L[1], L[2]]; F.far = true;
+      const F = [L[0], L[1], L[2], L[3]]; F.far = true;
       (o.labels ||= []).push(F);
       stats.labFar = (stats.labFar || 0) + 1;
     });
@@ -795,14 +820,21 @@ export function buildRoadNet(ROADS_DT, deps) {
     for (const Pv of parkEv[k]) { const d = (Pv[0] - mx) ** 2 + (Pv[1] - mz) ** 2; if (d < bd) { bd = d; best = Pv[3]; } }
     return best;
   };
-  const armSwLayer = (a, probe) => {
-    const w = ways[a.wi];
-    if (probe) {
-      const pl = parkLayer(probe[0], probe[1], probe[2], probe[3]);
-      if (pl != null) { stats.pavePark = (stats.pavePark || 0) + 1; return pl > 0 ? pl : SW_LAYER[a.swType] ?? RL.GACH_XAM; }
+  // LỚP GÓC vỉa hè nút giao giữa nhánh a và b (sửa 21/10/2026): bản cũ luôn lấy nhánh a (armSwLayer(a): bằng chứng 8 m dọc a / mặc định a) ⇒ góc giữa phố có bằng
+  // chứng ca-rô (ven hồ Tam Bạc) và phố nhánh mặc định gạch xám ra XÁM/đỏ (97 + 9 tam giác trong 30 m quanh hồ — lệch màu ở góc
+  // bo). Nay: phía công viên như cũ; rồi bằng chứng pano (≤ 120 m) GẦN GÓC NHẤT của 2 nhánh; không nhánh nào có → mặc định của
+  // nhánh HẠNG cao hơn (bằng hạng: a như cũ).
+  const cornerSwLayer = (a, b, probe) => {
+    const pl = parkLayer(probe[0], probe[1], probe[2], probe[3]);
+    if (pl != null) { stats.pavePark = (stats.pavePark || 0) + 1; return pl > 0 ? pl : SW_LAYER[a.swType] ?? RL.GACH_XAM; }
+    let best = null, bd = 120 * 120;
+    for (const arm of [a, b]) {
+      const w = ways[arm.wi]; if (!w || !w.pave) continue;
+      for (const Pv of w.pave) { const d = (Pv[0] - probe[0]) ** 2 + (Pv[1] - probe[1]) ** 2; if (d < bd) { bd = d; best = Pv[2]; } }
     }
-    if (w && w.pave) { const v = paveAt(w, a.O[0] + a.d[0] * 8, a.O[1] + a.d[1] * 8); if (v != null) return v; }
-    return SW_LAYER[a.swType] ?? RL.GACH_XAM;
+    if (best != null) { stats.cornerEv = (stats.cornerEv || 0) + 1; return best; }
+    const m = RANK[b.c] > RANK[a.c] ? b : a;
+    return SW_LAYER[m.swType] ?? RL.GACH_XAM;
   };
 
   stats.tNodes = Math.round(_now() - t0);
@@ -816,7 +848,7 @@ export function buildRoadNet(ROADS_DT, deps) {
   // bộ đệm typed array tự giãn (tránh mảng JS + GC khi phát ~200k đỉnh)
   function newBuf() { return { p: new Float32Array(3072), n: new Float32Array(3072), uv: new Float32Array(2048), s: new Float32Array(4096), z: new Float32Array(2048), idx: new Uint32Array(3072), vc: 0, ic: 0 }; }
   const grow = (a, need) => { if (need <= a.length) return a; let L = a.length * 2; while (L < need) L *= 2; const b = new a.constructor(L); b.set(a); return b; };
-  const inRange = (x, z) => x * x + z * z < (R + T * 0.5) ** 2;
+  const inRange = (x, z) => x * x + z * z < (emitR + T * 0.5) ** 2;
   // ---- CỘT ĐÈN TÍN HIỆU: cột PHẢI đứng trên vỉa hè ĐÃ PHÁT THẬT. Vị trí hình học (góc phải nhánh, mép bó vỉa +0,6 m)
   // KHÔNG đảm bảo: vỉa hè có thể bị cắt (foreign/swForeign: đường đôi, phố song song sát), nằm trong lòng phố khác, trong
   // đa giác nút giao hay khe giữa 2 làn đường đôi (phản biện WP6: 32/426 cột đứng trên nhựa/đất, vd. (-187,-577), Hồ Sen
@@ -824,21 +856,41 @@ export function buildRoadNet(ROADS_DT, deps) {
   // ô 4 m quanh ứng viên (bitmap ô 4 m + ô thô 32 m, lọc theo hộp bao của cả polygon — khỏi quét lại ~150k tam giác sau
   // khi phát: bản quét-sau tốn ~70 ms lúc JIT còn nguội); placeSignals() chọn ứng viên đầu tiên có tâm + vòng r 0,25 m đều
   // trên tam giác vỉa hè và không điểm nào trên tam giác lòng; không có → bỏ cột nhánh đó; y = mặt vỉa hè nội suy.
+  const publicJunctions = () => junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, sigSrc: J.sigSrc, ownS: !!J.ownS, plan: J.plan, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw, inbound: !!a.inbound, ph: a.ph ?? 0 })) }));
+  const trafficContext = {};
+  const signalLines = signalDisplayLines(deps.trafficRoads || ROADS_DT, publicJunctions(), R - 12, trafficContext);
+  // Require agreement with actual traffic edges, not a photograph label that
+  // may have spread from a nearby two-way street. Outside the core, CITYX owns
+  // the shipped road meshes and keeps its existing marking bytes.
+  const oneWayLanes=new Map(),disputedWays=new Set();
+  for(const e of trafficContext.graph?.edges||[]){
+    const tag=ROADS_DT[e.ri]?.traffic?.oneway;
+    if(!tag||e.oneway!==tag){disputedWays.add(e.ri);continue;}
+    oneWayLanes.set(e.ri,Math.max(1,Math.min(6,e.traffic?.lanes||2)));
+  }
+  for(const ri of disputedWays)oneWayLanes.delete(ri);
+  // rev/CD9: strips (by way) whose painted centre is yellow (CDY/CDBL) — a two-way road to the player's eye.
+  const yellowCentre = new Map();
   const sigCands = [];
-  for (const J of junctions) {
-    if (!J.signal || J.degenerate || !inRange(J.x, J.z)) continue;
-    const a0 = J.arms.find((a) => STREET[a.c]);
-    for (const a of J.arms) {
-      if (!STREET[a.c] || a.runLen < 14 || !(a.sw > 0)) continue;
-      const nA = nR(a.d), off = a.hw + Math.min(0.6, a.sw * 0.5), pts = [];
-      for (let t = a.s + 1.2; t <= a.s + 8.01 && t < a.runLen - 2; t += 1) pts.push(lineAt(a.O, -nA[0], -nA[1], off, a.d, t));
-      const axis = Math.abs(Math.sin(a.ang - a0.ang)) > 0.7 ? 1 : 0;
-      sigCands.push({ pts, s: { dx: a.d[0], dz: a.d[1], nx: nA[0], nz: nA[1], hw: a.hw, phase: axis, jx: J.x, jz: J.z } });
-    }
+  for(const line of signalLines){
+    const pts=[], {x,z,tx,tz,hw,sw}=line;
+    // Search the actual pavement on both sides, nearest the controlled line.
+    // The full 25 cm footing must be on sidewalk and outside every road face.
+    for(const side of [1,-1])for(let along=0;along<=8;along+=.5)
+      for(const sign of along?[1,-1]:[1])for(let lateral=hw+.65;lateral<=hw+Math.max(.4,sw-.4);lateral+=.5)
+        if(Math.hypot(along,lateral)<=14.5)pts.push([x+tx*along*sign-tz*lateral*side,z+tz*along*sign+tx*lateral*side]);
+    const reach=Math.max(14.5,2*hw+sw),fallback=[];
+    for(const side of [1,-1])for(let along=-8;along<=8;along+=.5)for(let lateral=.5;lateral<=reach;lateral+=.5)
+      if(Math.hypot(along,lateral)<=reach)fallback.push({along,lateral,side,d:Math.hypot(along,lateral)});
+    fallback.sort((a,b)=>a.d-b.d);
+    for(const {along,lateral,side}of fallback)pts.push([x+tx*along-tz*lateral*side,z+tz*along+tx*lateral*side]);
+    // The display frame follows the real stop-stripe tangent. Authored arm dx/dz
+    // remain control metadata; a curved approach can differ by over 20 degrees.
+    sigCands.push({pts,stop:[x,z],s:{dx:line.dx,dz:line.dz,tx,tz,nx:tz,nz:-tx,hw,phase:line.phase,plan:line.plan,jx:line.jx,jz:line.jz,ri:line.ri,dir:line.dir,inbound:true,entry:line.ref}});
   }
   const SG = (() => {
     if (!sigCands.length) return null;
-    const SC = 4, RING = 0.25, ring = [[0, 0], [RING, 0], [-RING, 0], [0, RING], [0, -RING]];
+    const SC = 4, RING = 0.55, ring = [[0, 0], [RING, 0], [-RING, 0], [0, RING], [0, -RING]];
     const G0 = Math.floor(-(R + T) / SC), GN = Math.ceil(2 * (R + T) / SC) + 2, bm = new Uint8Array(GN * GN);
     const CC = 8, GC = Math.ceil(GN / CC), cbm = new Uint8Array(GC * GC), want = new Map();
     for (const c of sigCands) for (const p of c.pts) for (const [ox, oz] of ring) {
@@ -893,12 +945,13 @@ export function buildRoadNet(ROADS_DT, deps) {
         if (good) { ok = { x: px, z: pz, y }; if (i) moved++; }
       }
       if (!ok) { dropped++; continue; }
-      out.push(Object.assign({ x: ok.x, z: ok.z, y: ok.y }, c.s));
+      const side = Math.sign((c.stop[0] - ok.x) * c.s.nx + (c.stop[1] - ok.z) * c.s.nz) || 1;
+      out.push(Object.assign({ x: ok.x, z: ok.z, y: ok.y, side }, c.s));
     }
     stats.sigMoved = moved; stats.sigDropped = dropped; stats.sigTris = SG.nT();
   }
   // thêm 1 đa giác (đỉnh [x,y,z,u,v,d]) + tam giác (chỉ số cục bộ), pháp tuyến want (đảo thứ tự nếu ngược)
-  function emit(kind, V, tris, nrm, surf, zeb) {
+  function emit(kind, V, tris, nrm, surf, zeb, junctionCorner = false) {
     let cx = 0, cz = 0; for (const v of V) { cx += v[0]; cz += v[2]; } cx /= V.length; cz /= V.length;
     if (!inRange(cx, cz)) return;
     const B = bufOf(cx, cz, kind), base = B.vc, nv = base + V.length;
@@ -919,6 +972,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       const ux = Bv[0] - A[0], uy = Bv[1] - A[1], uz = Bv[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       const flip = nx * nrm[0] + ny * nrm[1] + nz * nrm[2] < 0;
+      if (junctionCorner) (B.cornerTriangles ||= []).push(B.ic / 3); // ROADCLEAR3
       B.idx[B.ic++] = base + a; B.idx[B.ic++] = base + (flip ? c : b); B.idx[B.ic++] = base + (flip ? b : c);
     }
     if (SG && nrm[1] > 0.5) SG.reg(V, tris, kind === 'sidewalk');   // mặt trên gần ứng viên cột đèn tín hiệu
@@ -1065,8 +1119,8 @@ export function buildRoadNet(ROADS_DT, deps) {
 
   // KHE ĐẤT GIỮA 2 LÀN ĐƯỜNG ĐÔI: OSM vẽ 2 chiều xe là 2 way song song cách nhau ~1-2 m (Hồ Sen pano_327, nút Bính,
   // đường lên cầu Bính) → giữa 2 dải nhựa lộ dải đất trống; ảnh thật pano_327: 1 mặt đường LIỀN (zebra chạy suốt). Mỗi
-  // mép dải (chia ≤ 4 m) nhìn sang ứng viên phố khác GẦN SONG SONG (|cos| > 0,95) ở đúng phía đó; khe 0,05 < g ≤ 2,5 m
-  // (khác cấp ≤ 1,2 m) ở CẢ 2 đầu mẩu → dải NHỰA phủ đúng khe (mép dải này → mép dải kia, không chồng → không z-fight),
+  // mép dải (chia ≤ 4 m) nhìn sang ứng viên phố khác GẦN SONG SONG (|cos| > 0,95) ở đúng phía đó; khe 0 < g ≤ 2,5 m
+  // (khác cấp ≤ 1,2 m), cắt đúng khoảng liên tục kể cả đầu nhọn (ROADCLEAR3) → dải NHỰA phủ đúng khe,
   // thấp hơn dải 0,5 mm, UV thế giới, không vạch. (Thử dải phân cách nổi cho g > 1,2 m: trái ảnh pano_327 → bỏ.)
   // CẢ 2 way của cặp đều phát (gần nút giao dải 1 bên bị cắt lùi → chỉ bên kia còn mép): phần trùng khít, cùng UV thế
   // giới/màu, lệch nhau 0,5 mm (way chỉ số lớn thấp hơn) → không thấy z-fight. stats.gapFill = m² (tính cả trùng).
@@ -1083,26 +1137,36 @@ export function buildRoadNet(ROADS_DT, deps) {
         if (Math.abs((cdx * ux + cdz * uz) / cl) < 0.95) continue;
         const same = c[8] === w.c, gmax = same ? 2.5 : 1.2, ohw = c[4] + 0.2;
         if (segSegDist(e1[0], e1[1], e2[0], e2[1], c[0], c[1], c[2], c[3]) > ohw + gmax + 0.5) continue;
-        const n = Math.max(1, Math.ceil(eL / 4));
-        const gapAt = (x, z) => {   // → [qx,qz,g] điểm trên mép dải kia | null
-          const t = ((x - c[0]) * cdx + (z - c[1]) * cdz) / (cl * cl), te = 3 / cl;   // ±3 m quá đầu đoạn: phủ tới góc nút giao
-          if (t < -te || t > 1 + te) return null;
-          const fx = c[0] + cdx * t, fz = c[1] + cdz * t, dx = fx - x, dz = fz - z, d = Math.hypot(dx, dz);
-          const g = d - ohw; if (g <= 0.05 || g > gmax) return null;
-          if ((dx * ox + dz * oz) * outS < 0.7 * d) return null;   // ứng viên phải nằm ĐÚNG phía mép này
-          return [x + dx / d * g, z + dz / d * g, g];
+        // ROADCLEAR3: intersect the continuous seam interval. Requiring two
+        // valid 4 m samples loses tapering ends and every gap below 5 cm.
+        // c[4] is the foreign-sidewalk exclusion width (real half-width - .2).
+        let nx=-cdz/cl,nz=cdx/cl;
+        if((c[0]-(e1[0]+e2[0])/2)*nx+(c[1]-(e1[1]+e2[1])/2)*nz<0){nx=-nx;nz=-nz;}
+        if((nx*ox+nz*oz)*outS<.7)continue;
+        let low=0,high=1;
+        const limit=(a,b,min,max)=>{
+          const delta=b-a;
+          if(Math.abs(delta)<1e-10){if(a<min||a>max)high=-1;return;}
+          const t0=(min-a)/delta,t1=(max-a)/delta;
+          low=Math.max(low,Math.min(t0,t1));high=Math.min(high,Math.max(t0,t1));
         };
-        const run = [];
-        for (let i = 0; i <= n; i++) {
-          const t = i / n, x = e1[0] + ex * t, z = e1[1] + ez * t, y = y1 + (y2 - y1) * t, q = gapAt(x, z);
-          run.push(q ? [x, z, y, q] : null);
+        const projection=p=>((p[0]-c[0])*cdx+(p[1]-c[1])*cdz)/(cl*cl);
+        const gap=p=>(c[0]-p[0])*nx+(c[1]-p[1])*nz-ohw;
+        limit(projection(e1),projection(e2),-3/cl,1+3/cl);
+        limit(gap(e1),gap(e2),0,gmax);
+        if(high-low<1e-8)continue;
+        const n=Math.max(1,Math.ceil(eL*(high-low)/4)),run=[];
+        for(let i=0;i<=n;i++){
+          const t=low+(high-low)*i/n,x=e1[0]+ex*t,z=e1[1]+ez*t,y=y1+(y2-y1)*t,g=Math.max(0,gap([x,z]));
+          run.push([x,z,y,[x+nx*g,z+nz*g,g]]);
         }
         for (let i = 1; i <= n; i++) {
           const A = run[i - 1], B = run[i]; if (!A || !B) continue;
           const len = Math.hypot(B[0] - A[0], B[1] - A[1]), area = len * (A[3][2] + B[3][2]) / 2;
+          if(area<1e-8)continue; // ROADCLEAR3: coincident ribbons have no seam.
           const yA = A[2] - lo, yB = B[2] - lo;
           emit('roads', [[A[0], yA, A[1], A[0], A[1]], [B[0], yB, B[1], B[0], B[1]], [B[3][0], yB, B[3][1], B[3][0], B[3][1]], [A[3][0], yA, A[3][1], A[3][0], A[3][1]]],
-            quadTris, [0, 1, 0], [RL.ASPHALT, MK.WUV, 0], null);
+            A[3][2]<1e-7?[[0,1,2]]:B[3][2]<1e-7?[[0,1,3]]:quadTris, [0, 1, 0], [RL.ASPHALT, MK.WUV, 0], null); // ROADCLEAR3: a taper ends in one triangle.
           stats.gapFill = (stats.gapFill || 0) + area;
           // W2-A: surfaceAt phải biết mẩu nhựa phủ khe (trước đây trả 0,25 = vỉa hè ở đây → cây/cột/đèn đứng giữa lòng)
           gapQuads.push(A[0], A[1], B[0], B[1], B[3][0], B[3][1], A[3][0], A[3][1], ROAD_TOP + 0.004 * RANK[w.c] - lo);
@@ -1118,7 +1182,7 @@ export function buildRoadNet(ROADS_DT, deps) {
     for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const L = cum[cum.length - 1];
     let anyIn = false;
-    for (let i = 0; i < P.length - 1 && !anyIn; i++) if (segDist(0, 0, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]) < R + T * 0.5) anyIn = true;
+    for (let i = 0; i < P.length - 1 && !anyIn; i++) if (segDist(0, 0, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]) < emitR + T * 0.5) anyIn = true;
     if (!anyIn) return;
     stats.runs++;
     // đoạn qua sông DƯỚI mặt cầu vòm có mô hình riêng (HVT/Bính: groundHeight − NoDeck > 1 m) → cắt dải; sông/kênh
@@ -1166,23 +1230,58 @@ export function buildRoadNet(ROADS_DT, deps) {
     // rồi mới tới chữ mô tả (≤ 14 m). Bản cũ: t luôn vàng đứt, s luôn vàng + mép; bằng chứng chỉ THÊM vạch → AUDIT3 MARK:
     // tim vàng trên phố hẹp Hạ Lý/Dư Hàng/Mê Linh/Chùa Hàng/Cầu Đất (111 115 129 143 336 345 372 102 106 308), vạch vàng
     // trên từng chiều của đường đôi (216 478). Bề rộng lòng: `ROADS_DT[ri].w` nếu generator có (W3-A), không thì theo cấp.
-    let pat = 0;
+    let pat = 0, laneCount = 99;
     if (street) {
       const wid = deps.widthOf ? deps.widthOf(w.ri, w.c) : (ROADS_DT[w.ri] && ROADS_DT[w.ri].w) || 2 * hw;
       const dual = w.c !== 'p' && dualRun(w, P, cum);
-      if (w.c === 'p') pat = MK.CDBL | MK.EDGE | MK.LANES | MK.GUTTER;
+      const gut = w.c === 'p' || w.c === 's' ? MK.GUTTER : 0;
+      // Đợt 6 W6-B: tim mặc định theo THỐNG KÊ ĐỌC ẢNH toàn thành phố (ROAD_MARK_DEFAULT, khoá cấp + lòng ≥ 8 m: mã tim phổ biến
+      // nhất trên 549 pano) thay cho luật cứng. Kết quả đọc 21/10: p≥8 vàng đôi 69 %, s≥8 vàng đứt 56 % (không 20 %), t≥8 vàng đứt
+      // 72 %, r≥8 vàng đứt 50 % (n 12), s/t < 8 m + r + h phần lớn KHÔNG vạch ⇒ gần trùng luật cũ (G11 "t nên không vạch" KHÔNG
+      // đúng với ảnh); cái thiếu là ĐỘ PHỦ nhãn (nay mọi pano + lan 250 m). Lớp ít mẫu (null) → luật cũ.
+      const DF = deps.MARK_DEFAULT && deps.MARK_DEFAULT[w.c + (wid >= 8 ? 1 : 0)];
+      if (DF) {
+        const c = DF.c;
+        // mép: theo cấp như cũ (p, s lòng ≥ 8 m) — model đọc ảnh SÓT vạch mép nên tỉ lệ DF.edge không dùng (gen_roadmarks)
+        pat = (c & 2 ? MK.CDBL : c & 1 ? MK.CDY : c & 4 ? MK.CDW : 0) | (w.c === 'p' || (w.c === 's' && wid >= 8) ? MK.EDGE : 0) | gut;
+        if (dual && (pat & MK.CDY)) pat = (pat & ~MK.CDY) | MK.CDW;   // 1 dải của đường đôi: tim trắng đứt (như mặc định cũ)
+        if (w.c === 'p' && (pat & MK.CDBL)) pat |= MK.LANES;
+        stats.marks.dfData = (stats.marks.dfData || 0) + 1;
+      } else if (w.c === 'p') pat = MK.CDBL | MK.EDGE | MK.LANES | MK.GUTTER;
       else if (w.c === 's') pat = wid >= 8 ? ((dual ? MK.CDW : MK.CDY) | MK.EDGE | MK.GUTTER) : MK.GUTTER;
       else if (w.c === 't') pat = wid >= 8 ? (dual ? MK.CDW : MK.CDY) : 0;
       if (dual) stats.marks.dual++;
-      // nhãn ảnh gần nhất trên way này (khoảng cách tới đa tuyến đoạn chạy ≤ 150 m; nhãn lan từ dải đối diện +40 m)
-      let lab = 0, lbd = 150;
-      if (w.labels) for (const Lb of w.labels) { const d = distToPolyline([Lb[0], Lb[1]], P) + (Lb.far ? 40 : 0); if (d < lbd) { lbd = d; lab = Lb[2]; } }
+      // nhãn ảnh gần nhất trên way này (khoảng cách tới đa tuyến đoạn chạy ≤ LAB_R; nhãn lan từ dải đối diện +40 m). Đợt 6 W6-B:
+      // nhãn ở MỌI pano (đọc ảnh) → tầm 150 → 250 m: đoạn giữa 2 pano cùng way (cách ≤ 500 m) lấy nhãn pano gần hơn thay vì mặc định
+      // Nhiều pano nằm TRÊN cùng một đoạn chạy (d ≈ 0–2 m) → chọn nhãn gần nhất là ngẫu nhiên (Lạch Tray 408–413: 1 pano đọc
+      // sai 'vàng liền' từng kẻ vàng đôi cả đoạn) ⇒ BỎ PHIẾU giữa các nhãn trong (gần nhất + 20 m): tim theo đa số (nhãn người ×2,
+      // nhãn lan từ dải đối diện ×0,5; hoà → nhãn gần nhất), mép (64) / mờ (256) theo đa số trọng số.
+      let lab = 0, lbd = LAB_R;
+      if (w.labels) {
+        const C = [];
+        for (const Lb of w.labels) { const d = distToPolyline([Lb[0], Lb[1]], P) + (Lb.far ? 40 : 0); if (d < LAB_R) C.push([d, Lb]); if (d < lbd) { lbd = d; lab = Lb[2]; } }
+        if (C.length > 1) {
+          const vt = new Map(); let wsum = 0, we = 0, wf = 0;
+          for (const [d, Lb] of C) {
+            if (d > lbd + 20) continue;
+            const wt = (Lb[3] ? 2 : 1) * (Lb.far ? 0.5 : 1), c = Lb[2] & 39;
+            vt.set(c, (vt.get(c) || 0) + wt); wsum += wt; if (Lb[2] & 64) we += wt; if (Lb[2] & 256) wf += wt;
+          }
+          let bc = lab & 39, bv = vt.get(bc) || 0;
+          for (const [c, v] of vt) if (v > bv) { bv = v; bc = c; }
+          lab = bc | (we * 2 >= wsum ? 64 : 0) | (wf * 2 >= wsum ? 256 : 0);
+          if (vt.size > 1) stats.marks.vote = (stats.marks.vote || 0) + 1;
+        }
+      }
       if (lab) {
-        const edge = w.c === 'p' || w.c === 's' ? MK.EDGE | MK.GUTTER : 0;
-        if (lab & 32) pat = w.c === 'p' ? MK.EDGE | MK.GUTTER : w.c === 's' ? MK.GUTTER : 0;
+        // vạch mép: nhãn ảnh 64 = THẤY mép (cả phố t/r); không bit → như trước (p/s có mép; tim 'không vạch' thì chỉ p)
+        const eb = lab & 64 ? MK.EDGE : (w.c === 'p' || w.c === 's' ? MK.EDGE : 0);
+        const edge = eb | gut;
+        if (lab & 32) pat = (lab & 64 || w.c === 'p' ? MK.EDGE : 0) | gut;
         else if (lab & 2) pat = MK.CDBL | edge | (w.c === 'p' ? MK.LANES : 0);
         else if (lab & 1) pat = MK.CDY | edge;
         else if (lab & 4) pat = MK.CDW | edge;
+        if ((lab & 256) && !(lab & 32)) { pat |= MK.FADED; stats.marks.faded = (stats.marks.faded || 0) + 1; }
         stats.marks.lab++;
       } else {
         let ev = 0, bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
@@ -1198,8 +1297,13 @@ export function buildRoadNet(ROADS_DT, deps) {
       }
       // Đ3-W5-D: lòng < 6 m (ngõ Tam Bạc bắc 5,5 m — ghi đè pano street_fit) không có vạch tim/làn: nhãn ảnh lan ≤ 150 m từ
       // đầu nút rộng (221) từng kẻ tim vàng giữa ngõ (ảnh 520/336: mặt ngõ trơn)
-      if (wid < 6) pat &= ~(MK.CDY | MK.CDBL | MK.CDW | MK.LANES);
-      if (!(pat & (MK.CDY | MK.CDBL | MK.CDW))) stats.marks.none++;
+      if (wid < 6) pat &= ~(MK.CDY | MK.CDBL | MK.CDW | MK.LANES | MK.FADED);
+      if ((pat & (MK.CDY | MK.CDBL)) && oneWayLanes.has(w.ri) && P.every(([x,z])=>x*x+z*z<=(R-12)**2)) {
+        pat=(pat&~(MK.CDY|MK.CDBL|MK.CDW))|MK.LANES;
+        laneCount=oneWayLanes.get(w.ri);
+      }
+      if (!(pat & (MK.CDY | MK.CDBL | MK.CDW|MK.LANES))) stats.marks.none++;
+      if (pat & (MK.CDY | MK.CDBL)) { let ys = yellowCentre.get(w.ri); if (!ys) yellowCentre.set(w.ri, ys = []); ys.push(P); }
     }
     // mặt nhựa nâng theo cấp (+4 mm/cấp): 2 dải chồng nhau (đường đôi/nhánh song song) → dải cấp cao thắng, không z-fight
     // (+1,5 mm cho way lẻ: 2 dải CÙNG cấp chồng nhau — làn nhập/tách nông không chèn nút — không z-fight vạch kẻ ở gần)
@@ -1212,8 +1316,8 @@ export function buildRoadNet(ROADS_DT, deps) {
       // aZeb = u của 2 đầu dải tại NÚT GIAO (vạch kẻ dừng trước nút; nối miter/đường cụt: vạch chạy liền)
       const zeb = [sA.junc ? u0 : -1e4, sB.junc ? u1 : 1e4];
       const seed = ((w.si * 131 + ka * 17) & 255) << 13;   // W3-F: si (chỉ số way trước khi bỏ cầu nâng) → seed phố khác giữ nguyên
-      const zFirst = (zebOK && sA.zebra ? MK.ZEB0 : 0) | (zebOK && sA.stop ? MK.STOP0 : 0);
-      const zLast = (zebOK && sB.zebra ? MK.ZEB1 : 0) | (zebOK && sB.stop ? MK.STOP1 : 0);
+      const zFirst = (zebOK && sA.zebra ? MK.ZEB0 : 0) | (zebOK && sA.stop && sA.displayStop!==false ? MK.STOP0 : 0);
+      const zLast = (zebOK && sB.zebra ? MK.ZEB1 : 0) | (zebOK && sB.stop && sB.displayStop!==false ? MK.STOP1 : 0);
       // W3-D: VẠCH QUA ĐƯỜNG GIỮA KHỐI tại u = uc → tách dải ở uc + 1,5: phần trước vẽ zebra ở CUỐI (aZeb.y = uc + 2,3 →
       // vạch u ∈ [uc − 1,5; uc + 1,5]), phần sau mang ZEB0 với aZeb.x = uc − 2,3 (không vẽ lại, chỉ để tim đường dừng/tiếp
       // tục cách vạch 3,3 m như ở nút giao). Shader roadtex.js không đổi.
@@ -1243,7 +1347,9 @@ export function buildRoadNet(ROADS_DT, deps) {
             const p1a = off(S1, -hw), p1b = off(S1, hw), p2a = off(S2, -hw), p2b = off(S2, hw);
             let pq = pr;
             if (w.c === 'p' && (pq & (MK.CDBL | MK.CDY | MK.CDW)) && nearMedian((S1.x + S2.x) / 2, (S1.z + S2.z) / 2)) pq &= ~(MK.CDBL | MK.CDY | MK.CDW);
-            emit('roads', [[p1a[0], y1, p1a[1], S1.u, -hw], [p1b[0], y1, p1b[1], S1.u, hw], [p2b[0], y2, p2b[1], S2.u, hw], [p2a[0], y2, p2a[1], S2.u, -hw]],
+            // Asphalt does not use the curb-distance channel. Store the
+            // confirmed full-carriageway lane count there; 99 remains legacy.
+            emit('roads', [[p1a[0], y1, p1a[1], S1.u, -hw,laneCount], [p1b[0], y1, p1b[1], S1.u, hw,laneCount], [p2b[0], y2, p2b[1], S2.u, hw,laneCount], [p2a[0], y2, p2a[1], S2.u, -hw,laneCount]],
               quadTris, [0, 1, 0], [roadLayer, pq, hw], zebS);
             if (cands.length) gapFill(w, p1a, p1b, p2a, p2b, y1, y2, cands);
             if (!street) {   // ngõ: gờ 2 bên xuống đất (không có bó vỉa che)
@@ -1323,8 +1429,20 @@ export function buildRoadNet(ROADS_DT, deps) {
             const pl = parkLayer(omx, omz, oux / oul, ouz / oul);
             if (pl != null) { if (pl > 0) lay = pl; stats.pavePark = (stats.pavePark || 0) + 1; if (pl > 0) stats.paveParkEv = (stats.paveParkEv || 0) + 1; }
             else if (w.pave) { const v = paveAt(w, (o1[0] + i2[0]) / 2, (o1[1] + i2[1]) / 2); if (v != null) { lay = v; stats.paveEv = (stats.paveEv || 0) + 1; } }
-            emit('sidewalk', [[i1[0], t1, i1[1], S1.u, 0, 0], [o1[0], t1, o1[1], S1.u, sw, sw], [o2[0], t2, o2[1], S2.u, sw, sw], [i2[0], t2, i2[1], S2.u, 0, 0]],
-              quadTris, [0, 1, 0], [lay, paint, hw], null);
+            const tileV = [[i1[0], t1, i1[1], S1.u, 0, 0], [o1[0], t1, o1[1], S1.u, sw, sw], [o2[0], t2, o2[1], S2.u, sw, sw], [i2[0], t2, i2[1], S2.u, 0, 0]];
+            // Miter cuts can shorten one edge to centimetres while its opposite
+            // spans metres. Ribbon UVs then fan/stretch the approved tile pattern.
+            // Reuse the junction world-UV path only for these distorted quads;
+            // preserve positions, curb distances, layer and ordinary street UVs.
+            const distorted = quadTris.some(ids => {
+              const scales = ids.map((a,j) => {
+                const b=ids[(j+1)%3],A=tileV[a],B=tileV[b];
+                return Math.hypot(A[0]-B[0],A[2]-B[2])/Math.max(1e-8,Math.hypot(A[3]-B[3],A[4]-B[4]));
+              });
+              return Math.max(...scales)>8*Math.min(...scales);
+            });
+            if (distorted) for (const v of tileV) { v[3]=v[0];v[4]=v[2]; }
+            emit('sidewalk', tileV, quadTris, [0, 1, 0], [lay, paint | (distorted ? MK.WUV : 0), hw], null);
             // mặt đứng bó vỉa (về phía lòng đường) + mép lưng xuống đất
             face('sidewalk', i1, i2, t1, S1.h + ROAD_TOP, t2, S2.h + ROAD_TOP, -S1.mx * sg, -S1.mz * sg, S1.u, S2.u, [RL.CURB, MK.FACE | paint, 0]);
             face('sidewalk', o1, o2, t1, S1.h - 0.05, t2, S2.h - 0.05, S1.mx * sg, S1.mz * sg, S1.u, S2.u, [RL.CURB, MK.FACE | MK.BACK, 0]);
@@ -1391,16 +1509,30 @@ export function buildRoadNet(ROADS_DT, deps) {
       if (!back || back.length < 1 || curb.length < 2) continue;
       // mép ngoài góc (giữa polyline lưng) đẩy ra xa tâm nút → kiểm phía công viên
       const bm = back[back.length >> 1], bdx = bm[0] - J.x, bdz = bm[1] - J.z, bdl = Math.hypot(bdx, bdz) || 1;
-      const swL = armSwLayer(a, [bm[0], bm[1], bdx / bdl, bdz / bdl]);
+      const swL = cornerSwLayer(a, b, [bm[0], bm[1], bdx / bdl, bdz / bdl]);
       const V = [];
       for (const p of curb) V.push([p[0], ys, p[1], p[0], p[1], 0]);
       for (const p of back) V.push([p[0], ys, p[1], p[0], p[1], Math.min(4, distToPolyline(p, curb))]);
       const zt = zipper(curb.length, back.length, curb, back).map(([ca, ia, cb, ib, cc, ic]) => [ca ? curb.length + ia : ia, cb ? curb.length + ib : ib, cc ? curb.length + ic : ic]);
-      emit('sidewalk', V, zt, [0, 1, 0], [swL, MK.WUV, a.hw], null);
+      emit('sidewalk', V, zt, [0, 1, 0], [swL, MK.WUV, a.hw], null, true); // ROADCLEAR3: only a junction corner can leave a stranded corner fragment.
       // mặt đứng bó vỉa về phía lòng (xa tâm cung = về phía tâm nút) + mép lưng
       for (let i = 0; i < curb.length - 1; i++) face('sidewalk', curb[i], curb[i + 1], ys, J.h + ROAD_TOP, ys, J.h + ROAD_TOP, J.x - (curb[i][0] + curb[i + 1][0]) / 2, J.z - (curb[i][1] + curb[i + 1][1]) / 2, 0, 1, [RL.CURB, MK.FACE, 0]);
       for (let i = 0; i < back.length - 1; i++) face('sidewalk', back[i], back[i + 1], ys, J.h - 0.05, ys, J.h - 0.05, (back[i][0] + back[i + 1][0]) / 2 - J.x, (back[i][1] + back[i + 1][1]) / 2 - J.z, 0, 1, [RL.CURB, MK.FACE | MK.BACK, 0]);
     }
+  }
+  // Paint the same immutable stop coordinate used by admission. The stripe is
+  // four tenths of a metre long, within the actual incoming carriageway.
+  // rev/CD9 (art review, ref 42 Nguyễn Đức Cảnh): an OSM one-way edge drawn with a yellow centre line would get a
+  // curb-to-curb bar across the painted oncoming lane ⇒ there the bar covers only the right half (v ≥ 0,4 m), like
+  // the old shader stop. Display only: c.stop, the pole and admission are unchanged.
+  for(const line of signalLines){
+    const ys=yellowCentre.get(line.ri);
+    if(line.left<.4&&ys&&ys.some((P)=>distToPolyline([line.x,line.z],P)<=line.hw+1)){line.left=.4;line.yellowCentre=true;}
+    const {x,z,tx,tz,left,right,hw}=line, V=[];
+    const y=gh(x,z)+ROAD_TOP+.03;
+    for(const [along,lat]of [[0,left],[0,right],[.4,right],[.4,left]])
+      V.push([x+tx*along-tz*lat,y,z+tz*along+tx*lat,4.9-along,-1]);
+    emit('roads',V,quadTris,[0,1,0],[RL.ASPHALT,MK.STOP0,Math.max(2,hw)],[0,1e4]);
   }
   { const ts = _now(); placeSignals(signals); stats.tSig = +(_now() - ts).toFixed(1); }
 
@@ -1413,11 +1545,12 @@ export function buildRoadNet(ROADS_DT, deps) {
       aSurf: B.s.slice(0, B.vc * 4), aZeb: B.z.slice(0, B.vc * 2),
       index: B.vc > 65535 ? B.idx.slice(0, B.ic) : Uint16Array.from(B.idx.subarray(0, B.ic)),
     } : null;
+    if (kind === 'sidewalk' && t[kind]) markJunctionPaving(t[kind], B.cornerTriangles || []); // ROADCLEAR3
   }
   // tra cứu nút giao cho hệ khác (cây/prop/biển tránh miệng ngã tư) + mặt đi được. Dữ liệu tra cứu được ĐÓNG GÓI gọn
   // (typed array) rồi dựng hàm ở makeQueries() NGOÀI phạm vi này: closure trả về trong buildRoadNet giữ sống CẢ ngữ cảnh
   // (ways/nodes/arms/lưới… ~43 MB heap, đo node --expose-gc) — nay chỉ giữ ~1-2 MB.
-  const pub = junctions.map((J) => ({ x: J.x, z: J.z, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, hw: a.hw, sw: a.sw })) }));
+  const pub = publicJunctions();
   let nSeg = 0; for (const w of ways) nSeg += w.pts.length - 1;
   const segs = new Float32Array(nSeg * 7);
   { let k = 0;
@@ -1432,7 +1565,8 @@ export function buildRoadNet(ROADS_DT, deps) {
   junctions.forEach((J, i) => { jd[i * 4] = J.x; jd[i * 4 + 1] = J.z; jd[i * 4 + 2] = J.rad; jd[i * 4 + 3] = J.yTop ?? -1; });
   const q = makeQueries(segs, jd, jpoly, pub, ARCH.map((b) => ({ x: b.x, zc: b.zc, sin: b.sin, cos: b.cos, half: b.half })), Float32Array.from(gapQuads));
   stats.ms = Math.round((typeof performance !== 'undefined' ? performance : Date).now() - t0);
-  return { tiles, signals, stats, nearJunction: q.nearJunction, surfaceAt: q.surfaceAt, junctions: pub };
+  return { tiles, signals, signalLines, stats, nearJunction: q.nearJunction, surfaceAt: q.surfaceAt, junctions: pub,
+    trafficContext: trafficContext.graph ? trafficContext : null };
 }
 
 // Hàm tra cứu dựng từ dữ liệu GỌN (xem cuối buildRoadNet). segs = [ax,az,bx,bz,hw,mặt nhựa,mép ngoài vỉa hè|-1]×n,
@@ -1496,7 +1630,7 @@ function makeQueries(segs, jd, jpoly, pub, ARCH, gq = new Float32Array(0)) {
   // MẶT ĐI ĐƯỢC: độ cao mặt nhựa / mặt vỉa hè so với groundHeight tại (x,z) — cho chân người chơi/NPC/prop
   // (groundHeight là NỀN LAND_H; lòng đường nổi +0,11..0,13 m, vỉa hè +0,25 m theo xsection.js). Trả 0 ngoài mạng đường
   // và trên mặt cầu vòm (mô hình cầu riêng). Lòng thắng vỉa hè; trong đa giác nút giao = lòng (kể cả vùng góc bo).
-  const surfaceAt = (x, z) => {
+  const surfaceAtRef = (x, z) => {
     if (ARCH.length && onArch(x, z)) return 0;
     let road = -1, side = false;
     const ix = Math.floor(x / C), iz = Math.floor(z / C);
@@ -1516,5 +1650,95 @@ function makeQueries(segs, jd, jpoly, pub, ARCH, gq = new Float32Array(0)) {
     if (nG) { const gy = inGap(x, z); if (gy >= 0) return gy; }
     return side ? SIDEWALK_TOP : 0;
   };
+  // ---------- surfaceAt NHANH (GFX-N3) — CÙNG phép thử, CÙNG kết quả từng bit với surfaceAtRef ở trên ----------
+  // Đo hồ sơ CPU lúc dựng: props/cây gọi surfaceAt ~11 triệu lần (chân đồ vỉa hè × 9 điểm đĩa), mỗi lần bản gốc tra 9 ô
+  // lưới đoạn (≈ 40 lần segDist, phần lớn trùng lặp/ở xa) + 9 ô lưới nút giao + 1 closure ⇒ ~3 s của bước `final`.
+  // Bản nhanh chỉ BỎ các phép thử chứng minh được là không thể đổi kết quả, phép thử còn lại giữ NGUYÊN biểu thức:
+  //  • mỗi ô 16 m (đúng ô của `grid`) gộp 9 danh sách lân cận 1 lần, khử trùng (max/side không phụ thuộc thứ tự, lặp lại
+  //    vô hại) rồi chia 4×4 ô con 4 m: ô con chỉ giữ đoạn có khoảng cách tâm ô con ≤ max(hw, mép vỉa) + nửa đường chéo
+  //    + EPS. Đoạn bị loại cách MỌI điểm ô con > max(hw, mép vỉa) + EPS (bất đẳng thức tam giác; EPS = 1 mm ≫ sai số
+  //    dấu phẩy động ~1e-9 m của segDist) ⇒ nhánh `d <= hw` lẫn `d <= outer` đều sai ở bản gốc ⇒ bỏ không đổi gì.
+  //    So sánh viết dạng !(d > …) để NaN ⇒ GIỮ đoạn (an toàn).
+  //  • nút giao: lấy ứng viên từ ĐÚNG các khoá jgrid mà bản gốc sẽ tra cho điểm trong ô (cửa sổ 3×3 ô 50 m), giữ thứ tự
+  //    duyệt gốc (cột x tăng → hàng z tăng → thứ tự danh sách); mỗi lần tra lọc lại theo cửa sổ 3×3 của CHÍNH điểm đó
+  //    rồi chạy nguyên phép thử bán kính + pip ⇒ nút giao khớp đầu tiên trùng bản gốc. Loại trước: không có đa giác
+  //    (cb luôn sai) hoặc tâm ô cách tâm nút ≥ |rad| + nửa đường chéo ô + EPS (phép thử bán kính chắc chắn sai).
+  //  • toạ độ không hữu hạn / ngoài ±LIM ô (khoá ix·100003+iz hết đơn trị) ⇒ gọi thẳng bản gốc.
+  // Bộ đệm theo ô có trần CELL_CAP (đầy thì xoá sạch, kết quả không đổi); surfaceAt.trim() nhả hết (clearance gọi sau
+  // khi dựng xong). surfaceAt.ref = bản gốc (test tests/gfxn3_surface_identity.test.mjs so từng bit).
+  const SUB = 4, EPS = 1e-3, HALF_SUB = SUB * Math.SQRT1_2 + EPS, HALF_CELL = C * Math.SQRT1_2 + EPS, LIM = 40000, CELL_CAP = 8192;
+  const stamp = new Int32Array(nSeg); let gen = 0;
+  const cells = new Map(), EMPTY = { A: new Int32Array(17).fill(17), J: null }; let lastK = NaN, lastRec = null;
+  const buildCell = (ix, iz) => {
+    const uniq = [], mx = ix * C + C / 2, mz = iz * C + C / 2; gen++;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = grid.get((ix + a) * 100003 + iz + b); if (!l) continue;
+      for (const s of l) if (stamp[s] !== gen) {
+        stamp[s] = gen; const o = s * 7;   // lọc thô cả ô 16 m trước (cùng lập luận, nửa đường chéo ô)
+        if (!(segDist(mx, mz, segs[o], segs[o + 1], segs[o + 2], segs[o + 3]) > Math.max(segs[o + 4], segs[o + 6]) + HALF_CELL)) uniq.push(o);
+      }
+    }
+    // A = [17 mốc][o = s·7 của từng đoạn ứng viên, xếp theo ô con]: ô con q dùng A[A[q] … A[q+1])
+    const flat = [], start = new Array(17);
+    for (let sx = 0; sx < 4; sx++) for (let sz = 0; sz < 4; sz++) {
+      const cx = ix * C + (sx + 0.5) * SUB, cz = iz * C + (sz + 0.5) * SUB;
+      start[sx << 2 | sz] = 17 + flat.length;
+      for (const o of uniq) if (!(segDist(cx, cz, segs[o], segs[o + 1], segs[o + 2], segs[o + 3]) > Math.max(segs[o + 4], segs[o + 6]) + HALF_SUB)) flat.push(o);
+    }
+    start[16] = 17 + flat.length;
+    // nút giao: [i, ô50 x, ô50 z]×n theo thứ tự duyệt gốc; null nếu không có ứng viên
+    const jl = [];
+    const fx0 = Math.floor(ix * C / 50) - 1, fx1 = Math.floor((ix * C + C) / 50) + 1, fz0 = Math.floor(iz * C / 50) - 1, fz1 = Math.floor((iz * C + C) / 50) + 1;
+    for (let fx = fx0; fx <= fx1; fx++) for (let fz = fz0; fz <= fz1; fz++) {
+      const l = jgrid.get(fx * 100003 + fz); if (!l) continue;
+      for (const i of l) {
+        if (!jpoly[i]) continue;
+        if (Math.hypot(jd[i * 4] - mx, jd[i * 4 + 1] - mz) >= Math.abs(jd[i * 4 + 2]) + HALF_CELL) continue;
+        jl.push(i, fx, fz);
+      }
+    }
+    if (!flat.length && !jl.length) return EMPTY;   // ô xa mọi đường/nút giao (công viên, mặt nước): dùng chung 1 bản ghi
+    const A = new Int32Array(17 + flat.length); A.set(start, 0); A.set(flat, 17);
+    return { A, J: jl.length ? Int32Array.from(jl) : null };
+  };
+  const surfaceAt = (x, z) => {
+    const ix = Math.floor(x / C), iz = Math.floor(z / C);
+    if (!(ix > -LIM && ix < LIM && iz > -LIM && iz < LIM)) return surfaceAtRef(x, z);
+    if (ARCH.length && onArch(x, z)) return 0;
+    const k = ix * 100003 + iz;
+    let rec = lastRec;
+    if (k !== lastK) {
+      rec = cells.get(k);
+      if (!rec) { if (cells.size >= CELL_CAP) cells.clear(); cells.set(k, (rec = buildCell(ix, iz))); }
+      lastK = k; lastRec = rec;
+    }
+    // ô con: x − ix·C ∈ [0, 16] (làm tròn có thể chạm đúng 16 khi x âm sát 0) ⇒ chặn 3; lệch ≤ 1 ulp nằm trong EPS
+    let sx = (x - ix * C) * 0.25 | 0, sz = (z - iz * C) * 0.25 | 0;
+    if (sx > 3) sx = 3; if (sz > 3) sz = 3;
+    const A = rec.A, q = sx << 2 | sz;
+    let road = -1, side = false;
+    for (let p = A[q], e = A[q + 1]; p < e; p++) {
+      const o = A[p], d = segDist(x, z, segs[o], segs[o + 1], segs[o + 2], segs[o + 3]);
+      if (d <= segs[o + 4]) road = Math.max(road, segs[o + 5]);
+      else if (d <= segs[o + 6]) side = true;
+    }
+    let jy = -1;
+    const J = rec.J;
+    if (J) {
+      const jx = Math.floor(x / 50), jz = Math.floor(z / 50);
+      for (let p = 0; p < J.length; p += 3) {
+        const a = J[p + 1] - jx, b = J[p + 2] - jz;
+        if (a < -1 || a > 1 || b < -1 || b > 1) continue;   // ngoài cửa sổ 3×3 bản gốc tra cho điểm này
+        const i = J[p], r = jd[i * 4 + 2] + 0;
+        if ((jd[i * 4] - x) ** 2 + (jd[i * 4 + 1] - z) ** 2 < r * r && pip(jpoly[i], x, z)) { jy = jd[i * 4 + 3]; break; }
+      }
+    }
+    if (jy >= 0) return Math.max(jy, road);
+    if (road >= 0) return road;
+    if (nG) { const gy = inGap(x, z); if (gy >= 0) return gy; }
+    return side ? SIDEWALK_TOP : 0;
+  };
+  surfaceAt.ref = surfaceAtRef;
+  surfaceAt.trim = () => { cells.clear(); lastK = NaN; lastRec = null; };
   return { nearJunction, surfaceAt };
 }

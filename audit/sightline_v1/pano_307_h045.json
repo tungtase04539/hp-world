@@ -1,0 +1,28 @@
+{
+ "id": "pano_307_h045",
+ "x": -568.5,
+ "z": -711.7,
+ "near": {
+  "d": 7.54,
+  "name": "fab#11803",
+  "kind": "fab",
+  "b": 11803,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.8,
+  "off": -2,
+  "el": -3,
+  "fpAt": 11803,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.62,
+ "note": "Shuttered shop-houses flank a very narrow dark alley with a utility pole; facades ~4 m away fill most of the band.",
+ "usd": 0.0015873719999999999
+}

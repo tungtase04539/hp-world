@@ -1,0 +1,15 @@
+✔ hint stays inside every requested viewport, including orientation changes and edge controls (1.0808ms)
+✔ offscreen and behind-camera targets intersect the viewport edge without NaN (0.4203ms)
+✔ single-action events, skip chapter and replay cannot unlock deferred steps or duplicate completion (1.2701ms)
+✔ old T0–T14 migration preserves learning and never issues rewards (0.82ms)
+✔ local resume, bad JSON, quota denial and isolated account keys (0.5166ms)
+✔ full target course is 55–60 minutes and IDs/events are permanent and unique (0.2374ms)
+✔ real 3D projection, marker lifecycle and route overlay use the existing camera and path (3.3994ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 557.3002

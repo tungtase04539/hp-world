@@ -1,0 +1,28 @@
+{
+ "id": "pano_097_h090",
+ "x": -824.6,
+ "z": -313,
+ "near": {
+  "d": 5.83,
+  "name": "fab#16722",
+  "kind": "fab",
+  "b": 16722,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.89,
+  "off": -2,
+  "el": -3,
+  "fpAt": 16722,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.55,
+ "note": "Centre is filled by a blue-tarped kiosk/shop front with signage, tree trunk and gate, white building behind.",
+ "usd": 0.002807772
+}

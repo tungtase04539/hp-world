@@ -1,0 +1,28 @@
+{
+ "id": "pano_107_h135",
+ "x": -569.1,
+ "z": -143.2,
+ "near": {
+  "d": 5.01,
+  "name": "fab#19478",
+  "kind": "fab",
+  "b": 19478,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.94,
+  "off": 20,
+  "el": -3,
+  "fpAt": 19478,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.87,
+ "note": "Shop-house facade with white folding doors fills the centre band at about 5 m; cars and plants in front.",
+ "usd": 0.000861372
+}

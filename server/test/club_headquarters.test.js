@@ -1,0 +1,74 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createDb} from '../src/db/db.js';
+import {migrate} from '../src/db/migrate.js';
+import {createInteriors} from '../src/game/interiors.js';
+
+test('club headquarters uses shared interior rooms, invitation access and durable club layout', async t => {
+ const db=await createDb(process.env.TEST_DB_URL?{driver:'pg',url:process.env.TEST_DB_URL,poolMax:3}:{driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ let now=Date.now();const club=randomUUID(),member=(await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id,guest=(await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id,outsider=(await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id;
+ await db.query('INSERT INTO game.clubs(id,name,badge,level,notice,headquarters,lease_until) VALUES($1,$2,$3,$4,$5,$6,$7)',[club,'Hội Bến Cảng',{part:'wave',color:'#168b88'},7,'Họp tối nay','front-opera',new Date(now+86400000)]);
+ await db.query("INSERT INTO game.club_members(account_id,club_id,role) VALUES($1,$2,'leader')",[member,club]);
+ await db.query("INSERT INTO game.club_requests(club_id,account_id,kind,expires_at) VALUES($1,$2,'invite',$3)",[club,guest,new Date(now+86400000)]);
+ const positions=new Map([[member,{x:50,z:60,at:now}],[guest,{x:50,z:60,at:now}],[outsider,{x:50,z:60,at:now}]]);
+ const svc=createInteriors({db,now:()=>now,position:async id=>positions.get(id),clubPlace:()=>({x:50,z:60,wallX:50,wallZ:60,yaw:0})});
+ await assert.rejects(svc.command(outsider,{action:'join',location:`club:${club}`}),/club_access_denied/);
+ const a=await svc.command(member,{action:'join',location:`club:${club}`}),b=await svc.command(guest,{action:'join',location:`club:${club}`});
+ assert.equal(a.roomId,b.roomId);assert.equal(b.people.length,2);assert.equal(b.club.notice,'Họp tối nay');assert.equal(b.capacity,50);
+ await svc.command(guest,{action:'move',x:3,z:7,cell:0});const snapshot=await svc.command(member,{action:'poll'});assert.equal(snapshot.people.find(p=>p.account_id===guest).x,3);
+ const save={action:'hq_layout',requestId:randomUUID(),layout:{revision:0,theme:'#168b88',items:[{item:'lamp',x:6,z:4,rotation:1}]}};
+ await svc.command(member,save);assert.deepEqual(await svc.command(member,save),{ok:true});
+ await assert.rejects(svc.command(member,{...save,layout:{...save.layout,theme:'#e2aa46'}}),/idempotency_conflict/);
+ await assert.rejects(svc.command(guest,{...save,requestId:randomUUID()}),/role_required/);
+ await assert.rejects(svc.command(member,{...save,requestId:randomUUID(),layout:{...save.layout,items:[{item:'trophy',x:6,z:4,rotation:0}]}}),/hq_layout_invalid/);
+ await assert.rejects(svc.command(member,{...save,requestId:randomUUID(),layout:{...save.layout,items:[{item:'bench',x:6,z:7,rotation:0}]}}),/hq_layout_invalid/);
+ await assert.rejects(svc.command(member,{...save,requestId:randomUUID()}),/hq_layout_changed/);
+ const reloaded=createInteriors({db,now:()=>now,position:async id=>positions.get(id),clubPlace:()=>({x:50,z:60})});
+ const durable=await reloaded.command(guest,{action:'poll'});assert.equal(durable.club.layout.revision,1);assert.deepEqual(durable.club.layout.items,save.layout.items);
+ await svc.command(member,{action:'hq_invite',target:outsider,requestId:randomUUID()});
+ assert.equal((await svc.command(outsider,{action:'join',location:`club:${club}`})).roomId,a.roomId);
+ await svc.command(member,{action:'hq_revoke',target:outsider,requestId:randomUUID()});
+ await assert.rejects(svc.command(outsider,{action:'poll'}),/not_in_room/);
+ await db.query('DELETE FROM game.club_requests WHERE club_id=$1 AND account_id=$2',[club,guest]);
+ await assert.rejects(svc.command(guest,{action:'poll'}),/club_access_denied/);
+ await assert.rejects(svc.snapshot(db,guest),/club_access_denied/);
+ assert.equal((await svc.command(member,{action:'poll'})).people.length,1);
+ await db.query('UPDATE game.clubs SET lease_until=$2 WHERE id=$1',[club,new Date(now-1)]);
+ await assert.rejects(svc.command(member,{action:'poll'}),/location_closed/);
+ await db.query('DELETE FROM game.clubs WHERE id=$1',[club]);
+ assert.equal((await db.one('SELECT count(*)::int AS n FROM game.club_hq_layout WHERE club_id=$1',[club])).n,0);
+ now+=15000;await assert.rejects(svc.command(member,{action:'poll'}),/not_in_room/);
+});
+
+test('level ten headquarters keeps fifty members and ten guests together, without silently sharding',async t=>{
+ const db=await createDb(process.env.TEST_DB_URL?{driver:'pg',url:process.env.TEST_DB_URL,poolMax:3}:{driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const club=randomUUID(),now=Date.now(),ids=[];
+ for(let n=0;n<61;n++)ids.push((await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id);
+ await db.query('INSERT INTO game.clubs(id,name,badge,level,headquarters,lease_until) VALUES($1,$2,$3,10,$4,$5)',[club,'HQ Capacity',{part:'wave',color:'#168b88'},'front-opera',new Date(now+86400000)]);
+ for(let n=0;n<50;n++)await db.query('INSERT INTO game.club_members(account_id,club_id,role) VALUES($1,$2,$3)',[ids[n],club,n?'member':'leader']);
+ const svc=createInteriors({db,now:()=>now,position:async()=>({x:50,z:60,at:now}),clubPlace:()=>({x:50,z:60})});
+ const first=await svc.command(ids[0],{action:'join',location:`club:${club}`});
+ for(let n=50;n<60;n++)await svc.command(ids[0],{action:'hq_invite',target:ids[n],requestId:randomUUID()});
+ await assert.rejects(svc.command(ids[0],{action:'hq_invite',target:ids[60],requestId:randomUUID()}),/hq_guest_limit/);
+ for(let n=1;n<60;n++)assert.equal((await svc.command(ids[n],{action:'join',location:`club:${club}`})).roomId,first.roomId);
+ const full=await svc.command(ids[0],{action:'poll'});assert.equal(full.people.length,60);assert.equal(full.capacity,60);
+ assert.equal((await db.one('SELECT count(*)::int n FROM game.interior_rooms WHERE location=$1',[`club:${club}`])).n,1);
+ await db.query("INSERT INTO game.club_requests(club_id,account_id,kind,expires_at) VALUES($1,$2,'invite',$3)",[club,ids[60],new Date(now+86400000)]);
+ await assert.rejects(svc.command(ids[60],{action:'join',location:`club:${club}`}),/hq_room_full/);
+ await db.query("UPDATE accounts SET age_band='14-15' WHERE id=$1",[ids[59]]);assert.equal((await svc.command(ids[0],{action:'poll'})).people.length,59);await assert.rejects(svc.command(ids[59],{action:'poll'}),/club_access_denied/);
+ await db.query('DELETE FROM accounts WHERE id=$1',[ids[59]]);assert.equal((await db.one('SELECT count(*)::int n FROM game.club_hq_guests WHERE account_id=$1',[ids[59]])).n,0);
+ await db.query('DELETE FROM game.clubs WHERE id=$1',[club]);assert.equal((await db.one('SELECT count(*)::int n FROM game.club_hq_guests WHERE club_id=$1',[club])).n,0);
+});
+
+test('two officers saving the same revision commit one layout and one receipt',async t=>{
+ const db=await createDb(process.env.TEST_DB_URL?{driver:'pg',url:process.env.TEST_DB_URL,poolMax:3}:{driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const club=randomUUID(),now=Date.now(),ids=[];for(let n=0;n<2;n++)ids.push((await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id);
+ await db.query('INSERT INTO game.clubs(id,name,badge,level,headquarters,lease_until) VALUES($1,$2,$3,10,$4,$5)',[club,'HQ Race',{part:'wave',color:'#168b88'},'front-opera',new Date(now+86400000)]);
+ for(const id of ids)await db.query("INSERT INTO game.club_members(account_id,club_id,role) VALUES($1,$2,'officer')",[id,club]);
+ const svc=createInteriors({db,now:()=>now,position:async()=>({x:50,z:60,at:now}),clubPlace:()=>({x:50,z:60})});for(const id of ids)await svc.command(id,{action:'join',location:`club:${club}`});
+ const race=await Promise.allSettled(ids.map((id,n)=>svc.command(id,{action:'hq_layout',requestId:randomUUID(),layout:{revision:0,theme:n?'#e2aa46':'#168b88',items:[]}})));
+ assert.equal(race.filter(r=>r.status==='fulfilled').length,1);assert.match(race.find(r=>r.status==='rejected').reason.message,/hq_layout_changed/);
+ assert.equal((await db.one('SELECT revision FROM game.club_hq_layout WHERE club_id=$1',[club])).revision,1);assert.equal((await db.one('SELECT count(*)::int n FROM game.interior_receipts WHERE account_id=ANY($1::uuid[])',[ids])).n,1);
+ await db.query('DELETE FROM game.clubs WHERE id=$1',[club]);
+});

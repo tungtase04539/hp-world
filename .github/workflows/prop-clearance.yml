@@ -1,0 +1,25 @@
+name: Prop clearance regression
+on:
+  pull_request:
+  push:
+    paths:
+      - 'js/clearance.js'
+      - 'js/props.js'
+      - 'js/world.js'
+      - 'js/streetlife.js'
+      - 'js/parcels.js'
+      - 'js/trees.js'
+      - 'tests/fixlamps.test.mjs'
+      - 'tools/qa/fixlamps_scene.js'
+      - '.github/workflows/prop-clearance.yml'
+permissions:
+  contents: read
+jobs:
+  clearance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/fixlamps.test.mjs

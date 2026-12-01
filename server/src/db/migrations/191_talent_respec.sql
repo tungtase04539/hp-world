@@ -1,0 +1,1 @@
+CREATE TABLE game.talent_respecs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,req_id uuid NOT NULL,fee integer NOT NULL DEFAULT 30000 CHECK(fee=30000),applied_at bigint NOT NULL,old_nodes jsonb NOT NULL,new_nodes jsonb NOT NULL,UNIQUE(account_id,req_id));

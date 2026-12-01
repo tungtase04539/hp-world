@@ -1,0 +1,1 @@
+{"cmd":"C:\\Program Files\\nodejs\\node.exe","args":["--test","--test-concurrency=1","--test-timeout=120000","--test-reporter=tap","tests/voice_qa/contracts.test.mjs"],"startedAt":"2026-11-10T11:07:13.205Z","finishedAt":"2026-11-10T11:07:18.153Z","timeoutMs":360000,"timedOut":false,"code":1,"signal":null}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_330_h180",
+ "x": -143.9,
+ "z": -868.6,
+ "near": {
+  "d": 1.16,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.4,
+  "off": 20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "bridge",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 2,
+ "confidence": 0.82,
+ "note": "Bridge glass-and-concrete parapet/railing fills centre band close up; open city view beyond, no near building.",
+ "usd": 0.0015750719999999998
+}

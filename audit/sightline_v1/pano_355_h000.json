@@ -1,0 +1,28 @@
+{
+ "id": "pano_355_h000",
+ "x": 69.8,
+ "z": -267.8,
+ "near": {
+  "d": 5.67,
+  "name": "#Cone:3f8a4f:35",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 20,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "square_or_park",
+ "lanesInCentre": "none",
+ "realOpenGround": "yard",
+ "realNearDistM": 15,
+ "confidence": 0.55,
+ "note": "Market courtyard with umbrellas; school gate arch and fence ~15 m ahead, school building behind it.",
+ "usd": 0.0014655719999999998
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_482_h270",
+ "x": -185.9,
+ "z": 312.1,
+ "near": {
+  "d": 5.73,
+  "name": "#Sphere:2f6a3a:63",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.9,
+  "off": -8,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "partly",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.78,
+ "note": "Real centre shows a potted bonsai in front of a solid yellow boundary wall, with building facade behind.",
+ "usd": 0.007686072
+}

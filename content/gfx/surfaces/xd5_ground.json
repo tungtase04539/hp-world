@@ -1,0 +1,167 @@
+{
+ "_source": "XD5 2026-11-05",
+ "classes": {
+ "ground.asphalt": {
+   "albedoL": [
+    35,
+    120
+   ],
+   "rough": [
+    0.8,
+    0.97
+   ],
+   "metal": 0,
+   "nrm": 0.8,
+   "hgt": 0.6,
+   "wet": {
+    "darken": 0.55,
+    "rough": 0.12,
+    "puddle": true
+   }
+  },
+ "ground.concrete": {
+   "albedoL": [
+    70,
+    185
+   ],
+   "rough": [
+    0.75,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.7,
+   "hgt": 0.5,
+   "wet": {
+    "darken": 0.62,
+    "rough": 0.2,
+    "puddle": true
+   }
+  },
+ "ground.paver": {
+   "albedoL": [
+    55,
+    200
+   ],
+   "rough": [
+    0.65,
+    0.92
+   ],
+   "metal": 0,
+   "nrm": 1,
+   "hgt": 0.9,
+   "wet": {
+    "darken": 0.62,
+    "rough": 0.2,
+    "puddle": true
+   }
+  },
+ "ground.kerb": {
+   "albedoL": [
+    80,
+    200
+   ],
+   "rough": [
+    0.65,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 0.9,
+   "hgt": 0.7,
+   "wet": {
+    "darken": 0.65,
+    "rough": 0.25,
+    "puddle": false
+   }
+  },
+ "ground.iron": {
+   "albedoL": [
+    30,
+    110
+   ],
+   "rough": [
+    0.45,
+    0.8
+   ],
+   "metal": 0.85,
+   "nrm": 1.2,
+   "hgt": 1,
+   "wet": {
+    "darken": 0.9,
+    "rough": 0.15,
+    "puddle": true
+   }
+  },
+ "ground.stone": {
+   "albedoL": [
+    45,
+    175
+   ],
+   "rough": [
+    0.65,
+    0.92
+   ],
+   "metal": 0,
+   "nrm": 1.2,
+   "hgt": 1,
+   "wet": {
+    "darken": 0.6,
+    "rough": 0.25,
+    "puddle": false
+   }
+  },
+ "ground.soil": {
+   "albedoL": [
+    40,
+    150
+   ],
+   "rough": [
+    0.85,
+    1
+   ],
+   "metal": 0,
+   "nrm": 0.8,
+   "hgt": 0.7,
+   "wet": {
+    "darken": 0.55,
+    "rough": 0.35,
+    "puddle": true
+   }
+  },
+ "ground.grass": {
+   "albedoL": [
+    35,
+    150
+   ],
+   "rough": [
+    0.85,
+    1
+   ],
+   "metal": 0,
+   "nrm": 0.7,
+   "hgt": 0.6,
+   "wet": {
+    "darken": 0.75,
+    "rough": 0.55,
+    "puddle": false
+   }
+  },
+ "ground.gravel": {
+   "albedoL": [
+    55,
+    185
+   ],
+   "rough": [
+    0.8,
+    0.97
+   ],
+   "metal": 0,
+   "nrm": 1.2,
+   "hgt": 1,
+   "wet": {
+    "darken": 0.62,
+    "rough": 0.3,
+    "puddle": false
+   }
+  }
+ }
+}

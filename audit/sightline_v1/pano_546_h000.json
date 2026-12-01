@@ -1,0 +1,28 @@
+{
+ "id": "pano_546_h000",
+ "x": -322.8,
+ "z": -20.6,
+ "near": {
+  "d": 6.62,
+  "name": "fab#20269",
+  "kind": "fab",
+  "b": 20269,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.85,
+  "off": 14,
+  "el": -3,
+  "fpAt": 20269,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.78,
+ "note": "Mural-painted corner shophouse wall with door fills the centre band about 6 m away.",
+ "usd": 0.0012165720000000002
+}

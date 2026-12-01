@@ -1,0 +1,28 @@
+{
+ "id": "pano_329_h000",
+ "x": -109.5,
+ "z": -869.8,
+ "near": {
+  "d": 4.93,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.07,
+  "off": -20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Real centre band shows open curving bridge roadway, guardrails, and distant red arch bridge; no near facade or wall.",
+ "usd": 0.0012798719999999998
+}

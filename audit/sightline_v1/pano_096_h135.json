@@ -1,0 +1,28 @@
+{
+ "id": "pano_096_h135",
+ "x": -825,
+ "z": -274.3,
+ "near": {
+  "d": 6.57,
+  "name": "tree@-821.2,-268.6",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 10,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.7,
+ "note": "Real shows the large tree trunk plus a shopfront metal gate about 5 m ahead; street continues to the right.",
+ "usd": 0.002816772
+}

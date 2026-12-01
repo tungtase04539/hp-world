@@ -1,0 +1,1533 @@
+{
+  "quests": [
+    {
+      "id": "story.1.1",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Chỗ hẹn đầu tiên",
+        "en": "The first meeting"
+      },
+      "summary": {
+        "vi": "Chỗ hẹn đầu tiên",
+        "en": "The first meeting"
+      },
+      "giver": {
+        "npcId": "tour_toan"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "opera",
+          "id": "s1"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.1.message",
+          "id": "s2",
+          "marker": "tour.message"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Nhìn quanh tìm bác Toàn",
+            "en": "Look around for Uncle Toàn"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:camera"
+          },
+          "id": "s3"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Đi tới ghế đá",
+            "en": "Walk to the stone bench"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:walk"
+          },
+          "id": "s4"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.1",
+          "target": {
+            "npcId": "tour_toan",
+            "radiusM": 4
+          },
+          "id": "s5"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Chạy một đoạn sang quán",
+            "en": "Run a little towards the shop"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:run"
+          },
+          "id": "s6"
+        },
+        {
+          "kind": "stamp",
+          "text": {
+            "vi": "Đóng tem",
+            "en": "Collect stamp"
+          },
+          "eventId": "stamp.opera",
+          "id": "s7"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.opera.1",
+          "id": "s8"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.opera.2",
+          "id": "s9"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.1.2",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Quán bánh đa cô Nụ",
+        "en": "Auntie Nụ’s noodle shop"
+      },
+      "summary": {
+        "vi": "Quán bánh đa cô Nụ",
+        "en": "Auntie Nụ’s noodle shop"
+      },
+      "giver": {
+        "npcId": "tour_nu"
+      },
+      "requires": {
+        "questDone": "story.1.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Vào quán bánh đa",
+            "en": "Enter the noodle shop"
+          },
+          "event": "hp3d:interior:entered",
+          "match": {},
+          "id": "s1"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.2.welcome",
+          "id": "s2",
+          "target": {
+            "npcId": "tour_nu",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Ngồi vào ghế trống",
+            "en": "Sit at a free chair"
+          },
+          "event": "hp3d:interior:sat",
+          "match": {},
+          "id": "s3"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.2.order",
+          "id": "s4",
+          "target": {
+            "npcId": "tour_nu",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Ăn tại bàn",
+            "en": "Eat at the table"
+          },
+          "event": "hp3d:food:eaten",
+          "match": {},
+          "id": "s5"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.2.pay",
+          "id": "s6",
+          "target": {
+            "npcId": "tour_nu",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Trả tiền ở quầy",
+            "en": "Pay at the counter"
+          },
+          "event": "hp3d:wallet:paid",
+          "match": {},
+          "id": "s7"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.2.leave",
+          "id": "s8",
+          "target": {
+            "npcId": "tour_nu",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Ra cửa về phố",
+            "en": "Leave by the door"
+          },
+          "event": "hp3d:interior:left",
+          "match": {},
+          "id": "s9"
+        },
+        {
+          "kind": "stamp",
+          "text": {
+            "vi": "Đóng tem",
+            "en": "Collect stamp"
+          },
+          "eventId": "stamp.breakfast",
+          "id": "s10"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.1.3",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Linh gửi ghim",
+        "en": "A pin from Linh"
+      },
+      "summary": {
+        "vi": "Linh gửi ghim",
+        "en": "A pin from Linh"
+      },
+      "giver": {
+        "npcId": "tour_nu"
+      },
+      "requires": {
+        "questDone": "story.1.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.1.3",
+          "id": "s1",
+          "marker": "tour.message"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Đặt chỉ đường tới Quán Hoa",
+            "en": "Set directions to Quán Hoa"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:destination"
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.food.1",
+          "id": "s3"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.food.2",
+          "id": "s4"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.2.1",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Dãy mái ngói",
+        "en": "Tiled roofs"
+      },
+      "summary": {
+        "vi": "Dãy mái ngói",
+        "en": "Tiled roofs"
+      },
+      "giver": {
+        "npcId": "tour_hong"
+      },
+      "requires": {
+        "questDone": "story.1.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Đi theo chỉ đường tới Quán Hoa",
+            "en": "Follow directions to Quán Hoa"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:follow"
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "goto",
+          "text": {
+            "vi": "Đi tới chỗ hẹn",
+            "en": "Go to the meeting"
+          },
+          "target": {
+            "npcId": "tour_hong",
+            "radiusM": 4
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "quanhoa",
+          "id": "s3"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.2.2",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Tấm ảnh Quán Hoa",
+        "en": "A photo of Quán Hoa"
+      },
+      "summary": {
+        "vi": "Tấm ảnh Quán Hoa",
+        "en": "A photo of Quán Hoa"
+      },
+      "giver": {
+        "npcId": "tour_hong"
+      },
+      "requires": {
+        "questDone": "story.2.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.2.2",
+          "target": {
+            "npcId": "tour_hong",
+            "radiusM": 4
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Chụp Quán Hoa bằng Máy ảnh",
+            "en": "Photograph Quán Hoa with Camera"
+          },
+          "event": "hp3d:photo-taken",
+          "match": {
+            "landmarkId": "quanhoa"
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Mở Sổ tem, bấm ô Quán Hoa",
+            "en": "Open Stamp Book and tap Quán Hoa"
+          },
+          "event": "hp3d:stamp-added",
+          "match": {
+            "id": "stamp.quanhoa"
+          },
+          "id": "s3"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.quanhoa.1",
+          "id": "s4"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.2.3",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Tìm tượng Lê Chân",
+        "en": "Find Lê Chân’s statue"
+      },
+      "summary": {
+        "vi": "Tìm tượng Lê Chân",
+        "en": "Find Lê Chân’s statue"
+      },
+      "giver": {
+        "npcId": "tour_hong"
+      },
+      "requires": {
+        "questDone": "story.2.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.2.3",
+          "target": {
+            "npcId": "tour_hong",
+            "radiusM": 4
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Tìm Lê Chân trên Bản đồ",
+            "en": "Search for Lê Chân on Map"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:search"
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Đặt chỉ đường tới tượng",
+            "en": "Set directions to the statue"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:destination"
+          },
+          "id": "s3"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.3.1",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Quảng trường Lê Chân",
+        "en": "Lê Chân Square"
+      },
+      "summary": {
+        "vi": "Quảng trường Lê Chân",
+        "en": "Lê Chân Square"
+      },
+      "giver": {
+        "npcId": "tour_minh"
+      },
+      "requires": {
+        "questDone": "story.2.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "goto",
+          "text": {
+            "vi": "Đi tới chỗ hẹn",
+            "en": "Go to the meeting"
+          },
+          "target": {
+            "npcId": "tour_minh",
+            "radiusM": 4
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "lechan",
+          "id": "s2"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.3.2",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Đứng lùi ra một chút",
+        "en": "Step back a little"
+      },
+      "summary": {
+        "vi": "Đứng lùi ra một chút",
+        "en": "Step back a little"
+      },
+      "giver": {
+        "npcId": "tour_minh"
+      },
+      "requires": {
+        "questDone": "story.3.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.3.2",
+          "target": {
+            "npcId": "tour_minh",
+            "radiusM": 4
+          },
+          "id": "s1"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.3.3",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hỏi đường ra hồ",
+        "en": "The way to the lake"
+      },
+      "summary": {
+        "vi": "Hỏi đường ra hồ",
+        "en": "The way to the lake"
+      },
+      "giver": {
+        "npcId": "tour_minh"
+      },
+      "requires": {
+        "questDone": "story.3.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "stamp",
+          "text": {
+            "vi": "Đóng tem",
+            "en": "Collect stamp"
+          },
+          "eventId": "stamp.lechan",
+          "id": "s1"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.lechan.1",
+          "id": "s2"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.lechan.2",
+          "id": "s3"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.3.3",
+          "target": {
+            "npcId": "tour_minh",
+            "radiusM": 4
+          },
+          "id": "s4"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.4.1",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Ngồi sau xe chú Lâm",
+        "en": "Pillion with Uncle Lâm"
+      },
+      "summary": {
+        "vi": "Ngồi sau xe chú Lâm",
+        "en": "Pillion with Uncle Lâm"
+      },
+      "giver": {
+        "npcId": "tour_lam"
+      },
+      "requires": {
+        "questDone": "story.3.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "goto",
+          "text": {
+            "vi": "Đi tới chỗ hẹn",
+            "en": "Go to the meeting"
+          },
+          "target": {
+            "npcId": "tour_lam",
+            "radiusM": 4
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.4.1",
+          "target": {
+            "npcId": "tour_lam",
+            "radiusM": 4
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Lên xe ra hồ Tam Bạc",
+            "en": "Ride to Tam Bạc Lake"
+          },
+          "event": "hp3d:tour-ride-done",
+          "match": {
+            "id": "TOUR_LC_LAKE"
+          },
+          "id": "s3"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.4.2",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hồ là hồ, sông là sông",
+        "en": "A lake and a river"
+      },
+      "summary": {
+        "vi": "Hồ là hồ, sông là sông",
+        "en": "A lake and a river"
+      },
+      "giver": {
+        "npcId": "tour_lam"
+      },
+      "requires": {
+        "questDone": "story.4.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "lake",
+          "id": "s1"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.4.2",
+          "target": {
+            "npcId": "tour_lam",
+            "radiusM": 4
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "stamp",
+          "text": {
+            "vi": "Đóng tem",
+            "en": "Collect stamp"
+          },
+          "eventId": "stamp.tambac",
+          "id": "s3"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.tambac.1",
+          "id": "s4"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.tambac.2",
+          "id": "s5"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.4.3",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Tự đi thử xem",
+        "en": "Try riding yourself"
+      },
+      "summary": {
+        "vi": "Tự đi thử xem",
+        "en": "Try riding yourself"
+      },
+      "giver": {
+        "npcId": "tour_lam"
+      },
+      "requires": {
+        "questDone": "story.4.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Gọi xe máy rồi lên xe",
+            "en": "Call and mount your motorbike"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:motorbike"
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Đèn đỏ: dừng sau vạch, đợi đèn xanh",
+            "en": "Red light: stop behind the line and wait for green"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "coach:red-light"
+          },
+          "id": "s2"
+        },
+        {
+          "kind": "goto",
+          "text": {
+            "vi": "Đi tới chỗ hẹn",
+            "en": "Go to the meeting"
+          },
+          "target": {
+            "npcId": "tour_thoa",
+            "radiusM": 4
+          },
+          "id": "s3"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Xuống xe ở chợ Sắt",
+            "en": "Dismount at Chợ Sắt"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "vehicle:dismount"
+          },
+          "id": "s4"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.5.1",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Xe đẩy cạnh cô Thoa",
+        "en": "Auntie Thoa’s cart"
+      },
+      "summary": {
+        "vi": "Xe đẩy cạnh cô Thoa",
+        "en": "Auntie Thoa’s cart"
+      },
+      "giver": {
+        "npcId": "tour_thoa"
+      },
+      "requires": {
+        "questDone": "story.4.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "market",
+          "id": "s1"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.5.1",
+          "target": {
+            "npcId": "tour_thoa",
+            "radiusM": 4
+          },
+          "id": "s2"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.5.2",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Bát hàng đầu tiên",
+        "en": "Your first sale"
+      },
+      "summary": {
+        "vi": "Bát hàng đầu tiên",
+        "en": "Your first sale"
+      },
+      "giver": {
+        "npcId": "tour_thoa"
+      },
+      "requires": {
+        "questDone": "story.5.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Mở xe đẩy bán bánh đa cua",
+            "en": "Open the bánh đa cua cart"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "quan:open"
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Lấy đủ năm nguyên liệu",
+            "en": "Buy five ingredients"
+          },
+          "event": "hp3d:quan:ingredients",
+          "match": {},
+          "id": "s2"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.5.2.cook",
+          "target": {
+            "npcId": "tour_thoa",
+            "radiusM": 4
+          },
+          "id": "s3"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Nấu bánh đa cua",
+            "en": "Cook bánh đa cua"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "quan:cooked"
+          },
+          "id": "s4"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.5.2.wait",
+          "target": {
+            "npcId": "tour_thoa",
+            "radiusM": 4
+          },
+          "id": "s5"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Đợi khách mua bát đầu tiên",
+            "en": "Wait for your first sale"
+          },
+          "event": "hp3d:quan:sale",
+          "match": {},
+          "id": "s6"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.5.2.sold",
+          "target": {
+            "npcId": "tour_thoa",
+            "radiusM": 4
+          },
+          "id": "s7"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.5.3",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Gọi chú Lâm",
+        "en": "Call Uncle Lâm"
+      },
+      "summary": {
+        "vi": "Gọi chú Lâm",
+        "en": "Call Uncle Lâm"
+      },
+      "giver": {
+        "npcId": "tour_thoa"
+      },
+      "requires": {
+        "questDone": "story.5.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "stamp",
+          "text": {
+            "vi": "Đóng tem",
+            "en": "Collect stamp"
+          },
+          "eventId": "stamp.chosat",
+          "id": "s1"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.chosat.1",
+          "id": "s2"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.5.3.message",
+          "id": "s3",
+          "marker": "tour.message"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Danh bạ → Chú Lâm → Gọi xe",
+            "en": "Contacts → Uncle Lâm → Call a ride"
+          },
+          "event": "hp3d:contact:ride",
+          "match": {},
+          "id": "s4"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.5.3.call",
+          "id": "s5",
+          "target": {
+            "npcId": "tour_thoa",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.6.1",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Ngoài cổng cảng",
+        "en": "Outside the port gate"
+      },
+      "summary": {
+        "vi": "Ngoài cổng cảng",
+        "en": "Outside the port gate"
+      },
+      "giver": {
+        "npcId": "tour_thoa"
+      },
+      "requires": {
+        "questDone": "story.5.3"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Ngồi sau xe ra cảng",
+            "en": "Ride pillion to the port"
+          },
+          "event": "hp3d:tour-ride-done",
+          "match": {
+            "id": "TOUR_MKT_PORT"
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "port",
+          "id": "s2"
+        },
+        {
+          "kind": "goto",
+          "text": {
+            "vi": "Đi tới chỗ hẹn",
+            "en": "Go to the meeting"
+          },
+          "target": {
+            "npcId": "tour_bay",
+            "radiusM": 4
+          },
+          "id": "s3"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.1",
+          "target": {
+            "npcId": "tour_bay",
+            "radiusM": 4
+          },
+          "id": "s4"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.6.2",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hàng cẩu bên sông",
+        "en": "Cranes by the river"
+      },
+      "summary": {
+        "vi": "Hàng cẩu bên sông",
+        "en": "Cranes by the river"
+      },
+      "giver": {
+        "npcId": "tour_bay"
+      },
+      "requires": {
+        "questDone": "story.6.1"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.2.photo",
+          "target": {
+            "npcId": "tour_bay",
+            "radiusM": 4
+          },
+          "id": "s1"
+        },
+        {
+          "kind": "stamp",
+          "text": {
+            "vi": "Đóng tem",
+            "en": "Collect stamp"
+          },
+          "eventId": "stamp.port",
+          "id": "s2"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.port.1",
+          "id": "s3"
+        },
+        {
+          "kind": "fact",
+          "text": {
+            "vi": "Bạn có biết?",
+            "en": "Did you know?"
+          },
+          "eventId": "fact.port.2",
+          "id": "s4"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.2.ride",
+          "target": {
+            "npcId": "tour_bay",
+            "radiusM": 4
+          },
+          "id": "s5"
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Bác Bảy chở về Nhà hát",
+            "en": "Ride back with Uncle Bảy"
+          },
+          "event": "hp3d:tour-ride-done",
+          "match": {
+            "id": "TOUR_PORT_OPERA"
+          },
+          "id": "s6"
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    },
+    {
+      "id": "story.6.3",
+      "version": 33,
+      "kind": "main",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Một vòng phố Cảng",
+        "en": "A loop around Phố Cảng"
+      },
+      "summary": {
+        "vi": "Một vòng phố Cảng",
+        "en": "A loop around Phố Cảng"
+      },
+      "giver": {
+        "npcId": "linh_sang"
+      },
+      "requires": {
+        "questDone": "story.6.2"
+      },
+      "repeat": {
+        "mode": "once"
+      },
+      "steps": [
+        {
+          "kind": "intro",
+          "text": {
+            "vi": "Ngắm địa danh",
+            "en": "See the landmark"
+          },
+          "eventId": "opera",
+          "force": true,
+          "shot": "finale",
+          "id": "s1"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.3.welcome",
+          "id": "s2",
+          "target": {
+            "npcId": "linh_sang",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Ngồi bàn trà cùng Linh",
+            "en": "Sit at the tea table with Linh"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "seat:sat"
+          },
+          "id": "s3"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.3.tea",
+          "id": "s4",
+          "target": {
+            "npcId": "linh_sang",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Uống trà Linh mời",
+            "en": "Have tea on Linh"
+          },
+          "event": "hp3d:tour-observation",
+          "match": {
+            "event": "life:cafe-drink"
+          },
+          "id": "s5"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.3.choose",
+          "id": "s6",
+          "target": {
+            "npcId": "linh_sang",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "event",
+          "text": {
+            "vi": "Chọn việc mình thích trong Thiên phú",
+            "en": "Choose what you like in Talents"
+          },
+          "event": "hp3d:talent:chosen",
+          "match": {},
+          "id": "s7"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.3.finale",
+          "id": "s8",
+          "target": {
+            "npcId": "linh_sang",
+            "radiusM": 4
+          }
+        },
+        {
+          "kind": "postcard",
+          "text": {
+            "vi": "Ghép bưu thiếp",
+            "en": "Make a postcard"
+          },
+          "id": "s9"
+        },
+        {
+          "kind": "talk",
+          "text": {
+            "vi": "Trò chuyện",
+            "en": "Talk"
+          },
+          "dialogueId": "d.tour.6.3.end",
+          "id": "s10",
+          "target": {
+            "npcId": "linh_sang",
+            "radiusM": 4
+          }
+        }
+      ],
+      "rewards": {},
+      "deskFallback": false,
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 3
+      }
+    }
+  ]
+}

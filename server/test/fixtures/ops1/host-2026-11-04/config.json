@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "prodRoot": "./prod",
+  "repo": "../../../../..",
+  "opsExport": "C:/Users/Admin/.hp-prod/ops/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "nodePath": "C:/Program Files/nodejs/node.exe",
+  "stagingDir": "./staging",
+  "scratchDir": "./scratch",
+  "stateDir": "./state",
+  "releaseState": "./release-state.json",
+  "operationLock": "./operation.lock",
+  "serving": "./serving",
+  "journal": "./ops-alerts/events.jsonl",
+  "dbUrlFile": "./secrets/db-url",
+  "keyFile": "./secrets/key",
+  "caFile": "./secrets/ca",
+  "storageConfigFile": "./secrets/storage-config",
+  "storageKeyFile": "./secrets/storage-key",
+  "healthUrlFile": "./secrets/health-url",
+  "targets": [],
+  "keep": 14,
+  "loopSeconds": 60
+}

@@ -1,0 +1,41 @@
+{
+  "chromium": "156.0.8078.73",
+  "tier": 1,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "webgl2": true,
+  "browserLaunches": 1,
+  "contextCount": 1,
+  "serviceWorkers": "block",
+  "pass": true,
+  "pageerrors": [],
+  "consoleErrors": [],
+  "failedRequests": [
+    "fetch http://127.0.0.1:44309/assets_lite/lechan.glb net::ERR_ABORTED"
+  ],
+  "httpErrors": [],
+  "assetFetch": {
+    "entries": 2,
+    "urls": 2,
+    "failed": [],
+    "failedCount": 0
+  },
+  "diagnostics": {
+    "before": {
+      "diag": [],
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "after": {
+      "diag": [],
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "final": {
+      "diag": [],
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "pairs": 17,
+  "cameraMatch": true
+}

@@ -1,0 +1,74 @@
+/* Lobby chrome is intentionally separate from the G14 mini-game frame. */
+.pc-port-lobby {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+  padding: max(env(safe-area-inset-top, 12px), 12px)
+    max(env(safe-area-inset-right, 12px), 12px)
+    max(env(safe-area-inset-bottom, 12px), 12px)
+    max(env(safe-area-inset-left, 12px), 12px);
+  color: var(--ink, #20343b);
+  background: var(--glass-solid, #f4efdf);
+  font-family: var(--font-body, sans-serif);
+}
+.pc-port-lobby [hidden] { display: none !important; }
+.pc-port-lobby .pc-lobby-panel { display: flex; flex-direction: column; gap: 12px; }
+.pc-port-lobby .pc-lobby-arena { min-width: 0; min-height: 0; height: 100%; }
+.pc-port-lobby[data-state="running"][data-connected="true"] { padding: 0; overflow: hidden; }
+.pc-port-lobby .pc-lobby-title { margin: 0; font: 800 1.35rem var(--font-display, sans-serif); }
+.pc-port-lobby .pc-lobby-status, .pc-port-lobby .pc-lobby-availability { margin: 0; min-height: 1.4em; }
+.pc-port-lobby .pc-lobby-availability { font-variant-numeric: tabular-nums; color: var(--muted, currentColor); }
+.pc-port-lobby .pc-lobby-roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pc-port-lobby button { box-sizing: border-box; min-width: 44px; min-height: 44px; border: 1px solid currentColor; border-radius: 10px; padding: 8px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.pc-port-lobby button:disabled { cursor: default; opacity: .45; }
+.pc-port-lobby [data-action="role"][aria-pressed="true"] { outline: 3px solid currentColor; outline-offset: 2px; }
+.pc-port-lobby .pc-lobby-members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; overflow: auto; padding: 0; margin: 0; }
+.pc-port-lobby .pc-lobby-member { border: 1px solid currentColor; border-radius: 8px; padding: 10px; min-height: 24px; }
+.pc-port-lobby .pc-lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-port-lobby .pc-lobby-retry { justify-self: start; }
+
+@media (orientation: landscape) {
+  .pc-port-lobby .pc-lobby-panel { max-width: 900px; width: 100%; margin: 0 auto; }
+  .pc-port-lobby .pc-lobby-members { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-port-lobby * { animation: none; transition: none; }
+}
+[data-motion="reduced"] .pc-port-lobby * { animation: none; transition: none; }
+/* G3h composition around the existing G14 frame, without changing kit CSS. */
+.pc-port.v2k-mini-game-frame { display:flex; flex-direction:column; gap:8px; }
+.pc-port.v2k-mini-game-frame > .v2k-mini-header { flex-wrap:wrap; gap:8px; }
+.pc-port.v2k-mini-game-frame > .v2k-mini-header > .v2k-title { margin:0; }
+.pc-port.v2k-mini-game-frame > .v2k-mini-body { flex:1; min-height:0; display:flex; }
+.pc-port.v2k-mini-game-frame .pc-port-body { width:100%; height:auto; }
+.pc-port.v2k-mini-game-frame .pc-port-header { flex:1; }
+.pc-port.v2k-mini-game-frame .pc-port-header .v2k-root { padding:4px; }
+.pc-port.v2k-mini-game-frame .pc-port-header .v2k-title { font-size:12px; margin:0; }
+.pc-port.v2k-mini-game-frame .pc-port-header .v2k-state { font-size:12px; margin:0; }
+.pc-port.v2k-mini-game-frame .pc-port-header .v2k-body { padding:0; }
+.pc-port.v2k-mini-game-frame { width:100%; max-width:none; }
+.pc-port.v2k-mini-game-frame > .v2k-mini-header { flex-direction:row; align-items:center; }
+.pc-port.v2k-mini-game-frame > .v2k-mini-header > .v2k-title { flex:1 1 180px; }
+.pc-port.v2k-mini-game-frame .pc-port-header .v2k-quality-meter { box-shadow:none; }
+.pc-port-lobby .pc-lobby-arena > .pc-port { width:100%; max-width:none; height:100%; }
+@media (max-height:450px) {
+  .pc-port.v2k-mini-game-frame { gap:2px; padding:6px; }
+  .pc-port.v2k-mini-game-frame .v2k-mini-header { flex-wrap:nowrap; }
+  .pc-port.v2k-mini-game-frame .pc-port-header { max-width:420px; }
+  .pc-port.v2k-mini-game-frame .pc-port-header .v2k-quality-meter .v2k-title,
+  .pc-port.v2k-mini-game-frame .pc-port-header .v2k-quality-meter .v2k-state { display:none; }
+  .pc-port.v2k-mini-game-frame > .v2k-mini-body { margin:0; }
+}
+/* Keep late loaded job controls inside the injected frame at narrow widths. */
+.pc-port.v2k-mini-game-frame .pc-port-controls { box-sizing: border-box; max-width: 100%; padding-inline-end: 4px; }
+.pc-port.v2k-mini-game-frame .pc-weld-buttons { min-width: 0; max-width: 100%; }
+.pc-port.v2k-mini-game-frame .pc-weld-buttons button { box-sizing: border-box; max-width: calc(100% - 4px); flex-basis: calc(44% - 4px); }
+.pc-port.v2k-mini-game-frame .pc-weld-buttons > button:last-child { flex-basis: calc(44% - 4px); }
+@media (max-width: 420px) {
+  .pc-port.v2k-mini-game-frame .pc-weld-buttons { gap: 6px; }
+  .pc-port.v2k-mini-game-frame .pc-weld-buttons button { flex-basis: calc(44% - 6px); }
+}

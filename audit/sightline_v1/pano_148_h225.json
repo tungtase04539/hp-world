@@ -1,0 +1,28 @@
+{
+ "id": "pano_148_h225",
+ "x": -566.2,
+ "z": 396.2,
+ "near": {
+  "d": 5.38,
+  "name": "fab#26212",
+  "kind": "fab",
+  "b": 26212,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.92,
+  "off": 14,
+  "el": -3,
+  "fpAt": 26212,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.5,
+ "confidence": 0.86,
+ "note": "Real centre band shows the shop-house facade and awning about 5 m ahead, matching the game blocker.",
+ "usd": 0.001433172
+}

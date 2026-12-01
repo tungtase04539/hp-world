@@ -1,0 +1,7 @@
+#!/bin/bash
+source "${HPW_ENV_SH:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/env.sh}" || exit 1
+[ "${BASH_VERSINFO[0]}" -ge 4 ] || exec "$HPW_BASH" "$0" "$@"
+cd ${HPW_REPO}; D=${HPW_WORK}/phaseD; L=$D/final_gate.log; . $D/ramgate.sh; tag=VPS-KIT; wt=vps-kit
+ramgate 2; echo "${tag}_START $(date +%H:%M)" >> $L
+node tools/ai/oa_codex_retry.mjs --cwd $D/$wt --tag $tag --timeout-min 180 --max-agents 8 --retries 3 --task-file $D/vps/VPS-KIT.md > $D/vps/$tag.run.json 2>&1
+s=$(grep -o 'STATUS: [A-Z-]*' $D/vps/${tag}_REPORT.md 2>/dev/null | tail -1); echo "$tag $s commits=$(git log --oneline tonghop..$wt | wc -l)" >> $L

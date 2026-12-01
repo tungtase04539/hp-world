@@ -1,0 +1,719 @@
+{
+  "version": 1,
+  "rulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+  "encoder": {
+    "tag": "v1_50_0_2",
+    "sha256": "dea2778b6d1705b4fdf12053e94cda0ac1cc4340a7e06911778a003ba785808a"
+  },
+  "rows": [
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "kind": "mat",
+      "class": "ground.paver",
+      "tiling": true,
+      "tileM": 2,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_brick_red_paver_yard",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 3,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "0888057e53a1c96d946a898de3f924568b26617b7fce005942eb579a8bf76ce2",
+          "approvedSourceSha256": "4ab43caca8dbdd649dfdf44c79fa8b6852af34d9ef0029307c598a8f331f3b03",
+          "sourceSha256": "0803d101b31251a4fe6888b88d3a3d7c98d68fc2148e04c5028e0a434478bfeb",
+          "operations": {
+            "name": "civ_brick_red_paver_yard",
+            "band": 256,
+            "method": "quilt",
+            "gain": 1.112,
+            "seamFeather": 1
+          },
+          "appearance": {
+            "pixels": 2359296,
+            "band": 256,
+            "mean": 1.9620805988557062,
+            "p95": 2.4669313430786133,
+            "pass": true
+          },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 256,
+            "inside": 85.10008929583049,
+            "outside": 87.4695507161001,
+            "insidePixels": 1832960,
+            "outsidePixels": 2353156,
+            "ratio": 0.9729110141658304,
+            "min": 0.85,
+            "pass": true
+          },
+          "insideAppearance": {
+            "pixels": 1835008,
+            "band": 256,
+            "reference": "nearest of original and selected source crops",
+            "sourceCrops": 2,
+            "mean": 1.9518055090373756,
+            "p95": 2.4647913566428277,
+            "reportOnly": true
+          },
+          "grout": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": false,
+            "applicable": false,
+            "detected": false,
+            "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              },
+              {
+                "axis": "v",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              }
+            ],
+            "intersections": [],
+            "pass": null
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "groutToolSha256": "90c2841038486780999767cfba85b7850b688443a48cabb6ddeba4b88bddc6a2",
+          "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 1,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0,
+            "exposure": 1.9977273179215054,
+            "albedoMinPsnr": 33.770248900835796,
+            "rgbaMinPsnr": 52.238069176531084,
+            "requiredGpuMinPsnr": 45,
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 2359296,
+              "band": 256,
+              "mean": 1.9620805988557062,
+              "p95": 2.4669313430786133,
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 256,
+              "inside": 85.10008929583049,
+              "outside": 87.4695507161001,
+              "insidePixels": 1832960,
+              "outsidePixels": 2353156,
+              "ratio": 0.9729110141658304,
+              "min": 0.85,
+              "pass": true
+            },
+            "grout": {
+              "source": {
+                "method": "circular luma projection + every-scanline joint trace/1",
+                "referenceSize": 1024,
+                "maxPx": 2,
+                "required": false,
+                "applicable": false,
+                "detected": false,
+                "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                "axes": [
+                  {
+                    "axis": "u",
+                    "positions": [],
+                    "gaps": [],
+                    "pitch": null,
+                    "maxPitchError": null,
+                    "joints": [],
+                    "periodic": false,
+                    "continuous": false
+                  },
+                  {
+                    "axis": "v",
+                    "positions": [],
+                    "gaps": [],
+                    "pitch": null,
+                    "maxPitchError": null,
+                    "joints": [],
+                    "periodic": false,
+                    "continuous": false
+                  }
+                ],
+                "intersections": [],
+                "pass": null
+              },
+              "full": {
+                "processed": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                },
+                "decoded": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                }
+              },
+              "lite": {
+                "processed": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                },
+                "decoded": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "kind": "mat",
+      "class": "wall.concrete",
+      "tiling": true,
+      "tileM": 1.2,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_cement_tile_pattern",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 3,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "0888057e53a1c96d946a898de3f924568b26617b7fce005942eb579a8bf76ce2",
+          "approvedSourceSha256": "476738652e705a7e97b11c14c8643cf75d4efbb423abbe1634801786625994a5",
+          "sourceSha256": "fe40e7c96b7c13ed9135fa17e8726f07b70de1b19003b4e39924d810354e990a",
+          "operations": {
+            "name": "civ_cement_tile_pattern",
+            "band": 32,
+            "method": "quilt",
+            "pattern": true,
+            "mortarWeight": 0.2,
+            "seamFeather": 1
+          },
+          "periods": [
+            {
+              "measured": 409.6557735626307,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 244276.85286935288
+            },
+            {
+              "measured": 409.59063202047923,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 128996.63492063493
+            }
+          ],
+          "appearance": {
+            "pixels": 3936256,
+            "band": 32,
+            "mean": 0.09578401188246755,
+            "p95": 0.6219732165336609,
+            "pass": true
+          },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 32,
+            "inside": 31.507002959473766,
+            "outside": 34.390560979004455,
+            "insidePixels": 257792,
+            "outsidePixels": 3928324,
+            "ratio": 0.9161526320756701,
+            "min": 0.85,
+            "pass": true
+          },
+          "insideAppearance": {
+            "pixels": 258048,
+            "band": 32,
+            "reference": "nearest of original and selected source crops",
+            "sourceCrops": 2,
+            "mean": 0.08389574449952274,
+            "p95": 0.5551313130315243,
+            "reportOnly": true
+          },
+          "grout": {
+            "method": "circular luma projection + every-scanline joint trace/1",
+            "referenceSize": 1024,
+            "maxPx": 2,
+            "required": false,
+            "applicable": false,
+            "detected": false,
+            "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+            "axes": [
+              {
+                "axis": "u",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              },
+              {
+                "axis": "v",
+                "positions": [],
+                "gaps": [],
+                "pitch": null,
+                "maxPitchError": null,
+                "joints": [],
+                "periodic": false,
+                "continuous": false
+              }
+            ],
+            "intersections": [],
+            "pass": null
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "groutToolSha256": "90c2841038486780999767cfba85b7850b688443a48cabb6ddeba4b88bddc6a2",
+          "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 1,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0,
+            "exposure": 1,
+            "albedoMinPsnr": 39.051893872842605,
+            "rgbaMinPsnr": 52.5555014013436,
+            "requiredGpuMinPsnr": 45,
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 3936256,
+              "band": 32,
+              "mean": 0.09578401188246755,
+              "p95": 0.6219732165336609,
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 32,
+              "inside": 31.507002959473766,
+              "outside": 34.390560979004455,
+              "insidePixels": 257792,
+              "outsidePixels": 3928324,
+              "ratio": 0.9161526320756701,
+              "min": 0.85,
+              "pass": true
+            },
+            "grout": {
+              "source": {
+                "method": "circular luma projection + every-scanline joint trace/1",
+                "referenceSize": 1024,
+                "maxPx": 2,
+                "required": false,
+                "applicable": false,
+                "detected": false,
+                "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                "axes": [
+                  {
+                    "axis": "u",
+                    "positions": [],
+                    "gaps": [],
+                    "pitch": null,
+                    "maxPitchError": null,
+                    "joints": [],
+                    "periodic": false,
+                    "continuous": false
+                  },
+                  {
+                    "axis": "v",
+                    "positions": [],
+                    "gaps": [],
+                    "pitch": null,
+                    "maxPitchError": null,
+                    "joints": [],
+                    "periodic": false,
+                    "continuous": false
+                  }
+                ],
+                "intersections": [],
+                "pass": null
+              },
+              "full": {
+                "processed": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                },
+                "decoded": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                }
+              },
+              "lite": {
+                "processed": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                },
+                "decoded": {
+                  "method": "circular luma projection + every-scanline joint trace/1",
+                  "referenceSize": 1024,
+                  "maxPx": 2,
+                  "required": false,
+                  "applicable": false,
+                  "detected": false,
+                  "reason": "no straight axis-aligned grout grid (diagonal or segmented motif)",
+                  "axes": [
+                    {
+                      "axis": "u",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    },
+                    {
+                      "axis": "v",
+                      "positions": [],
+                      "gaps": [],
+                      "pitch": null,
+                      "maxPitchError": null,
+                      "joints": [],
+                      "periodic": false,
+                      "continuous": false
+                    }
+                  ],
+                  "intersections": [],
+                  "pass": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+      "bytes": 266867,
+      "sha256": "ef07b9e273f61816e075e5476dca58763af16b742b1959167854208bc51bca73"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+      "bytes": 1049922,
+      "sha256": "65861f7279e95fb72f87154fce8cc0d1ad304f259253436b402dc2038dcb33af"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+      "bytes": 98163,
+      "sha256": "3437d7cdad71ff7c9d7e4d163ed40871520a254f73c1b7c489c691225954a800"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+      "bytes": 248476,
+      "sha256": "c8beecb64f0dfb50d08919bcd4876ea7f287aa191cab9b6c9956f9d715478ca1"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+      "bytes": 227487,
+      "sha256": "30bcf44e37161bb7d50955fa43116361959eb155f6c8992a13eb3f034a3422e5"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+      "bytes": 788934,
+      "sha256": "17310b07a9cfc02da897bc99208bfd9e2a19d9cce4ec7156bb37ff42d12a70ec"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+      "bytes": 85624,
+      "sha256": "9e13de8712673aa84a77379c8a4bdcc95208c1782827b016c7bfe37a5b46acfc"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+      "bytes": 167290,
+      "sha256": "b1678c2273c3ceea619eb1f18378aa70d57b7b7e5585c71f385263cc6fa9201b"
+    }
+  ]
+}

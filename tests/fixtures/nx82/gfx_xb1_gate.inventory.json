@@ -1,0 +1,25 @@
+{
+  "names": [
+    "XB1 full core gate G1 G2 and grammar invariants",
+    "XB1 sharded assignment equals single, shuffled input",
+    "XB1 40 equal footprints with all real-data pins fixed",
+    "XB1 CITYX gate full joined records",
+    "XB1 adjacency is symmetric and finds shared edges across streets",
+    "XB1 adjacency includes large facades whose midpoints exceed 60 m",
+    "XB1 structural tube bays, true rear depth, warehouse eave and D3-K anchors"
+  ],
+  "skips": [
+    {
+      "name": "XB1 CITYX gate full joined records",
+      "reason": ""
+    }
+  ],
+  "counts": {
+    "tests": 7,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 0
+  }
+}

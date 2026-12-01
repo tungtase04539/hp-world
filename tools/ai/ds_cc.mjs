@@ -16,6 +16,7 @@ import path from 'path';
 import { spawn, execFileSync } from 'child_process';
 import { appendLessons, lessonsFromText } from './logbook.mjs';
 import { guardText } from './ds_min.mjs';
+import { waitOffPeak } from './ds_offpeak.mjs';
 
 const MAIN = 'C:/Users/Admin/hp-world';
 const CFG = 'C:/Users/Admin/.claude-ds';
@@ -26,7 +27,7 @@ const READ = ['Read', 'Grep', 'Glob', 'LS', 'TodoWrite', 'Task'];
 const PROFILES = {
   read: READ,
   research: [...READ, 'WebSearch', 'WebFetch'],
-  test: [...READ, 'Bash(node --check:*)', 'Bash(node --test:*)', 'Bash(npm test)', 'Bash(npm run test:*)', 'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)'],
+  test: [...READ, 'Bash(node --check:*)', 'Bash(node --test:*)', 'Bash(node --import ./tests/net/register.mjs --test:*)', 'Bash(npm test)', 'Bash(npm run test:*)', 'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)'],
   edit: null,   // = test + Edit/Write/git add/commit (gán dưới)
 };
 PROFILES.edit = [...PROFILES.test, 'Edit', 'Write', 'MultiEdit', 'Bash(git add:*)', 'Bash(git commit:*)'];
@@ -87,15 +88,21 @@ Object.assign(env, {
   ANTHROPIC_DEFAULT_HAIKU_MODEL: 'deepseek-flash', CLAUDE_CODE_SUBAGENT_MODEL: 'deepseek-flash', CLAUDE_CODE_EFFORT_LEVEL: 'max',
   CLAUDE_CODE_AUTO_COMPACT_WINDOW: '786432', CLAUDE_CONFIG_DIR: CFG, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_TELEMETRY: '1', DISABLE_AUTOUPDATER: '1',
 });
-const args = ['-p', task, '--output-format', 'json', '--max-turns', String(maxTurns), '--permission-mode', 'default',
+// Đề gửi qua STDIN, không qua dòng lệnh (21/10/2026: đề 37 nghìn ký tự vượt giới hạn dòng lệnh Windows ~32k → claude.exe chết sau
+// 344 ms, 0 lượt, không báo lỗi; ds_bestof ghi ok:false). `claude -p` không kèm đối số thì đọc đề từ stdin.
+const args = ['-p', '--output-format', 'json', '--max-turns', String(maxTurns), '--permission-mode', 'default',
   '--setting-sources', 'user', '--strict-mcp-config', '--allowedTools', PROFILES[profile].join(','), '--disallowedTools', [...DENY, ...(arg('deny') ? arg('deny').split(';').filter(Boolean) : [])].join(',')];
 // --deny "Read(//c/Users/Admin/hp-world/**);Bash(git log:*)" — luật cấm thêm cho từng lần chạy (vd. bài thi: không cho xem đáp án)
 if (addDir) args.push('--add-dir', addDir);
 const budget = arg('budget'); if (budget) args.push('--max-budget-usd', budget);
 
+// Giờ thấp điểm (chủ dự án 21/10/2026): chỉ bắt đầu khi đang thấp điểm và còn ≥ 20 phút tới cao điểm kế tiếp.
+await waitOffPeak((m) => console.error(m), 20);
 const t0 = Date.now();
 const CLI = process.platform === 'win32' ? 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe' : 'claude';
 const child = spawn(CLI, args, { cwd, env, shell: false, windowsHide: true });
+child.stdin.on('error', () => {});   // tiến trình con chết sớm → EPIPE; lỗi thật nằm ở stderr/code
+child.stdin.end(task, 'utf8');
 let so = '', se = '';
 child.stdout.on('data', (d) => (so += d)); child.stderr.on('data', (d) => (se += d));
 child.on('close', (code) => {
@@ -105,5 +112,6 @@ child.on('close', (code) => {
   const res = j?.result ?? so.slice(-1500);
   // sổ tay chung: bài học DeepSeek tự ghi (trường "lessons") → hộp chờ duyệt (Claude duyệt sau)
   let lessons = 0; if (!process.argv.includes('--no-lessons')) try { lessons = appendLessons(arg('tag', profile), 'deepseek', lessonsFromText(res)); } catch {}
-  console.log(JSON.stringify({ ok: code === 0 && !j?.is_error, turns: j?.num_turns, ms: Date.now() - t0, chars: String(res).length, lessons, out, head: String(res).slice(0, 300) }));
+  const ok = code === 0 && !j?.is_error;
+  console.log(JSON.stringify({ ok, turns: j?.num_turns, ms: Date.now() - t0, chars: String(res).length, lessons, out, head: String(res).slice(0, 300), ...(ok ? {} : { code, stderrTail: se.slice(-400) }) }));
 });

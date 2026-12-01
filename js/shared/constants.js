@@ -7,18 +7,18 @@
 
 // ---- movement (m/s) ----------------------------------------------------------------------------------------------
 // main.js:  const WALK = 3.0, RUN = 7.0, GRAV = 26, JUMP = 6.5;
-// vehicles.js TEMPLATES: motorbike speed 16, cyclo 4.2, boat 10
-export const SPEED = Object.freeze({ walk: 3.0, run: 7.0, moto: 16, cyclo: 4.2, boat: 10 });
-export const ACCEL = Object.freeze({ moto: 3.6, cyclo: 1.1, boat: 1.5 });   // vehicles.js TEMPLATES accel (m/s²)
+// vehicles.js TEMPLATES (XE V2, chủ dự án 24/10/2026 — "chậm, an toàn"): xe đạp 18 km/h, xích lô 12, xe máy 40, ô tô 50,
+// thuyền 25 (m/s làm tròn 2 số lẻ, khớp chữ số trong TEMPLATES — server/test/shared_constants_drift.test.js)
+export const SPEED = Object.freeze({ walk: 3.0, run: 7.0, moto: 11.11, cyclo: 3.33, boat: 6.94, bike: 5, car: 13.89, ba_gac: 11.1, small_truck: 13.89, container_tractor: 13.89 });
+export const ACCEL = Object.freeze({ moto: 3.2, cyclo: 0.9, boat: 1.2, bike: 1.3, car: 2.6, ba_gac: 1.4, small_truck: 1.6, container_tractor: 0.9 });   // vehicles.js TEMPLATES accel (m/s²)
 export const JUMP_V = 6.5;            // m/s initial vertical speed
 export const GRAVITY = 26;            // m/s²
 export const JUMP_APEX = (JUMP_V * JUMP_V) / (2 * GRAVITY);   // ≈ 0.81 m
 export const LAND_H = 2;              // flat city ground level (terrain.js LAND_H)
-// A client that gets a FRESH session (server restarted, RESUME expired) keeps its own position when the server's spawn
-// (its saved position) is within this distance, else it moves to the server's spawn (js/net/net.js applySpawn; the bots
-// do the same, server/bots/lib/bot.mjs). Must stay below move.js FIRST_RADIUS_M (15 m, the first-sample tolerance) or an
-// honest rejoin is corrected (server/test: rejoin_snap_vs_first_radius).
+// Fresh WELCOME may be a takeover without a first-sample bonus. Client and bots keep only sub-half-metre drift;
+// the older 12 m threshold now controls the client's "moved back" notification only.
 export const REJOIN_SNAP_M = 12;
+export const REJOIN_KEEP_M = 0.5;
 
 // ---- world ----------------------------------------------------------------------------------------------------------
 export const BUILD_RADIUS = 1600;                    // world.js BUILD_RADIUS
@@ -29,10 +29,36 @@ export const DAY_START = 9 / 24;                     // a fresh session starts a
 // ---- movement modes (3 bits of the STATE/SNAPSHOT state byte) -------------------------------------------------------
 export const MODE = Object.freeze({ WALK: 0, RUN: 1, AIR: 2, SIT: 3, MOTO: 4, CYCLO: 5, BOAT: 6, PILLION: 7 });
 export const MODE_NAMES = Object.freeze(['walk', 'run', 'air', 'sit', 'moto', 'cyclo', 'boat', 'pillion']);
-// max legit horizontal speed per mode (m/s). AIR uses run speed (a jump keeps horizontal speed); PILLION follows the
-// driver (moto). SIT = 0 but validation still allows small slides.
-export const MODE_VMAX = Object.freeze([SPEED.walk, SPEED.run, SPEED.run, 0.5, SPEED.moto, SPEED.cyclo, SPEED.boat, SPEED.moto]);
-export const MODE_MOUNTED = Object.freeze([false, false, false, false, true, true, true, true]);
+// XE V2: the vehicle KIND rides in the state byte too — mode MOTO/CYCLO + SFLAG.CARGO (never set by a client before) =
+// car / bicycle. An old client simply sees a motorbike / cyclo. "vmode" = mode | 8 for those two (0..15); every per-mode
+// table below has 16 entries (8..15 mirror 0..7 except the two new kinds). vmodeOf(stateByte) is the one decoder.
+export const VMODE = Object.freeze({ CAR: 12, BIKE: 13 });
+export function vmodeOf(state) {
+  const m = state & 7;
+  return (state & 64) !== 0 && (m === 4 || m === 5) ? m | 8 : m;   // 64 = SFLAG.CARGO << 3 (flags are the 5 high bits)
+}
+// max legit horizontal speed per vmode (m/s). AIR uses run speed (a jump keeps horizontal speed); PILLION = a passenger
+// seat on any vehicle → the fastest carrier (car); the seat itself is held to its driver (game/validate.js).
+// SIT = 0 but validation still allows small slides.
+const VM8 = [SPEED.walk, SPEED.run, SPEED.run, 0.5, SPEED.moto, SPEED.cyclo, SPEED.boat, SPEED.car];
+export const MODE_VMAX = Object.freeze([...VM8, ...VM8.slice(0, 4), SPEED.car, SPEED.bike, SPEED.boat, SPEED.car]);
+export const MODE_MOUNTED = Object.freeze([false, false, false, false, true, true, true, true,
+  false, false, false, false, true, true, true, true]);
+// seats for passengers per vehicle kind (driver not counted) — chủ dự án 24/10/2026
+export const SEATS = Object.freeze({ bike: 0, motorbike: 1, cyclo: 1, car: 3, boat: 3 });
+export const VMODE_KIND = Object.freeze(['', '', '', '', 'motorbike', 'cyclo', 'boat', '', '', '', '', '', 'car', 'bike', '', '']);
+export const V2_WIRE_KIND = Object.freeze({ ba_gac: 'motorbike', small_truck: 'car', container_tractor: 'car' });
+export const wireKindOf = (t) => V2_WIRE_KIND[t] || t;
+// A passenger (MODE.PILLION) entity's flags carry its seat: CARGO = bit 0, HORN = bit 1 (server-set, game/gateway.js).
+export const seatFlags = (seat) => ((seat & 1) ? 8 : 0) | ((seat & 2) ? 1 : 0);
+export const seatOfFlags = (flags) => ((flags & 8) ? 1 : 0) | ((flags & 1) ? 2 : 0);
+export const RIDE = Object.freeze({
+  ASK_R: 6,          // m: a passenger asks / sits down within this distance of the driver (server position)
+  SEAT_R: 4,         // m: a seated passenger's STATE must stay this close to its driver (+ staleness, validate.js)
+  ASK_TTL_S: 10,     // a stranger's request expires after this long (driver did not answer)
+  ASK_GAP_S: 3,      // one request per passenger per this many seconds
+  DECLINE_COOL_S: 60,// a declined pair cannot ask again for this long
+});
 // state-byte flags (5 high bits)
 export const SFLAG = Object.freeze({ HORN: 1, EMOTE: 2, BUSY: 4, CARGO: 8, AWAY: 16 });
 

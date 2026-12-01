@@ -1,0 +1,28 @@
+{
+ "id": "pano_375_h090",
+ "x": 1016.9,
+ "z": -3.3,
+ "near": {
+  "d": 6.24,
+  "name": "fab#3817",
+  "kind": "fab",
+  "b": 3817,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.87,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3817,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 10,
+ "confidence": 0.55,
+ "note": "Shopfronts with blue awnings and a narrow side passage sit ~10 m ahead; road continues left, more open than game.",
+ "usd": 0.0016053719999999999
+}

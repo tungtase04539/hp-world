@@ -1,0 +1,5 @@
+id,name,height,num_floors,class,subtype,roof_shape,facade_color,roof_color,facade_material,roof_material,src,wkt
+b-quote,"Nhà, ""số một""",12,3,,,,,,,,fixture,"POLYGON ((106.70 20.85,106.7001 20.85,106.7001 20.8501,106.70 20.8501,106.70 20.85))"
+b-multi,Chợ thử nghiệm,,,market,,,,,,,fixture,"MULTIPOLYGON (((106.71 20.84,106.7101 20.84,106.7101 20.8401,106.71 20.8401,106.71 20.84)),((106.72 20.84,106.7201 20.84,106.7201 20.8401,106.72 20.84)))"
+b-near,,0,,,,,,,,,fixture,"POLYGON ((106.69 20.86,106.6901 20.86,106.6901 20.8601,106.69 20.8601,106.69000001 20.86000001))"
+b-open,,,0,,,,,,,,fixture,"POLYGON ((106.68 20.86,106.6801 20.86,106.6801 20.8601,106.68 20.8601))"

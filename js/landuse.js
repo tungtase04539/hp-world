@@ -1,3 +1,4 @@
+import { gfx2On, applyGroundSurfaces } from './gfx/surfaces/ground.js';
 // landuse.js — MẶT ĐẤT THEO SỬ DỤNG ĐẤT (Đợt 3 wave 2 W2-D): hết "khoảng đất be trống".
 // Dữ liệu: js/landuse_data.js (sinh bởi tools/gen_landuse.mjs) = raster LỚP 2048² × 2 m quanh gốc (±2048 m), nén deflate.
 // Lúc chạy (WORKER, không chặn luồng chính): giải nén → tô claim 'plaza'/'park' + bao nhà ô giữ + footprint nhà ĐANG SỐNG
@@ -12,13 +13,213 @@
 // chi tiết mịn. Lớp URB đổi theo khoảng cách/mật độ/độ phủ: sát tường bê tông ố → sân bê tông → bãi trống (đất + cỏ dại)
 // → "phố xa" (màu đỉnh khử bão hoà + loang). 170 m cuối trước ±LOCAL_HALF hoà dần về màu đỉnh (= tấm thô bên ngoài, không
 // có đường nối). Lớp NAT/nước/bờ: giữ màu đỉnh vertexHC (cát, đáy, đồi...).
-// Không có texture (WebGL1, chưa xong worker, trình duyệt thiếu DecompressionStream) → màu đỉnh như cũ (uLuOn = 0).
+// Không có texture (chưa xong worker, trình duyệt thiếu DecompressionStream) → màu đỉnh như cũ (uLuOn = 0).
 // HỢP ĐỒNG LỚP: chỉ số trong LU_META.classes (tools/gen_landuse.mjs) = các hằng C_* trong GLSL dưới đây.
 import { LU_META, LU_CLS } from './landuse_data.js';
 import { claimsAll } from './claims.js';
 
 export const LU = LU_META.classes;
 export const LU_GRID = { n: LU_META.n, res: LU_META.res, x0: LU_META.x0, z0: LU_META.z0 };
+
+// A15: thuộc tính SDF của mặt cỏ/lối lát đã gộp. Ba đoạn biên gần tam giác,
+// tính theo mét trong local geometry; không tách mesh, không thêm lượt vẽ.
+// Các cap tam giác lớn được chia CHỈ khi có >3 đoạn biên gần chúng.
+export function grassEdgeAttributes(THREE, geometries, width = 0.75, union = false) {
+  const edgeMap = new Map(), segments = [];
+  // Các quad lối đi chồng 2 cm để kín khe. Weld theo vị trí (không theo UV),
+  // nên đường nối nội bộ không bị nhận lầm thành bó vỉa.
+  const welded = new Map(); let nextKey = 0;
+  const key = (x, z) => {
+    const bx = Math.floor(x / 0.05), bz = Math.floor(z / 0.05);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      for (const p of welded.get(`${bx + dx},${bz + dz}`) || []) if (Math.hypot(p.x - x, p.z - z) < 0.035) return p.id;
+    }
+    const cell = `${bx},${bz}`; let list = welded.get(cell);
+    if (!list) welded.set(cell, list = []);
+    const id = nextKey++; list.push({ x, z, id }); return id;
+  };
+  const tops = [];
+  for (const geometry of geometries) {
+    const p = geometry.attributes.position, n = geometry.attributes.normal, ix = geometry.index;
+    for (let t = 0; t < (ix ? ix.count : p.count); t += 3) {
+      const ids = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k);
+      if (!ids.every(i => n.getY(i) > 0.9)) continue;
+      const tri = ids.map(i => [p.getX(i), p.getZ(i)]);
+      tops.push(tri);
+      for (let j = 0; j < 3; j++) {
+        const a = tri[j], b = tri[(j + 1) % 3], ka = key(...a), kb = key(...b);
+        if (ka === kb) continue;
+        const ek = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+        const old = edgeMap.get(ek);
+        if (old) old.count++; else edgeMap.set(ek, { a, b, count: 1 });
+      }
+    }
+  }
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inside = p => tops.some(t => {
+    const a = cross(t[0], t[1], p), b = cross(t[1], t[2], p), c = cross(t[2], t[0], p);
+    return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0);
+  });
+  for (const e of edgeMap.values()) if (e.count === 1) {
+    if (union) {
+      const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], l = Math.hypot(dx, dz);
+      const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2;
+      if (inside([x - dz / l * 0.05, z + dx / l * 0.05]) && inside([x + dz / l * 0.05, z - dx / l * 0.05])) continue;
+    }
+    segments.push([...e.a, ...e.b]);
+  }
+  // Ghép các đoạn thẳng liên tiếp, giữ góc lõm; ít thuộc tính và ít chia tam giác.
+  for (let i = 0; i < segments.length; i++) {
+    let merged = true;
+    while (merged) {
+      merged = false;
+      const a = segments[i], ax = a[2] - a[0], az = a[3] - a[1], al = Math.hypot(ax, az);
+      for (let j = i + 1; j < segments.length; j++) {
+        const b = segments[j], bx = b[2] - b[0], bz = b[3] - b[1], bl = Math.hypot(bx, bz);
+        if (Math.abs(ax * bz - az * bx) > al * bl * 0.0001) continue;
+        if (Math.hypot(a[2] - b[0], a[3] - b[1]) < 0.04) { a[2] = b[2]; a[3] = b[3]; }
+        else if (Math.hypot(a[2] - b[2], a[3] - b[3]) < 0.04) { a[2] = b[0]; a[3] = b[1]; }
+        else if (Math.hypot(a[0] - b[2], a[1] - b[3]) < 0.04) { a[0] = b[0]; a[1] = b[1]; }
+        else if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.04) { a[0] = b[2]; a[1] = b[3]; }
+        else continue;
+        segments.splice(j, 1); merged = true; break;
+      }
+    }
+  }
+  const dist2 = (p, e) => {
+    const dx = e[2] - e[0], dz = e[3] - e[1], den = dx * dx + dz * dz;
+    const t = den > 0 ? Math.max(0, Math.min(1, ((p[0] - e[0]) * dx + (p[1] - e[1]) * dz) / den)) : 0;
+    return (p[0] - e[0] - t * dx) ** 2 + (p[1] - e[1] - t * dz) ** 2;
+  };
+  // Khoảng cách đoạn ↔ tam giác, kể cả đoạn cắt qua cạnh.
+  const near = (tri, e) => {
+    let d = Math.min(...tri.map(p => dist2(p, e)));
+    const a = e.slice(0, 2), b = e.slice(2);
+    for (let j = 0; j < 3; j++) {
+      const c = tri[j], f = tri[(j + 1) % 3];
+      d = Math.min(d, dist2(a, [...c, ...f]), dist2(b, [...c, ...f]));
+      if (cross(a, b, c) * cross(a, b, f) < 0 && cross(c, f, a) * cross(c, f, b) < 0) return 0;
+    }
+    return d;
+  };
+  let vertices = 0;
+  const result = geometries.map(source => {
+    const g = source.index ? source.toNonIndexed() : source.clone();
+    const names = Object.keys(g.attributes), out = Object.fromEntries(names.map(k => [k, []]));
+    const attrs = [[], [], []], p = g.attributes.position, n = g.attributes.normal;
+    const emit = (v, candidates, depth) => {
+      const tri = v.map(row => [row.position[0], row.position[2]]);
+      const close = candidates.filter(e => near(tri, e) <= (width + 0.25) ** 2);
+      if (close.length > 3 && depth < 8) {
+        // Chia cạnh dài nhất; không cần vòng lặp theo số cạnh ở mỗi pixel.
+        let side = 0, longest = -1;
+        for (let j = 0; j < 3; j++) { const a = tri[j], b = tri[(j + 1) % 3], d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2; if (d > longest) { side = j; longest = d; } }
+        const a = v[side], b = v[(side + 1) % 3], c = v[(side + 2) % 3];
+        const mid = Object.fromEntries(names.map(k => [k, a[k].map((x, i) => (x + b[k][i]) * 0.5)]));
+        emit([a, mid, c], close, depth + 1); emit([mid, b, c], close, depth + 1); return;
+      }
+      const centre = [tri.reduce((s, a) => s + a[0], 0) / 3, tri.reduce((s, a) => s + a[1], 0) / 3];
+      close.sort((a, b) => dist2(centre, a) - dist2(centre, b));
+      // Bán kính trên chỉ quyết định chia tam giác, KHÔNG cắt SDF ở 1 m.
+      // fwidth nở theo pixel khi xa: giữ đoạn gần nhất ở cả tam giác phía ngoài
+      // dải fade, thay vì nhảy sang sentinel 1e6 ngay qua đường chéo của cap.
+      // Không đổi số đỉnh/thuộc tính; ba đầu mút lặp nguyên tại mỗi đỉnh tam giác.
+      if (candidates.length && close.length < 3) {
+        const rest = segments.filter(e => !close.includes(e));
+        rest.sort((a, b) => dist2(centre, a) - dist2(centre, b));
+        close.push(...rest.slice(0, 3 - close.length));
+      }
+      for (const row of v) {
+        for (const k of names) out[k].push(...row[k]);
+        for (let k = 0; k < 3; k++) attrs[k].push(...(close[k] || [1e6, 1e6, 1e6 + 1, 1e6]));
+      }
+    };
+    for (let t = 0; t < p.count; t += 3) {
+      const rows = [0, 1, 2].map(j => Object.fromEntries(names.map(k => {
+        const a = g.attributes[k]; return [k, Array.from({ length: a.itemSize }, (_, c) => a.array[(t + j) * a.itemSize + c])];
+      })));
+      emit(rows, n.getY(t) > 0.9 ? segments : [], 0);
+    }
+    for (const k of names) g.setAttribute(k, new THREE.Float32BufferAttribute(out[k], g.attributes[k].itemSize));
+    for (let k = 0; k < 3; k++) g.setAttribute('aGrassEdge' + k, new THREE.Float32BufferAttribute(attrs[k], 4));
+    g.clearGroups(); g.computeBoundingBox(); g.computeBoundingSphere(); vertices += g.attributes.position.count;
+    return g;
+  });
+  return { geometries: result, segments, vertices };
+}
+
+const GRASS_EDGE_PARS = /* glsl */`
+varying vec2 vGrassXZ;
+varying vec4 vGrassEdge0, vGrassEdge1, vGrassEdge2;
+varying float vGrassTop;
+float grassSegment2(vec2 p, vec4 e) {
+  vec2 v = e.zw - e.xy;
+  vec2 q = p - e.xy - v * clamp(dot(p - e.xy, v) / max(dot(v, v), 0.0001), 0.0, 1.0);
+  return dot(q, q);
+}
+`;
+
+export function patchGrassEdges(material, path = false) {
+  const prior = material.onBeforeCompile, priorKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (sh, renderer) => {
+    prior.call(material, sh, renderer);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute vec4 aGrassEdge0, aGrassEdge1, aGrassEdge2;
+varying vec2 vGrassXZ;
+varying vec4 vGrassEdge0, vGrassEdge1, vGrassEdge2;
+varying float vGrassTop;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vGrassXZ = position.xz; vGrassTop = step(0.9, normal.y);
+vGrassEdge0 = aGrassEdge0; vGrassEdge1 = aGrassEdge1; vGrassEdge2 = aGrassEdge2;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_EDGE_PARS)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+float grassD = sqrt(min(grassSegment2(vGrassXZ, vGrassEdge0), min(grassSegment2(vGrassXZ, vGrassEdge1), grassSegment2(vGrassXZ, vGrassEdge2))));
+// Nửa dải ~1 pixel theo SDF; epsilon chỉ tránh smoothstep trùng hai đầu.
+float grassAA = max(fwidth(grassD), 0.0001);
+vec3 grassStone = vec3(0.305, 0.292, 0.262);
+${path ? `// Chỉ bó đá 18 cm trên mặt lát; giữ nguyên màu và vân gạch ngoài vùng AA của bó.
+// E8: đá sáng trung tính (linear RGB), tách khỏi màu đá của slab cỏ.
+vec3 grassKerbStone = vec3(0.450, 0.435, 0.400);
+float grassKerb = (1.0 - smoothstep(0.18 - grassAA, 0.18 + grassAA, grassD)) * vGrassTop;
+diffuseColor.rgb = mix(diffuseColor.rgb, grassKerbStone, grassKerb);` : `// Cỏ bớt bão hoà 12%; bó vỉa 18 cm trên slab cao 12 cm có sẵn.
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.12);
+float grassCover = smoothstep(0.18 - grassAA, 0.93 + grassAA, grassD) * vGrassTop;
+diffuseColor.rgb = mix(grassStone, diffuseColor.rgb, grassCover);`}`);
+  };
+  material.customProgramCacheKey = () => priorKey + (path ? '-e8-edges-path' : '-a15f-edges-grass');
+  material.userData.grassEdges = true; material.needsUpdate = true;
+}
+
+// freezeStatic gộp vườn trước khung đầu, giữ material/UV nhưng bỏ tên mesh.
+// Hợp đồng nhận diện: bản đồ cỏ 4 m và đá 2,4 m của garden_lawn/garden_paths,
+// mặt cao 2,12 / 2,15 m. Không đụng các ô dữ liệu hay luật claim của J5.
+export function prepareGrassEdges(THREE, scene) {
+  const groups = new Map();
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.normal) return;
+    const m = o.material, map = m?.map;
+    if (!m?.isMeshLambertMaterial || m.userData.grassEdges || !map || map.wrapS !== THREE.RepeatWrapping) return;
+    const path = Math.abs(map.repeat.x - 1 / 2.4) < 1e-6 && Math.abs(map.repeat.y - 1 / 2.4) < 1e-6;
+    const grass = map.repeat.x === 0.25 && map.repeat.y === 0.25;
+    if (!grass && !path) return;
+    const p = o.geometry.attributes.position, n = o.geometry.attributes.normal;
+    let top = 0, valid = true;
+    for (let i = 0; i < p.count; i++) if (n.getY(i) > 0.9) {
+      top++; if (Math.abs(p.getY(i) + o.position.y - (path ? 2.15 : 2.12)) > 0.015) { valid = false; break; }
+    }
+    if (!valid || top < 3) return;
+    let group = groups.get(m); if (!group) groups.set(m, group = { path, meshes: [] }); group.meshes.push(o);
+  });
+  let meshes = 0, segments = 0, vertices = 0, originalVertices = 0;
+  for (const [material, group] of groups) {
+    originalVertices += group.meshes.reduce((sum, o) => sum + (o.geometry.index?.count || o.geometry.attributes.position.count), 0);
+    const built = grassEdgeAttributes(THREE, group.meshes.map(o => o.geometry), 0.75, group.path);
+    group.meshes.forEach((o, i) => { const old = o.geometry; o.geometry = built.geometries[i]; old.dispose(); });
+    patchGrassEdges(material, group.path);
+    meshes += group.meshes.length; segments += built.segments.length; vertices += built.vertices;
+  }
+  return { meshes, segments, originalVertices, vertices, extraDrawCalls: 0 };
+}
 
 // ======================= phần THUẦN JS (chạy trong worker + node) =======================
 // bỏ lọc "Up" (byte + byte hàng trên)
@@ -333,7 +534,7 @@ const LU_PARAMS = {
   6: { // BÃI ĐỖ XE: nhựa sẫm + ố dầu
     ca: [96, 96, 98], ka: [0.65, 0, 0.6], tw: [1, 0, 0, 0], t: [0.9, 1.08, 0], s: [0.7, 1.1, 1, 0] },
   8: { // CỎ công viên: xanh ngả vàng + mảng mòn đất
-    ca: [92, 118, 58], ka: [0.6, 0.8, 0], tw: [0, 1, 0, 0], t: [0.82, 1.12, 0], s: [1, 1, 0, 0],
+    ca: [94, 115, 66], ka: [0.6, 0.8, 0], tw: [0, 1, 0, 0], t: [0.82, 1.12, 0], s: [1, 1, 0, 0],
     cb: [132, 118, 90], pb: [0, 0, 0, 0.7], kb: [0.6, 0, 0, 1], mw: [0.85, 0, 0, 0], md: [0.25, 0, 0, 0], mk: [0.64, 0.8, 0.75] },
   9: { // CỎ DẠI / BỤI / RUỘNG
     ca: [86, 100, 56], ka: [0.55, 0.9, 0], tw: [0, 1, 0, 0], t: [0.75, 1.15, 0], s: [1, 1, 0, 0],
@@ -371,11 +572,55 @@ uniform highp sampler2D tLuCov;
 uniform float uLuOn;
 uniform float uLuEdge;   // LOCAL_HALF: 170 m cuối hoà về màu đỉnh (tấm thô bên ngoài cùng màu đỉnh → không đường nối)
 uniform vec4 uLuGrid;    // x0, z0, res, n
+// LTOVAL1: six vec4; mirrored by js/shared/lachtray_track.js (no world import).
+uniform vec4 uLtField, uLtOval, uLtTrack, uLtCorridor, uLtApron, uLtPitch;
+float luStripeT, luStripeA, luLtActive, luLtApron;
 varying vec3 vLuW;
 const float C_NAT = 0.0, C_URB = 1.0, C_IND = 2.0, C_PLAZA = 3.0, C_TEMPLE = 4.0, C_CAMPUS = 5.0, C_PARKING = 6.0, C_DIRT = 7.0,
   C_GRASS = 8.0, C_ROUGH = 9.0, C_TURF = 10.0, C_COURT = 11.0, C_TRACK = 12.0, C_POOL = 13.0, C_MARKET = 14.0, C_BLD = 15.0;
 vec3 luS2L(vec3 c) { return pow(c / 255.0, vec3(2.2)); }
 float luH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Analytic sports surfaces must bypass the vacant-lot raster edge jitter.
+float luStadiumClass(float c, vec2 p, float sd, float corridor) {
+  luLtActive = 0.0; luLtApron = 0.0;
+  if (uLtApron.w < 0.5 || sd - uLtTrack.x > uLtApron.z ||
+      !(c == C_TURF || c == C_TRACK || c == C_PLAZA || c == uLtPitch.w)) return c;
+  luLtActive = 1.0; luStripeA = 0.0;
+  if (sd < 0.0) {
+    if (abs(p.x) <= uLtPitch.x && abs(p.y) <= uLtPitch.y) {
+      luStripeT = (p.x + uLtPitch.x) / (2.0 * uLtPitch.z); luStripeA = 1.0;
+    }
+    return C_TURF;
+  }
+  if (sd <= uLtTrack.x || corridor <= 0.0) return C_TRACK;
+  if (sd <= uLtTrack.x + uLtTrack.w) { luLtApron = 1.0; return uLtApron.x; }
+  return uLtPitch.w;
+}
+vec3 luStadiumPaint(vec3 col, float sd, float corridor, float aa) {
+  if (luLtActive < 0.5) return col;
+  col *= mix(1.0, uLtApron.y, luLtApron);
+  vec3 turf = LU_CA[10] * 0.85, track = LU_CA[12] * 0.88;
+  vec3 apron = LU_CA[int(uLtApron.x + 0.5)] * uLtApron.y * 0.85;
+  vec3 outer = LU_CA[int(uLtPitch.w + 0.5)] * 0.95;
+  // Neighbour approximations only in the derivative-wide boundary band.
+  // No second luClass call: fxc inlining cost remains bounded in both tiers.
+  if (abs(sd) < aa) col = mix(col, sd < 0.0 ? track : turf,
+      sd < 0.0 ? smoothstep(-aa, aa, sd) : 1.0 - smoothstep(-aa, aa, sd));
+  float outerLane = sd - uLtTrack.x;
+  if (abs(outerLane) < aa && corridor > aa) col = mix(col, outerLane < 0.0 ? apron : track,
+      outerLane < 0.0 ? smoothstep(-aa, aa, outerLane) : 1.0 - smoothstep(-aa, aa, outerLane));
+  float apronEdge = outerLane - uLtTrack.w;
+  if (abs(apronEdge) < aa && corridor > aa) col = mix(col, apronEdge < 0.0 ? outer : apron,
+      apronEdge < 0.0 ? smoothstep(-aa, aa, apronEdge) : 1.0 - smoothstep(-aa, aa, apronEdge));
+  if (abs(corridor) < aa && sd > uLtTrack.x + aa) col = mix(col, corridor < 0.0 ? apron : track,
+      corridor < 0.0 ? smoothstep(-aa, aa, corridor) : 1.0 - smoothstep(-aa, aa, corridor));
+  float lw = uLtTrack.z, lane = clamp(floor(sd / uLtTrack.y + 0.5), 0.0, 6.0);
+  float line = (1.0 - smoothstep(lw * 0.5 - aa, lw * 0.5 + aa, abs(sd - lane * uLtTrack.y))) * min(1.0, lw / aa);
+  line *= step(-lw - aa, sd) * step(sd, uLtTrack.x + lw + aa);
+  // Multiplicative paint retains surfaces wetness/albedo and puddle response.
+  col *= mix(vec3(1.0), luS2L(vec3(235.0)) / max(LU_CA[12], vec3(0.0001)), line);
+  return col;
+}
 // màu 1 lớp (tuyến tính). d0 = mẫu lớp 0 (bê tông, gạch lát, gạch đỏ, đất), d1 = lớp 1 (cỏ, nhựa, ố, nứt),
 // M = mặt nạ mảng LỚN không lặp (96 m + 151 m xoay), md = vĩ mô vừa 23 m (CHỈ chi tiết mịn — dùng làm mặt nạ mảng thì lặp
 // thành lưới "chữ V" 23 m nhìn từ trên cao, phản biện), cov = độ phủ nhà thô (0 = ngoài vải phố).
@@ -423,7 +668,7 @@ vec3 luClass(float c, float dist, float dens, float cov, vec2 w, vec4 d0, vec4 d
   int i = int(c + 0.5);
   vec4 S = LU_S[i]; vec3 T = LU_T[i], KA = LU_KA[i], MK = LU_MK[i]; vec4 KB = LU_KB[i];
   float F = mix(T.x, T.y, dot(LU_TW[i], M) + T.z) * mix(S.x, 1.0, stain) * mix(1.0, min(crk, S.y), S.z)
-          * (1.0 + S.w * (step(0.5, fract((w.x + w.y) * 0.1)) - 0.5));
+          * (1.0 + S.w * luStripeA * (step(0.5, fract(luStripeT)) - 0.5));
   vec3 A = LU_CA[i] * (KA.x + dot(LU_PA[i], d0) + dot(KA.yz, d1.rg)) * F;
   vec3 B = mix(A * LU_TB[i], LU_CB[i] * (KB.x + dot(LU_PB[i], d0) + dot(KB.yz, d1.rg)) * F, KB.w);
   return mix(A, B, smoothstep(MK.x, MK.y, dot(LU_MW[i], M) + dot(LU_MD[i], md)) * MK.z);
@@ -433,6 +678,15 @@ const MAIN = /* glsl */`
   {
     vec3 vcol = diffuseColor.rgb;
     vec2 w = vLuW.xz;
+    luStripeT = (w.x + w.y) * 0.1; luStripeA = 1.0;
+    vec2 ltW = w - uLtField.xy;
+    vec2 ltP = vec2(uLtField.z * ltW.x - uLtField.w * ltW.y, uLtField.w * ltW.x + uLtField.z * ltW.y);
+    float ltSD = length(vec2(max(abs(ltP.x - uLtOval.x) - uLtOval.z, 0.0), ltP.y - uLtOval.y)) - uLtOval.w;
+    vec2 ltBox = abs(ltP - vec2((uLtCorridor.x + uLtCorridor.y) * 0.5, (uLtCorridor.z + uLtCorridor.w) * 0.5))
+        - vec2((uLtCorridor.y - uLtCorridor.x) * 0.5, (uLtCorridor.w - uLtCorridor.z) * 0.5) + 1.0;
+    float ltCorridor = length(max(ltBox, 0.0)) + min(max(ltBox.x, ltBox.y), 0.0) - 1.0;
+    // Derivatives in uniform control flow, including the corridor end caps.
+    float ltAA = max(0.0001, max(fwidth(ltSD), fwidth(ltCorridor)) * 0.5);
     // mẫu chi tiết lấy NGOÀI mọi nhánh (đạo hàm ngầm của texture() chỉ xác định trong luồng điều khiển đồng nhất)
     vec4 d0 = texture(tLuDet, vec3(w * 0.25, 0.0));
     vec4 m = texture(tLuDet, vec3(w * (1.0 / 96.0), 2.0));
@@ -453,7 +707,8 @@ const MAIN = /* glsl */`
 #ifdef LU_LITE
       vec4 s = texelFetch(tLuMap, ivec2(g + 0.5), 0);
       float r0 = floor(s.r * 255.0 + 0.5);
-      vec3 col = luClass(mod(r0, 16.0), s.g * (255.0 / 8.0), floor(r0 / 16.0) * (1.0 / 15.0), cov, w, d0, d1, M, md, vcol);
+      float c = luStadiumClass(mod(r0, 16.0), ltP, ltSD, ltCorridor);
+      vec3 col = luClass(c, s.g * (255.0 / 8.0), floor(r0 / 16.0) * (1.0 / 15.0), cov, w, d0, d1, M, md, vcol);
 #else
       vec2 b = floor(g), f = g - b;
       ivec2 ib = ivec2(b);
@@ -476,16 +731,17 @@ const MAIN = /* glsl */`
       if (sb > best) { best = sb; c = cs.z; }
       sb = dot(wt, vec4(equal(cs, cs.wwww)));
       if (sb > best) { c = cs.w; }
+      c = luStadiumClass(c, ltP, ltSD, ltCorridor);
       vec3 col = luClass(c, dist, dens, cov, w, d0, d1, M, md, vcol);
 #endif
+      col = luStadiumPaint(col, ltSD, ltCorridor, ltAA);
       diffuseColor.rgb = mix(vcol, col, dry);
     }
   }
 `;
 
-// WebGL1 (không RG8 / sampler2DArray): giữ màu đỉnh — material vẫn hợp lệ.
+// WebGL2 hỗ trợ RG8 / sampler2DArray.
 function patch(sh, renderer, uni) {
-  if (renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false) return false;
   Object.assign(sh.uniforms, uni);
   sh.vertexShader = sh.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vLuW;')
@@ -530,15 +786,28 @@ export function makeGroundSystem(THREE, opt = {}) {
     tLuMap: { value: mapTex }, tLuDet: { value: detTex }, tLuCov: { value: covTex }, uLuOn: { value: 0 },
     uLuEdge: { value: opt.edge || 1e6 },
     uLuGrid: { value: new THREE.Vector4(LU_GRID.x0, LU_GRID.z0, LU_GRID.res, n) },
+    // Exact duplicate of TRACK_UNIFORMS, tested to 1e-6; street-bake graph stays fixed.
+    uLtField: { value: new THREE.Vector4(727.33, 627.805, Math.cos(Math.atan2(-67.03,76.78)), Math.sin(Math.atan2(-67.03,76.78))) },
+    uLtOval: { value: new THREE.Vector4(-1.07, .45, 45.69, 35.75) },
+    uLtTrack: { value: new THREE.Vector4(7.32, 1.22, .05, 9.0) },
+    uLtCorridor: { value: new THREE.Vector4(-46.76, 44.62, 43.0, 49.9) },
+    uLtApron: { value: new THREE.Vector4(10, .94, 14.0, 1) },
+    uLtPitch: { value: new THREE.Vector4(50.961, 33.190, 5.662, 5) },
   };
-  const key = 'landuse-v5' + (opt.lite ? '-lite' : '');
+  const key = 'landuse-v7-ltoval1' + (opt.lite ? '-lite' : '');
+  let edgesReady = false;
   function material(mo = {}) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     if (opt.lite) m.defines = { LU_LITE: '' };
     if (mo.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = mo.polygonOffset[0]; m.polygonOffsetUnits = mo.polygonOffset[1]; }
-    m.onBeforeCompile = (sh, renderer) => { m.userData.webgl1 = !patch(sh, renderer, uniforms); };
+    m.onBeforeCompile = (sh, renderer) => { patch(sh, renderer, uniforms); };
     m.customProgramCacheKey = () => key;
     m.name = 'landuse_ground';
+    m.onBeforeRender = (_renderer, scene) => {
+      if (edgesReady) return;
+      edgesReady = true; stats.grassEdges = prepareGrassEdges(THREE, scene);
+    };
+    if (gfx2On('surfaces')) applyGroundSurfaces(m, { THREE });
     return m;
   }
   let worker = null, pending = 0;

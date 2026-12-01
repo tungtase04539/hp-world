@@ -1,0 +1,150 @@
+{
+  "rec": {
+    "src": "cityx",
+    "id": "cx:0b9c076a-54bf-40c3-889f-f40d7be5966e:93b4788b63fa4f54:9629eeaa72d2ca2f",
+    "seed16": 38957,
+    "footprint": [
+      [
+        2032.74,
+        2728.23
+      ],
+      [
+        2033.34,
+        2730.38
+      ],
+      [
+        2051.54,
+        2723.19
+      ],
+      [
+        2048.64,
+        2715.91
+      ],
+      [
+        2044.3,
+        2717.62
+      ],
+      [
+        2045.39,
+        2720.35
+      ],
+      [
+        2032.68,
+        2725.36
+      ]
+    ],
+    "area": 107.42919999966398,
+    "width": 7.8405404162954255,
+    "rectFill": 0.7001856225894999,
+    "longSide": 19.56875315394427,
+    "cx": 2042.4205259175387,
+    "cz": 2723.6442646440646,
+    "ring": "cityx",
+    "floors": 3,
+    "height": 10.5,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "amenity": null,
+      "building": null,
+      "name": null
+    },
+    "rb": null,
+    "wallColour": 13808780,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "cells": [
+      "4,6"
+    ],
+    "oldCode": 0,
+    "csvJoined": true,
+    "front": [
+      2033.04,
+      2729.3050000000003
+    ],
+    "frontEdge": 0,
+    "frontage": 2.2321514285550346,
+    "streetKey": "way:241419387",
+    "streetName": "",
+    "streetClass": "h",
+    "frontDistance": 2.1223919982220876,
+    "along": 224.9997837690706,
+    "roadId": 241419387,
+    "edgeRoles": [
+      "front",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side",
+      "side"
+    ],
+    "sourceId": "0b9c076a-54bf-40c3-889f-f40d7be5966e",
+    "sourceGeometrySha256": "93b4788b63fa4f543be969281153ad0ee6076479b224096d18696bf46b1ebe80",
+    "ownership": "cityx",
+    "type": {
+      "family": "tube",
+      "kit": "tube_90s",
+      "sub": "tube",
+      "rule": "e6_tube",
+      "pins": {
+        "floors": 3
+      },
+      "legacy": {
+        "cityxCode": 0,
+        "rsName": "MODERN"
+      },
+      "kitted": true
+    },
+    "index": 46261,
+    "fadeIndex": 46262,
+    "kit": "tube_90s",
+    "streetWidth": 4.244783996444175,
+    "groundHeight": 0,
+    "ctx": {
+      "floors": 3
+    },
+    "variantSeed": 3036178478,
+    "strictNeighbour": true
+  },
+  "params": {
+    "floors": 3,
+    "groundH": 4.1,
+    "storeyH": 3.5,
+    "groundUse": "shop",
+    "front": "shutter_grey",
+    "paint": "p.tile_white",
+    "paint2": "same",
+    "hueJit": -3,
+    "valJit": 0,
+    "age": 1,
+    "upperLayout": [
+      "balc_door_win",
+      "balc_door_win"
+    ],
+    "win": "t9_windows_a/alu_green",
+    "balcDoor": "t9_windows_b/wood_glass_blue",
+    "railing": "t9_railings/inox_tube",
+    "balconyDepth": 1.1,
+    "columns": "none",
+    "topper": "balustrade",
+    "flatRoof": "roof_nem_tiles",
+    "clutterTank": "tank_plastic",
+    "clutterSolar": false,
+    "clutterAntenna": false,
+    "clutterPots": true,
+    "balconyClutter": "plants",
+    "ac": 2,
+    "awning": "canvas"
+  },
+  "kitFamily": "tube_90s",
+  "source": {
+    "csvSha256": "83afe6992b938fa3234c1dce61eabf1274d7e52792be242fc70cc5359b1a7d92",
+    "uuid": "0b9c076a-54bf-40c3-889f-f40d7be5966e",
+    "cell": "4,6",
+    "seed16": 38957
+  },
+  "expectedError": "Footprint cannot be triangulated"
+}

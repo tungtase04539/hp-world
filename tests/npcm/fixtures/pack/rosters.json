@@ -1,0 +1,19 @@
+{
+  "schema": "npcm-pack-rosters/1",
+  "seed": 606,
+  "phase1": [
+    { "id": "n01", "trial": "trial_f", "clipClass": "f_y", "zone": "K1" },
+    { "id": "n02", "trial": "trial_f", "clipClass": "f_y", "zone": "K1" },
+    { "id": "n05", "trial": "trial_f", "clipClass": "f_me", "zone": "K1" },
+    { "id": "n08", "trial": "trial_m", "clipClass": "m_y", "zone": "K1" },
+    { "id": "n09", "trial": "trial_f", "clipClass": "f_y", "zone": "K1" },
+    { "id": "n12", "trial": "trial_f", "clipClass": "f_y", "zone": "K2" },
+    { "id": "n14", "trial": "trial_f", "clipClass": "f_y", "zone": "K2" },
+    { "id": "n22", "trial": "trial_m", "clipClass": "m_e", "zone": "K3" },
+    { "id": "n37", "trial": "trial_m", "clipClass": "m_e", "zone": "K4" },
+    { "id": "n44", "trial": "trial_m", "clipClass": "m_e", "zone": "K5" },
+    { "id": "n46", "trial": "trial_f", "clipClass": "f_y", "zone": "K5" },
+    { "id": "n51", "trial": "trial_m", "clipClass": "m_e", "zone": "K6" }
+  ],
+  "synthetic": { "count": 80, "startIds": ["n01", "n02", "n05", "n08", "n09"], "trialCycle": ["trial_f", "trial_m"] }
+}

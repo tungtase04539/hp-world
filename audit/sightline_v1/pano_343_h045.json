@@ -1,0 +1,28 @@
+{
+ "id": "pano_343_h045",
+ "x": 339.5,
+ "z": 770.9,
+ "near": {
+  "d": 6.07,
+  "name": "fab#7388",
+  "kind": "fab",
+  "b": 7388,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 4,
+  "el": -3,
+  "fpAt": 7388,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 8,
+ "confidence": 0.6,
+ "note": "Shop front with blue-striped awning ~8 m ahead fills centre; road opens to the left.",
+ "usd": 0.001622172
+}

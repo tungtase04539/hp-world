@@ -1,0 +1,44 @@
+{
+  "syntaxFiles": 21,
+  "regression": {
+    "tests": 8,
+    "pass": 8
+  },
+  "pagesWave7": {
+    "tests": 80,
+    "pass": 79,
+    "skip": 1,
+    "fail": 0
+  },
+  "server": {
+    "tests": 739,
+    "pass": 735,
+    "skip": 3,
+    "fail": 1,
+    "knownFailure": "SO-9"
+  },
+  "netFinal": {
+    "tests": 421,
+    "pass": 420,
+    "fail": 1,
+    "knownFailure": "roadprobe <= 2 us"
+  },
+  "isolatedBenchmarks": {
+    "tests": 19,
+    "pass": 19
+  },
+  "browser": {
+    "checks": 11,
+    "errors": [],
+    "diagLiteJsErrors": 0,
+    "diagFullJsErrors": 0,
+    "script": "tools/qa/home_review.sh",
+    "ports": [
+      10010,
+      10011,
+      10012,
+      10013,
+      10014
+    ]
+  }
+}

@@ -1,0 +1,727 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n54_chi_trang",
+  "owner": "n54_chi_trang",
+  "zone": "K6",
+  "title": {
+    "vi": "Lời bàn trước ca hoa tiêu",
+    "en": "A Conversation Before Pilotage"
+  },
+  "premise": {
+    "vi": "Chị Trang muốn người mới hiểu vì sao một ca hoa tiêu bắt đầu bằng việc nghe cả tổ.",
+    "en": "Trang wants newcomers to understand why a pilotage shift begins by listening to the whole team."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n54_chi_trang",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n54_chi_trang.s1",
+      "title": {
+        "vi": "Bàn trước khi ra ca",
+        "en": "A Discussion Before the Shift"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n54_chi_trang",
+        "n32_anh_cuong"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l01",
+            "vi": "Trước ca, chị luôn hỏi cả tổ đã nắm việc chưa.",
+            "en": "Before a shift, I always ask whether the whole team understands the plan.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l02",
+            "vi": "Có điều chưa rõ thì nói ngay, không đoán.",
+            "en": "If something is unclear, say so rather than guessing.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l03",
+            "vi": "Anh Cường vừa ghé, chị muốn trao đổi cách nhắc người mới.",
+            "en": "Cường stopped by. I want to discuss how to brief newcomers.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l04",
+            "vi": "Câu ngắn và xác nhận lại thì ai cũng dễ theo.",
+            "en": "Short instructions and confirmation make it easier for everyone.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n32_anh_cuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l05",
+            "vi": "Mình chỉ bàn nguyên tắc chung, không ghi tuyến tàu.",
+            "en": "We are discussing general principles, not recording a vessel route.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l06",
+            "vi": "Em chụp bàn họp trống cho chị xem cách xếp ghế nhé.",
+            "en": "Could you photograph the empty meeting table so I can see the chair layout?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Bàn họp trống trước ca cảng",
+              "en": "An empty meeting table before a port shift"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n32_anh_cuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l07",
+            "vi": "Ảnh không có giấy tờ hay bảng thông tin ca.",
+            "en": "The photo contains no paperwork or shift information.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l08",
+            "vi": "Ghế ở đầu bàn hơi xa, người mới khó nghe.",
+            "en": "The chair at the end is rather far away, so a newcomer may struggle to hear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l09",
+            "vi": "Dịch ghế vào trong vẫn còn đường ra cửa.",
+            "en": "Moving the chair inward still leaves a clear way to the door.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n32_anh_cuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l10",
+            "vi": "Chị muốn cả tổ nhìn được nhau khi xác nhận.",
+            "en": "I want the whole team to see one another when confirming.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l11",
+            "vi": "Em thử ca hoa tiêu học việc có người hướng dẫn nhé.",
+            "en": "Try an apprentice pilotage shift with supervision.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s1.l12",
+            "vi": "Thiếu hướng dẫn thì dừng, không tự điều khiển.",
+            "en": "If guidance is missing, stop rather than taking control alone.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n54_chi_trang"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n54_chi_trang.s2",
+      "title": {
+        "vi": "Nghe rồi xác nhận",
+        "en": "Listening and Confirming"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n54_chi_trang",
+        "n32_anh_cuong"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l01",
+            "vi": "Ca này dùng hướng dẫn hiện hành của hệ thống.",
+            "en": "This shift uses the current instructions from the system.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l02",
+            "vi": "Em đeo đủ đồ bảo hộ của ca trước khi vào.",
+            "en": "Put on all the shift’s required safety equipment before entering.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l03",
+            "vi": "Đợi người phụ trách phân vai, không đi ra khu làm việc một mình.",
+            "en": "Wait for the supervisor to assign roles. Do not enter the work area alone.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4.3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l04",
+            "vi": "Anh Cường phối hợp theo tín hiệu đã thống nhất.",
+            "en": "Cường will coordinate using the agreed signals.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l05",
+            "vi": "Không rõ tín hiệu thì báo và chờ hướng dẫn lại.",
+            "en": "If a signal is unclear, report it and wait for clarification.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l06",
+            "vi": "Điều quan trọng là mọi người hiểu cùng một việc.",
+            "en": "What matters is that everyone understands the same task.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "hoa_tieu",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l07",
+            "vi": "Em đã hỏi lại khi chưa chắc, như thế rất tốt.",
+            "en": "You asked again when you were unsure. That was good.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l08",
+            "vi": "Một câu xác nhận giúp cả tổ biết mình đang chờ gì.",
+            "en": "A confirmation tells the whole team what we are waiting for.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l09",
+            "vi": "Lượt phối hợp vừa rồi rõ ràng, không ai phải đoán.",
+            "en": "That coordination was clear. Nobody had to guess.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n32_anh_cuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l10",
+            "vi": "Chị sẽ bắt đầu buổi bàn ca bằng câu hỏi cụ thể hơn.",
+            "en": "I will start the briefing with a more specific question.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l11",
+            "vi": "Không phải chỉ hỏi có hiểu không rồi đi ngay.",
+            "en": "Not just ask whether everyone understands and leave.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s2.l12",
+            "vi": "Mình xem lại cách xếp ghế trước khi kết thúc nhé.",
+            "en": "Let us review the chair arrangement before we finish.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n54_chi_trang"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n54_chi_trang.s3",
+      "title": {
+        "vi": "Một chỗ cho câu hỏi",
+        "en": "Room for a Question"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n54_chi_trang"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l01",
+            "vi": "Chị đã dịch ghế để người mới gần bàn hơn.",
+            "en": "I moved the chair so a newcomer can sit closer to the table.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l02",
+            "vi": "Lối ra vẫn để trống, không kê thêm đồ.",
+            "en": "The exit remains clear; I have not put anything else there.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l03",
+            "vi": "Em mở ảnh bàn trống lúc trước cho chị so nhé.",
+            "en": "Please open the earlier photo of the empty table for comparison.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l04",
+            "vi": "Anh Cường góp ý nên để ai cũng có lượt nói.",
+            "en": "Cường suggested giving everyone a turn to speak.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l05",
+            "vi": "Chị sẽ dành một khoảng cuối buổi để hỏi lại.",
+            "en": "I will leave time at the end for questions.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l06",
+            "vi": "Thông tin vận hành vẫn lấy từ hệ thống hiện hành.",
+            "en": "Operational information still comes from the current system.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K6",
+            "near": "cổng cảng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l07",
+            "vi": "Bây giờ chị nhìn rõ từng vị trí quanh bàn.",
+            "en": "Now I can see every seat around the table clearly.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l08",
+            "vi": "Người mới có thể hỏi mà không phải chen lời.",
+            "en": "A newcomer can ask without having to interrupt.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l09",
+            "vi": "Anh Cường sẽ cùng chị thử cách bàn ca này.",
+            "en": "Cường will try this briefing approach with me.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l10",
+            "vi": "Cảm ơn em đã nói ra điều mình chưa chắc.",
+            "en": "Thank you for saying when you were unsure.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n54_chi_trang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n54_chi_trang.s3.l11",
+            "vi": "Về đến bờ an toàn mới là kết thúc một ca tốt.",
+            "en": "A safe return to shore is what completes a good shift.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n54_chi_trang"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n54_chi_trang",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1610,
+    "estSec": 107.3,
+    "writtenBy": "G13c"
+  }
+}

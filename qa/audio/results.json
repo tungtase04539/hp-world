@@ -1,0 +1,1394 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-24T12:25:16.013940+00:00",
+  "productionEnabled": false,
+  "storageSha": "8cd29f12f2503e390b149874124ce0b7206f2b94",
+  "assets": {
+    "contents": 211,
+    "fullBytes": 15735789,
+    "liteBytes": 10516602,
+    "verifiedAudioHashes": 422
+  },
+  "tests": {
+    "pagesWave7AudioWeather": {
+      "total": 88,
+      "passed": 87,
+      "skipped": 1,
+      "failed": 0
+    },
+    "vehicleAudioRegression": {
+      "passed": 7,
+      "failed": 0
+    },
+    "syntaxCheckedFiles": 18
+  },
+  "full": {
+    "quality": "full",
+    "initial": {
+      "audio": {
+        "tier": 3,
+        "music": "music-rain",
+        "pcm": 6720000,
+        "reserved": 0,
+        "encoded": 241385,
+        "fetchedBytes": 241385,
+        "sources": 1,
+        "pending": 0,
+        "decks": 1,
+        "budget": {
+          "pcm": 50331648,
+          "sources": 8,
+          "cache": 100000000
+        },
+        "events": [
+          {
+            "at": 13.401600000143052,
+            "type": "loaded",
+            "id": "ambience-rain",
+            "bytes": 214755,
+            "pcm": 5760000
+          },
+          {
+            "at": 13.402,
+            "type": "play",
+            "id": "ambience-rain",
+            "kind": "ambience",
+            "position": null,
+            "loop": true
+          },
+          {
+            "at": 13.405800000190736,
+            "type": "loaded",
+            "id": "hp_voice_059",
+            "bytes": 11010,
+            "pcm": 503040
+          },
+          {
+            "at": 13.4065,
+            "type": "play",
+            "id": "hp_voice_059",
+            "kind": "voice",
+            "position": {
+              "x": 26,
+              "z": 120
+            },
+            "loop": false
+          },
+          {
+            "at": 13.406600000143051,
+            "type": "speech",
+            "id": "hp_voice_059",
+            "speaker": "guide",
+            "priority": 2,
+            "position": {
+              "x": 26,
+              "z": 120
+            },
+            "audible": true
+          },
+          {
+            "at": 13.642700000047684,
+            "type": "music",
+            "id": "music-rain"
+          },
+          {
+            "at": 15.924900000095368,
+            "type": "loaded",
+            "id": "sfx-moto-horn-02",
+            "bytes": 5676,
+            "pcm": 134400
+          },
+          {
+            "at": 15.925,
+            "type": "play",
+            "id": "sfx-moto-horn-02",
+            "kind": "sfx",
+            "loop": false
+          },
+          {
+            "at": 17.407700000047683,
+            "type": "loaded",
+            "id": "sfx-moto-horn-03",
+            "bytes": 6185,
+            "pcm": 153600
+          },
+          {
+            "at": 17.407800000190736,
+            "type": "play",
+            "id": "sfx-moto-horn-03",
+            "kind": "sfx",
+            "loop": false
+          },
+          {
+            "at": 17.441400000095367,
+            "type": "loaded",
+            "id": "hp_voice_014",
+            "bytes": 3759,
+            "pcm": 168960
+          },
+          {
+            "at": 17.441700000047685,
+            "type": "play",
+            "id": "hp_voice_014",
+            "kind": "voice",
+            "position": {
+              "x": -13.721748015622293,
+              "y": 2.11,
+              "z": 71.66530662161952
+            },
+            "loop": false
+          },
+          {
+            "at": 17.441700000047685,
+            "type": "speech",
+            "id": "hp_voice_014",
+            "speaker": "traffic-180",
+            "priority": 1,
+            "position": {
+              "x": -13.721748015622293,
+              "y": 2.11,
+              "z": 71.66530662161952
+            },
+            "audible": true
+          }
+        ],
+        "settings": {
+          "music": 0.65,
+          "voice": 1,
+          "sfx": 0.8,
+          "ambience": 0.6,
+          "muted": false,
+          "saveData": false
+        }
+      },
+      "resourceBytes": 1838031
+    },
+    "muted": {
+      "p50": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "tier": 3,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "active": {
+      "p50": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "tier": 3,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "audio": {
+      "tier": 3,
+      "music": "music-mist",
+      "pcm": 16949224,
+      "reserved": 0,
+      "encoded": 598490,
+      "fetchedBytes": 598490,
+      "sources": 2,
+      "pending": 0,
+      "decks": 1,
+      "budget": {
+        "pcm": 50331648,
+        "sources": 8,
+        "cache": 100000000
+      },
+      "events": [
+        {
+          "at": 13.401600000143052,
+          "type": "loaded",
+          "id": "ambience-rain",
+          "bytes": 214755,
+          "pcm": 5760000
+        },
+        {
+          "at": 13.402,
+          "type": "play",
+          "id": "ambience-rain",
+          "kind": "ambience",
+          "position": null,
+          "loop": true
+        },
+        {
+          "at": 13.405800000190736,
+          "type": "loaded",
+          "id": "hp_voice_059",
+          "bytes": 11010,
+          "pcm": 503040
+        },
+        {
+          "at": 13.4065,
+          "type": "play",
+          "id": "hp_voice_059",
+          "kind": "voice",
+          "position": {
+            "x": 26,
+            "z": 120
+          },
+          "loop": false
+        },
+        {
+          "at": 13.406600000143051,
+          "type": "speech",
+          "id": "hp_voice_059",
+          "speaker": "guide",
+          "priority": 2,
+          "position": {
+            "x": 26,
+            "z": 120
+          },
+          "audible": true
+        },
+        {
+          "at": 13.642700000047684,
+          "type": "music",
+          "id": "music-rain"
+        },
+        {
+          "at": 15.924900000095368,
+          "type": "loaded",
+          "id": "sfx-moto-horn-02",
+          "bytes": 5676,
+          "pcm": 134400
+        },
+        {
+          "at": 15.925,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 17.407700000047683,
+          "type": "loaded",
+          "id": "sfx-moto-horn-03",
+          "bytes": 6185,
+          "pcm": 153600
+        },
+        {
+          "at": 17.407800000190736,
+          "type": "play",
+          "id": "sfx-moto-horn-03",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 17.441400000095367,
+          "type": "loaded",
+          "id": "hp_voice_014",
+          "bytes": 3759,
+          "pcm": 168960
+        },
+        {
+          "at": 17.441700000047685,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -13.721748015622293,
+            "y": 2.11,
+            "z": 71.66530662161952
+          },
+          "loop": false
+        },
+        {
+          "at": 17.441700000047685,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-180",
+          "priority": 1,
+          "position": {
+            "x": -13.721748015622293,
+            "y": 2.11,
+            "z": 71.66530662161952
+          },
+          "audible": true
+        },
+        {
+          "at": 21.370200000047685,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 24.87310000014305,
+          "type": "loaded",
+          "id": "sfx-moto-horn-01",
+          "bytes": 4074,
+          "pcm": 96000
+        },
+        {
+          "at": 24.87310000014305,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 27.38590000009537,
+          "type": "loaded",
+          "id": "hp_voice_002",
+          "bytes": 3907,
+          "pcm": 165120
+        },
+        {
+          "at": 27.386300000190737,
+          "type": "play",
+          "id": "hp_voice_002",
+          "kind": "voice",
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 27.386300000190737,
+          "type": "speech",
+          "id": "hp_voice_002",
+          "speaker": "qa-driver",
+          "priority": 1,
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "audible": true
+        },
+        {
+          "at": 28.3265,
+          "type": "loaded",
+          "id": "hp_voice_123",
+          "bytes": 11936,
+          "pcm": 551040
+        },
+        {
+          "at": 28.326800000190733,
+          "type": "play",
+          "id": "hp_voice_123",
+          "kind": "voice",
+          "position": {
+            "x": 10,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 28.326800000190733,
+          "type": "speech",
+          "id": "hp_voice_123",
+          "speaker": "qa-guide",
+          "priority": 3,
+          "position": {
+            "x": 10,
+            "z": 14
+          },
+          "audible": true
+        },
+        {
+          "at": 29.339400000095367,
+          "type": "music",
+          "id": "music-quest"
+        },
+        {
+          "at": 30.953300000190733,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 33.321800000190734,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "position": {
+            "x": 12,
+            "y": 2,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 33.35340000009537,
+          "type": "loaded",
+          "id": "music-complete",
+          "bytes": 112520,
+          "pcm": 3072000
+        },
+        {
+          "at": 33.35370000004768,
+          "type": "play",
+          "id": "music-complete",
+          "kind": "music",
+          "loop": false
+        },
+        {
+          "at": 34.38710000014305,
+          "type": "music",
+          "id": "music-rain"
+        },
+        {
+          "at": 36.81980000019073,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 39.404400000095364,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 43.38660000014305,
+          "type": "loaded",
+          "id": "hp_voice_117",
+          "bytes": 12629,
+          "pcm": 585064
+        },
+        {
+          "at": 43.386900000095366,
+          "type": "play",
+          "id": "hp_voice_117",
+          "kind": "voice",
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 43.386900000095366,
+          "type": "speech",
+          "id": "hp_voice_117",
+          "speaker": "qa-recording",
+          "priority": 3,
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "audible": true
+        },
+        {
+          "at": 51.23710000014305,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 51.472900000095365,
+          "type": "loaded",
+          "id": "ambience-street",
+          "bytes": 212039,
+          "pcm": 5760000
+        },
+        {
+          "at": 51.473,
+          "type": "play",
+          "id": "ambience-street",
+          "kind": "ambience",
+          "position": null,
+          "loop": true
+        },
+        {
+          "at": 52.27060000014305,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -13.882214107525003,
+            "y": 2.11,
+            "z": 71.3183377036147
+          },
+          "loop": false
+        },
+        {
+          "at": 52.27060000014305,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-21",
+          "priority": 1,
+          "position": {
+            "x": -13.882214107525003,
+            "y": 2.11,
+            "z": 71.3183377036147
+          },
+          "audible": true
+        },
+        {
+          "at": 56.752300000190736,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 64.35420000004768,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 65.95180000019073,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 70.989,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -12.973780621724005,
+            "y": 2.11,
+            "z": 73.64175840887597
+          },
+          "loop": false
+        },
+        {
+          "at": 70.989,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-11",
+          "priority": 1,
+          "position": {
+            "x": -12.973780621724005,
+            "y": 2.11,
+            "z": 73.64175840887597
+          },
+          "audible": true
+        },
+        {
+          "at": 73.837,
+          "type": "play",
+          "id": "sfx-moto-horn-03",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 76.06970000004769,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 79.67120000004769,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -12.513119531153801,
+            "y": 2.11,
+            "z": 73.77547634094147
+          },
+          "loop": false
+        },
+        {
+          "at": 79.67120000004769,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-330",
+          "priority": 1,
+          "position": {
+            "x": -12.513119531153801,
+            "y": 2.11,
+            "z": 73.77547634094147
+          },
+          "audible": true
+        },
+        {
+          "at": 80.88690000009537,
+          "type": "play",
+          "id": "sfx-moto-horn-03",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 83.0195,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 89.4395,
+          "type": "play",
+          "id": "sfx-moto-horn-03",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 89.62210000014305,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -13.468705674727554,
+            "y": 2.11,
+            "z": 73.20526126884666
+          },
+          "loop": false
+        },
+        {
+          "at": 89.62210000014305,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-168",
+          "priority": 1,
+          "position": {
+            "x": -13.468705674727554,
+            "y": 2.11,
+            "z": 73.20526126884666
+          },
+          "audible": true
+        },
+        {
+          "at": 91.60360000014305,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 94.43740000009537,
+          "type": "music",
+          "id": "music-mist"
+        },
+        {
+          "at": 99.60360000014305,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 100.7225,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -11.678138787036223,
+            "y": 2.11,
+            "z": 70.30416498761178
+          },
+          "loop": false
+        },
+        {
+          "at": 100.7225,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-329",
+          "priority": 1,
+          "position": {
+            "x": -11.678138787036223,
+            "y": 2.11,
+            "z": 70.30416498761178
+          },
+          "audible": true
+        }
+      ],
+      "settings": {
+        "music": 0.65,
+        "voice": 1,
+        "sfx": 0.8,
+        "ambience": 0.6,
+        "muted": false,
+        "saveData": false
+      }
+    },
+    "tier": 3,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "subtitle": "",
+    "tierProbes": [
+      {
+        "tier": 0,
+        "decodeRate": 24000,
+        "pcm": 4822080,
+        "bytes": 297014,
+        "budget": {
+          "pcm": 8388608,
+          "sources": 2,
+          "cache": 15000000
+        },
+        "failures": []
+      },
+      {
+        "tier": 1,
+        "decodeRate": 24000,
+        "pcm": 4822080,
+        "bytes": 297014,
+        "budget": {
+          "pcm": 16777216,
+          "sources": 3,
+          "cache": 25000000
+        },
+        "failures": []
+      },
+      {
+        "tier": 2,
+        "decodeRate": 48000,
+        "pcm": 9644160,
+        "bytes": 344593,
+        "budget": {
+          "pcm": 33554432,
+          "sources": 5,
+          "cache": 60000000
+        },
+        "failures": []
+      },
+      {
+        "tier": 3,
+        "decodeRate": 48000,
+        "pcm": 9644160,
+        "bytes": 344593,
+        "budget": {
+          "pcm": 50331648,
+          "sources": 8,
+          "cache": 100000000
+        },
+        "failures": []
+      }
+    ],
+    "errors": [],
+    "recording": {
+      "mimeType": "video/webm;codecs=vp8,opus",
+      "file": "game-audio.webm",
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "opus",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ],
+      "duration": 7.94292,
+      "bytes": 692829,
+      "levels": [
+        "mean_volume: -31.7 dB",
+        "max_volume: -16.2 dB"
+      ]
+    },
+    "audibleRecording": true,
+    "resourceSummary": {
+      "entries": 28,
+      "encodedBytes": 6873179,
+      "scope": "whole QA including tier probes; initial bytes separate"
+    },
+    "artifacts": "../audio_qa/full"
+  },
+  "lite": {
+    "quality": "lite",
+    "initial": {
+      "audio": {
+        "tier": 1,
+        "music": "music-rain",
+        "pcm": 3310044,
+        "reserved": 0,
+        "encoded": 238436,
+        "fetchedBytes": 238436,
+        "sources": 1,
+        "pending": 0,
+        "decks": 1,
+        "budget": {
+          "pcm": 16777216,
+          "sources": 3,
+          "cache": 25000000
+        },
+        "events": [
+          {
+            "at": 8.046200000047683,
+            "type": "loaded",
+            "id": "ambience-rain",
+            "bytes": 214755,
+            "pcm": 2880000
+          },
+          {
+            "at": 8.046400000095367,
+            "type": "play",
+            "id": "ambience-rain",
+            "kind": "ambience",
+            "position": null,
+            "loop": true
+          },
+          {
+            "at": 8.046700000047684,
+            "type": "loaded",
+            "id": "hp_voice_060",
+            "bytes": 9663,
+            "pcm": 220764
+          },
+          {
+            "at": 8.04710000014305,
+            "type": "play",
+            "id": "hp_voice_060",
+            "kind": "voice",
+            "position": {
+              "x": 26,
+              "z": 120
+            },
+            "loop": false
+          },
+          {
+            "at": 8.04710000014305,
+            "type": "speech",
+            "id": "hp_voice_060",
+            "speaker": "guide",
+            "priority": 2,
+            "position": {
+              "x": 26,
+              "z": 120
+            },
+            "audible": true
+          },
+          {
+            "at": 8.058400000095368,
+            "type": "music",
+            "id": "music-rain"
+          },
+          {
+            "at": 9.4175,
+            "type": "loaded",
+            "id": "sfx-moto-horn-01",
+            "bytes": 4074,
+            "pcm": 48000
+          },
+          {
+            "at": 9.417600000143052,
+            "type": "play",
+            "id": "sfx-moto-horn-01",
+            "kind": "sfx",
+            "loop": false
+          },
+          {
+            "at": 11.144800000190735,
+            "type": "loaded",
+            "id": "sfx-moto-horn-03",
+            "bytes": 6185,
+            "pcm": 76800
+          },
+          {
+            "at": 11.144800000190735,
+            "type": "play",
+            "id": "sfx-moto-horn-03",
+            "kind": "sfx",
+            "loop": false
+          },
+          {
+            "at": 11.7485,
+            "type": "loaded",
+            "id": "hp_voice_014",
+            "bytes": 3759,
+            "pcm": 84480
+          },
+          {
+            "at": 11.748700000047684,
+            "type": "play",
+            "id": "hp_voice_014",
+            "kind": "voice",
+            "position": {
+              "x": -14.264928967517399,
+              "y": 2.11,
+              "z": 71.54523819934333
+            },
+            "loop": false
+          },
+          {
+            "at": 11.748700000047684,
+            "type": "speech",
+            "id": "hp_voice_014",
+            "speaker": "traffic-19",
+            "priority": 1,
+            "position": {
+              "x": -14.264928967517399,
+              "y": 2.11,
+              "z": 71.54523819934333
+            },
+            "audible": true
+          },
+          {
+            "at": 15.380200000047683,
+            "type": "play",
+            "id": "sfx-moto-horn-01",
+            "kind": "sfx",
+            "loop": false
+          }
+        ],
+        "settings": {
+          "music": 0.65,
+          "voice": 1,
+          "sfx": 0.8,
+          "ambience": 0.6,
+          "muted": false,
+          "saveData": false
+        }
+      },
+      "resourceBytes": 1208001
+    },
+    "muted": {
+      "p50": 16.69999999999709,
+      "p95": 16.799999999999272,
+      "tier": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "active": {
+      "p50": 16.69999999999709,
+      "p95": 16.799999999999272,
+      "tier": 1,
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "audio": {
+      "tier": 1,
+      "music": "music-rain",
+      "pcm": 5578256,
+      "reserved": 0,
+      "encoded": 338139,
+      "fetchedBytes": 338139,
+      "sources": 2,
+      "pending": 0,
+      "decks": 1,
+      "budget": {
+        "pcm": 16777216,
+        "sources": 3,
+        "cache": 25000000
+      },
+      "events": [
+        {
+          "at": 8.046200000047683,
+          "type": "loaded",
+          "id": "ambience-rain",
+          "bytes": 214755,
+          "pcm": 2880000
+        },
+        {
+          "at": 8.046400000095367,
+          "type": "play",
+          "id": "ambience-rain",
+          "kind": "ambience",
+          "position": null,
+          "loop": true
+        },
+        {
+          "at": 8.046700000047684,
+          "type": "loaded",
+          "id": "hp_voice_060",
+          "bytes": 9663,
+          "pcm": 220764
+        },
+        {
+          "at": 8.04710000014305,
+          "type": "play",
+          "id": "hp_voice_060",
+          "kind": "voice",
+          "position": {
+            "x": 26,
+            "z": 120
+          },
+          "loop": false
+        },
+        {
+          "at": 8.04710000014305,
+          "type": "speech",
+          "id": "hp_voice_060",
+          "speaker": "guide",
+          "priority": 2,
+          "position": {
+            "x": 26,
+            "z": 120
+          },
+          "audible": true
+        },
+        {
+          "at": 8.058400000095368,
+          "type": "music",
+          "id": "music-rain"
+        },
+        {
+          "at": 9.4175,
+          "type": "loaded",
+          "id": "sfx-moto-horn-01",
+          "bytes": 4074,
+          "pcm": 48000
+        },
+        {
+          "at": 9.417600000143052,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 11.144800000190735,
+          "type": "loaded",
+          "id": "sfx-moto-horn-03",
+          "bytes": 6185,
+          "pcm": 76800
+        },
+        {
+          "at": 11.144800000190735,
+          "type": "play",
+          "id": "sfx-moto-horn-03",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 11.7485,
+          "type": "loaded",
+          "id": "hp_voice_014",
+          "bytes": 3759,
+          "pcm": 84480
+        },
+        {
+          "at": 11.748700000047684,
+          "type": "play",
+          "id": "hp_voice_014",
+          "kind": "voice",
+          "position": {
+            "x": -14.264928967517399,
+            "y": 2.11,
+            "z": 71.54523819934333
+          },
+          "loop": false
+        },
+        {
+          "at": 11.748700000047684,
+          "type": "speech",
+          "id": "hp_voice_014",
+          "speaker": "traffic-19",
+          "priority": 1,
+          "position": {
+            "x": -14.264928967517399,
+            "y": 2.11,
+            "z": 71.54523819934333
+          },
+          "audible": true
+        },
+        {
+          "at": 15.380200000047683,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 21.96210000014305,
+          "type": "loaded",
+          "id": "hp_voice_029",
+          "bytes": 4521,
+          "pcm": 96960
+        },
+        {
+          "at": 21.962300000190734,
+          "type": "play",
+          "id": "hp_voice_029",
+          "kind": "voice",
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 21.962400000095368,
+          "type": "speech",
+          "id": "hp_voice_029",
+          "speaker": "qa-driver",
+          "priority": 1,
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "audible": true
+        },
+        {
+          "at": 22.83710000014305,
+          "type": "loaded",
+          "id": "hp_voice_123",
+          "bytes": 11936,
+          "pcm": 275520
+        },
+        {
+          "at": 22.8375,
+          "type": "play",
+          "id": "hp_voice_123",
+          "kind": "voice",
+          "position": {
+            "x": 10,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 22.837600000143052,
+          "type": "speech",
+          "id": "hp_voice_123",
+          "speaker": "qa-guide",
+          "priority": 3,
+          "position": {
+            "x": 10,
+            "z": 14
+          },
+          "audible": true
+        },
+        {
+          "at": 23.864700000047684,
+          "type": "music",
+          "id": "music-quest"
+        },
+        {
+          "at": 24.780400000095366,
+          "type": "loaded",
+          "id": "sfx-moto-horn-02",
+          "bytes": 5676,
+          "pcm": 67200
+        },
+        {
+          "at": 24.780700000047684,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 27.833400000095367,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "position": {
+            "x": 12,
+            "y": 2,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 27.878300000190734,
+          "type": "loaded",
+          "id": "music-complete",
+          "bytes": 64941,
+          "pcm": 1536000
+        },
+        {
+          "at": 27.8785,
+          "type": "play",
+          "id": "music-complete",
+          "kind": "music",
+          "loop": false
+        },
+        {
+          "at": 28.902900000095368,
+          "type": "music",
+          "id": "music-rain"
+        },
+        {
+          "at": 36.91370000004768,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 37.87870000004769,
+          "type": "loaded",
+          "id": "hp_voice_117",
+          "bytes": 12629,
+          "pcm": 292532
+        },
+        {
+          "at": 37.87890000009537,
+          "type": "play",
+          "id": "hp_voice_117",
+          "kind": "voice",
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "loop": false
+        },
+        {
+          "at": 37.87890000009537,
+          "type": "speech",
+          "id": "hp_voice_117",
+          "speaker": "qa-recording",
+          "priority": 3,
+          "position": {
+            "x": 10,
+            "y": 2,
+            "z": 14
+          },
+          "audible": true
+        },
+        {
+          "at": 42.96040000009537,
+          "type": "play",
+          "id": "sfx-moto-horn-01",
+          "kind": "sfx",
+          "loop": false
+        },
+        {
+          "at": 45.861400000095365,
+          "type": "play",
+          "id": "sfx-moto-horn-02",
+          "kind": "sfx",
+          "loop": false
+        }
+      ],
+      "settings": {
+        "music": 0.65,
+        "voice": 1,
+        "sfx": 0.8,
+        "ambience": 0.6,
+        "muted": false,
+        "saveData": false
+      }
+    },
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "subtitle": "",
+    "tierProbes": [
+      {
+        "tier": 0,
+        "decodeRate": 24000,
+        "pcm": 4822080,
+        "bytes": 297014,
+        "budget": {
+          "pcm": 8388608,
+          "sources": 2,
+          "cache": 15000000
+        },
+        "failures": []
+      },
+      {
+        "tier": 1,
+        "decodeRate": 24000,
+        "pcm": 4822080,
+        "bytes": 297014,
+        "budget": {
+          "pcm": 16777216,
+          "sources": 3,
+          "cache": 25000000
+        },
+        "failures": []
+      },
+      {
+        "tier": 2,
+        "decodeRate": 48000,
+        "pcm": 9644160,
+        "bytes": 344593,
+        "budget": {
+          "pcm": 33554432,
+          "sources": 5,
+          "cache": 60000000
+        },
+        "failures": []
+      },
+      {
+        "tier": 3,
+        "decodeRate": 48000,
+        "pcm": 9644160,
+        "bytes": 344593,
+        "budget": {
+          "pcm": 50331648,
+          "sources": 8,
+          "cache": 100000000
+        },
+        "failures": []
+      }
+    ],
+    "errors": [],
+    "recording": {
+      "mimeType": "video/webm;codecs=vp8,opus",
+      "file": "game-audio.webm",
+      "streams": [
+        {
+          "codec_name": "vp8",
+          "codec_type": "video"
+        },
+        {
+          "codec_name": "opus",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ],
+      "duration": 7.949539,
+      "bytes": 586317,
+      "levels": [
+        "mean_volume: -31.1 dB",
+        "max_volume: -7.5 dB"
+      ]
+    },
+    "audibleRecording": true,
+    "resourceSummary": {
+      "entries": 25,
+      "encodedBytes": 4530048,
+      "scope": "whole QA including tier probes; initial bytes separate"
+    },
+    "artifacts": "../audio_qa/lite"
+  },
+  "diagnostics": {
+    "full": {
+      "jsErrors": 0,
+      "tier": 3,
+      "gpu": "AMD Radeon 890M",
+      "log": "../audio_qa/diag_full.log"
+    },
+    "lite": {
+      "jsErrors": 0,
+      "tier": 1,
+      "gpu": "AMD Radeon 890M",
+      "log": "../audio_qa/diag_lite.log"
+    }
+  },
+  "rtxInitial": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "tier": 3,
+    "muted": {
+      "p50": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "tier": 3,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "active": {
+      "p50": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "tier": 3,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+      "console: hero bed HttpError: fetch for \"http://127.0.0.1:9934/assets/flowerbed_a.glb\" responded with 404: File not found\n    at http://127.0.0.1:9934/lib/three.module.js:43575:12",
+      "console: asset load assets/lechan.glb: bỏ cuộc sau 3 lần Error: HTTP 404\n    at fetchWorker.onmessage (http://127.0.0.1:9934/js/assets.js:130:32)"
+    ]
+  },
+  "limitations": [
+    "Final full/lite QA used Radeon 890M. Initial RTX run had missing GLB fixtures (restored); final RTX rerun unavailable because another long story journey owns its GPU lock. Initial RTX data is not accepted as final gate.",
+    "env5 lacks dot3 career/onboarding gameplay. Exact-ID task/tutorial/audioEvent adapters provided for those modules.",
+    "Existing NPC rig has no mouth geometry/jaw/mouthOpen morph; optional morph hook only.",
+    "Managed PCM counts AudioBuffers, excludes opaque MediaElement/driver buffers.",
+    "VSync-capped rAF frames do not isolate audio GPU time.",
+    "No human listening approval or independently measured whole-mix true-peak claim."
+  ],
+  "cleanup": {
+    "servers9934_9935_9936Stopped": true,
+    "qaBrowsersClosedInFinally": true,
+    "freeDiskBytes": 51198537728,
+    "pushOrPublish": false,
+    "newAiCreditsSpent": 0
+  }
+}

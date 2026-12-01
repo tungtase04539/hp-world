@@ -1,0 +1,28 @@
+{
+ "id": "pano_508_h045",
+ "x": 208.7,
+ "z": -317.1,
+ "near": {
+  "d": 6.34,
+  "name": "fab#2058",
+  "kind": "fab",
+  "b": 2058,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.87,
+  "off": 20,
+  "el": -3,
+  "fpAt": 2058,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.85,
+ "note": "Shop front with awning, glass doors, tree trunk and pavement fill the centre band about 5-6 m away.",
+ "usd": 0.001096572
+}

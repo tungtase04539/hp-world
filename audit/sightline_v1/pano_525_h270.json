@@ -1,0 +1,28 @@
+{
+ "id": "pano_525_h270",
+ "x": 479.6,
+ "z": -370.1,
+ "near": {
+  "d": 5.27,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 20,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.72,
+ "note": "Shuttered shop front with roller gate ~5 m ahead under a concrete canopy and pillar; tiled forecourt.",
+ "usd": 0.001572672
+}

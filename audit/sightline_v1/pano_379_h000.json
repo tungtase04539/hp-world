@@ -1,0 +1,28 @@
+{
+ "id": "pano_379_h000",
+ "x": -474.3,
+ "z": 543.4,
+ "near": {
+  "d": 7.31,
+  "name": "tree@-472.4,536.0",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.82,
+  "off": 14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.6,
+ "note": "Tree trunk near centre in both, but REAL centre band is filled by Mr Lean/Selena shop fronts ~7 m away.",
+ "usd": 0.0010467719999999999
+}

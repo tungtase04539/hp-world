@@ -1,0 +1,719 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n05_co_ba",
+  "owner": "n05_co_ba",
+  "zone": "K1",
+  "title": {
+    "vi": "Bát bún gửi bạn",
+    "en": "A Bowl for a Friend"
+  },
+  "premise": {
+    "vi": "Cô Ba và Cô Nụ cứ hẹn ăn cùng nhau rồi lại bận khách. Lần này Cô Ba muốn giữ lời hẹn.",
+    "en": "Ba and Nụ keep making plans to eat together, only to get busy serving customers. Ba wants to make time at last."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n05_co_ba",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n05_co_ba.s1",
+      "title": {
+        "vi": "Lời hẹn cạnh nồi nước",
+        "en": "A Promise by the Pot"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 7,
+        "to": 10
+      },
+      "cast": [
+        "n05_co_ba",
+        "n09_co_nu"
+      ],
+      "playMin": 2.5,
+      "talkMin": 0.9,
+      "estMin": 3.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l01",
+            "vi": "Cô Nụ vừa ghé mà cô chưa kịp mời ngồi.",
+            "en": "Nụ just stopped by, and I barely had time to offer her a seat.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l02",
+            "vi": "Bên kia hết lượt khách thì tôi sang ngay đây.",
+            "en": "I came over as soon as the customers at my stall were served.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l03",
+            "vi": "Lần trước bảo sẽ ăn với nhau, rồi ai cũng bận.",
+            "en": "Last time we said we would eat together, then we both got busy.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l04",
+            "vi": "Bát bún cá của bà vẫn thơm như mọi khi.",
+            "en": "Your fish noodles still smell as good as ever.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l05",
+            "vi": "Bà đừng khen vội, lát nữa phải nếm mới biết.",
+            "en": "Do not praise them yet. You have to taste them first.",
+            "voiceRole": "f_middle",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l06",
+            "vi": "Giúp cô xem chỗ ngồi này đã đủ thoáng chưa nhé.",
+            "en": "Could you check whether there is enough room to sit here?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n09_co_nu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K1",
+            "near": "Quán hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l07",
+            "vi": "Ghế này đặt sát vào thì không cản người bê bát.",
+            "en": "If the chair is tucked in, it will not block anyone carrying bowls.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l08",
+            "vi": "Bà ngồi xuống đi, tôi canh nồi cho.",
+            "en": "Sit down for a moment. I will watch the pot.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l09",
+            "vi": "Ngồi được một lúc mà cô cứ muốn đứng dậy.",
+            "en": "I sit for a moment and immediately want to get up again.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l10",
+            "vi": "Mấy hôm nay cô cứ nhớ chuyện hai đứa ăn vội bên quầy.",
+            "en": "I have been thinking of all the times we ate in a hurry at the counter.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l11",
+            "vi": "Hôm nay thử chừa ra một quãng, không cần dài.",
+            "en": "Let us set aside a little time; it does not have to be long.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s1.l12",
+            "vi": "Phụ cô một ca, rồi cô chuẩn bị hai bát nhé.",
+            "en": "Help me with a shift, then I will make two bowls.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n05_co_ba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n05_co_ba.s2",
+      "title": {
+        "vi": "Giữ lửa vừa tay",
+        "en": "Keeping the Heat Steady"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 7,
+        "to": 10
+      },
+      "cast": [
+        "n05_co_ba",
+        "n09_co_nu"
+      ],
+      "playMin": 5,
+      "talkMin": 0.9,
+      "estMin": 5.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l01",
+            "vi": "Bát sạch xếp bên này, đường mang đồ nóng để trống.",
+            "en": "Stack the clean bowls here and leave the hot-food path clear.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l02",
+            "vi": "Cá đã chuẩn bị rồi, mình kiểm tra từng phần cho gọn.",
+            "en": "The fish is ready. Let us check the portions and keep things tidy.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l03",
+            "vi": "Nồi nóng thì cầm bằng khăn, đừng vội.",
+            "en": "Use a cloth for the hot pot and take your time.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l04",
+            "vi": "Tôi mang ít rau sang, bà để đâu cho tiện?",
+            "en": "I brought some greens. Where would you like them?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l05",
+            "vi": "Cạnh rổ sạch nhé, cảm ơn bà.",
+            "en": "Beside the clean basket, please. Thank you.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.9,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l06",
+            "vi": "Phần của khách cứ làm trước, hai bát mình tính sau.",
+            "en": "Serve the customers first. Our two bowls can wait.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "phu_bep",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l07",
+            "vi": "Hết lượt rồi, cô mới thấy mặt bàn đã gọn thế nào.",
+            "en": "The rush is over. Now I can see how tidy the counter is.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l08",
+            "vi": "Bát này ít cay hơn, cô Nụ thích thế.",
+            "en": "This bowl is less spicy; Nụ likes it that way.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l09",
+            "vi": "Bà vẫn nhớ à? Tôi tưởng bà quên rồi.",
+            "en": "You still remember? I thought you had forgotten.",
+            "voiceRole": "f_middle",
+            "emotion": "surprised",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l10",
+            "vi": "Quên sao được, lần nào bà cũng xin thêm rau.",
+            "en": "How could I? You ask for extra greens every time.",
+            "voiceRole": "f_middle",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l11",
+            "vi": "Để cô đặt hai bát xuống khi đường đi đã trống.",
+            "en": "I will put the bowls down once the walkway is clear.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s2.l12",
+            "vi": "Mời ngồi cùng, bếp yên rồi mình ăn chậm thôi.",
+            "en": "Come sit with us. The kitchen is quiet now, so we can eat slowly.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n05_co_ba"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n05_co_ba.s3",
+      "title": {
+        "vi": "Bữa ăn không vội",
+        "en": "A Meal Without a Rush"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 7,
+        "to": 10
+      },
+      "cast": [
+        "n05_co_ba",
+        "n09_co_nu"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.8,
+      "estMin": 4.3,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l01",
+            "vi": "Bát nóng đấy, để nguội một chút đã.",
+            "en": "The bowl is hot. Let it cool a little.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l02",
+            "vi": "Nước vừa miệng rồi, vị cá rõ lắm.",
+            "en": "The broth tastes just right, and the fish comes through.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l03",
+            "vi": "Nghe bà nói thế cô mới dám ngồi xuống.",
+            "en": "Hearing you say that, I can finally sit down.",
+            "voiceRole": "f_middle",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l04",
+            "vi": "Sổ có trang món ăn, mở cho hai cô xem với.",
+            "en": "Your journal has food pages. Could you show us one?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l05",
+            "vi": "Không cần ghi bí quyết đâu, cứ ghi điều mình nhớ.",
+            "en": "No need to write down a secret recipe, just what you remember.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l06",
+            "vi": "Cô Nụ làm riêu kỹ lắm, cái đó ai quen cũng biết.",
+            "en": "Nụ takes great care with her crab mixture; everyone who knows her knows that.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "eat",
+            "zone": "K1",
+            "near": "Quán hoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "am_thuc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l07",
+            "vi": "Đọc mấy dòng này thấy nhớ cả buổi sáng.",
+            "en": "Those few lines will remind me of the whole morning.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l08",
+            "vi": "Bữa sau tôi mang bát bánh đa cua sang nhé.",
+            "en": "Next time I will bring over a bowl of bánh đa cua.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l09",
+            "vi": "Ừ, mình hẹn sau lượt khách đông là vừa.",
+            "en": "Yes, let us meet after the busy spell.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l10",
+            "vi": "Cô sẽ để sẵn chiếc ghế này cho bà.",
+            "en": "I will keep this chair ready for you.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n05_co_ba.s3.l11",
+            "vi": "Cảm ơn đã giúp hai cô ăn được một bữa tử tế.",
+            "en": "Thank you for helping us sit down for a proper meal.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n05_co_ba"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n05_co_ba",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 13.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1481,
+    "estSec": 98.6,
+    "writtenBy": "G13c"
+  }
+}

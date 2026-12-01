@@ -1,0 +1,669 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "validation": "object",
+    "rows": "array"
+  },
+  "rowOwners": {
+    "rows": "G0",
+    "portDetails": "G3",
+    "foodDetails": "G4",
+    "transportDetails": "G5",
+    "serviceDetails": "G6"
+  },
+  "validation": {
+    "minReactionMs": 120,
+    "minIntervalStddevMs": 5,
+    "minIntervalsForJitter": 3
+  },
+  "rows": [
+    {
+      "id": "boc_xep",
+      "name": {
+        "vi": "Bốc xếp",
+        "en": "Stevedore"
+      },
+      "group": "port",
+      "legacyId": null,
+      "venueKind": "contractor",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 6,
+          "end": 14,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 14,
+          "end": 22,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 22,
+          "end": 6,
+          "minRank": "tho"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "rain": 0.1
+      }
+    },
+    {
+      "id": "lai_cau",
+      "name": {
+        "vi": "Lái cẩu",
+        "en": "Crane operator"
+      },
+      "group": "port",
+      "legacyId": null,
+      "venueKind": "crane_team",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 6,
+          "end": 14,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 14,
+          "end": 22,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 22,
+          "end": 6,
+          "minRank": "tho"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "wind": 0.2
+      }
+    },
+    {
+      "id": "hoa_tieu",
+      "name": {
+        "vi": "Hoa tiêu",
+        "en": "Harbour pilot"
+      },
+      "group": "port",
+      "legacyId": null,
+      "venueKind": "pilot_station",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 6,
+          "end": 14,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 14,
+          "end": 22,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 22,
+          "end": 6,
+          "minRank": "tho"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "fog": 0.25
+      }
+    },
+    {
+      "id": "tho_han",
+      "name": {
+        "vi": "Thợ hàn tàu",
+        "en": "Ship welder"
+      },
+      "group": "port",
+      "legacyId": null,
+      "venueKind": "workshop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 6,
+          "end": 14,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 14,
+          "end": 22,
+          "minRank": "hoc_viec"
+        },
+        {
+          "start": 22,
+          "end": 6,
+          "minRank": "tho"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "phu_bep",
+      "name": {
+        "vi": "Phụ bếp",
+        "en": "Kitchen worker"
+      },
+      "group": "food",
+      "legacyId": "quancoc",
+      "venueKind": "shop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          10,
+          13
+        ],
+        [
+          17,
+          21
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "banh_da_cua",
+      "name": {
+        "vi": "Bánh đa cua",
+        "en": "Crab noodle cook"
+      },
+      "group": "food",
+      "legacyId": null,
+      "venueKind": "shop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          5,
+          10
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "cold": 0.1
+      }
+    },
+    {
+      "id": "nem_cua_be",
+      "name": {
+        "vi": "Nem cua bể",
+        "en": "Crab roll cook"
+      },
+      "group": "food",
+      "legacyId": null,
+      "venueKind": "shop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          17,
+          21
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "banh_mi_que",
+      "name": {
+        "vi": "Bánh mì que",
+        "en": "Bread cook"
+      },
+      "group": "food",
+      "legacyId": null,
+      "venueKind": "cart",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          16,
+          23
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "tra_da",
+      "name": {
+        "vi": "Trà đá",
+        "en": "Iced tea seller"
+      },
+      "group": "food",
+      "legacyId": null,
+      "venueKind": "cart",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "heat": 0.2
+      }
+    },
+    {
+      "id": "ca_phe",
+      "name": {
+        "vi": "Cà phê",
+        "en": "Coffee maker"
+      },
+      "group": "food",
+      "legacyId": null,
+      "venueKind": "shop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          6,
+          10
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "cold": 0.1
+      }
+    },
+    {
+      "id": "xe_om",
+      "name": {
+        "vi": "Xe ôm",
+        "en": "Motorbike rider"
+      },
+      "group": "transport",
+      "legacyId": "xeom",
+      "venueKind": "fleet",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "rain": 0.2
+      }
+    },
+    {
+      "id": "giao_hang",
+      "name": {
+        "vi": "Giao hàng",
+        "en": "Delivery worker"
+      },
+      "group": "transport",
+      "legacyId": "shipper",
+      "venueKind": "fleet",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          10,
+          13
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "rain": 0.15
+      }
+    },
+    {
+      "id": "taxi",
+      "name": {
+        "vi": "Taxi",
+        "en": "Taxi driver"
+      },
+      "group": "transport",
+      "legacyId": "taxi",
+      "venueKind": "fleet",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "rain": 0.2
+      }
+    },
+    {
+      "id": "xe_tai",
+      "name": {
+        "vi": "Xe tải cảng",
+        "en": "Port truck driver"
+      },
+      "group": "transport",
+      "legacyId": null,
+      "venueKind": "fleet",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "rain": 0.1
+      }
+    },
+    {
+      "id": "chup_anh",
+      "name": {
+        "vi": "Chụp ảnh",
+        "en": "Photographer"
+      },
+      "group": "service",
+      "legacyId": "photographer",
+      "venueKind": "photo_shop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          6,
+          7
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "peakBonus": 0.15,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "huong_dan",
+      "name": {
+        "vi": "Hướng dẫn viên",
+        "en": "Tour guide"
+      },
+      "group": "service",
+      "legacyId": "guide",
+      "venueKind": "tour_team",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "rain": 0.2
+      }
+    },
+    {
+      "id": "sua_xe",
+      "name": {
+        "vi": "Sửa xe",
+        "en": "Mechanic"
+      },
+      "group": "service",
+      "legacyId": null,
+      "venueKind": "workshop",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "ban_hang_cho",
+      "name": {
+        "vi": "Bán hàng chợ",
+        "en": "Market seller"
+      },
+      "group": "service",
+      "legacyId": null,
+      "venueKind": "stall",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          4,
+          10
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "ngu_dan_song",
+      "name": {
+        "vi": "Ngư dân sông",
+        "en": "River fisher"
+      },
+      "group": "service",
+      "legacyId": "fisher",
+      "venueKind": "boat",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [
+        [
+          6,
+          7
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "peakBonus": 0.1,
+      "weatherModifiers": {
+        "drizzle": 0.1
+      }
+    },
+    {
+      "id": "nghe_si",
+      "name": {
+        "vi": "Nghệ sĩ đường phố",
+        "en": "Street musician"
+      },
+      "group": "service",
+      "legacyId": "musician",
+      "venueKind": "none",
+      "rankCap": "tho",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {}
+    },
+    {
+      "id": "ngu_dan_bien",
+      "name": {
+        "vi": "Ngư dân biển",
+        "en": "Sea fisher"
+      },
+      "group": "service",
+      "legacyId": null,
+      "venueKind": "boat",
+      "rankCap": "chu",
+      "shiftMinutes": [
+        4,
+        8
+      ],
+      "shiftWindows": [
+        {
+          "start": 0,
+          "end": 24,
+          "minRank": "hoc_viec"
+        }
+      ],
+      "peakHours": [],
+      "peakBonus": 0.1,
+      "weatherModifiers": {},
+      "seaGated": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Hội — kiểm nội bộ</title>
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js","three/addons/":"../../lib/jsm/"}}</script>
+<body style="margin:0;background:#092a2e"><main id="app"></main><script type="module">
+import {mountClub} from '../../js/club_app.js';
+const account=new URLSearchParams(location.search).get('account');
+window.call=async(path,body)=>{const r=await fetch('http://127.0.0.1:9731/'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+account,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});return r.json();};
+window.command=(kind,data={})=>call('command',{reqId:crypto.randomUUID(),kind,...data});
+window.remount=()=>{window.dispose?.();window.dispose=mountClub(document.querySelector('#app'),{lang:new URLSearchParams(location.search).get('lang')||'vi',net:{club:b=>call(b?'command':'state',b)}});};
+remount();
+</script></body></html>

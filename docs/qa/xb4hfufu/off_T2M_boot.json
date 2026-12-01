@@ -1,0 +1,113 @@
+{
+  "file": "off_T2M_boot.png",
+  "dimensions": [
+    390,
+    540
+  ],
+  "sha256": "5f5e331ada56c7e47dd6968c01df68cbc6c9a37c2df1e3ed3e19da919d8b1728",
+  "renderer": {
+    "tier": 2,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "viewport": [
+      390,
+      540
+    ],
+    "msaa": 0,
+    "antialias": false,
+    "profile": null
+  },
+  "sourceProtocol": {
+    "seed": 314159,
+    "freezeDt": false,
+    "exhaustive": true,
+    "width": 640,
+    "height": 360,
+    "clockMs": 1793934000000,
+    "baseOverlay": false
+  },
+  "toolSha256": "08cfeaaa073a91c7a32bc86a53bb93ad0a1d889ffe1a37e1ab4dc86a32f048b5",
+  "capture": {
+    "at": "Start +3s",
+    "file": "boot.png",
+    "sha256": "5f5e331ada56c7e47dd6968c01df68cbc6c9a37c2df1e3ed3e19da919d8b1728",
+    "hours": 10.000000000000002,
+    "player": [
+      15,
+      2,
+      80
+    ],
+    "camera": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0.9427546655283462,
+      -0.33348709214081446,
+      0,
+      0,
+      0.33348709214081446,
+      0.9427546655283462,
+      0,
+      15,
+      8.535332197830588,
+      92.2558106518685,
+      1
+    ],
+    "projection": [
+      2.3982241950953687,
+      0,
+      0,
+      0,
+      0,
+      1.7320508075688774,
+      0,
+      0,
+      0,
+      0,
+      -1.000006666688889,
+      -1,
+      0,
+      0,
+      -0.6000020000066667,
+      0
+    ]
+  },
+  "pass": false,
+  "criteria": {
+    "pageerrors": true,
+    "consoleErrors": true,
+    "resources": false,
+    "assets": false,
+    "environment": true,
+    "firstCompile": true,
+    "ownedLate": true,
+    "identity": true
+  },
+  "failedCriteria": [
+    "resources",
+    "assets"
+  ],
+  "brokenResources": [
+    {
+      "url": "/assets/n2s/N1_body_male.glb",
+      "status": 404
+    },
+    {
+      "url": "/assets/n2s/N1_body_male.glb",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "failedLastGlb": [
+    {
+      "url": "assets/n2s/N1_body_male.glb",
+      "started": 1794045754088,
+      "done": 1794045754092,
+      "bytes": 0,
+      "error": "HTTP 404"
+    }
+  ],
+  "programsStart": 133,
+  "programsEnd": 133,
+  "accepted": false
+}

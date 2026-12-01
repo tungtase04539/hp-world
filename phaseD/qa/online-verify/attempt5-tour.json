@@ -1,0 +1,25 @@
+{
+  "fixture": false,
+  "fast": false,
+  "resumed": false,
+  "online": true,
+  "mobile": false,
+  "publicEntry": false,
+  "input": "keyboard",
+  "chapters": [
+    {
+      "id": "story.1.1",
+      "seconds": 0.061
+    },
+    {
+      "id": "story.1.2",
+      "seconds": 93.18
+    }
+  ],
+  "errors": [],
+  "started": "2026-10-26T07:34:37.004Z",
+  "tier": 1,
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "failure": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  \u001b[2m- waiting for getByRole('button', { name: 'Ăn tại bàn', exact: true })\u001b[22m\n\n    at Module.runOnlineTour (C:\\Users\\Admin\\hp-world-work\\phaseD\\online-verify\\tools\\qa\\online_verify_tour.mjs:81:112)\n    at C:\\Users\\Admin\\hp-world-work\\phaseD\\online-verify\\async file:\\C:\\Users\\Admin\\hp-world-work\\phaseD\\online-verify\\tools\\qa\\online_verify_browser.mjs:40:42",
+  "state": "ĐóngChương 1 · Cảnh 2 — Quán bánh đa cô NụChương 1 · Cảnh 1 — Chỗ hẹn đầu tiênBỏ qua bước nàyĂn tại bànĐiểm hẹn: Cô Nụ · Tây · 1.9 m · giờ game ☀️ 14:37Cô NụCô Nụ dẫn bạn làm quen phố. Giờ gặp: 0–24Ăn tại bàn"
+}

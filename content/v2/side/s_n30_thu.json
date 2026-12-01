@@ -1,0 +1,733 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n30_thu",
+  "owner": "n30_thu",
+  "zone": "K3",
+  "title": {
+    "vi": "Mẫu biển trên giấy rời",
+    "en": "A Sign on Removable Paper"
+  },
+  "premise": {
+    "vi": "Thu muốn vẽ mẫu biển quán cho bạn nhưng chưa biết làm sao để giữ lại tấm biển cũ của nhà.",
+    "en": "Thu wants to design a shop sign for you while preserving her family’s old wooden sign."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n30_thu",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n30_thu.s1",
+      "title": {
+        "vi": "Tấm gỗ sau quầy",
+        "en": "The Board Behind the Counter"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 15,
+        "to": 17
+      },
+      "cast": [
+        "n30_thu",
+        "n23_co_thoa"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l01",
+            "vi": "Mình tìm thấy tấm biển quán cũ sau quầy.",
+            "en": "I found our old shop sign behind the counter.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l02",
+            "vi": "Nhà mình đã thay biển khác, tấm này chưa biết cất đâu.",
+            "en": "My family replaced it with another sign and has not found a place for this one.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l03",
+            "vi": "Mình muốn tập vẽ biển cho bạn, nhưng không muốn xoá chữ cũ.",
+            "en": "I want to practise designing a sign for you, but I do not want to erase the old lettering.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l04",
+            "vi": "Cô Thoa vừa ghé, cô bảo gỗ vẫn còn chắc.",
+            "en": "Thoa stopped by and says the wood is still sound.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l05",
+            "vi": "Cứ giữ nguyên mặt cũ, cháu vẽ mẫu ra giấy trước.",
+            "en": "Keep the old face as it is and draw the design on paper first.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l06",
+            "vi": "Bạn chụp tấm gỗ để mình nhìn khoảng trống nhé.",
+            "en": "Could you photograph the board so I can see the empty space?",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Tấm biển gỗ cũ đặt sau quầy",
+              "en": "The old wooden sign behind the counter"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l07",
+            "vi": "Đầu gỗ có vết xước, mình sẽ không che đi.",
+            "en": "There is a scratch at the end of the wood. I will not cover it.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l08",
+            "vi": "Tấm biển này từng ở quán nhà mình rất lâu.",
+            "en": "This sign used to hang at my family’s shop for a long time.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l09",
+            "vi": "Bản vẽ rời thì thử nhiều lần vẫn giữ được gỗ.",
+            "en": "With a separate drawing you can try again without changing the wood.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l10",
+            "vi": "Ừ, mình sẽ kẹp giấy chứ không dán chặt.",
+            "en": "Yes. I will clip the paper on instead of sticking it down.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l11",
+            "vi": "Bạn có thể dùng mẫu sau này, chưa cần có quán đâu.",
+            "en": "You can use the design later; you do not need a shop now.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s1.l12",
+            "vi": "Mình cần xem thử những hình giản dị quanh chợ.",
+            "en": "I need to look for simple shapes around the market.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n30_thu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n30_thu.s2",
+      "title": {
+        "vi": "Tìm hình ở chợ",
+        "en": "Finding Shapes at the Market"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 15,
+        "to": 19
+      },
+      "cast": [
+        "n30_thu"
+      ],
+      "playMin": 6.5,
+      "talkMin": 0.9,
+      "estMin": 7.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l01",
+            "vi": "Bạn chụp cho mình góc mái và lối đi ở chợ nhé.",
+            "en": "Could you photograph the market roof and walkway for me?",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l02",
+            "vi": "Mình chỉ cần hình khối, không chụp tên hàng thật.",
+            "en": "I only need the shapes, not the names on anyone’s stall.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l03",
+            "vi": "Khách đi qua thì mình nhường đường trước.",
+            "en": "We will let shoppers pass first.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l04",
+            "vi": "Sau đó bạn thử một ca chụp ảnh quanh khu này.",
+            "en": "Afterwards, take a photography shift around this area.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l05",
+            "vi": "Mình ngồi phác vài nét trên giấy nháp.",
+            "en": "I will sketch a few lines on scrap paper.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l06",
+            "vi": "Có ảnh rồi mình chọn được chỗ trống cho chữ.",
+            "en": "The photo will help me leave enough empty space for lettering.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Mái và lối đi trong khu chợ",
+              "en": "The market roof and walkway"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "chup_anh",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l07",
+            "vi": "Mình thích đường nghiêng này, nhìn không rối.",
+            "en": "I like this sloping line. It does not look cluttered.",
+            "voiceRole": "f_teen",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l08",
+            "vi": "Khoảng giữa để trống để sau này bạn tự chọn chữ.",
+            "en": "I will leave the middle empty so you can choose the lettering later.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l09",
+            "vi": "Mình không viết tên người hay tên cửa hàng có sẵn.",
+            "en": "I will not write anyone’s name or an existing shop name.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l10",
+            "vi": "Lúc nãy cô Thoa dặn mình chừa mép giấy rộng.",
+            "en": "Earlier, Thoa suggested leaving a wide paper border.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l11",
+            "vi": "Như vậy kẹp vào biển sẽ không che nét gỗ.",
+            "en": "That way the clip will not cover the grain of the wood.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s2.l12",
+            "vi": "Bạn cùng mình mang bản nháp lại chỗ tấm biển nhé.",
+            "en": "Come back to the board with me and bring the sketch.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n30_thu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n30_thu.s3",
+      "title": {
+        "vi": "Biển cũ và bản mới",
+        "en": "An Old Sign and a New Sketch"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 15,
+        "to": 19
+      },
+      "cast": [
+        "n30_thu"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l01",
+            "vi": "Mình kẹp bản vẽ nhẹ vào mép trên thôi.",
+            "en": "I will clip the drawing lightly along the top edge.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l02",
+            "vi": "Cần xem mặt gỗ thì tháo giấy ra được ngay.",
+            "en": "The paper comes right off whenever we want to see the wood.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l03",
+            "vi": "Để mình nhìn cạnh vết xước một lần nữa.",
+            "en": "Let me look beside the scratch once more.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l04",
+            "vi": "Tốt rồi, vẫn thấy rõ mặt gỗ bên dưới.",
+            "en": "Good, the wood beneath is still clearly visible.",
+            "voiceRole": "f_teen",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l05",
+            "vi": "Người nhà mình đồng ý cho bạn giữ tấm biển cũ.",
+            "en": "My family agreed that you can keep the old sign.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l06",
+            "vi": "Bạn mở lại ảnh đầu tiên để mình so trước khi gửi nhé.",
+            "en": "Could you open the first photo so I can compare before giving it to you?",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n30_thu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K3",
+            "near": "Chợ Sắt"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l07",
+            "vi": "Chữ cũ vẫn nguyên, bản nháp chỉ kẹp bên ngoài.",
+            "en": "The old lettering is untouched; the sketch is only clipped on.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l08",
+            "vi": "Mình tặng bạn tấm biển cùng mẫu vẽ này nhé.",
+            "en": "I would like you to have the sign and this design.",
+            "voiceRole": "f_teen",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l09",
+            "vi": "Sau này muốn trang trí ở đâu thì bạn tự chọn.",
+            "en": "You can decide where to display it later.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l10",
+            "vi": "Mình sẽ giữ ảnh để tiếp tục tập các mẫu khác.",
+            "en": "I will keep the photo and practise some other designs.",
+            "voiceRole": "f_teen",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n30_thu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n30_thu.s3.l11",
+            "vi": "Cảm ơn bạn đã giúp mình không phải chọn bỏ một trong hai.",
+            "en": "Thank you for helping me keep both ideas.",
+            "voiceRole": "f_teen",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n30_thu"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n30_thu",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r28_bien_go_quan_cu"
+      }
+    ]
+  },
+  "estMin": 15.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1581,
+    "estSec": 105.4,
+    "writtenBy": "G13c"
+  }
+}

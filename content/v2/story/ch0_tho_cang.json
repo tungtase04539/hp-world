@@ -1,0 +1,744 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch0_tho_cang",
+  "chapter": 0,
+  "origin": "tho_cang",
+  "title": {
+    "vi": "Chuyến xe đến phố",
+    "en": "The Journey into Town"
+  },
+  "turn": {
+    "vi": "Chú Thắng hướng dẫn một ca an toàn rồi đưa bạn nhận phòng.",
+    "en": "Chú Thắng guides a safe shift and then takes you to your room."
+  },
+  "requires": [],
+  "unlocks": {
+    "zones": [
+      "K6",
+      "K1"
+    ],
+    "systems": [
+      "appearance",
+      "phone",
+      "job_shift",
+      "room",
+      "needs",
+      "talent_trial"
+    ],
+    "talentBranch": [
+      "chọn nhánh thử"
+    ]
+  },
+  "estMin": 21.9,
+  "scenes": [
+    {
+      "id": "ch0_tho_cang.s01",
+      "title": {
+        "vi": "Trước cổng cảng",
+        "en": "At the Port Gate"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n51_chu_thang",
+        "n52_bac_bay"
+      ],
+      "playMin": 4.5,
+      "talkMin": 0.8,
+      "estMin": 5.3,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Bạn từ xe khách đi tới cổng cảng.",
+            "en": "From the coach, you make your way to the port gate."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l001",
+            "vi": "Cháu đến đúng chỗ rồi! Chú Thắng, tổ trưởng đây.",
+            "en": "You found the right place! I am Chú Thắng, the team leader.",
+            "voiceRole": "m_middle",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l002",
+            "vi": "Găng với mũ còn trong túi chứ? Đội mũ cho vừa đầu.",
+            "en": "Are your gloves and helmet in the bag? Adjust the helmet to fit.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l003",
+            "vi": "Trong cảng, nhìn tín hiệu của tổ trước khi đi.",
+            "en": "Inside the port, watch the team's signals before moving.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l004",
+            "vi": "Không ai phải giành việc nặng một mình ở đây.",
+            "en": "Nobody needs to take a heavy load alone here.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "cổng cảng",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n51_chu_thang",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l005",
+            "vi": "Bác Bảy đây. Cháu đi theo lối người đi bộ nhé.",
+            "en": "Bác Bảy here. Please use the pedestrian route.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l006",
+            "vi": "Đừng đứng dưới hàng đang treo, cứ đợi bên vạch.",
+            "en": "Never stand under a suspended load. Wait behind the line.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l007",
+            "vi": "Nghe Bác Bảy dặn là chuẩn rồi. Ta xem ca trước.",
+            "en": "Listen to Bác Bảy. Let us look at the shift first.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l008",
+            "vi": "Cháu cần hỏi đường ra thì quay lại cổng này.",
+            "en": "Come back to this gate if you need directions out.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l009",
+            "vi": "Giữ điện thoại trong túi khi đi qua khu làm việc.",
+            "en": "Keep your phone in your pocket while crossing the work area.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s01.l010",
+            "vi": "Mũ vừa rồi đấy, quai nhớ cài chắc.",
+            "en": "Your helmet fits. Make sure the strap is fastened.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n52_bac_bay",
+            "kind": "talk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_tho_cang.s02",
+      "title": {
+        "vi": "Ca có người kèm",
+        "en": "A Guided Shift"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "kho bãi",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n53_anh_manh",
+        "n51_chu_thang",
+        "n56_chi_duyen"
+      ],
+      "playMin": 9,
+      "talkMin": 0.8,
+      "estMin": 9.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l001",
+            "vi": "Anh Mạnh lái cẩu. Chào em, đứng ngoài vùng nâng nhé.",
+            "en": "I am Anh Mạnh, the crane operator. Stay outside the lifting area.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l002",
+            "vi": "Tổ sẽ chỉ đường đi và cách phối hợp trước khi làm.",
+            "en": "The team will show you the route and how to coordinate first.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l003",
+            "vi": "Chờ tín hiệu rõ rồi mới chuyển hàng, không đoán ý nhau.",
+            "en": "Wait for a clear signal before moving cargo. Do not guess.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l004",
+            "vi": "Ca bốc xếp là gợi ý thôi. Cháu được chọn nghề khác.",
+            "en": "Loading is only a suggestion. You may choose a different job.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l005",
+            "vi": "Có gì không chắc thì dừng lại hỏi chú.",
+            "en": "If anything is unclear, stop and ask me.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n53_anh_manh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "boc_xep",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l006",
+            "vi": "Chị Duyên vừa chuẩn bị cơm ca. Em rửa tay trước nhé.",
+            "en": "I am Chị Duyên. The shift meal is ready. Wash your hands first.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l007",
+            "vi": "Xong ca thì trả dụng cụ đúng chỗ của tổ.",
+            "en": "After the shift, return the equipment to the team's station.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l008",
+            "vi": "Đường dưới cẩu đã thông, cảm ơn em chờ tín hiệu.",
+            "en": "The crane route is clear. Thanks for waiting for the signal.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n53_anh_manh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l009",
+            "vi": "Phần cơm có chỗ ngồi, không phải ăn vội đâu.",
+            "en": "There is a seat for your meal. You do not have to rush.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n56_chi_duyen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s02.l010",
+            "vi": "Chú đi cùng cháu một đoạn lúc nghỉ giữa ca.",
+            "en": "I will go with you for a bit during my break.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K6",
+            "near": "cổng cảng",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_tho_cang.s03",
+      "title": {
+        "vi": "Nhận chìa và ăn cơm",
+        "en": "A Key and a Meal"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "station"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n51_chu_thang"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Chú Thắng đưa bạn qua ga trong giờ nghỉ.",
+            "en": "Chú Thắng takes you past the station during his break."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l001",
+            "vi": "Phòng trọ gần ga miễn phí ba ngày đầu. Nhận chìa thôi.",
+            "en": "The room near the station is free for the first three days. Let us collect the key.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l002",
+            "vi": "Mũ bảo hộ treo lên, đừng để giữa lối đi.",
+            "en": "Hang up your helmet. Do not leave it in the walkway.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l003",
+            "vi": "Rồi đi ăn, chú còn phải trở lại tổ.",
+            "en": "Then let us eat. I have to get back to the team.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "what": "room",
+            "kind": "rent"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K5",
+            "near": "Ga Hải Phòng",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l004",
+            "vi": "Ăn từ tốn, nóng đấy.",
+            "en": "Take your time eating. It is hot.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 1.3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l005",
+            "vi": "Số chú ở trong điện thoại, cần hỏi cứ gọi.",
+            "en": "My number is in your phone. Call if you have questions.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l006",
+            "vi": "Hôm nay cháu đã biết chỗ cất đồ và đường ra cổng.",
+            "en": "Today you learned where to leave your things and how to reach the gate.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l007",
+            "vi": "Nhánh thiên phú được thử trước, không ép chọn nghề cả đời.",
+            "en": "You can try a talent branch. It does not fix your career for life.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l008",
+            "vi": "Cháu muốn thử tay lái hay cách làm việc với người khác?",
+            "en": "Would you rather try driving or working with people?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch0_tho_cang.s03.c1",
+          "options": [
+            {
+              "id": "ch0_tho_cang.s03.c1.a",
+              "text": {
+                "vi": "Cháu thử Tay lái.",
+                "en": "I will try Driving."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_tho_cang_tay_lai"
+                }
+              ],
+              "reply": {
+                "id": "ch0_tho_cang.s03.l009",
+                "vi": "Được, học đúng bước rồi hãy cầm lái.",
+                "en": "Good. Learn each step before taking the wheel.",
+                "voiceRole": "m_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.4,
+                "speaker": "n51_chu_thang"
+              }
+            },
+            {
+              "id": "ch0_tho_cang.s03.c1.b",
+              "text": {
+                "vi": "Cháu thử Giao tế.",
+                "en": "I will try People Skills."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_tho_cang_giao_te"
+                }
+              ],
+              "reply": {
+                "id": "ch0_tho_cang.s03.l010",
+                "vi": "Tốt, nghe nhau rõ thì cả tổ làm việc nhẹ hơn.",
+                "en": "Good. A team works better when everyone listens.",
+                "voiceRole": "m_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3,
+                "speaker": "n51_chu_thang"
+              }
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n51_chu_thang",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K5",
+            "near": "Ga Hải Phòng",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l011",
+            "vi": "Linh rành đường trung tâm, bữa khác chú giới thiệu.",
+            "en": "Linh knows the center well. I will introduce you another day.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n51_chu_thang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_tho_cang.s03.l012",
+            "vi": "Chú về cảng đây. Cháu cứ nghỉ cho lại sức.",
+            "en": "I am going back to the port. Get some rest.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n51_chu_thang"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 32,
+    "viChars": 1456,
+    "estSec": 97.2,
+    "writtenBy": "G13b"
+  }
+}

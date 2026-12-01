@@ -1,0 +1,1043 @@
+{
+  "version": 2,
+  "frozen": false,
+  "units": "metres; world [x,y,z], +x east +z south; eye height relative to paving",
+  "method": "Candidate fit: eye XYZ, yaw/pitch, vertical FOV and camera roll. Unique photo observations are recorded separately until world identity is independently verified. Never freeze a fit from repeating pillars alone.",
+  "photoRoot": "MAC_ATTACH/jobs-out/PHOTOREF_1411/ho_an_bien",
+  "views": [
+    {
+      "id": "100",
+      "photo": "100_20261114_135320_aiclean.jpg",
+      "seedPier": 10,
+      "ties": [
+        {
+          "pier": 10,
+          "feature": "cap",
+          "photo": [
+            395,
+            383
+          ],
+          "world": [
+            1193.446051876602,
+            3.5,
+            963.530420006743
+          ],
+          "projected": [
+            401.3582165407033,
+            370.9994819920893
+          ],
+          "residualPixels": 13.580844967698548
+        },
+        {
+          "pier": 10,
+          "feature": "base",
+          "photo": [
+            395,
+            466
+          ],
+          "world": [
+            1193.446051876602,
+            2.35,
+            963.530420006743
+          ],
+          "projected": [
+            407.83871661464855,
+            483.9221425217096
+          ],
+          "residualPixels": 22.04622046700349
+        },
+        {
+          "pier": 11,
+          "feature": "cap",
+          "photo": [
+            668,
+            392
+          ],
+          "world": [
+            1194.3721669148745,
+            3.5,
+            966.1688698073727
+          ],
+          "projected": [
+            653.8584063563184,
+            380.14542764208215
+          ],
+          "residualPixels": 18.453063609388185
+        },
+        {
+          "pier": 11,
+          "feature": "base",
+          "photo": [
+            668,
+            467
+          ],
+          "world": [
+            1194.3721669148745,
+            2.35,
+            966.1688698073727
+          ],
+          "projected": [
+            650.8570750583591,
+            474.5672688803197
+          ],
+          "residualPixels": 18.738821570786914
+        },
+        {
+          "pier": 12,
+          "feature": "cap",
+          "photo": [
+            854,
+            402
+          ],
+          "world": [
+            1194.5864686816988,
+            3.5,
+            968.9463435065304
+          ],
+          "projected": [
+            862.9785352713053,
+            390.18480027028426
+          ],
+          "residualPixels": 14.83957682250907
+        },
+        {
+          "pier": 12,
+          "feature": "base",
+          "photo": [
+            854,
+            465
+          ],
+          "world": [
+            1194.5864686816988,
+            2.35,
+            968.9463435065304
+          ],
+          "projected": [
+            853.8006451879069,
+            476.62821337822993
+          ],
+          "residualPixels": 11.629922128318409
+        }
+      ],
+      "association": {
+        "verified": false,
+        "basis": "Photo sequence and local bend/lamp/lawn observations; absolute pillar index remains a hypothesis without a surveyed unique world anchor."
+      },
+      "uniqueObservations": [
+        {
+          "id": "north-island-tip",
+          "photo": [
+            253,
+            486
+          ],
+          "kind": "curb break",
+          "candidateWorldFeature": "north island, station 22–46",
+          "worldVerified": false
+        },
+        {
+          "id": "silver-lamp-foot",
+          "photo": [
+            1413,
+            612
+          ],
+          "kind": "lamp",
+          "worldVerified": false
+        }
+      ],
+      "eye": [
+        1185.6234913496949,
+        3.85,
+        965.2199904427746
+      ],
+      "eyeAbovePaving": 1.5,
+      "target": [
+        1213.9338864474294,
+        -3.8553281664157857,
+        971.4769423570864
+      ],
+      "fov": 74.9,
+      "roll": 0.06,
+      "viewport": [
+        1448,
+        1086
+      ],
+      "near": 0.1,
+      "far": 16000,
+      "residuals": {
+        "rmsPixels": 16.919428213014964,
+        "maxPixels": 22.04622046700349
+      },
+      "gate": {
+        "qualified": false,
+        "reasons": [
+          "pillar association lacks independently located unique anchors",
+          "no verified unique anchor in the fit",
+          "RMS must be below 8 pixels"
+        ]
+      }
+    },
+    {
+      "id": "103",
+      "photo": "103_20261114_135328_aiclean.jpg",
+      "seedPier": 25,
+      "ties": [
+        {
+          "pier": 25,
+          "feature": "cap",
+          "photo": [
+            286,
+            639
+          ],
+          "world": [
+            1189.9643557552838,
+            3.5,
+            1004.0232793475444
+          ],
+          "projected": [
+            297.43748891954317,
+            622.2280758220171
+          ],
+          "residualPixels": 20.300581110319975
+        },
+        {
+          "pier": 25,
+          "feature": "base",
+          "photo": [
+            286,
+            720
+          ],
+          "world": [
+            1189.9643557552838,
+            2.35,
+            1004.0232793475444
+          ],
+          "projected": [
+            293.4412618385649,
+            747.1833495810017
+          ],
+          "residualPixels": 28.183450324490597
+        },
+        {
+          "pier": 26,
+          "feature": "cap",
+          "photo": [
+            615,
+            641
+          ],
+          "world": [
+            1190.025609889068,
+            3.5,
+            1006.8188748736625
+          ],
+          "projected": [
+            606.3685686079435,
+            624.0286703668883
+          ],
+          "residualPixels": 19.04015854428514
+        },
+        {
+          "pier": 26,
+          "feature": "base",
+          "photo": [
+            615,
+            719
+          ],
+          "world": [
+            1190.025609889068,
+            2.35,
+            1006.8188748736625
+          ],
+          "projected": [
+            600.5922880236978,
+            733.9244070809442
+          ],
+          "residualPixels": 20.744157999538523
+        },
+        {
+          "pier": 27,
+          "feature": "cap",
+          "photo": [
+            844,
+            643
+          ],
+          "world": [
+            1190.0868640228518,
+            3.5,
+            1009.6144703997807
+          ],
+          "projected": [
+            848.4596533083788,
+            625.4396902193264
+          ],
+          "residualPixels": 18.11775337132492
+        },
+        {
+          "pier": 27,
+          "feature": "base",
+          "photo": [
+            844,
+            716
+          ],
+          "world": [
+            1190.0868640228518,
+            2.35,
+            1009.6144703997807
+          ],
+          "projected": [
+            841.7225960752552,
+            723.5154140549986
+          ],
+          "residualPixels": 7.852898640280123
+        }
+      ],
+      "association": {
+        "verified": false,
+        "basis": "Photo sequence and local bend/lamp/lawn observations; absolute pillar index remains a hypothesis without a surveyed unique world anchor."
+      },
+      "uniqueObservations": [
+        {
+          "id": "globe-foot",
+          "photo": [
+            501,
+            876
+          ],
+          "kind": "cast-iron lamp",
+          "candidateWorldFeature": "globe_1",
+          "worldVerified": false
+        },
+        {
+          "id": "globe-center",
+          "photo": [
+            531,
+            271
+          ],
+          "kind": "lamp globe",
+          "worldVerified": false
+        },
+        {
+          "id": "island-south-tip",
+          "photo": [
+            369,
+            741
+          ],
+          "kind": "curb break",
+          "worldVerified": false
+        }
+      ],
+      "eye": [
+        1182.7546246746936,
+        4.746963789644482,
+        1005.7771395700707
+      ],
+      "eyeAbovePaving": 2.396963789644482,
+      "target": [
+        1211.375806949995,
+        3.3420937789002663,
+        1014.6571319921893
+      ],
+      "fov": 74.9,
+      "roll": 0.06,
+      "viewport": [
+        1448,
+        1086
+      ],
+      "near": 0.1,
+      "far": 16000,
+      "residuals": {
+        "rmsPixels": 19.9549041524037,
+        "maxPixels": 28.183450324490597
+      },
+      "gate": {
+        "qualified": false,
+        "reasons": [
+          "pillar association lacks independently located unique anchors",
+          "no verified unique anchor in the fit",
+          "RMS must be below 8 pixels"
+        ]
+      }
+    },
+    {
+      "id": "104",
+      "photo": "104_20261114_135329_aiclean.jpg",
+      "seedPier": 30,
+      "ties": [
+        {
+          "pier": 30,
+          "feature": "cap",
+          "photo": [
+            347,
+            623
+          ],
+          "world": [
+            1190.2706264242042,
+            3.5,
+            1018.0012569781351
+          ],
+          "projected": [
+            353.0006187853595,
+            623.822458856192
+          ],
+          "residualPixels": 6.056720595944486
+        },
+        {
+          "pier": 30,
+          "feature": "base",
+          "photo": [
+            347,
+            727
+          ],
+          "world": [
+            1190.2706264242042,
+            2.35,
+            1018.0012569781351
+          ],
+          "projected": [
+            345.8858279246997,
+            727.2409549022659
+          ],
+          "residualPixels": 1.1399292426747192
+        },
+        {
+          "pier": 31,
+          "feature": "cap",
+          "photo": [
+            546,
+            625
+          ],
+          "world": [
+            1190.3318805579884,
+            3.5,
+            1020.7968525042533
+          ],
+          "projected": [
+            542.1918424641138,
+            621.7230461576169
+          ],
+          "residualPixels": 5.023991471254314
+        },
+        {
+          "pier": 31,
+          "feature": "base",
+          "photo": [
+            546,
+            696
+          ],
+          "world": [
+            1190.3318805579884,
+            2.35,
+            1020.7968525042533
+          ],
+          "projected": [
+            538.4561214362009,
+            701.7281883635353
+          ],
+          "residualPixels": 9.4721827322687
+        },
+        {
+          "pier": 32,
+          "feature": "cap",
+          "photo": [
+            658,
+            627
+          ],
+          "world": [
+            1190.3931346917725,
+            3.5,
+            1023.5924480303714
+          ],
+          "projected": [
+            662.1093074698906,
+            620.3923488666999
+          ],
+          "residualPixels": 7.781224928088197
+        },
+        {
+          "pier": 32,
+          "feature": "base",
+          "photo": [
+            658,
+            683
+          ],
+          "world": [
+            1190.3931346917725,
+            2.35,
+            1023.5924480303714
+          ],
+          "projected": [
+            659.9775039453133,
+            685.628370448299
+          ],
+          "residualPixels": 3.2892024971444638
+        }
+      ],
+      "association": {
+        "verified": false,
+        "basis": "Photo sequence and local bend/lamp/lawn observations; absolute pillar index remains a hypothesis without a surveyed unique world anchor."
+      },
+      "uniqueObservations": [
+        {
+          "id": "foreground-silver-lamp-foot",
+          "photo": [
+            418,
+            788
+          ],
+          "kind": "lamp",
+          "worldVerified": false
+        },
+        {
+          "id": "globe-foot",
+          "photo": [
+            883,
+            681
+          ],
+          "kind": "cast-iron lamp",
+          "worldVerified": false
+        },
+        {
+          "id": "curb-bend",
+          "photo": [
+            1065,
+            676
+          ],
+          "kind": "bend",
+          "worldVerified": false
+        }
+      ],
+      "eye": [
+        1182.2176339122823,
+        3.85,
+        1013.7727923380316
+      ],
+      "eyeAbovePaving": 1.5,
+      "target": [
+        1199.3560695460146,
+        6.350109162232226,
+        1038.2681690080349
+      ],
+      "fov": 74.9,
+      "roll": 0.025667879752820845,
+      "viewport": [
+        1448,
+        1086
+      ],
+      "near": 0.1,
+      "far": 16000,
+      "residuals": {
+        "rmsPixels": 6.114359512942887,
+        "maxPixels": 9.4721827322687
+      },
+      "gate": {
+        "qualified": false,
+        "reasons": [
+          "pillar association lacks independently located unique anchors",
+          "no verified unique anchor in the fit"
+        ]
+      }
+    },
+    {
+      "id": "108",
+      "photo": "108_20261114_135339_aiclean.jpg",
+      "seedPier": 43,
+      "north": true,
+      "ties": [
+        {
+          "pier": 41,
+          "feature": "cap",
+          "photo": [
+            63,
+            692
+          ],
+          "world": [
+            1191.7641396374827,
+            3.5,
+            1048.694786969255
+          ],
+          "projected": [
+            63.46744912329426,
+            687.9615992642684
+          ],
+          "residualPixels": 4.065364582079416
+        },
+        {
+          "pier": 41,
+          "feature": "base",
+          "photo": [
+            63,
+            738
+          ],
+          "world": [
+            1191.7641396374827,
+            2.35,
+            1048.694786969255
+          ],
+          "projected": [
+            56.70028241922094,
+            746.042092554602
+          ],
+          "residualPixels": 10.215757155216762
+        },
+        {
+          "pier": 42,
+          "feature": "cap",
+          "photo": [
+            157,
+            700
+          ],
+          "world": [
+            1192.0972758845473,
+            3.5,
+            1051.471138289864
+          ],
+          "projected": [
+            168.05939416215259,
+            694.2918724268847
+          ],
+          "residualPixels": 12.445598403645139
+        },
+        {
+          "pier": 42,
+          "feature": "base",
+          "photo": [
+            157,
+            750
+          ],
+          "world": [
+            1192.0972758845473,
+            2.35,
+            1051.471138289864
+          ],
+          "projected": [
+            161.7851555556968,
+            755.4305633357706
+          ],
+          "residualPixels": 7.238006067697887
+        },
+        {
+          "pier": 43,
+          "feature": "cap",
+          "photo": [
+            286,
+            706
+          ],
+          "world": [
+            1192.4304121316122,
+            3.5,
+            1054.2474896104734
+          ],
+          "projected": [
+            283.9770608846888,
+            701.3076181848743
+          ],
+          "residualPixels": 5.109865924188086
+        },
+        {
+          "pier": 43,
+          "feature": "base",
+          "photo": [
+            286,
+            766
+          ],
+          "world": [
+            1192.4304121316122,
+            2.35,
+            1054.2474896104734
+          ],
+          "projected": [
+            278.3458839493752,
+            765.8443075797534
+          ],
+          "residualPixels": 7.6556993570903975
+        }
+      ],
+      "association": {
+        "verified": false,
+        "basis": "Photo sequence and local bend/lamp/lawn observations; absolute pillar index remains a hypothesis without a surveyed unique world anchor."
+      },
+      "uniqueObservations": [
+        {
+          "id": "silver-lamp-foot",
+          "photo": [
+            182,
+            793
+          ],
+          "kind": "lamp",
+          "worldVerified": false
+        },
+        {
+          "id": "large-oleander-foot",
+          "photo": [
+            750,
+            874
+          ],
+          "kind": "planting pit",
+          "candidateWorldFeature": "hoanbien_oleander_0 or 1",
+          "worldVerified": false
+        }
+      ],
+      "eye": [
+        1181.1195901701824,
+        4.75,
+        1068.2347591099406
+      ],
+      "eyeAbovePaving": 2.4,
+      "target": [
+        1208.1477893262688,
+        8.245318867151674,
+        1055.694456227001
+      ],
+      "fov": 63.81100865971746,
+      "roll": 0.02989497260691182,
+      "viewport": [
+        1448,
+        1086
+      ],
+      "near": 0.1,
+      "far": 16000,
+      "residuals": {
+        "rmsPixels": 8.29549071594288,
+        "maxPixels": 12.445598403645139
+      },
+      "gate": {
+        "qualified": false,
+        "reasons": [
+          "pillar association lacks independently located unique anchors",
+          "no verified unique anchor in the fit",
+          "RMS must be below 8 pixels"
+        ]
+      }
+    },
+    {
+      "id": "111",
+      "photo": "111_20261114_135353_aiclean.jpg",
+      "seedPier": 60,
+      "ties": [
+        {
+          "pier": 60,
+          "feature": "cap",
+          "photo": [
+            548,
+            421
+          ],
+          "world": [
+            1205.1256070035927,
+            3.5,
+            1099.6542900031104
+          ],
+          "projected": [
+            554.9357512327063,
+            405.5590377602226
+          ],
+          "residualPixels": 16.927136794278503
+        },
+        {
+          "pier": 60,
+          "feature": "base",
+          "photo": [
+            548,
+            588
+          ],
+          "world": [
+            1205.1256070035927,
+            2.35,
+            1099.6542900031104
+          ],
+          "projected": [
+            562.8020069457718,
+            612.4774450099561
+          ],
+          "residualPixels": 28.604977256381506
+        },
+        {
+          "pier": 61,
+          "feature": "cap",
+          "photo": [
+            1076,
+            405
+          ],
+          "visibility": "cap visible to right of tree; base occluded by shrub, not invented",
+          "world": [
+            1206.7398268696913,
+            3.5,
+            1101.9375772470746
+          ],
+          "projected": [
+            1049.1200985483997,
+            386.65523444359746
+          ],
+          "residualPixels": 32.54319476276286
+        },
+        {
+          "pier": 62,
+          "feature": "cap",
+          "photo": [
+            1408,
+            389
+          ],
+          "world": [
+            1208.35404673579,
+            3.5,
+            1104.220864491039
+          ],
+          "projected": [
+            1434.2194643082676,
+            371.9242080417527
+          ],
+          "residualPixels": 31.289662503994187
+        },
+        {
+          "pier": 62,
+          "feature": "base",
+          "photo": [
+            1408,
+            509
+          ],
+          "world": [
+            1208.35404673579,
+            2.35,
+            1104.220864491039
+          ],
+          "projected": [
+            1384.096306227959,
+            538.2519187498198
+          ],
+          "residualPixels": 37.776465246149826
+        }
+      ],
+      "association": {
+        "verified": false,
+        "basis": "Photo sequence and local bend/lamp/lawn observations; absolute pillar index remains a hypothesis without a surveyed unique world anchor."
+      },
+      "uniqueObservations": [
+        {
+          "id": "umbrella-foot",
+          "photo": [
+            975,
+            727
+          ],
+          "kind": "tree",
+          "candidateWorldFeature": "hoanbien_umbrella_2",
+          "worldVerified": false
+        },
+        {
+          "id": "lawn-brick-edge",
+          "photo": [
+            550,
+            629
+          ],
+          "kind": "lawn edge",
+          "worldVerified": false
+        }
+      ],
+      "eye": [
+        1200.873480733875,
+        4.75,
+        1102.0859379815327
+      ],
+      "eyeAbovePaving": 2.4,
+      "target": [
+        1227.0471214037946,
+        -6.5692818044114425,
+        1092.7685137927208
+      ],
+      "fov": 57.591955176113395,
+      "roll": 0.02957574882402249,
+      "viewport": [
+        1448,
+        1086
+      ],
+      "near": 0.1,
+      "far": 16000,
+      "residuals": {
+        "rmsPixels": 30.232222926423592,
+        "maxPixels": 37.776465246149826
+      },
+      "gate": {
+        "qualified": false,
+        "reasons": [
+          "pillar association lacks independently located unique anchors",
+          "no verified unique anchor in the fit",
+          "RMS must be below 8 pixels"
+        ]
+      }
+    },
+    {
+      "id": "112",
+      "photo": "112_20261114_135354_aiclean.jpg",
+      "seedPier": 70,
+      "ties": [
+        {
+          "pier": 70,
+          "feature": "cap",
+          "photo": [
+            22,
+            513
+          ],
+          "world": [
+            1221.9365383515503,
+            3.5,
+            1121.783418716467
+          ],
+          "projected": [
+            19.651802481745722,
+            484.7455524429889
+          ],
+          "residualPixels": 28.351857758119213
+        },
+        {
+          "pier": 70,
+          "feature": "base",
+          "photo": [
+            22,
+            716
+          ],
+          "world": [
+            1221.9365383515503,
+            2.35,
+            1121.783418716467
+          ],
+          "projected": [
+            49.9032380433586,
+            751.4321560385957
+          ],
+          "residualPixels": 45.10020371182076
+        },
+        {
+          "pier": 71,
+          "feature": "cap",
+          "photo": [
+            670,
+            522
+          ],
+          "world": [
+            1224.299157904578,
+            3.5,
+            1123.2791243232655
+          ],
+          "projected": [
+            654.5845673350236,
+            486.8491836076336
+          ],
+          "residualPixels": 38.38248894089951
+        },
+        {
+          "pier": 71,
+          "feature": "base",
+          "photo": [
+            670,
+            636
+          ],
+          "world": [
+            1224.299157904578,
+            2.35,
+            1123.2791243232655
+          ],
+          "projected": [
+            646.8838701163073,
+            669.2390127001994
+          ],
+          "residualPixels": 40.48687967828302
+        },
+        {
+          "pier": 72,
+          "feature": "cap",
+          "photo": [
+            965,
+            516
+          ],
+          "world": [
+            1226.6617774576055,
+            3.5,
+            1124.774829930064
+          ],
+          "projected": [
+            974.0642682700836,
+            487.90766962782925
+          ],
+          "residualPixels": 29.51846854108851
+        },
+        {
+          "pier": 72,
+          "feature": "base",
+          "photo": [
+            965,
+            599
+          ],
+          "world": [
+            1226.6617774576055,
+            2.35,
+            1124.774829930064
+          ],
+          "projected": [
+            957.3503742469317,
+            626.493542403846
+          ],
+          "residualPixels": 28.53789845230526
+        }
+      ],
+      "association": {
+        "verified": false,
+        "basis": "Photo sequence and local bend/lamp/lawn observations; absolute pillar index remains a hypothesis without a surveyed unique world anchor."
+      },
+      "uniqueObservations": [
+        {
+          "id": "brick-crossing-near-corner",
+          "photo": [
+            849,
+            765
+          ],
+          "kind": "lawn curb break",
+          "worldVerified": false
+        },
+        {
+          "id": "umbrella-foot",
+          "photo": [
+            621,
+            831
+          ],
+          "kind": "tree",
+          "worldVerified": false
+        },
+        {
+          "id": "staked-young-foot",
+          "photo": [
+            1251,
+            682
+          ],
+          "kind": "tree",
+          "worldVerified": false
+        }
+      ],
+      "eye": [
+        1220.711692975262,
+        3.9308609542276445,
+        1125.5919111002352
+      ],
+      "eyeAbovePaving": 1.5808609542276444,
+      "target": [
+        1247.0506570075015,
+        -1.2684184956817006,
+        1112.2043621494324
+      ],
+      "fov": 74.9,
+      "roll": 0.06,
+      "viewport": [
+        1448,
+        1086
+      ],
+      "near": 0.1,
+      "far": 16000,
+      "residuals": {
+        "rmsPixels": 35.67447904233435,
+        "maxPixels": 45.10020371182076
+      },
+      "gate": {
+        "qualified": false,
+        "reasons": [
+          "pillar association lacks independently located unique anchors",
+          "no verified unique anchor in the fit",
+          "RMS must be below 8 pixels"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,776 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n72_hoang",
+  "row": 72,
+  "name": {
+    "vi": "Hoàng",
+    "en": "Hoàng"
+  },
+  "zone": "K8",
+  "kept": false,
+  "role": {
+    "vi": "Điều dưỡng ca đêm",
+    "en": "Night shift nurse"
+  },
+  "roleTag": "dieu_duong",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Hoàng điềm tĩnh, lắng nghe kỹ và biết giữ riêng chuyện của người khác. Cậu nói ngắn gọn, ấm áp, không để ca đêm làm mất đi sự hài hước.",
+    "en": "Hoàng is calm, attentive and discreet about other people. He speaks briefly and warmly, keeping his sense of humor through the night shift."
+  },
+  "bio": {
+    "vi": "Hoàng làm điều dưỡng ca đêm quanh khu Việt Tiệp, ban ngày tranh thủ nghỉ ở nhà. Người thân thường nhắc cậu ăn trước ca; cậu quen gọi xe ôm sau giờ làm.",
+    "en": "Hoàng works night nursing shifts near Việt Tiệp and rests at home during the day. Family often reminds him to eat before a shift; he sometimes takes a motorbike taxi afterward."
+  },
+  "hours": "18–06",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "work",
+      "place": {
+        "kind": "hospital",
+        "zone": "K8",
+        "near": "bệnh viện Việt Tiệp",
+        "label": {
+          "vi": "Khu điều dưỡng",
+          "en": "Nursing area"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 7,
+      "to": 15,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 15,
+      "to": 17,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 18,
+      "to": 24,
+      "activity": "work",
+      "place": {
+        "kind": "hospital",
+        "zone": "K8",
+        "near": "bệnh viện Việt Tiệp",
+        "label": {
+          "vi": "Khu điều dưỡng",
+          "en": "Nursing area"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_gao",
+      "giftKind": "tea",
+      "vi": "trà gạo rang",
+      "en": "roasted rice tea"
+    },
+    {
+      "tag": "chuoi_chin",
+      "giftKind": "fruit",
+      "vi": "chuối chín",
+      "en": "ripe bananas"
+    },
+    {
+      "tag": "so_nho",
+      "giftKind": "stationery",
+      "vi": "sổ tay nhỏ",
+      "en": "small notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "very sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n71_chi_phuong",
+      "vi": "Khách ghé quán cơm khi có thời gian.",
+      "en": "He visits her rice stall when he has time."
+    },
+    {
+      "npc": "n73_ong_trung",
+      "vi": "Quen qua sinh hoạt khu dân cư.",
+      "en": "They know each other from neighborhood activities."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Hoàng nghỉ sau ca, tối lại có mặt.",
+    "en": "Hoàng is resting after a shift and returns in the evening."
+  },
+  "lines": [
+    {
+      "id": "n72_hoang.d01",
+      "vi": "Chào bạn, mình vừa tới nhận ca tối.",
+      "en": "Hello. I have just arrived for the evening shift.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n72_hoang.d02",
+      "vi": "Đêm yên thế này, bạn có tìm được đường không?",
+      "en": "It is quiet tonight. Did you find your way?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "dem"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n72_hoang.d03",
+      "vi": "Gần sáng rồi, bạn ghé qua khu này sớm thế.",
+      "en": "It is nearly morning. You are in the neighborhood early.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n72_hoang.d04",
+      "vi": "Bạn tới đúng lúc mình đang uống ngụm nước.",
+      "en": "You arrived just as I was having a sip of water.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n72_hoang.d05",
+      "vi": "Mình quay lại công việc đây, bạn đi cẩn thận.",
+      "en": "I am going back to work. Take care on your way.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n72_hoang.d06",
+      "vi": "Trời còn tối, bạn chọn đường có đèn mà đi.",
+      "en": "It is still dark. Take a well-lit route.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n72_hoang.d07",
+      "vi": "Buổi tối gần bệnh viện có người qua lại, bạn giữ lối thông.",
+      "en": "People pass near the hospital in the evening. Keep the path clear.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n72_hoang.d08",
+      "vi": "Tan ca sớm, mình thường đợi xe ở chỗ sáng và dễ nhìn.",
+      "en": "After an early shift, I wait for a ride somewhere well lit and visible.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n72_hoang.d09",
+      "vi": "Cần hỏi tin khu dân cư, bạn tìm Ông Trung khi ông có mặt.",
+      "en": "For neighborhood news, look for Ông Trung when he is around.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n72_hoang.d10",
+      "vi": "Khu có thông báo mất điện, mình đợi hướng dẫn của nơi làm.",
+      "en": "There is a local power outage. I will wait for instructions at work.",
+      "voiceRole": "m_young",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n72_hoang.d11",
+      "vi": "Mưa đổ bất chợt, bạn trú dưới mái rồi hãy đi tiếp.",
+      "en": "A sudden shower. Take shelter before continuing.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n72_hoang.d12",
+      "vi": "Trước ca mình kiểm lại những việc cần bàn giao.",
+      "en": "Before a shift I check the tasks that need handing over.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n72_hoang.d13",
+      "vi": "Điều gì chưa rõ thì mình hỏi lại đồng nghiệp, không đoán.",
+      "en": "When something is unclear, I ask a colleague rather than guess.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n72_hoang.d14",
+      "vi": "Mình ghi chép gọn để người nhận ca dễ theo dõi.",
+      "en": "I keep my notes clear so the next shift can follow them.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n72_hoang.d15",
+      "vi": "Có lúc bận, mình vẫn dành một chút thời gian uống nước.",
+      "en": "Even when it is busy, I make a little time to drink water.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n72_hoang.d16",
+      "vi": "Mưa làm mặt đường tối bóng, bạn đi chậm giúp mình.",
+      "en": "Rain has made the dark road shiny. Please take it slowly.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n72_hoang.d17",
+      "vi": "Mái hiên này khô, mình đứng đợi mưa nhẹ hơn đã.",
+      "en": "It is dry under this roof. I will wait for the rain to ease.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n72_hoang.d18",
+      "vi": "Đêm lạnh, mình kéo kín áo trước khi ra cửa.",
+      "en": "It is cold tonight. I will fasten my jacket before going outside.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n72_hoang.d19",
+      "vi": "Sương làm đèn phía xa mờ đi, bạn chú ý lúc qua đường.",
+      "en": "The mist makes distant lights faint. Take care crossing the road.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "suong_mu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n72_hoang.d20",
+      "vi": "Bạn vừa chở khách xong à? Cảm ơn vì đã đi cẩn thận.",
+      "en": "Finished a motorbike ride? Thanks for driving carefully.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "xe_om"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n72_hoang.d21",
+      "vi": "Đi ca cảng về cùng giờ này à? Bạn nghỉ trước nhé.",
+      "en": "Back from a port shift at this hour too? Take a rest first.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n72_hoang.d22",
+      "vi": "Bếp vừa dọn xong, bạn có kịp ăn gì trước khi nghỉ không?",
+      "en": "The kitchen has just closed. Did you have time to eat before resting?",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n72_hoang.d23",
+      "vi": "Mình thích lúc phố lặng dần nhưng vẫn có đèn ở đầu ngõ.",
+      "en": "I like it when the street quiets down but the lane lights stay on.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n72_hoang.d24",
+      "vi": "Người nhà nhắc mình ăn trước ca, nghe mãi thành thói quen.",
+      "en": "My family kept reminding me to eat before work. Now it is a habit.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n72_hoang.d25",
+      "vi": "Có hôm tan ca mình gọi xe ôm để về nghỉ sớm.",
+      "en": "Some days I take a motorbike taxi home to rest after a shift.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n72_hoang.d26",
+      "vi": "Chị Phương có quán cơm gần khu, lúc tiện mình hay ghé.",
+      "en": "Chị Phương has a rice stall nearby. I visit when I can.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n72_hoang.d27",
+      "vi": "Bạn đi đêm nhiều không? Mình thích hỏi trước khi chỉ đường.",
+      "en": "Are you often out at night? I like to ask before giving directions.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n72_hoang.d28",
+      "vi": "Chiếc ghế ở kia trống, bạn ngồi nghỉ cũng được.",
+      "en": "That chair is free if you would like to sit down.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n72_hoang.d29",
+      "vi": "Mình đặt điện thoại xuống khi đang làm để tập trung hơn.",
+      "en": "I put my phone down while working so I can focus.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n72_hoang.d30",
+      "vi": "Hết ca là mình chỉ mong được ngủ một giấc yên.",
+      "en": "After a shift, all I want is a quiet sleep.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n72_hoang.r01",
+        "vi": "Mình nhớ bạn rồi, hôm trước gặp nhau lúc phố vừa lên đèn.",
+        "en": "I remember you. We met when the streetlights had just come on.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n72_hoang.r02",
+        "vi": "Lần tới gặp lúc tan ca, bạn cứ chào mình nhé.",
+        "en": "Say hello next time we meet after my shift.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n72_hoang.r03",
+        "vi": "Mình nhận ra bạn thường đi qua chỗ đèn đầu ngõ.",
+        "en": "I recognize you from the light at the lane entrance.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n72_hoang.r04",
+        "vi": "Quen nhau rồi, nếu cần chờ xe mình đứng cùng bạn một lúc.",
+        "en": "Now that we know each other, I can wait with you for your ride.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n72_hoang.r05",
+        "vi": "Cần hỏi chỗ ngồi nghỉ, mình chỉ bạn ghế gần cửa.",
+        "en": "If you need to rest, I can show you the chair by the door.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n72_hoang.r06",
+        "vi": "Bạn cần hỏi tin trong khu, mình hỏi Ông Trung giúp.",
+        "en": "If you need local news, I can ask Ông Trung.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "than": [
+      {
+        "id": "n72_hoang.r07",
+        "vi": "Mình quý bạn rồi, hôm nào rảnh nhắn nhau đi uống nước.",
+        "en": "You are a good friend. Message me when you have time for a drink.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n72_hoang.r08",
+        "vi": "Sau ca nếu cả hai tiện, mình gặp nhau ở quán cơm nhé.",
+        "en": "If we are both free after my shift, let us meet at the rice stall.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n72_hoang.r09",
+        "vi": "Có chuyện muốn chia sẻ, bạn nhắn mình khi thuận tiện.",
+        "en": "Message me when convenient if you want to talk.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n72_hoang.r10",
+        "vi": "Bạn là người bạn đồng hành sau ca mình luôn yên tâm gặp.",
+        "en": "You are my trusted after-shift companion now.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n72_hoang.r11",
+        "vi": "Quán bạn cần dọn ghế sau giờ làm, mình sang phụ được.",
+        "en": "I can help put away chairs at your shop after work.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n72_hoang.r12",
+        "vi": "Mình để dành gói trà ấm cho người bạn hay thức cùng giờ.",
+        "en": "I saved some warm tea for my friend who keeps the same late hours.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n72_hoang.g01",
+        "vi": "Trà này hợp lúc nghỉ ca, mình cảm ơn bạn.",
+        "en": "This tea is perfect for a break. Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n72_hoang.g02",
+        "vi": "Cuốn sổ nhỏ vừa túi áo, mình sẽ dùng ghi việc.",
+        "en": "The little notebook fits my pocket. I will use it for notes.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n72_hoang.g03",
+        "vi": "Bạn thật chu đáo, mình nhận món quà này nhé.",
+        "en": "That is thoughtful. Thank you for the gift.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n72_hoang.g04",
+        "vi": "Cảm ơn bạn, để mình cất vào ngăn riêng.",
+        "en": "Thank you. I will put it in a separate drawer.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n72_hoang.g05",
+        "vi": "Mình không hay dùng món này, nhưng cảm ơn bạn đã nhớ.",
+        "en": "I do not use this often, but thank you for remembering me.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2355,
+    "estSec": 156.5,
+    "writtenBy": "G13a4"
+  }
+}

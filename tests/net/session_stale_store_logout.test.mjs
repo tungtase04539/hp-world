@@ -83,6 +83,7 @@ function installFetch(srv) {
   globalThis.fetch = async (url, init) => {
     const path = String(url).replace(ORIGIN, '');
     const out = srv.handle(path, init && init.body ? JSON.parse(init.body) : {});
+    if (srv.failPersist) { failWrites = true; srv.failPersist = false; } // SESS1: fail the response write, after the durable send marker.
     return {
       ok: out.status >= 200 && out.status < 300,
       status: out.status,
@@ -102,7 +103,7 @@ test('setItem hỏng: lần refresh sau dùng token trong RAM, không nhận l�
   const A = mkSession();
   installFetch(srv);
 
-  failWrites = true;                               // token xoay vòng vẫn về nhưng save() không ghi được kho
+  srv.failPersist = true;                          // token xoay vòng vẫn về nhưng save() không ghi được kho
   const a1 = await A.refresh();
   assert.equal(a1.ok, true, 'refresh đầu vẫn thành công nhờ RAM: ' + JSON.stringify(a1));
   const r1 = srv.lastIssued;
@@ -127,13 +128,14 @@ test('401 khi lần ghi token mới thất bại: kho cũ KHÔNG phải bản m�
   const A = mkSession();
   installFetch(srv);
 
-  failWrites = true;
+  srv.failPersist = true;
   const a1 = await A.refresh();                    // r0 → r1; kho vẫn r0
   assert.equal(a1.ok, true, JSON.stringify(a1));
   const r1 = srv.lastIssued;
 
   srv.kill(r1);                                    // token trong RAM bị thu hồi (máy chủ đổi khoá/khởi động lại)
   srv.advance(60_000);
+  failWrites = false;                              // SESS1: permit the next send marker; the stored token is still stale.
   const a2 = await A.refresh();                    // 401 cho r1; kho vẫn r0 — không được nhận r0 rồi gửi lại
   assert.equal(a2.ok, false);
   assert.equal(a2.status, 401);
@@ -154,7 +156,7 @@ test('đã nhận token của tab khác rồi ghi hỏng: không nhận lại to
   const y = srv.issue();                           // "tab khác" xoay vòng và ghi được token mới
   putStore(y, srv.account);
 
-  failWrites = true;
+  srv.failPersist = true;
   const a1 = await A.refresh();                    // nhận y từ kho, y → z, nhưng ghi z thất bại
   assert.equal(a1.ok, true, JSON.stringify(a1));
   const z = srv.lastIssued;
@@ -178,7 +180,7 @@ test('tab khác ghi được token mới sau khi lần ghi của ta hỏng: vẫ
   const A = mkSession();
   installFetch(srv);
 
-  failWrites = true;
+  srv.failPersist = true;
   const a1 = await A.refresh();                    // r0 → r1; kho vẫn r0
   assert.equal(a1.ok, true, JSON.stringify(a1));
   failWrites = false;

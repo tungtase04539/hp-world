@@ -1,0 +1,28 @@
+{
+ "id": "pano_280_h315",
+ "x": -848,
+ "z": 618.1,
+ "near": {
+  "d": 6.41,
+  "name": "tree@-853.8,614.6",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": -14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.72,
+ "note": "Centre shows closed shop front across sidewalk ~12 m away; tree trunks nearby are not structures; no lane or open ground.",
+ "usd": 0.007874772
+}

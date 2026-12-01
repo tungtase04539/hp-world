@@ -20,11 +20,13 @@ export class TokenBucket {
     if (dt > 0) { this.tokens = Math.min(this.burst, this.tokens + (dt * this.rate) / 1000); this.last = now; }
   }
   take(now = performance.now(), n = 1) {
+    if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return false;
     this._refill(now);
     if (this.tokens >= n) { this.tokens -= n; return true; }
     return false;
   }
   retryAfterMs(now = performance.now(), n = 1) {
+    if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return Infinity;
     this._refill(now);
     return this.tokens >= n ? 0 : Math.ceil(((n - this.tokens) * 1000) / this.rate);
   }
@@ -40,6 +42,7 @@ export function createKeyedLimiter({ rate, burst, max = 100000 }) {
   return {
     rate, burst,
     take(key, now = Date.now(), n = 1) {
+      if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return false;
       let b = map.get(key);
       if (!b) {
         if (map.size >= max) map.delete(map.keys().next().value);
@@ -50,12 +53,14 @@ export function createKeyedLimiter({ rate, burst, max = 100000 }) {
       return false;
     },
     retryAfterS(key, now = Date.now(), n = 1) {
+      if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return Infinity;
       const b = map.get(key);
       if (!b) return 0;
       refill(b, now);
       return b.tokens >= n ? 0 : Math.ceil((n - b.tokens) / rate);
     },
     sweep(now = Date.now()) {
+      if (!Number.isFinite(now)) return;
       for (const [k, b] of map) { refill(b, now); if (b.tokens >= burst) map.delete(k); }
     },
     get size() { return map.size; },
@@ -130,14 +135,30 @@ export const LIMITS = Object.freeze({
   recoverIp: [20 / H, 10],        // recovery attempts per IP
   recoverDevice: [5 / H, 5],      // … per device
   recoverGlobal: [300 / H, 100],  // … whole server: ALERT ONLY (never refuses — SEC-4; codes are 59-bit + peppered)
+  feedbackAccount: [5 / H, 5],
+  ageAccount: [5 / H, 5],         // POST /v1/account/age per account (5 per hour: no band-guessing loop)
+  deleteRequestAccount: [5 / H, 5],   // POST /v1/account/delete-request per account (every valid call spends one)
   joinAccount: [0.5, 10],         // /v1/join per account (queue polling ≥ 2 s apart)
   joinIp: [50, 300],              // /v1/join per IP
   wsNewIp: [20, 300],             // new WebSocket connections per IP
   helloAccount: [1, 10],          // HELLO attempts per account (reconnect storms)
+  // Đợt 2 D2-3 (DOT2_SPEC §2.8): Google link/login + recovery rotation
+  googleLinkAccount: [10 / H, 10],        // link attempts per account
+  googleLoginIp: [20 / H, 20],            // Google logins per IP (/48)
+  googleLoginDevice: [10 / H, 10],        // … per device
+  authVerifyIp: [20, 200],               // pre-verification CPU/JWKS protection, shared NAT burst
+  authLoginSubject: [20 / H, 20],        // verified provider identity, never a client supplied id
+  recoveryRotateAccount: [3 / (24 * H), 3],   // recovery-code rotations per account per day
+  // Đợt 2 D2-14 (DOT2_SPEC §2.8): POST /v1/telemetry/boot per source address
+  telemetryBootIp: [6 / (10 * 60), 6],    // 6 samples per 10 minutes
+  platformIp: [40, 200],
+  platformRead: [8, 40],
+  platformWrite: [2, 12],
+  platformPhoto: [1 / 30, 2],
 });
 
 // IPv6 prefix per limiter (default 64)
-export const LIMIT_IP_BITS = Object.freeze({ recoverIp: 48, guestIp: 48 });
+export const LIMIT_IP_BITS = Object.freeze({ recoverIp: 48, guestIp: 48, googleLoginIp: 48, telemetryBootIp: 48 });
 
 export function register(app) {
   const http = {};
@@ -157,6 +178,24 @@ export function register(app) {
     },
   };
   app.provide('ratelimit', svc);
+  // Bound these APIs before JSON parsing and database work, including submodules
+  // registered later (party chat, profile and push). Never key by an unsigned JWT.
+  app.http.use(async (req, res) => {
+    if (!/^\/v1\/(platform|economy)(\/|$)/.test(req.path)) return;
+    let limited = svc.checkHttp('platformIp', req.ip, { ip: true });
+    const token = req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7).trim() : '';
+    if (!limited && token && token.length <= 4096 && app.has('auth')) {
+      const claims = await app.get('auth').verifyAccess(token).catch(() => null);
+      if (claims?.sub) {
+        const kind = req.method === 'GET' || req.method === 'HEAD' ? 'platformRead' : 'platformWrite';
+        limited = svc.checkHttp(kind, claims.sub);
+        if (!limited && req.method === 'POST' && req.path === '/v1/platform/photos') limited = svc.checkHttp('platformPhoto', claims.sub);
+      }
+    }
+    if (!limited) return;
+    res.json({error:'rate_limited',retryAfterS:limited.retryAfterS},429,{'retry-after':String(limited.retryAfterS)});
+    return true;
+  });
   app.bus.on('start', () => {
     app.timers.every(60000, 'ratelimit_sweep', () => { const now = Date.now(); for (const l of Object.values(http)) l.sweep(now); });
   });

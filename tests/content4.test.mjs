@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';const tour=n=>JSON.parse(fs.readFileSync(new URL(`../content/tour/${n}.json`,import.meta.url),'utf8'));
+test('tour manuscript follows seven stops and bilingual lines',()=>{const m=tour('manuscript');assert.equal(m.stops.length,7);for(const [i,s] of m.stops.entries()){assert.equal(s.id,i+1);assert.ok(s.lines.length>=4);assert.ok(s.lines.every(l=>l.vi&&l.en));}});
+test('tour landmarks, stamps and facts are linked',()=>{const st=tour('stamps').stamps,fa=tour('facts').facts;assert.equal(st.length,7);assert.ok(fa.length>=7);for(const x of [...st,...fa])assert.ok(x.landmarkId||x.id);});

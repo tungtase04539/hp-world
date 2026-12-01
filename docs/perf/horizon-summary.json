@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "configurations": [
+    {
+      "gpu": "igpu",
+      "tier": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "views": 18,
+      "jsErrors": 0,
+      "maxAddedCalls": 139,
+      "maxFarAddedCalls": 139,
+      "maxResident": 24,
+      "peakHlodGeometryMiB": 34.11532974243164,
+      "textureMiB": 15.735626220703125,
+      "maxTriangles": 2392151,
+      "frameP50MedianBefore": 16.700000047683716,
+      "frameP50MedianAfter": 16.700000047683716,
+      "maxFrameP95Before": 20.899999856948853,
+      "maxFrameP95After": 19.700000047683716,
+      "zoomTraces": 3,
+      "zoomMaxHeights": [
+        611.549544728982,
+        611.5495456924892,
+        611.5495199559308
+      ],
+      "bootMs": 6355
+    },
+    {
+      "gpu": "igpu",
+      "tier": 3,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "views": 18,
+      "jsErrors": 0,
+      "maxAddedCalls": 153,
+      "maxFarAddedCalls": 153,
+      "maxResident": 64,
+      "peakHlodGeometryMiB": 74.36818885803223,
+      "textureMiB": 62.9425048828125,
+      "maxTriangles": 3859154,
+      "frameP50MedianBefore": 17.25,
+      "frameP50MedianAfter": 16.649999976158142,
+      "maxFrameP95Before": 232.79999995231628,
+      "maxFrameP95After": 30.799999952316284,
+      "zoomTraces": 3,
+      "zoomMaxHeights": [
+        611.5497864195323,
+        611.5497150977421,
+        611.5496650912194
+      ],
+      "bootMs": 9425
+    },
+    {
+      "gpu": "dgpu",
+      "tier": 1,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "views": 18,
+      "jsErrors": 0,
+      "maxAddedCalls": 139,
+      "maxFarAddedCalls": 139,
+      "maxResident": 24,
+      "peakHlodGeometryMiB": 34.11532974243164,
+      "textureMiB": 15.735626220703125,
+      "maxTriangles": 2391819,
+      "frameP50MedianBefore": 16.649999976158142,
+      "frameP50MedianAfter": 16.600000143051147,
+      "maxFrameP95Before": 947,
+      "maxFrameP95After": 22,
+      "zoomTraces": 3,
+      "zoomMaxHeights": [
+        611.5494652933686,
+        611.5495147936599,
+        611.5496202853342
+      ],
+      "bootMs": 6008
+    },
+    {
+      "gpu": "dgpu",
+      "tier": 3,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "views": 18,
+      "jsErrors": 0,
+      "maxAddedCalls": 153,
+      "maxFarAddedCalls": 153,
+      "maxResident": 64,
+      "peakHlodGeometryMiB": 74.36818885803223,
+      "textureMiB": 62.9425048828125,
+      "maxTriangles": 3858434,
+      "frameP50MedianBefore": 16.75,
+      "frameP50MedianAfter": 16.649999976158142,
+      "maxFrameP95Before": 502.89999985694885,
+      "maxFrameP95After": 21.09999990463257,
+      "zoomTraces": 3,
+      "zoomMaxHeights": [
+        611.5497411341103,
+        611.5497035569928,
+        611.5495499154505
+      ],
+      "bootMs": 11905
+    }
+  ],
+  "errors": [],
+  "sameFinalSource": true,
+  "matchesCheckout": true,
+  "sourceHashes": {
+    "js/main.js": "d07145c2a43e32ec97aceb81eff5fa1bf3d1bca35af926f694bfeb0bd1f35137",
+    "js/world.js": "288e69a7c0b95155a24a33a64007e5bc3e91db5766c9cdd819ddf48284b3f6ec",
+    "js/assets.js": "f63b8d416fec2639e277964a9d17a78708a79f53f392128e68c478d25d599f2d",
+    "js/horizon.js": "cc2546c2d72d979a76de8039a28abe5337290c91b19e60e0b578dce672c2a765",
+    "js/horizon_city.js": "9b482892ee44a30c85aaa4a2cd35720d5a66de314eb6ce3b6b400d4c93d0d996",
+    "js/horizon_policy.js": "44c7321c98a397faf496fd2db863322fd8e9e23e10f67b24398735b416585ca2",
+    "js/horizon_worker.js": "d773dda025adbed65197ceb935da619ce404ea029ec524bc982d629bd2d1c148",
+    "js/horizon_silhouette.js": "df82f2fa8eef83c18bf14d0171bb6dada7c3281809dddc246dd3921aefc1c131",
+    "js/daynight.js": "bee358ed752f682595eb03ee678fa1dbe7fbffd454bfa5c10d236dd96aa78f90",
+    "content/horizon/manifest.json": "69f8cdc26df9268c8c06c4fff717eeb69cf2d0c856121c85e5851c18a2a739df"
+  },
+  "acceptedPhase": "ship",
+  "metricsScope": "Main scene calls/triangles; RAF frame samples; Chrome heap and HLOD buffer estimates; busy shared host"
+}

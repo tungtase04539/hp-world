@@ -1,0 +1,28 @@
+{
+ "id": "pano_161_h180",
+ "x": 136.2,
+ "z": -455.6,
+ "near": {
+  "d": 7.56,
+  "name": "fab#15202",
+  "kind": "fab",
+  "b": 15202,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.8,
+  "off": -10,
+  "el": -3,
+  "fpAt": 15202,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.74,
+ "note": "Centre shows a narrow alley between shopfronts; line of sight continues past the parked car, no building at ~7.6 m.",
+ "usd": 0.005327772
+}

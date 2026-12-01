@@ -1,0 +1,41 @@
+tools/qa/demo_d2.sh text eol=lf
+tools/qa/alert_admin.sh text eol=lf
+tools/qa/tour_camera.sh text eol=lf
+tools/qa/life.sh text eol=lf
+tools/qa/life_review.sh text eol=lf
+tools/qa/merge_d14.sh text eol=lf
+server/ops/vps-supabase.sh text eol=lf
+server/ops/supabase-backup.sh text eol=lf
+tools/qa/d12b.sh text eol=lf
+tools/qa/merge_d12b.sh text eol=lf
+tools/qa/night_parks.sh text eol=lf
+tools/qa/merge_lechan.sh text eol=lf
+tools/qa/merge_ld_social.sh text eol=lf
+tools/qa/ld_clock.sh text eol=lf
+tools/qa/ld_clock_online.sh text eol=lf
+tools/qa/quan.sh text eol=lf
+
+tools/qa/tut_review.sh text eol=lf
+tools/qa/tut_online.sh text eol=lf
+tools/qa/tut_b.sh text eol=lf
+tools/qa/tut_b_online.sh text eol=lf
+tools/qa/tut_food.sh text eol=lf
+tools/qa/merge_fixride.sh text eol=lf
+tools/qa/fixlamps*.sh text eol=lf
+tools/qa/merge_batch1.sh text eol=lf
+tools/qa/merge_en_polish.sh text eol=lf
+tools/qa/tal_core.sh text eol=lf
+tools/qa/online_verify.sh text eol=lf
+tools/qa/c2a_tests.sh text eol=lf
+tools/qa/ov3_places.sh text eol=lf
+tools/qa/ov3_diag.sh text eol=lf
+tools/qa/g3_group.sh text eol=lf
+tools/qa/fin_disband.sh text eol=lf
+
+# Preserve upstream OFL bytes used by font provenance hashes on Windows.
+assets/fonts/LICENSES/*.txt text eol=lf
+
+# Generator output is LF; tests/mapdata_repro.test.mjs compares bytes (J14).
+js/mapdata.js text eol=lf
+js/shared/address_street_names.js text eol=lf
+data/vietnam_streets.txt text eol=lf

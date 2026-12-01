@@ -1,0 +1,28 @@
+{
+ "id": "pano_346_h045",
+ "x": -5.6,
+ "z": -870.9,
+ "near": {
+  "d": 3.47,
+  "name": "bridge_group_under",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.02,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.8,
+ "note": "Centre band shows open river, promenade, distant bridge and cranes; no close under-bridge blocker.",
+ "usd": 0.0057282719999999995
+}

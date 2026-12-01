@@ -1,0 +1,68 @@
+{
+  "ref": "92c8b026c",
+  "revision": "160",
+  "vendorSourceSha256": "1a17cb79ec8ee4693cb1245f705a9083a4afa9e0bf2b294e9bc22dade77df53c",
+  "rows": {
+    "false": {
+      "vendorInterface": [
+        "varying vec3 vViewPosition;",
+        "uniform vec3 diffuse;",
+        "uniform vec3 emissive;",
+        "uniform float opacity;"
+      ],
+      "uniformKeys": [
+        "uKitTime",
+        "uKit_bag",
+        "uKit_bot",
+        "uKit_cargo",
+        "uKit_hair",
+        "uKit_helm",
+        "uKit_mask",
+        "uKit_shoe",
+        "uKit_skin",
+        "uNight"
+      ]
+    },
+    "true": {
+      "vendorInterface": [
+        "varying vec3 vViewPosition;",
+        "varying vec3 vWorldPosition;",
+        "uniform vec3 diffuse;",
+        "uniform vec3 emissive;",
+        "uniform float roughness;",
+        "uniform float metalness;",
+        "uniform float opacity;",
+        "uniform float ior;",
+        "uniform float specularIntensity;",
+        "uniform vec3 specularColor;",
+        "uniform sampler2D specularColorMap;",
+        "uniform sampler2D specularIntensityMap;",
+        "uniform float clearcoat;",
+        "uniform float clearcoatRoughness;",
+        "uniform float iridescence;",
+        "uniform float iridescenceIOR;",
+        "uniform float iridescenceThicknessMinimum;",
+        "uniform float iridescenceThicknessMaximum;",
+        "uniform vec3 sheenColor;",
+        "uniform float sheenRoughness;",
+        "uniform sampler2D sheenColorMap;",
+        "uniform sampler2D sheenRoughnessMap;",
+        "uniform vec2 anisotropyVector;",
+        "uniform sampler2D anisotropyMap;",
+        "varying vec3 vViewPosition;"
+      ],
+      "uniformKeys": [
+        "uKitTime",
+        "uKit_bag",
+        "uKit_bot",
+        "uKit_cargo",
+        "uKit_hair",
+        "uKit_helm",
+        "uKit_mask",
+        "uKit_shoe",
+        "uKit_skin",
+        "uNight"
+      ]
+    }
+  }
+}

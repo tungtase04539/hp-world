@@ -1,0 +1,739 @@
+{
+  "version": 1,
+  "status": "text and clip-name hooks; no recorded audio yet",
+  "event": "hp:npc4-speech",
+  "roles": [
+    {
+      "role": "01",
+      "base": "P1",
+      "vi": "Nước mát đây, ngồi nghỉ tí nhá.",
+      "en": "Cool tea here. Have a seat.",
+      "clip": "npc4_role_01_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "01",
+      "base": "P1",
+      "vi": "Bạn uống ít đá hay nhiều đá?",
+      "en": "Would you like a little ice or plenty?",
+      "clip": "npc4_role_01_work",
+      "situation": "work"
+    },
+    {
+      "role": "02",
+      "base": "P2",
+      "vi": "Bánh còn giòn, ăn luôn cho nóng nhá.",
+      "en": "Fresh bread. Eat it while it is warm.",
+      "clip": "npc4_role_02_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "02",
+      "base": "P2",
+      "vi": "Bạn có muốn bớt rau không?",
+      "en": "Would you like fewer greens?",
+      "clip": "npc4_role_02_work",
+      "situation": "work"
+    },
+    {
+      "role": "03",
+      "base": "P1",
+      "vi": "Bát vừa xong, cầm từ từ thôi.",
+      "en": "Your bowl is ready. Careful, it is hot.",
+      "clip": "npc4_role_03_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "03",
+      "base": "P1",
+      "vi": "Bạn ăn bánh đa đỏ hay bánh đa trắng?",
+      "en": "Would you like red or white noodles?",
+      "clip": "npc4_role_03_work",
+      "situation": "work"
+    },
+    {
+      "role": "04",
+      "base": "P1",
+      "vi": "Quả ngọt đây, chọn từ từ nhá.",
+      "en": "Sweet fruit here. Take your time.",
+      "clip": "npc4_role_04_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "04",
+      "base": "P1",
+      "vi": "Bạn chọn từng quả cũng được nhá.",
+      "en": "You can pick each piece yourself.",
+      "clip": "npc4_role_04_work",
+      "situation": "work"
+    },
+    {
+      "role": "05",
+      "base": "P6",
+      "vi": "Bó này vừa tay, bạn xem nhá.",
+      "en": "This bunch is a nice size. Have a look.",
+      "clip": "npc4_role_05_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "05",
+      "base": "P6",
+      "vi": "Bạn thích bó màu dịu hay rực rỡ?",
+      "en": "Would you like soft or bright colours?",
+      "clip": "npc4_role_05_work",
+      "situation": "work"
+    },
+    {
+      "role": "06",
+      "base": "P1",
+      "vi": "Rau tươi đấy, để tôi cân cho.",
+      "en": "Fresh greens. Let me weigh them.",
+      "clip": "npc4_role_06_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "06",
+      "base": "P1",
+      "vi": "Bạn cứ xem lá rồi chọn nhé.",
+      "en": "Have a look at the leaves before choosing.",
+      "clip": "npc4_role_06_work",
+      "situation": "work"
+    },
+    {
+      "role": "07",
+      "base": "P2",
+      "vi": "Nền hơi ướt, đi cẩn thận nhá.",
+      "en": "The ground is wet. Watch your step.",
+      "clip": "npc4_role_07_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "07",
+      "base": "P2",
+      "vi": "Mình gói kín rồi, bạn cầm phía quai.",
+      "en": "It is sealed. Hold it by the handles.",
+      "clip": "npc4_role_07_work",
+      "situation": "work"
+    },
+    {
+      "role": "08",
+      "base": "P6",
+      "vi": "Cà phê xong rồi, mời bạn.",
+      "en": "Your coffee is ready.",
+      "clip": "npc4_role_08_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "08",
+      "base": "P6",
+      "vi": "Bàn sát cửa còn trống đấy.",
+      "en": "The table by the door is free.",
+      "clip": "npc4_role_08_work",
+      "situation": "work"
+    },
+    {
+      "role": "09",
+      "base": "P4",
+      "vi": "Quyển này hay, cứ xem đã nhá.",
+      "en": "That is a good book. Have a look.",
+      "clip": "npc4_role_09_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "09",
+      "base": "P4",
+      "vi": "Mở nhẹ tay nhé, gáy cuốn này yếu rồi.",
+      "en": "Easy with that one—the spine’s getting fragile.",
+      "clip": "npc4_role_09_work",
+      "situation": "work"
+    },
+    {
+      "role": "10",
+      "base": "P3",
+      "vi": "Đợi tôi thử chìa một tí.",
+      "en": "Let me check the key.",
+      "clip": "npc4_role_10_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "10",
+      "base": "P3",
+      "vi": "Mình thử lại ổ trước khi giao nhé.",
+      "en": "Let me test the lock before handing it over.",
+      "clip": "npc4_role_10_work",
+      "situation": "work"
+    },
+    {
+      "role": "11",
+      "base": "P2",
+      "vi": "Đi đâu đấy, đội mũ chắc nhá.",
+      "en": "Where to? Fasten your helmet.",
+      "clip": "npc4_role_11_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "11",
+      "base": "P2",
+      "vi": "Mình đợi ở chỗ đỗ cho gọn đường.",
+      "en": "I wait in the parking area to keep the road clear.",
+      "clip": "npc4_role_11_work",
+      "situation": "work"
+    },
+    {
+      "role": "12",
+      "base": "P2",
+      "vi": "Gói của bạn đây, kiểm lại nhá.",
+      "en": "Here is your parcel. Please check it.",
+      "clip": "npc4_role_12_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "12",
+      "base": "P2",
+      "vi": "Khoan, để mình so lại địa chỉ trên đơn.",
+      "en": "Hang on, let me check the address against the order.",
+      "clip": "npc4_role_12_work",
+      "situation": "work"
+    },
+    {
+      "role": "13",
+      "base": "P3",
+      "vi": "Bạn đợi bên hè, tôi ghé vào.",
+      "en": "Wait on the pavement. I will pull in.",
+      "clip": "npc4_role_13_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "13",
+      "base": "P3",
+      "vi": "Bạn muốn xuống chỗ nào thuận tiện?",
+      "en": "Where would be convenient to drop you off?",
+      "clip": "npc4_role_13_work",
+      "situation": "work"
+    },
+    {
+      "role": "14",
+      "base": "P3",
+      "vi": "Ngồi xích lô đi một vòng không?",
+      "en": "Fancy a turn in the cyclo?",
+      "clip": "npc4_role_14_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "14",
+      "base": "P3",
+      "vi": "Bạn bước lên khi xe đứng yên nhé.",
+      "en": "Step aboard while the cyclo is still.",
+      "clip": "npc4_role_14_work",
+      "situation": "work"
+    },
+    {
+      "role": "15",
+      "base": "P3",
+      "vi": "Lên từ từ thôi, còn chỗ mà.",
+      "en": "Take your time. There is room.",
+      "clip": "npc4_role_15_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "15",
+      "base": "P3",
+      "vi": "Đợi xe dừng hẳn rồi hãy xuống nhá.",
+      "en": "Wait for the bus to stop before getting off.",
+      "clip": "npc4_role_15_work",
+      "situation": "work"
+    },
+    {
+      "role": "16",
+      "base": "P2",
+      "vi": "Để tôi buộc lại giỏ đã nhá.",
+      "en": "Let me secure this basket.",
+      "clip": "npc4_role_16_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "16",
+      "base": "P2",
+      "vi": "Xe đạp chở nhẹ, đi thong thả thôi.",
+      "en": "I keep the bicycle load light and ride slowly.",
+      "clip": "npc4_role_16_work",
+      "situation": "work"
+    },
+    {
+      "role": "17",
+      "base": "P3",
+      "vi": "Nép bên này, tôi bê qua đã.",
+      "en": "Step this way while I carry this past.",
+      "clip": "npc4_role_17_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "17",
+      "base": "P3",
+      "vi": "Mũ bảo hộ mình cất gọn ở đây.",
+      "en": "I keep my hard hat here.",
+      "clip": "npc4_role_17_work",
+      "situation": "work"
+    },
+    {
+      "role": "18",
+      "base": "P3",
+      "vi": "Đợi tôi gỡ nốt mắt lưới này.",
+      "en": "Let me untangle this mesh.",
+      "clip": "npc4_role_18_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "18",
+      "base": "P3",
+      "vi": "Sợi dây này phơi khô rồi mới cất.",
+      "en": "I dry this rope before storing it.",
+      "clip": "npc4_role_18_work",
+      "situation": "work"
+    },
+    {
+      "role": "19",
+      "base": "P3",
+      "vi": "Dây gọn rồi, nghỉ tay tí nhá.",
+      "en": "The rope is tidy. Time for a break.",
+      "clip": "npc4_role_19_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "19",
+      "base": "P3",
+      "vi": "Lên boong nhớ vịn tay cho chắc nhá.",
+      "en": "Hold the rail firmly on deck.",
+      "clip": "npc4_role_19_work",
+      "situation": "work"
+    },
+    {
+      "role": "20",
+      "base": "P3",
+      "vi": "Bạn đứng trên bờ chờ tôi nhá.",
+      "en": "Please wait here on the bank.",
+      "clip": "npc4_role_20_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "20",
+      "base": "P3",
+      "vi": "Áo phao vừa người thì mặc dễ chịu hơn.",
+      "en": "A well-fitted life jacket is more comfortable.",
+      "clip": "npc4_role_20_work",
+      "situation": "work"
+    },
+    {
+      "role": "21",
+      "base": "P2",
+      "vi": "Tôi vừa hết ca, về nghỉ tí đã.",
+      "en": "My shift is over. Time for a rest.",
+      "clip": "npc4_role_21_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "21",
+      "base": "P2",
+      "vi": "Ghế chờ bên này còn chỗ đấy.",
+      "en": "There are seats available in this waiting area.",
+      "clip": "npc4_role_21_work",
+      "situation": "work"
+    },
+    {
+      "role": "22",
+      "base": "P6",
+      "vi": "Để tôi cất tập hồ sơ đã nhá.",
+      "en": "Let me put these papers away.",
+      "clip": "npc4_role_22_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "22",
+      "base": "P6",
+      "vi": "Bạn cần hỏi chỗ tiếp đón à?",
+      "en": "Are you looking for reception?",
+      "clip": "npc4_role_22_work",
+      "situation": "work"
+    },
+    {
+      "role": "23",
+      "base": "P6",
+      "vi": "Các em đi gọn bên hè nhá.",
+      "en": "Keep to the pavement, everyone.",
+      "clip": "npc4_role_23_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "23",
+      "base": "P6",
+      "vi": "Soạn bài xong mới nhớ hết phấn. Lại phải tìm hộp khác.",
+      "en": "Lesson’s ready, and now I remember we’re out of chalk. Time to find another box.",
+      "clip": "npc4_role_23_work",
+      "situation": "work"
+    },
+    {
+      "role": "24",
+      "base": "P2",
+      "vi": "Xong việc rồi, kiếm cốc nước thôi.",
+      "en": "Work is done. Time for a drink.",
+      "clip": "npc4_role_24_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "24",
+      "base": "P2",
+      "vi": "Bình nước này mình mang theo mỗi ngày.",
+      "en": "I bring this water bottle every day.",
+      "clip": "npc4_role_24_work",
+      "situation": "work"
+    },
+    {
+      "role": "25",
+      "base": "P3",
+      "vi": "Lối vào bên kia, tôi chỉ cho.",
+      "en": "The entrance is over there. Let me show you.",
+      "clip": "npc4_role_25_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "25",
+      "base": "P3",
+      "vi": "Chừa lối này một chút nhé, còn người đi qua.",
+      "en": "A little room here, please. People need to get through.",
+      "clip": "npc4_role_25_work",
+      "situation": "work"
+    },
+    {
+      "role": "26",
+      "base": "P1",
+      "vi": "Tôi quét nốt, bạn đi bên này nhá.",
+      "en": "This side please while I finish sweeping.",
+      "clip": "npc4_role_26_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "26",
+      "base": "P1",
+      "vi": "Chỗ mới lau còn ướt, bạn bước chậm nhá.",
+      "en": "The freshly mopped floor is wet. Walk slowly.",
+      "clip": "npc4_role_26_work",
+      "situation": "work"
+    },
+    {
+      "role": "27",
+      "base": "P3",
+      "vi": "Bánh hơi non, bơm thêm tí là được.",
+      "en": "The tyre is low. A little air will do.",
+      "clip": "npc4_role_27_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "27",
+      "base": "P3",
+      "vi": "Mình tắt máy rồi mới kiểm xe.",
+      "en": "I turn the engine off before checking the bike.",
+      "clip": "npc4_role_27_work",
+      "situation": "work"
+    },
+    {
+      "role": "28",
+      "base": "P1",
+      "vi": "Để tôi đo lại cho vừa nhá.",
+      "en": "Let me measure it for a good fit.",
+      "clip": "npc4_role_28_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "28",
+      "base": "P1",
+      "vi": "Đường gấu này mình khâu lại cho gọn.",
+      "en": "I am tidying up this hem.",
+      "clip": "npc4_role_28_work",
+      "situation": "work"
+    },
+    {
+      "role": "29",
+      "base": "P6",
+      "vi": "Đứng bên này, ánh sáng đẹp hơn đấy.",
+      "en": "The light is nicer over here.",
+      "clip": "npc4_role_29_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "29",
+      "base": "P6",
+      "vi": "Bạn muốn chụp ngang hay dọc?",
+      "en": "Would you like a landscape or portrait shot?",
+      "clip": "npc4_role_29_work",
+      "situation": "work"
+    },
+    {
+      "role": "30",
+      "base": "P6",
+      "vi": "Ngồi nghe một đoạn tôi mới nghĩ nhá.",
+      "en": "Listen to a little tune I just made.",
+      "clip": "npc4_role_30_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "30",
+      "base": "P6",
+      "vi": "Mình chơi nhỏ thôi, bên kia còn người chuyện trò.",
+      "en": "I’ll keep it soft. People are talking over there.",
+      "clip": "npc4_role_30_work",
+      "situation": "work"
+    },
+    {
+      "role": "31",
+      "base": "P2",
+      "vi": "Đi cùng tôi, qua lối bên này nhá.",
+      "en": "Follow me. We will go this way.",
+      "clip": "npc4_role_31_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "31",
+      "base": "P2",
+      "vi": "Đợi một tí nhá, tôi xong ngay đây.",
+      "en": "Just a moment. I will be done soon.",
+      "clip": "npc4_role_31_work",
+      "situation": "work"
+    },
+    {
+      "role": "32",
+      "base": "P3",
+      "vi": "Thư đã xếp rồi, đợi tôi tí nhá.",
+      "en": "The letters are sorted. Just a moment.",
+      "clip": "npc4_role_32_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "32",
+      "base": "P3",
+      "vi": "Bạn ghi rõ địa chỉ giúp mình nhá.",
+      "en": "Please write the address clearly.",
+      "clip": "npc4_role_32_work",
+      "situation": "work"
+    },
+    {
+      "role": "33",
+      "base": "P7",
+      "vi": "Cứ chậm thôi, có vội gì đâu.",
+      "en": "Take it slowly. There is no hurry.",
+      "clip": "npc4_role_33_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "33",
+      "base": "P7",
+      "vi": "Cháu đứng rộng chỗ một chút nhé.",
+      "en": "Leave yourself a little space.",
+      "clip": "npc4_role_33_work",
+      "situation": "work"
+    },
+    {
+      "role": "34",
+      "base": "P8",
+      "vi": "Bài nhóm xong rồi, chill tí nhá.",
+      "en": "Group project done. Time for a little break.",
+      "clip": "npc4_role_34_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "34",
+      "base": "P8",
+      "vi": "Nhóm mình có vibe vui phết nhá.",
+      "en": "Our group has such a fun feel.",
+      "clip": "npc4_role_34_work",
+      "situation": "work"
+    },
+    {
+      "role": "35",
+      "base": "P6",
+      "vi": "Ra hồ chill tí, rồi về làm bài nhá.",
+      "en": "A little break by the lake, then back to studying.",
+      "clip": "npc4_role_35_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "35",
+      "base": "P6",
+      "vi": "Xong bài rồi, chill tí nhá.",
+      "en": "All good. Time for a break.",
+      "clip": "npc4_role_35_work",
+      "situation": "work"
+    },
+    {
+      "role": "36",
+      "base": "P1",
+      "vi": "Đợi con tan học, tôi đứng gọn đây.",
+      "en": "Waiting for school to finish. I will stand here.",
+      "clip": "npc4_role_36_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "36",
+      "base": "P1",
+      "vi": "Túi nhỏ mà mang đủ thứ lặt vặt nhể.",
+      "en": "This little bag holds all sorts of things.",
+      "clip": "npc4_role_36_work",
+      "situation": "work"
+    },
+    {
+      "role": "37",
+      "base": "P2",
+      "vi": "Phố đẹp nhể, để tôi xem bản đồ.",
+      "en": "Lovely streets. Let me check the map.",
+      "clip": "npc4_role_37_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "37",
+      "base": "P2",
+      "vi": "Bạn biết chỗ nào ngồi nghỉ gần đây?",
+      "en": "Do you know a nearby place to sit?",
+      "clip": "npc4_role_37_work",
+      "situation": "work"
+    },
+    {
+      "role": "38",
+      "base": "P6",
+      "vi": "Một vòng nữa thôi, rồi nghỉ nhá.",
+      "en": "One more lap, then a rest.",
+      "clip": "npc4_role_38_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "38",
+      "base": "P6",
+      "vi": "Dây giày buộc gọn rồi mới chạy nhé.",
+      "en": "Tie your laces securely before running.",
+      "clip": "npc4_role_38_work",
+      "situation": "work"
+    },
+    {
+      "role": "39",
+      "base": "P3",
+      "vi": "Cây vừa tưới, đi vòng bên này nhá.",
+      "en": "I have just watered the plants. Come this way.",
+      "clip": "npc4_role_39_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "39",
+      "base": "P3",
+      "vi": "Mình tưới vừa thôi cho đất đỡ úng.",
+      "en": "I water lightly to avoid soaking the soil.",
+      "clip": "npc4_role_39_work",
+      "situation": "work"
+    },
+    {
+      "role": "40",
+      "base": "P2",
+      "vi": "Để tôi kể chuyện bến này cho nghe.",
+      "en": "Let me tell you about this harbour.",
+      "clip": "npc4_role_40_greet",
+      "situation": "greet"
+    },
+    {
+      "role": "40",
+      "base": "P2",
+      "vi": "Thích ngồi ngắm mái thuyền ngoài xa.",
+      "en": "I like watching the roofs of the boats in the distance.",
+      "clip": "npc4_role_40_work",
+      "situation": "work"
+    }
+  ],
+  "story": [
+    {
+      "id": "guide",
+      "pattern": "npc4_story_guide_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "coba",
+      "pattern": "npc4_story_coba_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "xichlo",
+      "pattern": "npc4_story_xichlo_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "captain",
+      "pattern": "npc4_story_captain_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "fisherman",
+      "pattern": "npc4_story_fisherman_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "catba",
+      "pattern": "npc4_story_catba_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "florist",
+      "pattern": "npc4_story_florist_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "man_ga",
+      "pattern": "npc4_story_man_ga_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "nghiem_buu",
+      "pattern": "npc4_story_nghiem_buu_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "thao_hoa",
+      "pattern": "npc4_story_thao_hoa_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "loc_ho",
+      "pattern": "npc4_story_loc_ho_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "truc_so",
+      "pattern": "npc4_story_truc_so_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "yen_tra",
+      "pattern": "npc4_story_yen_tra_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "hien_lai",
+      "pattern": "npc4_story_hien_lai_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "binh_giao",
+      "pattern": "npc4_story_binh_giao_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "phuc_anh",
+      "pattern": "npc4_story_phuc_anh_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "sau_bien3",
+      "pattern": "npc4_story_sau_bien3_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    },
+    {
+      "id": "mai_nhac",
+      "pattern": "npc4_story_mai_nhac_NN",
+      "textSource": "existing NPC_DATA lines or authoritative quest catalog; do not rewrite story dialogue"
+    }
+  ]
+}

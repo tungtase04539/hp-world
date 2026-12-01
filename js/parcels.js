@@ -3,7 +3,9 @@
 //   walls: [kind, màu, x0, z0, x1, z1, …] — polyline ở facadeLine + 0,3 m (mép sau vỉa hè), SÂN/LÔ ở bên TRÁI hướng polyline
 //          (pháp tuyến vào trong = (−uz, ux)); kind: 0 tường rào xây trát, 1 hàng rào sắt trên tường lửng, 2 rào tôn,
 //          3 tường lô đất trống (bê tông/gạch)
-//   gates: [x, z, góc, bề rộng, kind, chòi gác 0/1, theo tia pano 0/1] — cổng sắt 2 trụ (tường bị cắt khe đúng chỗ cổng)
+//   gates: [x, z, góc, bề rộng, kind, chòi gác 0/1, theo tia pano 0/1, màu] — cổng sắt 2 trụ (tường bị cắt khe đúng chỗ cổng);
+//          kind 4 = CỔNG TRANG TRỌNG (W7-A A4: ghi chú ảnh tả cổng quân đội/vòm lớn/trụ biểu — pano_153 h000): 2 trụ lớn + mũ trụ +
+//          dầm ngang trên đỉnh cổng (5 hộp = 50 tam giác) + 2 cánh sắt
 // Ô đất kiểu (b) KHUÔN VIÊN / (c) ĐẤT TRỐNG của KNOWLEDGE §8b: generator không còn bịa nhà ống vào đó → ở đây dựng mặt
 // phố thật của chúng. Lúc chạy cắt bỏ đoạn tường rơi vào nhà THẬT còn sống (rbGrid — claims/cell sink có thể đổi), bao
 // nhà ô dựng tay giữ lại (world.cellKept) hoặc nước.
@@ -18,6 +20,7 @@ import * as RBM from './buildings_real.js';
 import { claimAt } from './claims.js';
 
 export const PWALL = { MASONRY: 0, FENCE: 1, HOARD: 2, LOTWALL: 3 };
+export const GATE_MONUMENT = 4;   // = tools/parcels_ev.mjs GATE_MONUMENT
 const OPEN_CLAIMS = ['plaza', 'park'];
 // màu (sRGB): 0 vàng Hải Phòng, 1 trắng kem, 2 xám bê tông, 3 xanh nhạt, 4 gạch đỏ, 5 tôn xanh dương, 6 tôn xanh lá,
 // 7 tôn đỏ, 8 tôn kẽm xám gỉ
@@ -163,8 +166,14 @@ export function buildParcels(scene, ctx = {}) {
   });
   const keptGrid = new Map(); kept.forEach((k, i) => gridAdd(keptGrid, k.x0, k.z0, k.x1, k.z1, i));
   const pip = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, zi] = R[i], [xj, zj] = R[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
-  const st = { runs: 0, gates: 0, booths: 0, len: [0, 0, 0, 0], cutLive: 0, cutCell: 0, cutWater: 0, cutThin: 0, cutClaim: 0, cutRoad: 0, thin: 0, tris: 0 };
+  const st = { runs: 0, gates: 0, booths: 0, len: [0, 0, 0, 0], cutLive: 0, cutCell: 0, cutWater: 0, cutThin: 0, cutClaim: 0, cutRoad: 0, cutSkip: 0, thin: 0, tris: 0 };
   const surf = ctx.surfaceAt || null;
+  // vùng ĐỊA DANH tự dựng tường rào + cổng riêng (ctx.skipRings — vd khuôn viên BV Việt Tiệp, world.js khối 'bvviettiep'): bỏ
+  // tường/cổng dữ liệu RB_PARCELS trong đó (rào địa danh dựng SAU lượt quét "thin" nên không tự né được → tường đôi)
+  const skip = (ctx.skipRings || []).filter((R) => R && R.length >= 3).map((ring) => {
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { ring, x0, z0, x1, z1 };
+  });
   // ô 16 m có tường dữ liệu đi qua (lọc nhanh khi quét cảnh)
   const wallCells = new Set();
   for (const w of P.walls || []) for (let i = 2; i + 1 < w.length; i += 2) {
@@ -218,6 +227,7 @@ export function buildParcels(scene, ctx = {}) {
   const LAND = ctx.landH ?? 2, maxR = ctx.maxR || 1e9;
   function blocked(x, z) {
     if (x * x + z * z > maxR * maxR) return 1;
+    for (const R of skip) if (x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1 && pip(R.ring, x, z)) { st.cutSkip++; return 8; }
     if (G && D) { const b = G.at(x, z); if (b >= 0 && !(D.dead && D.dead[b])) { st.cutLive++; return 2; } }
     const ka = gridGet(keptGrid, x, z);
     if (ka) for (const i of ka) { const k = kept[i]; if (x >= k.x0 && x <= k.x1 && z >= k.z0 && z <= k.z1 && pip(k.hull, x, z)) { st.cutCell++; return 3; } }
@@ -227,7 +237,7 @@ export function buildParcels(scene, ctx = {}) {
     // biết) → để thoáng (review lượt 4: rào + cổng dọc bãi đỗ Cầu Đất pano_420)
     if (claimAt(x, z, OPEN_CLAIMS)) { st.cutClaim++; return 6; }
     // mặt đường / vỉa hè (đường W3-A đổi sau khi sinh dữ liệu) → bỏ mẫu
-    if (surf && surf(x, z) > 0.12) { st.cutRoad++; return 7; }
+    if (surf && surf(x, z) > 0.05) { st.cutRoad++; return 7; }
     return 0;
   }
   // cổng theo dãy (khe trong tường)
@@ -246,7 +256,7 @@ export function buildParcels(scene, ctx = {}) {
       const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue;
       const ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.max(1, Math.ceil(L / 0.8));
       // điểm thử lùi vào trong 0,15 m (tường đứng trên mép sau vỉa hè; nhà thật sát vạch thì cạnh nhà ở phía trong)
-      const badAt = (s) => { const x = ax + ux * s, z = az + uz * s; return blocked(x - uz * 0.15, z + ux * 0.15) || (surf && surf(x, z) > 0.12 && ++st.cutRoad) || gateHit(x, z); };
+      const badAt = (s) => { const x = ax + ux * s, z = az + uz * s; return blocked(x - uz * 0.4, z + ux * 0.4) || blocked(x + uz * 0.4, z - ux * 0.4) || (surf && surf(x, z) > 0.05 && ++st.cutRoad) || gateHit(x, z); };
       // ranh tốt/xấu giữa 2 mẫu → chia đôi 4 lần (±5 cm): tường áp sát trụ cổng / tường nhà, không hở khe tới 0,8 m
       const edge = (good, bad) => { for (let it = 0; it < 4; it++) { const m = (good + bad) / 2; if (badAt(m)) bad = m; else good = m; } return good; };
       let cur = null, prevS = 0, prevBad = false;
@@ -335,6 +345,27 @@ export function buildParcels(scene, ctx = {}) {
   function emitGate(g, ux, uz) {
     const h = hash(g.x, g.z), wc = COLS[g.col & 15] ?? COLS[0], C = lin(wc, 0.95), Cd = lin(wc, 0.72);
     const g0 = gh(g.x, g.z), PH = 2.7 + 0.3 * h, hw = g.w / 2;
+    if (g.kind === GATE_MONUMENT) {
+      // cổng trang trọng: trụ 1,0 m cao 4,6 m + mũ trụ, dầm ngang vắt qua đỉnh (vòm phẳng) tông kem — ảnh: cổng khuôn viên quân đội
+      // / cơ quan (vữa kem, gờ phào, cánh sắt/đỏ). Không chòi gác. Va chạm như cổng thường.
+      const Cm = lin(COLS[1], 0.97), Cmd = lin(COLS[1], 0.78), MH = 4.6, pw = 1.0;
+      for (const sd of [-1, 1]) {
+        const px = g.x + ux * sd * (hw + pw / 2), pz = g.z + uz * sd * (hw + pw / 2);
+        solid.box(px, pz, ux, uz, pw, pw, g0 - 0.3, g0 + MH, Cm, 0, 3.0);
+        solid.box(px, pz, ux, uz, pw + 0.24, pw + 0.24, g0 + MH, g0 + MH + 0.3, Cmd, 0, 3.0);
+        segs.push([px - ux * pw / 2, pz - uz * pw / 2, px + ux * pw / 2, pz + uz * pw / 2, pw / 2]);
+      }
+      const LL = g.w + 2 * pw + 0.4, yb = g0 + MH - 0.9;
+      solid.box(g.x, g.z, ux, uz, LL, 0.8, yb, g0 + MH, Cm, 0, 3.0);   // dầm ngang
+      { const vx = -uz, vz = ux, hl = LL / 2, P = (s, t) => [g.x + ux * s + vx * t, yb, g.z + uz * s + vz * t];   // mặt đáy dầm (nhìn từ dưới cổng)
+        solid.quad(P(-hl, -0.4), P(-hl, 0.4), P(hl, 0.4), P(hl, -0.4), [0, -1, 0], [[0, rowV(0, 0)], [0.3, rowV(0, 0)], [0.3, rowV(0, 0.02)], [0, rowV(0, 0.02)]], Cmd); }
+      const vx = -uz, vz = ux, ox = g.x + vx * 0.1, oz = g.z + vz * 0.1, GH = 3.0, gc = lin(h < 0.5 ? 0x8a2a22 : 0x2a2a2c);
+      const A = [ox - ux * hw, g0, oz - uz * hw], B2 = [ox + ux * hw, g0, oz + uz * hw], Ct = [ox + ux * hw, g0 + GH, oz + uz * hw], Dd = [ox - ux * hw, g0 + GH, oz - uz * hw];
+      rail.quad(A, B2, Ct, Dd, [-vx, 0, -vz], [[0, railV(1, 0)], [g.w / 1.2, railV(1, 0)], [g.w / 1.2, railV(1, 1)], [0, railV(1, 1)]], gc);
+      segs.push([ox - ux * hw, oz - uz * hw, ox + ux * hw, oz + uz * hw, 0.06]);
+      st.monument = (st.monument || 0) + 1;
+      return;
+    }
     for (const sd of [-1, 1]) {
       const px = g.x + ux * sd * (hw + 0.28), pz = g.z + uz * sd * (hw + 0.28);
       solid.box(px, pz, ux, uz, 0.56, 0.56, g0 - 0.3, g0 + PH, C, 0, 3.0);

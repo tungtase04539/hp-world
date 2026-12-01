@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "package": "NX37",
+  "files": {
+    "facts.json": {
+      "bytes": 3015,
+      "sha256": "4dde71b779ee1dde07dc6fba5678d13af293e9ee28a9bfcbedc72ddb92be7ac4"
+    },
+    "outside_buffer_pin.json": {
+      "bytes": 16535,
+      "sha256": "c98ddfd6c405c7e12546e2c2f6f17830f9da6df719ead53fcb4544dc9c5af1e8"
+    },
+    "README.md": {
+      "bytes": 374,
+      "sha256": "7a1af7097fc48373f6437b1966b560d57bd5962cd7207abf5ef550a3bc87c430"
+    }
+  }
+}

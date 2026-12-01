@@ -1,0 +1,4982 @@
+{
+ "version": 1,
+ "design": "D4",
+ "provenance": "self-made (Claude Design, owner #28)",
+ "heightUnit": "m",
+ "slots": [
+  "top",
+  "bottom",
+  "trim",
+  "skin",
+  "hair",
+  "overlayA",
+  "overlayB",
+  "headwear",
+  "footwear",
+  "prop",
+  "lip",
+  "iris",
+  "patternInk"
+ ],
+ "npcs": [
+  {
+   "n": 1,
+   "id": "guide",
+   "name": "Linh",
+   "zone": "K1",
+   "sex": "F",
+   "age": 24,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.6,
+   "face": "FF01",
+   "skin": "SK2",
+   "hair": "HF12",
+   "hairColour": "HC3",
+   "garment": "G05",
+   "variant": null,
+   "palette": {
+    "top": "c-teal",
+    "bottom": "c-sand",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O17",
+     "colour": "c-brown-earth"
+    },
+    {
+     "id": "O20",
+     "colour": "c-phuong"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "phone",
+   "prop2": null,
+   "signature": "teal polo + red lanyard cord + tan crossbody bag",
+   "rain": "U:c-phuong",
+   "cold": {
+    "id": "O14",
+    "colour": "c-indigo"
+   },
+   "extra": {
+    "alias": [
+     "linh_sang",
+     "linh_toi"
+    ]
+   },
+   "nightL": 0.401,
+   "contrastTB": 0.336,
+   "slotHex": {
+    "0": "#1B7A80",
+    "1": "#CDB892",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#4A3226",
+    "5": "#6E4E36",
+    "6": "#B8261A",
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 2,
+   "id": "thao_hoa",
+   "name": "Chị Thảo",
+   "zone": "K1",
+   "sex": "F",
+   "age": 36,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.57,
+   "face": "FF05",
+   "skin": "SK3",
+   "hair": "HF09",
+   "hairColour": "HC2",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-rose",
+    "bottom": "c-black-soft",
+    "trim": "c-cream"
+   },
+   "pattern": "PT3",
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-moss"
+    }
+   ],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "flower_bunch",
+   "prop2": null,
+   "signature": "rose floral bà ba + moss waist apron + flowers",
+   "rain": "R",
+   "cold": {
+    "id": "O09",
+    "colour": "c-blush"
+   },
+   "extra": {},
+   "nightL": 0.331,
+   "contrastTB": 0.265,
+   "slotHex": {
+    "0": "#C77A86",
+    "1": "#1F1E20",
+    "2": "#E3D3B4",
+    "3": "#CFA07C",
+    "4": "#2B211C",
+    "5": "#59633F",
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 3,
+   "id": "truc_so",
+   "name": "Bác Trực",
+   "zone": "K1",
+   "sex": "M",
+   "age": 68,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.66,
+   "face": "FM13",
+   "skin": "SK3",
+   "hair": "HM09",
+   "hairColour": "HC6",
+   "garment": "G12",
+   "variant": null,
+   "palette": {
+    "top": "c-olive",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT6",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-leather"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E02",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "old_book",
+   "prop2": null,
+   "signature": "olive cardigan + half-moon readers + book",
+   "rain": "U:c-black-soft",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.113,
+   "slotHex": {
+    "0": "#6F6B3E",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#5A3B26",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 4,
+   "id": "mai_nhac",
+   "name": "Chị Mai",
+   "zone": "K1",
+   "sex": "F",
+   "age": 29,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.63,
+   "face": "FF02",
+   "skin": "SK4",
+   "hair": "HF08",
+   "hairColour": "HC4",
+   "garment": "G15",
+   "variant": null,
+   "palette": {
+    "top": "c-wine",
+    "bottom": "c-wine",
+    "trim": "c-sun"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O09",
+     "colour": "c-mustard"
+    }
+   ],
+   "foot": {
+    "id": "F09",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "guitar",
+   "prop2": null,
+   "signature": "wine dress + auburn waves + mustard scarf + guitar",
+   "rain": "U:c-mustard",
+   "cold": {
+    "id": "O14",
+    "colour": "c-denim"
+   },
+   "extra": {},
+   "nightL": 0.344,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#6A2635",
+    "1": "#6A2635",
+    "2": "#E9B949",
+    "3": "#BF8B66",
+    "4": "#5E2E22",
+    "5": "#C9962B",
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 5,
+   "id": "coba",
+   "name": "Cô Ba",
+   "zone": "K1",
+   "sex": "F",
+   "age": 52,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.55,
+   "face": "FF09",
+   "skin": "SK4",
+   "hair": "HF03",
+   "hairColour": "HC5",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-skyblue",
+    "bottom": "c-black-soft",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-phuong"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "ladle",
+   "prop2": null,
+   "signature": "sky bà ba + red bib apron + nón lá",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-grey-slate"
+   },
+   "extra": {},
+   "nightL": 0.493,
+   "contrastTB": 0.446,
+   "slotHex": {
+    "0": "#9DB8CF",
+    "1": "#1F1E20",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#55504C",
+    "5": "#B8261A",
+    "6": null,
+    "7": "#CDB892",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 6,
+   "id": "phuc_anh",
+   "name": "Anh Phúc",
+   "zone": "K1",
+   "sex": "M",
+   "age": 38,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.7,
+   "face": "FM05",
+   "skin": "SK2",
+   "hair": "HM02",
+   "hairColour": "HC1",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-brown-dark",
+    "trim": "c-leather"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O11",
+     "colour": "c-khaki"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-leather"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH1",
+   "prop": "camera_classic",
+   "prop2": null,
+   "signature": "khaki multi-pocket vest + glasses + camera on chest",
+   "rain": "U:c-charcoal",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-dark"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.627,
+   "slotHex": {
+    "0": "#E3D3B4",
+    "1": "#43302A",
+    "2": "#5A3B26",
+    "3": "#DDB08F",
+    "4": "#1B1716",
+    "5": "#B59F7A",
+    "6": null,
+    "7": null,
+    "8": "#5A3B26",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 7,
+   "id": "tour_toan",
+   "name": "Bác Toàn",
+   "zone": "K1",
+   "sex": "M",
+   "age": 63,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.68,
+   "face": "FM10",
+   "skin": "SK4",
+   "hair": "HM07",
+   "hairColour": "HC5",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-navy",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT2",
+   "overlays": [
+    {
+     "id": "O21",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-charcoal"
+   },
+   "head": {
+    "id": "W02",
+    "colour": "c-khaki",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH2",
+   "prop": "ticket_pad",
+   "prop2": null,
+   "signature": "khaki bucket hat + waist pouch + ticket pad",
+   "rain": "P:c-indigo",
+   "cold": {
+    "id": "O14",
+    "colour": "c-navy"
+   },
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.338,
+   "slotHex": {
+    "0": "#A3A29E",
+    "1": "#1E2A40",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#55504C",
+    "5": "#5A3B26",
+    "6": null,
+    "7": "#B59F7A",
+    "8": "#2E3033",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 8,
+   "id": "tour_minh",
+   "name": "Minh",
+   "zone": "K1",
+   "sex": "M",
+   "age": 22,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.72,
+   "face": "FM01",
+   "skin": "SK2",
+   "hair": "HM10",
+   "hairColour": "HC2",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-mustard",
+    "bottom": "c-denim",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O18",
+     "colour": "c-moss"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "folded_map",
+   "prop2": null,
+   "signature": "mustard tee + moss backpack + paper map",
+   "rain": "U:c-teal",
+   "cold": {
+    "id": "O14",
+    "colour": "c-moss"
+   },
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.224,
+   "slotHex": {
+    "0": "#C9962B",
+    "1": "#4A6382",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#2B211C",
+    "5": "#59633F",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 9,
+   "id": "tour_nu",
+   "name": "Cô Nụ",
+   "zone": "K1",
+   "sex": "F",
+   "age": 47,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.56,
+   "face": "FF07",
+   "skin": "SK3",
+   "hair": "HF14",
+   "hairColour": "HC2",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-brick",
+    "bottom": "c-charcoal",
+    "trim": "c-cream"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W07",
+    "colour": "c-phuong",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "pestle",
+   "prop2": null,
+   "signature": "brick blouse + red head bandana + cream bib apron",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brick"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.061,
+   "slotHex": {
+    "0": "#8E3B2B",
+    "1": "#2E3033",
+    "2": "#E3D3B4",
+    "3": "#CFA07C",
+    "4": "#2B211C",
+    "5": "#E3D3B4",
+    "6": null,
+    "7": "#B8261A",
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 10,
+   "id": "xichlo",
+   "name": "Bác Tư",
+   "zone": "K1",
+   "sex": "M",
+   "age": 66,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.64,
+   "face": "FM14",
+   "skin": "SK5",
+   "hair": "HM01",
+   "hairColour": "HC6",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-brown-earth",
+    "trim": "c-khaki"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O23",
+     "colour": "c-ivory"
+    }
+   ],
+   "foot": {
+    "id": "F08",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W15",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": null,
+   "prop2": null,
+   "signature": "straw hat + towel on shoulder + trousers rolled to shin",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O14",
+    "colour": "c-khaki"
+   },
+   "extra": {
+    "trousers": "rolled"
+   },
+   "nightL": 0.802,
+   "contrastTB": 0.712,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#6E4E36",
+    "2": "#B59F7A",
+    "3": "#A8754F",
+    "4": "#C9C5BE",
+    "5": "#EDE7DA",
+    "6": null,
+    "7": "#CDB892",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 11,
+   "id": "nghiem_buu",
+   "name": "Bác Nghiêm",
+   "zone": "K2",
+   "sex": "M",
+   "age": 58,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.69,
+   "face": "FM11",
+   "skin": "SK3",
+   "hair": "HM02",
+   "hairColour": "HC5",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-navy",
+    "trim": "c-indigo"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O24",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "letter_bundle",
+   "prop2": null,
+   "signature": "ivory shirt + big leather satchel + letters",
+   "rain": "U:c-navy",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.779,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#1E2A40",
+    "2": "#2B3A5C",
+    "3": "#CFA07C",
+    "4": "#55504C",
+    "5": "#5A3B26",
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 12,
+   "id": "tour_hong",
+   "name": "Chị Hồng",
+   "zone": "K2",
+   "sex": "F",
+   "age": 34,
+   "band": "A",
+   "build": "S",
+   "heightM": 1.62,
+   "face": "FF06",
+   "skin": "SK2",
+   "hair": "HF05",
+   "hairColour": "HC1",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-black-soft",
+    "trim": "c-brown-earth"
+   },
+   "pattern": "PT6",
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-brown-dark"
+    }
+   ],
+   "foot": {
+    "id": "F09",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "phin_tray",
+   "prop2": null,
+   "signature": "black bob + linen shirt + dark waist apron",
+   "rain": "R",
+   "cold": {
+    "id": "O09",
+    "colour": "c-sand"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.649,
+   "slotHex": {
+    "0": "#E3D3B4",
+    "1": "#1F1E20",
+    "2": "#6E4E36",
+    "3": "#DDB08F",
+    "4": "#1B1716",
+    "5": "#43302A",
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 13,
+   "id": "quang_vp",
+   "name": "Anh Quang",
+   "zone": "K2",
+   "sex": "M",
+   "age": 31,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.73,
+   "face": "FM06",
+   "skin": "SK1",
+   "hair": "HM03",
+   "hairColour": "HC1",
+   "garment": "G14",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-slate",
+    "bottom": "c-charcoal",
+    "trim": "c-skyblue"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O17",
+     "colour": "c-black-soft"
+    },
+    {
+     "id": "O20",
+     "colour": "c-indigo"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "coffee_cup",
+   "prop2": null,
+   "signature": "slate waistcoat + sky shirt + takeaway cup",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O14",
+    "colour": "c-charcoal"
+   },
+   "extra": {},
+   "nightL": 0.23,
+   "contrastTB": 0.093,
+   "slotHex": {
+    "0": "#5E6366",
+    "1": "#2E3033",
+    "2": "#9DB8CF",
+    "3": "#E9C3A6",
+    "4": "#1B1716",
+    "5": "#1F1E20",
+    "6": "#2B3A5C",
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 14,
+   "id": "dieu_bt",
+   "name": "Cô Diệu",
+   "zone": "K2",
+   "sex": "F",
+   "age": 44,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.6,
+   "face": "FF08",
+   "skin": "SK3",
+   "hair": "HF03",
+   "hairColour": "HC2",
+   "garment": "G13",
+   "variant": null,
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-ivory",
+    "trim": "c-sun"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F09",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "folder",
+   "prop2": null,
+   "signature": "indigo áo dài with gold collar trim + low bun",
+   "rain": "U:c-indigo",
+   "cold": {
+    "id": "O09",
+    "colour": "c-ivory"
+   },
+   "extra": {},
+   "nightL": 0.263,
+   "contrastTB": 0.759,
+   "slotHex": {
+    "0": "#2B3A5C",
+    "1": "#EDE7DA",
+    "2": "#E9B949",
+    "3": "#CFA07C",
+    "4": "#2B211C",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 15,
+   "id": "son_dh",
+   "name": "Ông Sơn",
+   "zone": "K2",
+   "sex": "M",
+   "age": 72,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.62,
+   "face": "FM15",
+   "skin": "SK3",
+   "hair": "HM08",
+   "hairColour": "HC6",
+   "garment": "G12",
+   "variant": null,
+   "palette": {
+    "top": "c-brown-earth",
+    "bottom": "c-grey-slate",
+    "trim": "c-cream"
+   },
+   "pattern": "PT6",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W09",
+    "colour": "c-grey-slate",
+    "flag": null
+   },
+   "faceAcc": {
+    "id": "E02",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "loupe",
+   "prop2": null,
+   "signature": "felt fedora + loupe in eye + brown cardigan",
+   "rain": "U:c-black-soft",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.331,
+   "contrastTB": 0.032,
+   "slotHex": {
+    "0": "#6E4E36",
+    "1": "#5E6366",
+    "2": "#E3D3B4",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": "#5E6366",
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 16,
+   "id": "hieu_ship",
+   "name": "Hiếu",
+   "zone": "K2",
+   "sex": "M",
+   "age": 21,
+   "band": "Y",
+   "build": "A",
+   "heightM": 1.71,
+   "face": "FM02",
+   "skin": "SK4",
+   "hair": "HM04",
+   "hairColour": "HC7",
+   "garment": "G07",
+   "variant": null,
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-black-soft",
+    "trim": "c-hivis-lime"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O19",
+     "colour": "c-charcoal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-charcoal"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "phone",
+   "prop2": null,
+   "signature": "tawny dyed fringe + indigo jacket with lime piping + black box pack",
+   "rain": "P:c-skyblue",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.359,
+   "contrastTB": 0.03,
+   "slotHex": {
+    "0": "#2B3A5C",
+    "1": "#1F1E20",
+    "2": "#D4E81E",
+    "3": "#BF8B66",
+    "4": "#7A5636",
+    "5": "#2E3033",
+    "6": null,
+    "7": null,
+    "8": "#2E3033",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 17,
+   "id": "lan_may",
+   "name": "Chị Lan",
+   "zone": "K2",
+   "sex": "F",
+   "age": 40,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.58,
+   "face": "FF05",
+   "skin": "SK2",
+   "hair": "HF14",
+   "hairColour": "HC1",
+   "garment": "G15",
+   "variant": null,
+   "palette": {
+    "top": "c-lilac",
+    "bottom": "c-lilac",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT4",
+   "overlays": [
+    {
+     "id": "O25",
+     "colour": "c-sun"
+    }
+   ],
+   "foot": {
+    "id": "F09",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "fabric_roll",
+   "prop2": null,
+   "signature": "lilac polka-dot dress + yellow tape round neck",
+   "rain": "R",
+   "cold": {
+    "id": "O09",
+    "colour": "c-lilac"
+   },
+   "extra": {},
+   "nightL": 0.525,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#9C86B0",
+    "1": "#9C86B0",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#1B1716",
+    "5": "#E9B949",
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 18,
+   "id": "tam_xeom",
+   "name": "Chú Tâm",
+   "zone": "K2",
+   "sex": "M",
+   "age": 52,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.68,
+   "face": "FM09",
+   "skin": "SK5",
+   "hair": "HM01",
+   "hairColour": "HC2",
+   "garment": "G07",
+   "variant": null,
+   "palette": {
+    "top": "c-olive",
+    "bottom": "c-khaki",
+    "trim": "c-charcoal"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-charcoal",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "helmet_hand",
+   "prop2": null,
+   "signature": "olive windbreaker + dark cap + helmet hooked on arm",
+   "rain": "P:c-indigo",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.142,
+   "contrastTB": 0.218,
+   "slotHex": {
+    "0": "#6F6B3E",
+    "1": "#B59F7A",
+    "2": "#2E3033",
+    "3": "#A8754F",
+    "4": "#2B211C",
+    "5": null,
+    "6": null,
+    "7": "#2E3033",
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 19,
+   "id": "vy_anhcuoi",
+   "name": "Vy",
+   "zone": "K2",
+   "sex": "F",
+   "age": 27,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.65,
+   "face": "FF03",
+   "skin": "SK1",
+   "hair": "HF01",
+   "hairColour": "HC3",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-khaki",
+    "trim": "c-phuong"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O17",
+     "colour": "c-phuong"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "camera_dslr",
+   "prop2": null,
+   "signature": "long straight hair + ivory shirt + red camera strap/bag",
+   "rain": "U:c-ivory",
+   "cold": {
+    "id": "O14",
+    "colour": "c-khaki"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.442,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#B59F7A",
+    "2": "#B8261A",
+    "3": "#E9C3A6",
+    "4": "#4A3226",
+    "5": "#B8261A",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 20,
+   "id": "quynh_nha",
+   "name": "Bà Quỳnh",
+   "zone": "K2",
+   "sex": "F",
+   "age": 61,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.55,
+   "face": "FF10",
+   "skin": "SK2",
+   "hair": "HF10",
+   "hairColour": "HC4",
+   "garment": "G14",
+   "variant": null,
+   "palette": {
+    "top": "c-wine",
+    "bottom": "c-black-soft",
+    "trim": "c-sun"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O26",
+     "colour": "c-black-soft"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E03",
+    "flag": "up"
+   },
+   "facialHair": "FH0",
+   "prop": "key_ring",
+   "prop2": null,
+   "signature": "wine blouse with gold buttons + auburn perm + handbag + sunglasses",
+   "rain": "U:c-wine",
+   "cold": {
+    "id": "O09",
+    "colour": "c-cream"
+   },
+   "extra": {
+    "faceAccFlag": "up"
+   },
+   "nightL": 0.263,
+   "contrastTB": 0.034,
+   "slotHex": {
+    "0": "#6A2635",
+    "1": "#1F1E20",
+    "2": "#E9B949",
+    "3": "#DDB08F",
+    "4": "#5E2E22",
+    "5": "#1F1E20",
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 21,
+   "id": "yen_tra",
+   "name": "Chị Yến",
+   "zone": "K3",
+   "sex": "F",
+   "age": 39,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.57,
+   "face": "FF06",
+   "skin": "SK4",
+   "hair": "HF09",
+   "hairColour": "HC2",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-jade",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-indigo"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "kettle",
+   "prop2": null,
+   "signature": "jade tee + indigo waist apron + kettle",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-indigo"
+   },
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.251,
+   "slotHex": {
+    "0": "#5E9C8C",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#2B211C",
+    "5": "#2B3A5C",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 22,
+   "id": "loc_ho",
+   "name": "Chú Lộc",
+   "zone": "K3",
+   "sex": "M",
+   "age": 55,
+   "band": "M",
+   "build": "A",
+   "heightM": 1.67,
+   "face": "FM12",
+   "skin": "SK5",
+   "hair": "HM06",
+   "hairColour": "HC5",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-moss",
+    "trim": "c-khaki"
+   },
+   "pattern": "PT6",
+   "overlays": [],
+   "foot": {
+    "id": "F08",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W02",
+    "colour": "c-khaki",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "fishing_rod",
+   "prop2": null,
+   "signature": "faded long sleeves + bucket hat + rod over shoulder",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O14",
+    "colour": "c-moss"
+   },
+   "extra": {},
+   "nightL": 0.361,
+   "contrastTB": 0.247,
+   "slotHex": {
+    "0": "#A3A29E",
+    "1": "#59633F",
+    "2": "#B59F7A",
+    "3": "#A8754F",
+    "4": "#55504C",
+    "5": null,
+    "6": null,
+    "7": "#B59F7A",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 23,
+   "id": "tour_thoa",
+   "name": "Cô Thoa",
+   "zone": "K3",
+   "sex": "F",
+   "age": 49,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.56,
+   "face": "FF07",
+   "skin": "SK3",
+   "hair": "HF03",
+   "hairColour": "HC1",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-mustard",
+    "bottom": "c-black-soft",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT1",
+   "overlays": [
+    {
+     "id": "O08",
+     "colour": "c-ivory"
+    }
+   ],
+   "foot": {
+    "id": "F02",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W11",
+    "colour": "c-cream",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": null,
+   "prop2": null,
+   "signature": "mustard check blouse + wide sun hat + white sun sleeves (pushes cart)",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-earth"
+   },
+   "extra": {
+    "worldProp": "push_cart"
+   },
+   "nightL": 0.802,
+   "contrastTB": 0.331,
+   "slotHex": {
+    "0": "#C9962B",
+    "1": "#1F1E20",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": "#EDE7DA",
+    "6": null,
+    "7": "#E3D3B4",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 24,
+   "id": "ngan_cho",
+   "name": "Cô Ngân",
+   "zone": "K3",
+   "sex": "F",
+   "age": 54,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.54,
+   "face": "FF11",
+   "skin": "SK4",
+   "hair": "HF10",
+   "hairColour": "HC2",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-ochre",
+    "bottom": "c-charcoal",
+    "trim": "c-cream"
+   },
+   "pattern": "PT3",
+   "overlays": [
+    {
+     "id": "O21",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-charcoal"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "scoop",
+   "prop2": null,
+   "signature": "ochre floral blouse + money pouch + scoop",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-ochre"
+   },
+   "extra": {},
+   "nightL": 0.331,
+   "contrastTB": 0.182,
+   "slotHex": {
+    "0": "#A8743A",
+    "1": "#2E3033",
+    "2": "#E3D3B4",
+    "3": "#BF8B66",
+    "4": "#2B211C",
+    "5": "#5A3B26",
+    "6": null,
+    "7": null,
+    "8": "#2E3033",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 25,
+   "id": "bao_ca",
+   "name": "Bảo",
+   "zone": "K3",
+   "sex": "M",
+   "age": 20,
+   "band": "Y",
+   "build": "A",
+   "heightM": 1.69,
+   "face": "FM03",
+   "skin": "SK4",
+   "hair": "HM03",
+   "hairColour": "HC1",
+   "garment": "G02",
+   "variant": null,
+   "palette": {
+    "top": "c-workblue",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O03",
+     "colour": "c-oilskin"
+    }
+   ],
+   "foot": {
+    "id": "F05",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-phuong",
+    "flag": "back"
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "fish_tray",
+   "prop2": null,
+   "signature": "red cap + yellow rubber apron + white boots",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-workblue"
+   },
+   "extra": {
+    "headFlag": "back"
+   },
+   "nightL": 0.401,
+   "contrastTB": 0.049,
+   "slotHex": {
+    "0": "#34507A",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#1B1716",
+    "5": "#C9A03C",
+    "6": null,
+    "7": "#B8261A",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 26,
+   "id": "hanh_bql",
+   "name": "Dì Hạnh",
+   "zone": "K3",
+   "sex": "F",
+   "age": 57,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.58,
+   "face": "FF12",
+   "skin": "SK2",
+   "hair": "HF06",
+   "hairColour": "HC5",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-slate",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O20",
+     "colour": "c-teal"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "ledger",
+   "prop2": null,
+   "signature": "grey pixie + slate shirt + teal lanyard + ledger",
+   "rain": "U:c-teal",
+   "cold": {
+    "id": "O09",
+    "colour": "c-teal"
+   },
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.093,
+   "slotHex": {
+    "0": "#5E6366",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#55504C",
+    "5": "#1B7A80",
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 27,
+   "id": "dung_suaxe",
+   "name": "Chú Dũng",
+   "zone": "K3",
+   "sex": "M",
+   "age": 47,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.7,
+   "face": "FM07",
+   "skin": "SK4",
+   "hair": "HM11",
+   "hairColour": "HC2",
+   "garment": "G09",
+   "variant": "tied",
+   "palette": {
+    "top": "c-workblue",
+    "bottom": "c-workblue",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH4",
+   "prop": "wrench",
+   "prop2": null,
+   "signature": "shaved head + full beard + blue coverall tied at waist over white tee",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-charcoal"
+   },
+   "extra": {
+    "variant": "tied"
+   },
+   "nightL": 0.401,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#34507A",
+    "1": "#34507A",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#2B211C",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 28,
+   "id": "nga_banhmi",
+   "name": "Chị Nga",
+   "zone": "K3",
+   "sex": "F",
+   "age": 33,
+   "band": "A",
+   "build": "S",
+   "heightM": 1.61,
+   "face": "FF05",
+   "skin": "SK3",
+   "hair": "HF02",
+   "hairColour": "HC1",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-phuong",
+    "bottom": "c-denim",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-charcoal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-charcoal"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "bread_tongs",
+   "prop2": null,
+   "signature": "red tee + high ponytail + tongs (evening cart)",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-denim"
+   },
+   "extra": {
+    "worldProp": "charcoal_cart"
+   },
+   "nightL": 0.401,
+   "contrastTB": 0.003,
+   "slotHex": {
+    "0": "#B8261A",
+    "1": "#4A6382",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": "#2E3033",
+    "6": null,
+    "7": null,
+    "8": "#2E3033",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 29,
+   "id": "mui_co",
+   "name": "Ông Mùi",
+   "zone": "K3",
+   "sex": "M",
+   "age": 79,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.6,
+   "face": "FM16",
+   "skin": "SK3",
+   "hair": "HM08",
+   "hairColour": "HC6",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-brown-dark",
+    "trim": "c-cream"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F08",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E02",
+    "flag": null
+   },
+   "facialHair": "FH3",
+   "prop": "hand_fan",
+   "prop2": null,
+   "signature": "bald + white collarless áo cánh + palm fan (chess by the lake)",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O14",
+    "colour": "c-grey-slate"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.767,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#43302A",
+    "2": "#E3D3B4",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 30,
+   "id": "thu_ve",
+   "name": "Thu",
+   "zone": "K3",
+   "sex": "F",
+   "age": 19,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.58,
+   "face": "FF04",
+   "skin": "SK2",
+   "hair": "HF07",
+   "hairColour": "HC2",
+   "garment": "G18",
+   "variant": null,
+   "palette": {
+    "top": "c-denim-light",
+    "bottom": "c-denim-light",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F03",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "brush_jar",
+   "prop2": null,
+   "signature": "denim dungarees + single braid + paint brush (paint dabs)",
+   "rain": "U:c-sun",
+   "cold": {
+    "id": "O14",
+    "colour": "c-sun"
+   },
+   "extra": {
+    "decal": "paint_dabs"
+   },
+   "nightL": 0.401,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#7891AD",
+    "1": "#7891AD",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#2B211C",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 31,
+   "id": "hai_do",
+   "name": "Bác Hải",
+   "zone": "K4",
+   "sex": "M",
+   "age": 60,
+   "band": "M",
+   "build": "A",
+   "heightM": 1.66,
+   "face": "FM10",
+   "skin": "SK6",
+   "hair": "HM06",
+   "hairColour": "HC5",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-black-soft",
+    "trim": "c-cream"
+   },
+   "pattern": "PT6",
+   "overlays": [
+    {
+     "id": "O05",
+     "colour": "c-hivis-orange"
+    }
+   ],
+   "foot": {
+    "id": "F08",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH2",
+   "prop": "oar",
+   "prop2": null,
+   "signature": "orange life jacket + nón lá + oar",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O14",
+    "colour": "c-indigo"
+   },
+   "extra": {},
+   "nightL": 0.493,
+   "contrastTB": 0.03,
+   "slotHex": {
+    "0": "#2B3A5C",
+    "1": "#1F1E20",
+    "2": "#E3D3B4",
+    "3": "#8C5C3C",
+    "4": "#55504C",
+    "5": "#FF7A00",
+    "6": null,
+    "7": "#CDB892",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 32,
+   "id": "cuong_taukeo",
+   "name": "Anh Cường",
+   "zone": "K4",
+   "sex": "M",
+   "age": 42,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.75,
+   "face": "FM08",
+   "skin": "SK4",
+   "hair": "HM04",
+   "hairColour": "HC1",
+   "garment": "G08",
+   "variant": null,
+   "palette": {
+    "top": "c-navy",
+    "bottom": "c-navy",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F06",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "rope_coil",
+   "prop2": null,
+   "signature": "navy workwear + white cap + rope coil on shoulder",
+   "rain": "P:c-navy",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#1E2A40",
+    "1": "#1E2A40",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": "#EDE7DA",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 33,
+   "id": "hoa_luoi",
+   "name": "Cô Hoà",
+   "zone": "K4",
+   "sex": "F",
+   "age": 50,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.55,
+   "face": "FF09",
+   "skin": "SK5",
+   "hair": "HF03",
+   "hairColour": "HC5",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-moss",
+    "bottom": "c-black-soft",
+    "trim": "c-cream"
+   },
+   "pattern": "PT1",
+   "overlays": [
+    {
+     "id": "O08",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "net_shuttle",
+   "prop2": null,
+   "signature": "moss check blouse + nón lá + net shuttle with green net",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-moss"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.101,
+   "slotHex": {
+    "0": "#59633F",
+    "1": "#1F1E20",
+    "2": "#E3D3B4",
+    "3": "#A8754F",
+    "4": "#55504C",
+    "5": "#E3D3B4",
+    "6": null,
+    "7": "#CDB892",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 34,
+   "id": "tien_luoi",
+   "name": "Tiến",
+   "zone": "K4",
+   "sex": "M",
+   "age": 23,
+   "band": "Y",
+   "build": "A",
+   "heightM": 1.74,
+   "face": "FM04",
+   "skin": "SK5",
+   "hair": "HM11",
+   "hairColour": "HC1",
+   "garment": "G02",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-slate",
+    "bottom": "c-black-soft",
+    "trim": "c-hivis-lime"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O13",
+     "colour": "c-oilskin"
+    }
+   ],
+   "foot": {
+    "id": "F05",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W08",
+    "colour": "c-charcoal",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "cast_net",
+   "prop2": null,
+   "signature": "dark beanie + rubber gloves + boots + cast net (night)",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O15",
+    "colour": "c-black-soft"
+   },
+   "extra": {},
+   "nightL": 0.379,
+   "contrastTB": 0.109,
+   "slotHex": {
+    "0": "#5E6366",
+    "1": "#1F1E20",
+    "2": "#D4E81E",
+    "3": "#A8754F",
+    "4": "#1B1716",
+    "5": "#C9A03C",
+    "6": null,
+    "7": "#2E3033",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 35,
+   "id": "lieu_com",
+   "name": "Bà Liễu",
+   "zone": "K4",
+   "sex": "F",
+   "age": 67,
+   "band": "E",
+   "build": "H",
+   "heightM": 1.52,
+   "face": "FF13",
+   "skin": "SK4",
+   "hair": "HF11",
+   "hairColour": "HC6",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-black-soft",
+    "trim": "c-brown-earth"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-skyblue"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W12",
+    "colour": "c-black-soft",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "rice_tray",
+   "prop2": null,
+   "signature": "black velvet head-wrap + cream blouse + sky apron + flat basket",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-earth"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.649,
+   "slotHex": {
+    "0": "#E3D3B4",
+    "1": "#1F1E20",
+    "2": "#6E4E36",
+    "3": "#BF8B66",
+    "4": "#C9C5BE",
+    "5": "#9DB8CF",
+    "6": null,
+    "7": "#1F1E20",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 36,
+   "id": "phong_thuyen",
+   "name": "Chú Phong",
+   "zone": "K4",
+   "sex": "M",
+   "age": 54,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.71,
+   "face": "FM11",
+   "skin": "SK4",
+   "hair": "HM07",
+   "hairColour": "HC5",
+   "garment": "G08",
+   "variant": null,
+   "palette": {
+    "top": "c-khaki",
+    "bottom": "c-brown-earth",
+    "trim": "c-ochre"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O22",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F03",
+    "colour": "c-grey-slate"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "mallet",
+   "prop2": null,
+   "signature": "khaki workwear + tool belt + mallet, sawdust decal",
+   "rain": "P:c-khaki",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-earth"
+   },
+   "extra": {
+    "decal": "sawdust"
+   },
+   "nightL": 0.36,
+   "contrastTB": 0.27,
+   "slotHex": {
+    "0": "#B59F7A",
+    "1": "#6E4E36",
+    "2": "#A8743A",
+    "3": "#BF8B66",
+    "4": "#55504C",
+    "5": "#5A3B26",
+    "6": null,
+    "7": null,
+    "8": "#5E6366",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 37,
+   "id": "captain",
+   "name": "Ông Khải",
+   "zone": "K4",
+   "sex": "M",
+   "age": 70,
+   "band": "E",
+   "build": "H",
+   "heightM": 1.7,
+   "face": "FM13",
+   "skin": "SK3",
+   "hair": "HM01",
+   "hairColour": "HC6",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-navy",
+    "trim": "c-navy"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W05",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH4",
+   "prop": "chart_roll",
+   "prop2": null,
+   "signature": "white peaked cap (no badge) + full grey beard + chart roll",
+   "rain": "U:c-navy",
+   "cold": {
+    "id": "O14",
+    "colour": "c-navy"
+   },
+   "extra": {
+    "fh": "FH4"
+   },
+   "nightL": 0.802,
+   "contrastTB": 0.779,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#1E2A40",
+    "2": "#1E2A40",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": "#EDE7DA",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 38,
+   "id": "ngoc_anh",
+   "name": "Ngọc",
+   "zone": "K4",
+   "sex": "F",
+   "age": 26,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.66,
+   "face": "FF02",
+   "skin": "SK3",
+   "hair": "HF06",
+   "hairColour": "HC1",
+   "garment": "G07",
+   "variant": null,
+   "palette": {
+    "top": "c-rose",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O17",
+     "colour": "c-charcoal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W02",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "camera_tripod",
+   "prop2": null,
+   "signature": "pixie + rose windbreaker + white bucket hat + tripod",
+   "rain": "P:c-skyblue",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.248,
+   "slotHex": {
+    "0": "#C77A86",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": "#2E3033",
+    "6": null,
+    "7": "#EDE7DA",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 39,
+   "id": "tho_kho",
+   "name": "Chú Thọ",
+   "zone": "K4",
+   "sex": "M",
+   "age": 56,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.68,
+   "face": "FM12",
+   "skin": "SK5",
+   "hair": "HM02",
+   "hairColour": "HC5",
+   "garment": "G05",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-khaki",
+    "trim": "c-navy"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O16",
+     "colour": "c-black-soft"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "clipboard",
+   "prop2": null,
+   "signature": "grey polo + black lifting belt + clipboard",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-navy"
+   },
+   "extra": {},
+   "nightL": 0.361,
+   "contrastTB": 0.001,
+   "slotHex": {
+    "0": "#A3A29E",
+    "1": "#B59F7A",
+    "2": "#1E2A40",
+    "3": "#A8754F",
+    "4": "#55504C",
+    "5": "#1F1E20",
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 40,
+   "id": "florist",
+   "name": "Bà Năm",
+   "zone": "K4",
+   "sex": "F",
+   "age": 72,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.53,
+   "face": "FF14",
+   "skin": "SK3",
+   "hair": "HF13",
+   "hairColour": "HC6",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-leaf",
+    "bottom": "c-brown-dark",
+    "trim": "c-cream"
+   },
+   "pattern": "PT3",
+   "overlays": [
+    {
+     "id": "O12",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F05",
+    "colour": "c-moss"
+   },
+   "head": {
+    "id": "W11",
+    "colour": "c-cream",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "watering_can",
+   "prop2": null,
+   "signature": "leaf-green floral blouse + sun hat + zinc watering can",
+   "rain": "U:c-leaf",
+   "cold": {
+    "id": "O14",
+    "colour": "c-leaf"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.269,
+   "slotHex": {
+    "0": "#7FA05A",
+    "1": "#43302A",
+    "2": "#E3D3B4",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": "#E3D3B4",
+    "6": null,
+    "7": "#E3D3B4",
+    "8": "#59633F",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 41,
+   "id": "man_ga",
+   "name": "Cô Mận",
+   "zone": "K5",
+   "sex": "F",
+   "age": 46,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.58,
+   "face": "FF08",
+   "skin": "SK2",
+   "hair": "HF09",
+   "hairColour": "HC2",
+   "garment": "G14",
+   "variant": null,
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-navy",
+    "trim": "c-phuong"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O09",
+     "colour": "c-phuong"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "folder",
+   "prop2": null,
+   "signature": "cream blouse + red neck scarf + navy skirt",
+   "rain": "R",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.639,
+   "slotHex": {
+    "0": "#E3D3B4",
+    "1": "#1E2A40",
+    "2": "#B8261A",
+    "3": "#DDB08F",
+    "4": "#2B211C",
+    "5": "#B8261A",
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 42,
+   "id": "hien_lai",
+   "name": "Anh Hiền",
+   "zone": "K5",
+   "sex": "M",
+   "age": 37,
+   "band": "A",
+   "build": "A",
+   "heightM": 1.76,
+   "face": "FM06",
+   "skin": "SK3",
+   "hair": "HM03",
+   "hairColour": "HC1",
+   "garment": "G05",
+   "variant": null,
+   "palette": {
+    "top": "c-workblue",
+    "bottom": "c-khaki",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": {
+    "id": "E03",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "whistle",
+   "prop2": null,
+   "signature": "sunglasses + blue polo + white cap + whistle",
+   "rain": "U:c-workblue",
+   "cold": {
+    "id": "O14",
+    "colour": "c-workblue"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.282,
+   "slotHex": {
+    "0": "#34507A",
+    "1": "#B59F7A",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": "#EDE7DA",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 43,
+   "id": "binh_giao",
+   "name": "Chị Bình",
+   "zone": "K5",
+   "sex": "F",
+   "age": 35,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.6,
+   "face": "FF07",
+   "skin": "SK4",
+   "hair": "HF02",
+   "hairColour": "HC3",
+   "garment": "G07",
+   "variant": null,
+   "palette": {
+    "top": "c-purple-deep",
+    "bottom": "c-charcoal",
+    "trim": "c-hivis-lime"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O20",
+     "colour": "c-purple-deep"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-charcoal"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "tablet",
+   "prop2": null,
+   "signature": "deep purple jacket + high ponytail + tablet",
+   "rain": "U:c-purple-deep",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.359,
+   "contrastTB": 0.026,
+   "slotHex": {
+    "0": "#4B3A6B",
+    "1": "#2E3033",
+    "2": "#D4E81E",
+    "3": "#BF8B66",
+    "4": "#4A3226",
+    "5": "#4B3A6B",
+    "6": null,
+    "7": null,
+    "8": "#2E3033",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 44,
+   "id": "tour_lam",
+   "name": "Chú Lâm",
+   "zone": "K5",
+   "sex": "M",
+   "age": 58,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.69,
+   "face": "FM09",
+   "skin": "SK4",
+   "hair": "HM02",
+   "hairColour": "HC5",
+   "garment": "G07",
+   "variant": null,
+   "palette": {
+    "top": "c-brown-earth",
+    "bottom": "c-charcoal",
+    "trim": "c-khaki"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-khaki",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH2",
+   "prop": "helmet_hand",
+   "prop2": null,
+   "signature": "brown jacket + moustache + khaki cap + helmet",
+   "rain": "P:c-indigo",
+   "cold": null,
+   "extra": {
+    "fh": "FH2"
+   },
+   "nightL": 0.36,
+   "contrastTB": 0.061,
+   "slotHex": {
+    "0": "#6E4E36",
+    "1": "#2E3033",
+    "2": "#B59F7A",
+    "3": "#BF8B66",
+    "4": "#55504C",
+    "5": null,
+    "6": null,
+    "7": "#B59F7A",
+    "8": "#43302A",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 45,
+   "id": "dat_taxi",
+   "name": "Anh Đạt",
+   "zone": "K5",
+   "sex": "M",
+   "age": 33,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.72,
+   "face": "FM07",
+   "skin": "SK2",
+   "hair": "HM02",
+   "hairColour": "HC1",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-charcoal",
+    "trim": "c-indigo"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "key_ring",
+   "prop2": null,
+   "signature": "crisp white shirt rolled + short beard + car key (night)",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O14",
+    "colour": "c-charcoal"
+   },
+   "extra": {
+    "fh": "FH1"
+   },
+   "nightL": 0.802,
+   "contrastTB": 0.773,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#2E3033",
+    "2": "#2B3A5C",
+    "3": "#DDB08F",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 46,
+   "id": "hue_nhanghi",
+   "name": "Chị Huệ",
+   "zone": "K5",
+   "sex": "F",
+   "age": 42,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.59,
+   "face": "FF06",
+   "skin": "SK3",
+   "hair": "HF12",
+   "hairColour": "HC2",
+   "garment": "G15",
+   "variant": null,
+   "palette": {
+    "top": "c-jade",
+    "bottom": "c-jade",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT3",
+   "overlays": [],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-earth"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "room_keys",
+   "prop2": null,
+   "signature": "jade floral dress + half-up hair + room keys",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-ivory"
+   },
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#5E9C8C",
+    "1": "#5E9C8C",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#2B211C",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#6E4E36",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 47,
+   "id": "kien_ken",
+   "name": "Kiên",
+   "zone": "K5",
+   "sex": "M",
+   "age": 28,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.75,
+   "face": "FM03",
+   "skin": "SK3",
+   "hair": "HM12",
+   "hairColour": "HC1",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-charcoal",
+    "bottom": "c-black-soft",
+    "trim": "c-mustard"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "trumpet",
+   "prop2": null,
+   "signature": "jaw-length hair + all-dark outfit + brass trumpet",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O14",
+    "colour": "c-black-soft"
+   },
+   "extra": {},
+   "nightL": 0.172,
+   "contrastTB": 0.016,
+   "slotHex": {
+    "0": "#2E3033",
+    "1": "#1F1E20",
+    "2": "#C9962B",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 48,
+   "id": "oanh_caphe",
+   "name": "Cô Oanh",
+   "zone": "K5",
+   "sex": "F",
+   "age": 55,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.56,
+   "face": "FF10",
+   "skin": "SK4",
+   "hair": "HF03",
+   "hairColour": "HC5",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-black-soft",
+    "trim": "c-cream"
+   },
+   "pattern": "PT2",
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-brown-earth"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "phin_tray",
+   "prop2": null,
+   "signature": "indigo striped blouse + brown apron + phin tray (dawn)",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-earth"
+   },
+   "extra": {},
+   "nightL": 0.331,
+   "contrastTB": 0.03,
+   "slotHex": {
+    "0": "#2B3A5C",
+    "1": "#1F1E20",
+    "2": "#E3D3B4",
+    "3": "#BF8B66",
+    "4": "#55504C",
+    "5": "#6E4E36",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 49,
+   "id": "luan_khoa",
+   "name": "Ông Luận",
+   "zone": "K5",
+   "sex": "M",
+   "age": 69,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.63,
+   "face": "FM14",
+   "skin": "SK4",
+   "hair": "HM07",
+   "hairColour": "HC6",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-olive",
+    "trim": "c-steel"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O22",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F02",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E02",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "key_ring_big",
+   "prop2": null,
+   "signature": "grey shirt + tool belt with big key ring + readers",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-olive"
+   },
+   "extra": {},
+   "nightL": 0.361,
+   "contrastTB": 0.219,
+   "slotHex": {
+    "0": "#A3A29E",
+    "1": "#6F6B3E",
+    "2": "#7C8790",
+    "3": "#BF8B66",
+    "4": "#C9C5BE",
+    "5": "#5A3B26",
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 50,
+   "id": "xuan_khach",
+   "name": "Xuân",
+   "zone": "K5",
+   "sex": "F",
+   "age": 30,
+   "band": "A",
+   "build": "S",
+   "heightM": 1.62,
+   "face": "FF05",
+   "skin": "SK1",
+   "hair": "HF01",
+   "hairColour": "HC2",
+   "garment": "G14",
+   "variant": null,
+   "palette": {
+    "top": "c-blush",
+    "bottom": "c-cream",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O10",
+     "colour": "c-ivory"
+    }
+   ],
+   "foot": {
+    "id": "F09",
+    "colour": "c-cream"
+   },
+   "head": {
+    "id": "W11",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "suitcase",
+   "prop2": null,
+   "signature": "blush blouse + white sun jacket + sun hat + rolling suitcase",
+   "rain": "U:c-blush",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.122,
+   "slotHex": {
+    "0": "#E7B7B0",
+    "1": "#E3D3B4",
+    "2": "#EDE7DA",
+    "3": "#E9C3A6",
+    "4": "#2B211C",
+    "5": "#EDE7DA",
+    "6": null,
+    "7": "#CDB892",
+    "8": "#E3D3B4",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 51,
+   "id": "sau_bien3",
+   "name": "Chú Thắng",
+   "zone": "K6",
+   "sex": "M",
+   "age": 54,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.72,
+   "face": "FM10",
+   "skin": "SK5",
+   "hair": "HM04",
+   "hairColour": "HC5",
+   "garment": "G08",
+   "variant": null,
+   "palette": {
+    "top": "c-navy",
+    "bottom": "c-navy",
+    "trim": "c-hivis-lime"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O04",
+     "colour": "c-hivis-orange"
+    },
+    {
+     "id": "O12",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W04",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH2",
+   "prop": "clipboard",
+   "prop2": null,
+   "signature": "white hard hat + orange hi-vis vest + moustache + clipboard",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O15",
+    "colour": "c-navy"
+   },
+   "extra": {
+    "fh": "FH2"
+   },
+   "nightL": 0.802,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#1E2A40",
+    "1": "#1E2A40",
+    "2": "#D4E81E",
+    "3": "#A8754F",
+    "4": "#55504C",
+    "5": "#FF7A00",
+    "6": "#E3D3B4",
+    "7": "#EDE7DA",
+    "8": "#43302A",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 52,
+   "id": "tour_bay",
+   "name": "Bác Bảy",
+   "zone": "K6",
+   "sex": "M",
+   "age": 64,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.66,
+   "face": "FM12",
+   "skin": "SK3",
+   "hair": "HM09",
+   "hairColour": "HC6",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-slate",
+    "bottom": "c-charcoal",
+    "trim": "c-charcoal"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-charcoal",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "flashlight",
+   "prop2": null,
+   "signature": "plain slate shirt + dark cap + flashlight (night); civilian, NO badge/epaulette",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O15",
+    "colour": "c-charcoal"
+   },
+   "extra": {
+    "nightProp": "flashlight",
+    "dayProp": "radio"
+   },
+   "nightL": 0.123,
+   "contrastTB": 0.093,
+   "slotHex": {
+    "0": "#5E6366",
+    "1": "#2E3033",
+    "2": "#2E3033",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": "#2E3033",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 53,
+   "id": "manh_cau",
+   "name": "Anh Mạnh",
+   "zone": "K6",
+   "sex": "M",
+   "age": 36,
+   "band": "A",
+   "build": "A",
+   "heightM": 1.74,
+   "face": "FM05",
+   "skin": "SK4",
+   "hair": "HM03",
+   "hairColour": "HC1",
+   "garment": "G09",
+   "variant": null,
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-indigo",
+    "trim": "c-hivis-lime"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O04",
+     "colour": "c-hivis-lime"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W04",
+    "colour": "c-sun",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "radio",
+   "prop2": null,
+   "signature": "yellow hard hat + lime vest over indigo coverall + radio",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O15",
+    "colour": "c-indigo"
+   },
+   "extra": {},
+   "nightL": 0.718,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#2B3A5C",
+    "1": "#2B3A5C",
+    "2": "#D4E81E",
+    "3": "#BF8B66",
+    "4": "#1B1716",
+    "5": "#D4E81E",
+    "6": null,
+    "7": "#E9B949",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 54,
+   "id": "trang_hoatieu",
+   "name": "Chị Trang",
+   "zone": "K6",
+   "sex": "F",
+   "age": 38,
+   "band": "A",
+   "build": "A",
+   "heightM": 1.65,
+   "face": "FF08",
+   "skin": "SK3",
+   "hair": "HF14",
+   "hairColour": "HC1",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-navy",
+    "trim": "c-navy"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O05",
+     "colour": "c-hivis-orange"
+    },
+    {
+     "id": "O20",
+     "colour": "c-navy"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E03",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "binoculars",
+   "prop2": null,
+   "signature": "white shirt + navy trousers + orange life jacket + binoculars",
+   "rain": "P:c-navy",
+   "cold": {
+    "id": "O14",
+    "colour": "c-navy"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.779,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#1E2A40",
+    "2": "#1E2A40",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": "#FF7A00",
+    "6": "#1E2A40",
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 55,
+   "id": "vinh_han",
+   "name": "Anh Vinh",
+   "zone": "K6",
+   "sex": "M",
+   "age": 34,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.7,
+   "face": "FM08",
+   "skin": "SK5",
+   "hair": "HM11",
+   "hairColour": "HC1",
+   "garment": "G08",
+   "variant": null,
+   "palette": {
+    "top": "c-moss",
+    "bottom": "c-moss",
+    "trim": "c-steel"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O06",
+     "colour": "c-leather"
+    },
+    {
+     "id": "O12",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W13",
+    "colour": "c-charcoal",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "welding_torch",
+   "prop2": null,
+   "signature": "flipped-up welding shield + leather apron + gloves",
+   "rain": "R",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.118,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#59633F",
+    "1": "#59633F",
+    "2": "#7C8790",
+    "3": "#A8754F",
+    "4": "#1B1716",
+    "5": "#5A3B26",
+    "6": "#5A3B26",
+    "7": "#2E3033",
+    "8": "#43302A",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 56,
+   "id": "duyen_bep",
+   "name": "Chị Duyên",
+   "zone": "K6",
+   "sex": "F",
+   "age": 41,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.58,
+   "face": "FF06",
+   "skin": "SK4",
+   "hair": "HF03",
+   "hairColour": "HC2",
+   "garment": "G17",
+   "variant": null,
+   "palette": {
+    "top": "c-white-pure",
+    "bottom": "c-charcoal",
+    "trim": "c-teal"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-teal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W06",
+    "colour": "c-white-pure",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "ladle_big",
+   "prop2": null,
+   "signature": "white cook jacket + teal apron + cook cap",
+   "rain": "R",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.878,
+   "contrastTB": 0.849,
+   "slotHex": {
+    "0": "#F2F1EC",
+    "1": "#2E3033",
+    "2": "#1B7A80",
+    "3": "#BF8B66",
+    "4": "#2B211C",
+    "5": "#1B7A80",
+    "6": null,
+    "7": "#F2F1EC",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 57,
+   "id": "tung_xetai",
+   "name": "Tùng",
+   "zone": "K6",
+   "sex": "M",
+   "age": 26,
+   "band": "Y",
+   "build": "A",
+   "heightM": 1.78,
+   "face": "FM02",
+   "skin": "SK4",
+   "hair": "HM04",
+   "hairColour": "HC1",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-charcoal",
+    "bottom": "c-denim",
+    "trim": "c-hivis-orange"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-ochre",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "water_bottle",
+   "prop2": null,
+   "signature": "ochre cap + charcoal tee + big water bottle",
+   "rain": "U:c-charcoal",
+   "cold": {
+    "id": "O14",
+    "colour": "c-ochre"
+   },
+   "extra": {},
+   "nightL": 0.211,
+   "contrastTB": 0.091,
+   "slotHex": {
+    "0": "#2E3033",
+    "1": "#4A6382",
+    "2": "#FF7A00",
+    "3": "#BF8B66",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": "#A8743A",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 58,
+   "id": "bich_dieudo",
+   "name": "Cô Bích",
+   "zone": "K6",
+   "sex": "F",
+   "age": 50,
+   "band": "M",
+   "build": "M",
+   "heightM": 1.59,
+   "face": "FF09",
+   "skin": "SK2",
+   "hair": "HF05",
+   "hairColour": "HC2",
+   "garment": "G05",
+   "variant": null,
+   "palette": {
+    "top": "c-skyblue",
+    "bottom": "c-navy",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O04",
+     "colour": "c-hivis-lime"
+    },
+    {
+     "id": "O20",
+     "colour": "c-skyblue"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W14",
+    "colour": "c-charcoal",
+    "flag": null
+   },
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "tablet",
+   "prop2": null,
+   "signature": "headset + glasses + lime vest over sky polo + tablet",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-navy"
+   },
+   "extra": {},
+   "nightL": 0.718,
+   "contrastTB": 0.437,
+   "slotHex": {
+    "0": "#9DB8CF",
+    "1": "#1E2A40",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#2B211C",
+    "5": "#D4E81E",
+    "6": "#9DB8CF",
+    "7": "#2E3033",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 59,
+   "id": "long_cang",
+   "name": "Ông Long",
+   "zone": "K6",
+   "sex": "M",
+   "age": 71,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.65,
+   "face": "FM15",
+   "skin": "SK5",
+   "hair": "HM08",
+   "hairColour": "HC6",
+   "garment": "G04",
+   "variant": null,
+   "palette": {
+    "top": "c-khaki",
+    "bottom": "c-olive",
+    "trim": "c-cream"
+   },
+   "pattern": "PT6",
+   "overlays": [],
+   "foot": {
+    "id": "F08",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W02",
+    "colour": "c-olive",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "fishing_rod",
+   "prop2": null,
+   "signature": "olive bucket hat + khaki shirt + rod (dawn/dusk at the quay)",
+   "rain": "P:c-olive",
+   "cold": {
+    "id": "O14",
+    "colour": "c-olive"
+   },
+   "extra": {},
+   "nightL": 0.36,
+   "contrastTB": 0.218,
+   "slotHex": {
+    "0": "#B59F7A",
+    "1": "#6F6B3E",
+    "2": "#E3D3B4",
+    "3": "#A8754F",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": "#6F6B3E",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 60,
+   "id": "sang_cadem",
+   "name": "Sang",
+   "zone": "K6",
+   "sex": "M",
+   "age": 22,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.7,
+   "face": "FM01",
+   "skin": "SK3",
+   "hair": "HM10",
+   "hairColour": "HC1",
+   "garment": "G08",
+   "variant": null,
+   "palette": {
+    "top": "c-workblue",
+    "bottom": "c-workblue",
+    "trim": "c-hivis-lime"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O18",
+     "colour": "c-grey-slate"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W04",
+    "colour": "c-hivis-orange",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "lunch_tiffin",
+   "prop2": null,
+   "signature": "orange hard hat + blue workwear with lime bands (no vest) + tiffin carrier (night shift)",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O15",
+    "colour": "c-black-soft"
+   },
+   "extra": {},
+   "nightL": 0.359,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#34507A",
+    "1": "#34507A",
+    "2": "#D4E81E",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": "#5E6366",
+    "6": null,
+    "7": "#FF7A00",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 61,
+   "id": "kim_nem",
+   "name": "Cô Kim",
+   "zone": "K7",
+   "sex": "F",
+   "age": 51,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.57,
+   "face": "FF11",
+   "skin": "SK3",
+   "hair": "HF09",
+   "hairColour": "HC5",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-phuong",
+    "bottom": "c-black-soft",
+    "trim": "c-sun"
+   },
+   "pattern": "PT3",
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "long_chopsticks",
+   "prop2": null,
+   "signature": "red floral blouse + cream apron + long frying chopsticks",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-wine"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.103,
+   "slotHex": {
+    "0": "#B8261A",
+    "1": "#1F1E20",
+    "2": "#E9B949",
+    "3": "#CFA07C",
+    "4": "#55504C",
+    "5": "#E3D3B4",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 62,
+   "id": "nam_dinh",
+   "name": "Ông Năm Đình",
+   "zone": "K7",
+   "sex": "M",
+   "age": 74,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.62,
+   "face": "FM16",
+   "skin": "SK4",
+   "hair": "HM09",
+   "hairColour": "HC6",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-black-soft",
+    "trim": "c-brown-dark"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F08",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH3",
+   "prop": "temple_keys",
+   "prop2": null,
+   "signature": "thin white goatee + cream áo cánh + big iron keys; lễ days: G19 áo the + W16",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-dark"
+   },
+   "extra": {
+    "ceremony": {
+     "garment": "G19",
+     "pal": [
+      "c-black-soft",
+      "c-ivory",
+      "c-black-soft"
+     ],
+     "head": [
+      "W16",
+      "c-black-soft"
+     ]
+    }
+   },
+   "nightL": 0.662,
+   "contrastTB": 0.649,
+   "slotHex": {
+    "0": "#E3D3B4",
+    "1": "#1F1E20",
+    "2": "#43302A",
+    "3": "#BF8B66",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 63,
+   "id": "ha_dieu",
+   "name": "Hà",
+   "zone": "K7",
+   "sex": "F",
+   "age": 25,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.63,
+   "face": "FF03",
+   "skin": "SK4",
+   "hair": "HF07",
+   "hairColour": "HC1",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-sun",
+    "bottom": "c-moss",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F03",
+    "colour": "c-moss"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "kite",
+   "prop2": null,
+   "signature": "sun-yellow tee + braid + kite",
+   "rain": "U:c-moss",
+   "cold": {
+    "id": "O14",
+    "colour": "c-moss"
+   },
+   "extra": {},
+   "nightL": 0.525,
+   "contrastTB": 0.411,
+   "slotHex": {
+    "0": "#E9B949",
+    "1": "#59633F",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#59633F",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 64,
+   "id": "bang_taphoa",
+   "name": "Bác Bằng",
+   "zone": "K7",
+   "sex": "M",
+   "age": 62,
+   "band": "M",
+   "build": "H",
+   "heightM": 1.65,
+   "face": "FM09",
+   "skin": "SK3",
+   "hair": "HM07",
+   "hairColour": "HC5",
+   "garment": "G02",
+   "variant": null,
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-grey-slate",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F08",
+    "colour": "c-charcoal"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E02",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "hand_fan",
+   "prop2": null,
+   "signature": "white tee + shorts + flip-flops + fan, readers",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-grey-slate"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.68,
+   "slotHex": {
+    "0": "#EDE7DA",
+    "1": "#5E6366",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#55504C",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#2E3033",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 65,
+   "id": "my_dacau",
+   "name": "Mỹ",
+   "zone": "K7",
+   "sex": "F",
+   "age": 20,
+   "band": "Y",
+   "build": "A",
+   "heightM": 1.64,
+   "face": "FF04",
+   "skin": "SK3",
+   "hair": "HF02",
+   "hairColour": "HC1",
+   "garment": "G10",
+   "variant": null,
+   "palette": {
+    "top": "c-teal",
+    "bottom": "c-black-soft",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W10",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "shuttlecock",
+   "prop2": null,
+   "signature": "white headband + teal sports top + shuttlecock",
+   "rain": "U:c-teal",
+   "cold": {
+    "id": "O14",
+    "colour": "c-teal"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0.144,
+   "slotHex": {
+    "0": "#1B7A80",
+    "1": "#1F1E20",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": "#EDE7DA",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 66,
+   "id": "quoc_oto",
+   "name": "Anh Quốc",
+   "zone": "K7",
+   "sex": "M",
+   "age": 44,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.73,
+   "face": "FM07",
+   "skin": "SK4",
+   "hair": "HM04",
+   "hairColour": "HC1",
+   "garment": "G09",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-slate",
+    "bottom": "c-grey-slate",
+    "trim": "c-phuong"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F06",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E05",
+    "flag": null
+   },
+   "facialHair": "FH1",
+   "prop": "wrench",
+   "prop2": null,
+   "signature": "slate coverall with red piping + goggles on forehead",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-charcoal"
+   },
+   "extra": {
+    "fh": "FH1"
+   },
+   "nightL": 0.123,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#5E6366",
+    "1": "#5E6366",
+    "2": "#B8261A",
+    "3": "#BF8B66",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 67,
+   "id": "tra_giaovien",
+   "name": "Chị Trà",
+   "zone": "K7",
+   "sex": "F",
+   "age": 35,
+   "band": "A",
+   "build": "S",
+   "heightM": 1.6,
+   "face": "FF07",
+   "skin": "SK2",
+   "hair": "HF14",
+   "hairColour": "HC2",
+   "garment": "G13",
+   "variant": null,
+   "palette": {
+    "top": "c-skyblue",
+    "bottom": "c-ivory",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F09",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "notebook_stack",
+   "prop2": null,
+   "signature": "pale-blue áo dài + glasses + notebooks",
+   "rain": "U:c-skyblue",
+   "cold": {
+    "id": "O14",
+    "colour": "c-ivory"
+   },
+   "extra": {},
+   "nightL": 0.46,
+   "contrastTB": 0.343,
+   "slotHex": {
+    "0": "#9DB8CF",
+    "1": "#EDE7DA",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#2B211C",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 68,
+   "id": "hung_co",
+   "name": "Hùng",
+   "zone": "K7",
+   "sex": "M",
+   "age": 39,
+   "band": "A",
+   "build": "M",
+   "heightM": 1.71,
+   "face": "FM06",
+   "skin": "SK3",
+   "hair": "HM02",
+   "hairColour": "HC1",
+   "garment": "G05",
+   "variant": null,
+   "palette": {
+    "top": "c-ochre",
+    "bottom": "c-khaki",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "folding_chessboard",
+   "prop2": null,
+   "signature": "ochre polo + folding chessboard under arm",
+   "rain": "U:c-ochre",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-earth"
+   },
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.149,
+   "slotHex": {
+    "0": "#A8743A",
+    "1": "#B59F7A",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 69,
+   "id": "sen_xoi",
+   "name": "Bà Sen",
+   "zone": "K7",
+   "sex": "F",
+   "age": 66,
+   "band": "E",
+   "build": "M",
+   "heightM": 1.52,
+   "face": "FF15",
+   "skin": "SK5",
+   "hair": "HF11",
+   "hairColour": "HC6",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-brown-earth",
+    "bottom": "c-black-soft",
+    "trim": "c-cream"
+   },
+   "pattern": "PT1",
+   "overlays": [],
+   "foot": {
+    "id": "F01",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "sticky_rice_basket",
+   "prop2": null,
+   "signature": "nón lá + brown check blouse + covered basket on hip (dawn)",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-dark"
+   },
+   "extra": {},
+   "nightL": 0.493,
+   "contrastTB": 0.077,
+   "slotHex": {
+    "0": "#6E4E36",
+    "1": "#1F1E20",
+    "2": "#E3D3B4",
+    "3": "#A8754F",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": "#CDB892",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 70,
+   "id": "thinh_cu",
+   "name": "Cụ Thịnh",
+   "zone": "K7",
+   "sex": "M",
+   "age": 82,
+   "band": "E",
+   "build": "S",
+   "heightM": 1.6,
+   "face": "FM15",
+   "skin": "SK2",
+   "hair": "HM08",
+   "hairColour": "HC6",
+   "garment": "G11",
+   "variant": null,
+   "palette": {
+    "top": "c-navy",
+    "bottom": "c-navy",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F03",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "taichi_fan",
+   "prop2": null,
+   "signature": "navy tracksuit + red exercise fan + bald",
+   "rain": "U:c-navy",
+   "cold": null,
+   "extra": {
+    "age80": true
+   },
+   "nightL": 0.401,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#1E2A40",
+    "1": "#1E2A40",
+    "2": "#EDE7DA",
+    "3": "#DDB08F",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 71,
+   "id": "phuong_com",
+   "name": "Chị Phương",
+   "zone": "K8",
+   "sex": "F",
+   "age": 45,
+   "band": "A",
+   "build": "H",
+   "heightM": 1.58,
+   "face": "FF08",
+   "skin": "SK4",
+   "hair": "HF03",
+   "hairColour": "HC2",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-brick",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-skyblue"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W07",
+    "colour": "c-skyblue",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "ladle",
+   "prop2": null,
+   "signature": "sky bandana + sky apron over brick tee",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brick"
+   },
+   "extra": {},
+   "nightL": 0.46,
+   "contrastTB": 0.061,
+   "slotHex": {
+    "0": "#8E3B2B",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#2B211C",
+    "5": "#9DB8CF",
+    "6": null,
+    "7": "#9DB8CF",
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 72,
+   "id": "hoang_dd",
+   "name": "Hoàng",
+   "zone": "K8",
+   "sex": "M",
+   "age": 29,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.72,
+   "face": "FM04",
+   "skin": "SK2",
+   "hair": "HM03",
+   "hairColour": "HC1",
+   "garment": "G16",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-denim",
+    "trim": "c-jade"
+   },
+   "pattern": "PT6",
+   "overlays": [
+    {
+     "id": "O18",
+     "colour": "c-charcoal"
+    },
+    {
+     "id": "O20",
+     "colour": "c-jade"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "thermos",
+   "prop2": null,
+   "signature": "grey hoodie + blank jade lanyard + backpack (always off-shift; NO medical clothing)",
+   "rain": "U:c-charcoal",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.361,
+   "contrastTB": 0.241,
+   "slotHex": {
+    "0": "#A3A29E",
+    "1": "#4A6382",
+    "2": "#5E9C8C",
+    "3": "#DDB08F",
+    "4": "#1B1716",
+    "5": "#2E3033",
+    "6": "#5E9C8C",
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 73,
+   "id": "trung_tdp",
+   "name": "Ông Trung",
+   "zone": "K8",
+   "sex": "M",
+   "age": 67,
+   "band": "E",
+   "build": "M",
+   "heightM": 1.67,
+   "face": "FM13",
+   "skin": "SK3",
+   "hair": "HM02",
+   "hairColour": "HC6",
+   "garment": "G03",
+   "variant": null,
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-brown-dark",
+    "trim": "c-brown-earth"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E02",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "hand_megaphone",
+   "prop2": null,
+   "signature": "tucked cream shirt + belt + hand megaphone",
+   "rain": "U:c-brown-dark",
+   "cold": {
+    "id": "O14",
+    "colour": "c-brown-dark"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.627,
+   "slotHex": {
+    "0": "#E3D3B4",
+    "1": "#43302A",
+    "2": "#6E4E36",
+    "3": "#CFA07C",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#43302A",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 74,
+   "id": "hau_dien",
+   "name": "Hậu",
+   "zone": "K8",
+   "sex": "M",
+   "age": 35,
+   "band": "A",
+   "build": "A",
+   "heightM": 1.71,
+   "face": "FM05",
+   "skin": "SK5",
+   "hair": "HM04",
+   "hairColour": "HC1",
+   "garment": "G08",
+   "variant": null,
+   "palette": {
+    "top": "c-workblue",
+    "bottom": "c-workblue",
+    "trim": "c-hivis-orange"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O22",
+     "colour": "c-leather"
+    },
+    {
+     "id": "O12",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W04",
+    "colour": "c-ivory",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "cable_coil",
+   "prop2": null,
+   "signature": "white hard hat + tool belt + cable coil over shoulder",
+   "rain": "P:c-oilskin",
+   "cold": {
+    "id": "O14",
+    "colour": "c-workblue"
+   },
+   "extra": {},
+   "nightL": 0.802,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#34507A",
+    "1": "#34507A",
+    "2": "#FF7A00",
+    "3": "#A8754F",
+    "4": "#1B1716",
+    "5": "#5A3B26",
+    "6": "#E3D3B4",
+    "7": "#EDE7DA",
+    "8": "#43302A",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 75,
+   "id": "dao_rau",
+   "name": "Cô Đào",
+   "zone": "K8",
+   "sex": "F",
+   "age": 53,
+   "band": "M",
+   "build": "S",
+   "heightM": 1.54,
+   "face": "FF12",
+   "skin": "SK5",
+   "hair": "HF03",
+   "hairColour": "HC5",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-olive",
+    "bottom": "c-black-soft",
+    "trim": "c-cream"
+   },
+   "pattern": "PT1",
+   "overlays": [
+    {
+     "id": "O08",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "carry_pole_veg",
+   "prop2": null,
+   "signature": "nón lá + carrying pole with veg baskets (dawn)",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-olive"
+   },
+   "extra": {},
+   "nightL": 0.662,
+   "contrastTB": 0.129,
+   "slotHex": {
+    "0": "#6F6B3E",
+    "1": "#1F1E20",
+    "2": "#E3D3B4",
+    "3": "#A8754F",
+    "4": "#55504C",
+    "5": "#E3D3B4",
+    "6": null,
+    "7": "#CDB892",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 76,
+   "id": "khang_chay",
+   "name": "Khang",
+   "zone": "K8",
+   "sex": "M",
+   "age": 24,
+   "band": "Y",
+   "build": "A",
+   "heightM": 1.76,
+   "face": "FM03",
+   "skin": "SK3",
+   "hair": "HM03",
+   "hairColour": "HC3",
+   "garment": "G10",
+   "variant": null,
+   "palette": {
+    "top": "c-hivis-lime",
+    "bottom": "c-black-soft",
+    "trim": "c-charcoal"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F07",
+    "colour": "c-charcoal"
+   },
+   "head": {
+    "id": "W10",
+    "colour": "c-charcoal",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH1",
+   "prop": "water_bottle",
+   "prop2": null,
+   "signature": "lime running top + dark headband + bottle",
+   "rain": "U:c-charcoal",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.718,
+   "contrastTB": 0.705,
+   "slotHex": {
+    "0": "#D4E81E",
+    "1": "#1F1E20",
+    "2": "#2E3033",
+    "3": "#CFA07C",
+    "4": "#4A3226",
+    "5": null,
+    "6": null,
+    "7": "#2E3033",
+    "8": "#2E3033",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 77,
+   "id": "loan_quanao",
+   "name": "Chị Loan",
+   "zone": "K8",
+   "sex": "F",
+   "age": 32,
+   "band": "A",
+   "build": "S",
+   "heightM": 1.66,
+   "face": "FF05",
+   "skin": "SK1",
+   "hair": "HF08",
+   "hairColour": "HC3",
+   "garment": "G15",
+   "variant": null,
+   "palette": {
+    "top": "c-mustard",
+    "bottom": "c-mustard",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F09",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E03",
+    "flag": "up"
+   },
+   "facialHair": "FH0",
+   "prop": "clothes_hanger",
+   "prop2": null,
+   "signature": "mustard dress + chestnut waves + sunglasses on head + hanger",
+   "rain": "R",
+   "cold": {
+    "id": "O14",
+    "colour": "c-ivory"
+   },
+   "extra": {
+    "faceAccFlag": "up"
+   },
+   "nightL": 0.401,
+   "contrastTB": 0,
+   "slotHex": {
+    "0": "#C9962B",
+    "1": "#C9962B",
+    "2": "#EDE7DA",
+    "3": "#E9C3A6",
+    "4": "#4A3226",
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 78,
+   "id": "tri_hoclai",
+   "name": "Trí",
+   "zone": "K8",
+   "sex": "M",
+   "age": 19,
+   "band": "Y",
+   "build": "S",
+   "heightM": 1.69,
+   "face": "FM02",
+   "skin": "SK4",
+   "hair": "HM10",
+   "hairColour": "HC2",
+   "garment": "G01",
+   "variant": null,
+   "palette": {
+    "top": "c-skyblue",
+    "bottom": "c-khaki",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O17",
+     "colour": "c-grey-slate"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": null,
+   "facialHair": "FH0",
+   "prop": "helmet_hand",
+   "prop2": "booklet",
+   "signature": "sky tee + khaki trousers + helmet in hand + booklet",
+   "rain": "U:c-skyblue",
+   "cold": {
+    "id": "O14",
+    "colour": "c-grey-slate"
+   },
+   "extra": {
+    "prop2": "booklet"
+   },
+   "nightL": 0.46,
+   "contrastTB": 0.099,
+   "slotHex": {
+    "0": "#9DB8CF",
+    "1": "#B59F7A",
+    "2": "#EDE7DA",
+    "3": "#BF8B66",
+    "4": "#2B211C",
+    "5": "#5E6366",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#B9726A",
+    "11": "#2B1D15"
+   }
+  },
+  {
+   "n": 79,
+   "id": "bon_chim",
+   "name": "Ông Bổn",
+   "zone": "K8",
+   "sex": "M",
+   "age": 70,
+   "band": "E",
+   "build": "M",
+   "heightM": 1.63,
+   "face": "FM14",
+   "skin": "SK5",
+   "hair": "HM07",
+   "hairColour": "HC6",
+   "garment": "G06",
+   "variant": null,
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [],
+   "foot": {
+    "id": "F08",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W15",
+    "colour": "c-sand",
+    "flag": null
+   },
+   "faceAcc": null,
+   "facialHair": "FH2",
+   "prop": "birdcage",
+   "prop2": null,
+   "signature": "straw hat + moustache + bamboo birdcage",
+   "rain": "U:c-black-soft",
+   "cold": {
+    "id": "O14",
+    "colour": "c-charcoal"
+   },
+   "extra": {
+    "fh": "FH2"
+   },
+   "nightL": 0.493,
+   "contrastTB": 0.332,
+   "slotHex": {
+    "0": "#A3A29E",
+    "1": "#2E3033",
+    "2": "#EDE7DA",
+    "3": "#A8754F",
+    "4": "#C9C5BE",
+    "5": null,
+    "6": null,
+    "7": "#CDB892",
+    "8": "#1F1E20",
+    "9": null,
+    "10": "#A35E58",
+    "11": "#3D2A1C"
+   }
+  },
+  {
+   "n": 80,
+   "id": "khoa_sv",
+   "name": "Khoa",
+   "zone": "K8",
+   "sex": "M",
+   "age": 21,
+   "band": "Y",
+   "build": "M",
+   "heightM": 1.73,
+   "face": "FM01",
+   "skin": "SK3",
+   "hair": "HM06",
+   "hairColour": "HC1",
+   "garment": "G16",
+   "variant": null,
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-denim",
+    "trim": "c-ivory"
+   },
+   "pattern": "PT0",
+   "overlays": [
+    {
+     "id": "O18",
+     "colour": "c-grey-slate"
+    }
+   ],
+   "foot": {
+    "id": "F03",
+    "colour": "c-ivory"
+   },
+   "head": null,
+   "faceAcc": {
+    "id": "E01",
+    "flag": null
+   },
+   "facialHair": "FH0",
+   "prop": "phone",
+   "prop2": null,
+   "signature": "curly hair + glasses + indigo hoodie + grey backpack",
+   "rain": "U:c-indigo",
+   "cold": null,
+   "extra": {},
+   "nightL": 0.401,
+   "contrastTB": 0.077,
+   "slotHex": {
+    "0": "#2B3A5C",
+    "1": "#4A6382",
+    "2": "#EDE7DA",
+    "3": "#CFA07C",
+    "4": "#1B1716",
+    "5": "#5E6366",
+    "6": null,
+    "7": null,
+    "8": "#EDE7DA",
+    "9": null,
+    "10": "#8E5450",
+    "11": "#2B1D15"
+   }
+  }
+ ]
+}

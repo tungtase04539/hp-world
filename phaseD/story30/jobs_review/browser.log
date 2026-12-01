@@ -1,0 +1,49 @@
+Opening lite { width: 1366, height: 768 }
+Boot lite { hpReadyMs: 26576, startReadyMs: 29809, errors: [] }
+Interior anchors [ 'rb-20832', 'rb-4191' ]
+Trial start chess-opera
+Trial state chess-opera 0 {
+  tried: [ 'cafe-opera', 'chess-opera' ],
+  notice: 'Xong rồi nhé.',
+  active: 'chess-opera'
+}
+Trial start shuttle-opera
+Trial state shuttle-opera 0 {
+  tried: [ 'cafe-opera', 'chess-opera', 'shuttle-opera' ],
+  notice: 'Xong rồi nhé.',
+  active: 'shuttle-opera'
+}
+Trial start photo-opera
+Trial state photo-opera {
+  tried: [ 'cafe-opera', 'chess-opera', 'shuttle-opera', 'photo-opera' ],
+  notice: 'Đã có dấu check-in rồi!'
+}
+Trial start shop-opera
+Trial start mall-central
+Opening full { width: 390, height: 844 }
+Boot full { hpReadyMs: 23984, startReadyMs: 29472, errors: [] }
+[
+  {
+    "quality": "lite",
+    "eventOpened": true,
+    "cafeOk": true,
+    "tried": [
+      "cafe-opera",
+      "chess-opera",
+      "shuttle-opera",
+      "photo-opera",
+      "shop-opera",
+      "mall-central"
+    ],
+    "errors": []
+  },
+  {
+    "quality": "full",
+    "eventOpened": true,
+    "cafeOk": true,
+    "tried": [
+      "cafe-opera"
+    ],
+    "errors": []
+  }
+]

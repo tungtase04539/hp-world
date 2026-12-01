@@ -1,0 +1,200 @@
+{
+  "format": "so16.overlay/1",
+  "patches": {
+    "so.landmarks.tour_opera": {
+      "progressKey": "so.landmarks.passport_opera"
+    },
+    "so.landmarks.tour_quanhoa": {
+      "progressKey": "so.landmarks.passport_quanhoa"
+    },
+    "so.landmarks.tour_lechan": {
+      "progressKey": "so.landmarks.passport_lechan"
+    },
+    "so.landmarks.tour_chosat": {
+      "progressKey": "so.landmarks.passport_market"
+    },
+    "so.landmarks.tour_port": {
+      "progressKey": "so.landmarks.passport_port"
+    },
+    "so.landmarks.tour_tambac": {
+      "progressKey": "so.landmarks.passport_lake"
+    },
+    "so.landmarks.tour_breakfast": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_lamplighter": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_1": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_2": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_3": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_4": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_5": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_6": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_7": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_8": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_9": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_10": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_11": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_12": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_13": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_14": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_15": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_16": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_17": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_18": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_19": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_20": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_21": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_22": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_23": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_24": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_25": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_26": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_27": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_28": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_29": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_d4_title_30": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_demo_pioneer": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_hoa_5": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_hoa_10": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_an_ngon": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_dia_danh_5": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_dia_danh_15": {
+      "countsTowardProgress": false
+    },
+    "so.stories.title_tron_ven": {
+      "countsTowardProgress": false
+    },
+    "so.photos.checkin_opera": {
+      "progressKey": "so.photos.venue_opera"
+    },
+    "so.photos.spot_opera": {
+      "progressKey": "so.photos.venue_opera"
+    },
+    "so.photos.checkin_phuong": {
+      "progressKey": "so.photos.venue_phuong"
+    },
+    "so.photos.spot_phuong": {
+      "progressKey": "so.photos.venue_phuong"
+    },
+    "so.photos.checkin_hvt": {
+      "progressKey": "so.photos.venue_hvt"
+    },
+    "so.photos.spot_hvt": {
+      "progressKey": "so.photos.venue_hvt"
+    },
+    "so.photos.checkin_tam_bac_night": {
+      "progressKey": "so.photos.venue_tam_bac_night"
+    },
+    "so.photos.spot_tam_bac_night": {
+      "progressKey": "so.photos.venue_tam_bac_night"
+    },
+    "so.photos.checkin_river_port": {
+      "progressKey": "so.photos.venue_river_port"
+    },
+    "so.photos.spot_river_port": {
+      "progressKey": "so.photos.venue_river_port"
+    },
+    "so.photos.checkin_lechan": {
+      "progressKey": "so.photos.venue_lechan"
+    },
+    "so.photos.spot_lechan": {
+      "progressKey": "so.photos.venue_lechan"
+    },
+    "so.photos.checkin_market": {
+      "progressKey": "so.photos.venue_market"
+    },
+    "so.photos.spot_market": {
+      "progressKey": "so.photos.venue_market"
+    },
+    "so.photos.checkin_postoffice": {
+      "progressKey": "so.photos.venue_postoffice"
+    },
+    "so.photos.spot_postoffice": {
+      "progressKey": "so.photos.venue_postoffice"
+    },
+    "so.photos.checkin_museum": {
+      "progressKey": "so.photos.venue_museum"
+    },
+    "so.photos.spot_museum": {
+      "progressKey": "so.photos.venue_museum"
+    },
+    "so.photos.checkin_binh_bridge": {
+      "progressKey": "so.photos.venue_binh_bridge"
+    },
+    "so.photos.spot_binh_bridge": {
+      "progressKey": "so.photos.venue_binh_bridge"
+    }
+  }
+}

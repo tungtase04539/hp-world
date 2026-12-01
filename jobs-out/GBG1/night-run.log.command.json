@@ -1,0 +1,8 @@
+{
+  "mode": "night",
+  "code": 0,
+  "startedAt": "2026-11-10T05:02:22.809Z",
+  "finishedAt": "2026-11-10T05:04:30.960Z",
+  "timeoutMs": 7200000,
+  "underGpuLock": true
+}

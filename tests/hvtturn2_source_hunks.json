@@ -1,0 +1,25 @@
+{
+ "base": "32ef7417e4f04e4e05337fb98557b674cb937056",
+ "branch": "fix/HVTTURN2",
+ "note": "HVTTURN2 reviewed hunks of js/footprints.js as [added, old] pairs, taken from git diff -U0 32ef7417e4f04e4e05337fb98557b674cb937056 fix/HVTTURN2 -- js/footprints.js. Undo each exactly once to recover the pinned base bytes.",
+ "js/footprints.js": {
+  "chunks": [
+   [
+    "import { hvtPushOut, hvtSweep, hvtRemember, hvtGuardDecks, hvtSceneFrame } from './lm/cau_hoang_van_thu_turnaround.js'; // HVTTURN2\nimport { on } from './gamehooks.js'; // HVTTURN2: register the client-only rescue/lamp hook here.\non('frame', hvtSceneFrame);\n",
+    ""
+   ],
+   [
+    "  hvtGuardDecks(world.decks); // HVTTURN2: sweep client movement against the rendered parapets.\n",
+    ""
+   ],
+   [
+    "    hvtRemember(world.decks?.hvtEnd,p); // HVTTURN2\n    let moved=hvtPushOut(world.decks?.hvtEnd,p,r);\n    moved=hvtRescue(world.decks?.hvtEnd,p)||moved; // HVT1: loaded/beyond-boundary bridge poses return to the supported inbound lane.\n",
+    "    let moved=hvtRescue(world.decks?.hvtEnd,p); // HVT1: loaded/beyond-boundary bridge poses return to the supported inbound lane.\n"
+   ],
+   [
+    "  function canStep(from,x,z,y,r=.45) { return !hvtSweep(world.decks?.hvtEnd,from.x,from.z,x,z,from.y,r)&&!hvtBoundaryHit(world.decks?.hvtEnd,{x,z,y},r)&&!hits({x,z,y:from.y},r).length&&!hits({x,z,y},r).length; }\n",
+    "  function canStep(from,x,z,y,r=.45) { return !hvtBoundaryHit(world.decks?.hvtEnd,{x,z,y},r)&&!hits({x,z,y:from.y},r).length&&!hits({x,z,y},r).length; }\n"
+   ]
+  ]
+ }
+}

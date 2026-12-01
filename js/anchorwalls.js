@@ -63,3 +63,71 @@ export function cbWallSegments(roads) {
   }
   return out;
 }
+
+// E3b pano_153: các đoạn ĐỂ DỰNG HÌNH, bỏ khe cổng trang trọng trên chiều dài tích luỹ
+// của cả polyline (khe có thể cắt qua đỉnh chia ≤16 m). Collider dùng polyline đầy đủ.
+// Trụ cổng parcels rộng 1 m ở mỗi bên; chừa thêm 2 cm để cap/tường không đồng phẳng.
+// Khe luôn bao trùm [s-w/2-0.6, s+w/2+0.6], kể cả trụ lớn của cổng loại 4.
+export function cbWallPieces(roads, gates = []) {
+  const pieces = [];
+  for (const [name, original] of Object.entries(CB_WALLS)) {
+    const P = cbFitFence(original, roads), segments = []; let length = 0;
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[i+1], L = Math.hypot(bx-ax,bz-az);
+      if (L < 1e-9) continue;
+      segments.push({ ax, az, bx, bz, L, ux:(bx-ax)/L, uz:(bz-az)/L, start:length }); length += L;
+    }
+    const openings = [];
+    for (const gate of gates) {
+      if (gate[4] !== 4) continue;
+      let best = null;
+      for (const s of segments) {
+        const t = Math.max(0,Math.min(s.L,(gate[0]-s.ax)*s.ux+(gate[1]-s.az)*s.uz));
+        const d = Math.hypot(gate[0]-s.ax-s.ux*t,gate[1]-s.az-s.uz*t);
+        if (d <= 1 && (!best || d < best.d)) best = { d, at:s.start+t };
+      }
+      if (best) openings.push([Math.max(0,best.at-gate[3]/2-1.02),Math.min(length,best.at+gate[3]/2+1.02)]);
+    }
+    openings.sort((a,b)=>a[0]-b[0]);
+    for (const s of segments) {
+      let spans = [[s.start,s.start+s.L]];
+      for (const [lo,hi] of openings) spans = spans.flatMap(([a,b]) => hi<=a || lo>=b ? [[a,b]] : [...(lo>a?[[a,lo]]:[]),...(hi<b?[[hi,b]]:[])]);
+      for (const [a,b] of spans) if (b-a > 0.01) pieces.push({ name,
+        ax:s.ax+s.ux*(a-s.start), az:s.az+s.uz*(a-s.start), bx:s.ax+s.ux*(b-s.start), bz:s.az+s.uz*(b-s.start),
+        L:b-a, ux:s.ux, uz:s.uz, s0:a, s1:b,
+        gateStart:openings.some(o=>Math.abs(a-o[1])<1e-6), gateEnd:openings.some(o=>Math.abs(b-o[0])<1e-6) });
+    }
+  }
+  return pieces;
+}
+
+// E3c1: exact projection of polygon/band intersections onto the strip axis.
+// Edge portions in the band cover boundary crossings; z=0 interior intervals
+// also cover a strip enclosed by a polygon whose boundary is outside the band.
+export function cbStripSpans(x0, x1, halfWidth, polys, eps = 0.02) {
+  const band = halfWidth + eps, blocked = [];
+  const add = (a, b) => { a = Math.max(x0, a); b = Math.min(x1, b); if (a <= b) blocked.push([a, b]); };
+  for (const P of polys) {
+    const cross = [];
+    for (let i = 0; i < P.length; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], dx = bx - ax, dz = bz - az;
+      if ((az > 0) !== (bz > 0)) cross.push(ax - az * dx / dz);
+      if (dz === 0) { if (Math.abs(az) <= band) add(Math.min(ax, bx), Math.max(ax, bx)); continue; }
+      const a = (-band - az) / dz, b = (band - az) / dz;
+      const lo = Math.max(0, Math.min(a, b)), hi = Math.min(1, Math.max(a, b));
+      if (lo <= hi) { const u = ax + dx * lo, v = ax + dx * hi; add(Math.min(u, v), Math.max(u, v)); }
+    }
+    cross.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < cross.length; i += 2) add(cross[i], cross[i + 1]);
+  }
+  blocked.sort((a, b) => a[0] - b[0]);
+  const union = [];
+  for (const [a, b] of blocked) {
+    if (union.length && a <= union[union.length - 1][1]) union[union.length - 1][1] = Math.max(union[union.length - 1][1], b);
+    else union.push([a, b]);
+  }
+  const spans = []; let at = x0;
+  for (const [a, b] of union) { if (a - at >= 0.30) spans.push([at, a]); at = Math.max(at, b); }
+  if (x1 - at >= 0.30) spans.push([at, x1]);
+  return spans;
+}

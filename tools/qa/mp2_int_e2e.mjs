@@ -546,6 +546,7 @@ async function main() {
       } else step('khoá chat 10 phút hiện "10 phút"', false, { why: 'không tìm thấy tài khoản trình duyệt ở /admin/api/players' });
 
       // 10) ngày/đêm: client vs máy chủ
+      await pg.evaluate(() => window.__hp.dayNight.setMode('vietnam')); // end the earlier QA light preview
       await sleep(2500);
       const d1 = await st(pg);
       const dd = Math.abs(((d1.dayT - d1.serverDayT + 1.5) % 1) - 0.5);
@@ -600,7 +601,7 @@ async function main() {
         const d2 = await p2.evaluate(() => window.__hp.net.status());
         const now2 = Date.now();
         const day1b = report.day1b;
-        const expect = (day1b.serverDayT + (now2 - day1b.at) / 1000 / 1440) % 1;
+        const expect = (day1b.serverDayT + (now2 - day1b.at) / 86400000) % 1;
         const diff2 = Math.abs(((d2.dayT - expect + 1.5) % 1) - 0.5);
         step('2 trình duyệt tuần tự: cùng giờ ngày/đêm (lệch < 2 phút game)', !!l2.v && diff2 * 1440 < 2, { dayT2: d2.dayT, expectFromBrowser1: +expect.toFixed(5), diffGameMin: +(diff2 * 1440).toFixed(2), gapS: Math.round((now2 - day1b.at) / 1000) });
         for (let i = 0; i < 3; i++) { await p2.keyboard.press('Escape'); await sleep(200); }

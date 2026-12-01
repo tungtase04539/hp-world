@@ -1,0 +1,38 @@
+{
+  "protocol": "cloudy coverage mask; periodic 256x256 tile; mean absolute 4-neighbour Laplacian; seed/profile pinned",
+  "sourceSha256": "85f26604c391afea25d6936ce6e8349cbaccec6a8d586dc29737fc1e7590f774",
+  "rows": [
+    {
+      "profile": "T3",
+      "seed": 1480733761,
+      "size": 256,
+      "mean": 0.5585751283999877,
+      "contrast": 0.4518022128740662,
+      "meanAbsLaplacian": 1.0921900110739295
+    },
+    {
+      "profile": "T3",
+      "seed": 19,
+      "size": 256,
+      "mean": 0.5590706431783362,
+      "contrast": 0.45192549754045036,
+      "meanAbsLaplacian": 1.0870491083902722
+    },
+    {
+      "profile": "T2",
+      "seed": 1480733761,
+      "size": 256,
+      "mean": 0.5585751283999877,
+      "contrast": 0.4518022128740662,
+      "meanAbsLaplacian": 1.0921900110739295
+    },
+    {
+      "profile": "T2",
+      "seed": 19,
+      "size": 256,
+      "mean": 0.5590706431783362,
+      "contrast": 0.45192549754045036,
+      "meanAbsLaplacian": 1.0870491083902722
+    }
+  ]
+}

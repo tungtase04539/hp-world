@@ -1,0 +1,1681 @@
+{
+ "schema": "xd2-kit/1",
+ "units": "metres, degrees, sRGB hex; y up; +z = street side",
+ "partSchema": "{t:'b'|'c'|'p'|'x', p:[x,y,z] centre, s:[w,h,d]|[rTop,rBottom,h]|[w,h], m: material class, c: token, rx/ry/rz, tier:'T>=2'|'T>=2M'|..., note}",
+ "rng": "mulberry32(hash(footprintId) ^ hash(family) ^ salt[param]) — each param draws from its own salted stream so adding a param never reshuffles others (XB1 variant.js)",
+ "tierNames": {
+  "T3": "discrete GPU",
+  "T2": "desktop iGPU",
+  "T2M": "modern phone",
+  "T1": "weak phone/iGPU",
+  "T0": "software GL"
+ },
+ "lodRadius": {
+  "T3": [
+   90,
+   450
+  ],
+  "T2": [
+   70,
+   400
+  ],
+  "T2M": [
+   40,
+   300
+  ],
+  "T1": [
+   25,
+   250
+  ],
+  "T0": [
+   0,
+   180
+  ]
+ },
+ "classes": [
+  "stucco",
+  "concrete",
+  "stone",
+  "ceramic",
+  "brick",
+  "roofTile",
+  "roofMetal",
+  "roofFlat",
+  "metal",
+  "wood",
+  "lacquer",
+  "fabric",
+  "translucent",
+  "glass",
+  "emit",
+  "facadeCard",
+  "cutout",
+  "paver"
+ ],
+ "family": "temple",
+ "vi": "Đình / chùa / miếu nhỏ (loại chung)",
+ "en": "Small pagoda / communal house / shrine (generic)",
+ "familyIndex": 9,
+ "consumers": [
+  "XB1",
+  "XB2 (curved roofs via js/lm/kit.js vnRoof/vnRidge)",
+  "XB3",
+  "XB9 (shares roof/wood/stone classes with landmarks)",
+  "R1/R2 (villages need many)"
+ ],
+ "typing": {
+  "osm": {
+   "amenity=place_of_worship + religion=buddhist": "chua",
+   "historic=temple|building=shrine": "mieu",
+   "name prefix Đình": "dinh",
+   "name prefix Đền|Miếu|Phủ": "mieu (or dinh if area ≥ 150 m²)"
+  },
+  "rb": "none in core except via OSM tags; ring B villages: 1 dinh per village centre (XD7)",
+  "excluded": "all js/lm/* registry footprints (chuahang, dinhhk, dentamky, dennghe, …) — generic kit is never placed there"
+ },
+ "originality": "Every compound is assembled from generic parts; plan proportions, roof counts, gate types, ornaments and colours are randomised per seed. No real temple elevation, plan, inscription or statue is reproduced; couplet and board panels are blank red/black with abstract gold borders — never characters.",
+ "styles": {
+  "mieu": {
+   "vi": "Miếu nhỏ ven phố",
+   "share": {
+    "core": 0.4,
+    "ringA": 0.35,
+    "ringB": 0.25
+   },
+   "hall": {
+    "bays": {
+     "dist": "w",
+     "v": {
+      "1": 0.7,
+      "3": 0.3
+     }
+    },
+    "bayW": {
+     "dist": "u",
+     "v": [
+      2.4,
+      3.2
+     ],
+     "step": 0.1
+    },
+    "depth": {
+     "dist": "u",
+     "v": [
+      3,
+      5
+     ],
+     "step": 0.2
+    },
+    "colH": {
+     "dist": "u",
+     "v": [
+      2.4,
+      3
+     ],
+     "step": 0.1
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "single": 0.85,
+     "double": 0.15
+    }
+   },
+   "wall": {
+    "dist": "w",
+    "v": {
+     "tmp.wall.white": 0.5,
+     "tmp.wall.yellow": 0.35,
+     "tmp.wall.brick": 0.15
+    }
+   },
+   "yard": {
+    "dist": "u",
+    "v": [
+     2,
+     6
+    ],
+    "step": 0.5
+   },
+   "tree": {
+    "p": 0.75,
+    "kind": {
+     "dist": "w",
+     "v": {
+      "banyan": 0.5,
+      "frangipani": 0.3,
+      "bodhi": 0.2
+     }
+    }
+   }
+  },
+  "dinh": {
+   "vi": "Đình nhỏ",
+   "share": {
+    "core": 0.15,
+    "ringA": 0.25,
+    "ringB": 0.4
+   },
+   "hall": {
+    "bays": {
+     "dist": "w",
+     "v": {
+      "3": 0.55,
+      "5": 0.45
+     }
+    },
+    "bayW": {
+     "dist": "u",
+     "v": [
+      2.9,
+      3.6
+     ],
+     "step": 0.1
+    },
+    "depth": {
+     "dist": "u",
+     "v": [
+      7.5,
+      11
+     ],
+     "step": 0.5
+    },
+    "colH": {
+     "dist": "u",
+     "v": [
+      3,
+      3.8
+     ],
+     "step": 0.1
+    },
+    "colR": {
+     "dist": "u",
+     "v": [
+      0.18,
+      0.26
+     ],
+     "step": 0.01
+    }
+   },
+   "plan": {
+    "dist": "w",
+    "v": {
+     "nhat": 0.45,
+     "dinh": 0.4,
+     "cong": 0.15
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "single": 0.8,
+     "double": 0.2
+    }
+   },
+   "front": {
+    "dist": "w",
+    "v": {
+     "open_columns": 0.35,
+     "panel_doors": 0.5,
+     "low_wall_lattice": 0.15
+    }
+   },
+   "gate": {
+    "dist": "w",
+    "v": {
+     "nghimon2": 0.45,
+     "nghimon4": 0.35,
+     "none": 0.2
+    }
+   },
+   "pond": {
+    "p": 0.45
+   }
+  },
+  "chua": {
+   "vi": "Chùa nhỏ",
+   "share": {
+    "core": 0.3,
+    "ringA": 0.3,
+    "ringB": 0.3
+   },
+   "hall": {
+    "bays": {
+     "dist": "w",
+     "v": {
+      "3": 0.6,
+      "5": 0.4
+     }
+    },
+    "bayW": {
+     "dist": "u",
+     "v": [
+      3,
+      3.6
+     ],
+     "step": 0.1
+    },
+    "depth": {
+     "dist": "u",
+     "v": [
+      8,
+      12
+     ],
+     "step": 0.5
+    },
+    "colH": {
+     "dist": "u",
+     "v": [
+      3,
+      3.6
+     ],
+     "step": 0.1
+    }
+   },
+   "plan": {
+    "dist": "w",
+    "v": {
+     "dinh": 0.55,
+     "cong": 0.25,
+     "nhat": 0.2
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "single": 0.45,
+     "double": 0.55
+    }
+   },
+   "wall": {
+    "dist": "w",
+    "v": {
+     "tmp.wall.yellow": 0.65,
+     "tmp.wall.white": 0.2,
+     "tmp.wall.brick": 0.15
+    }
+   },
+   "gate": {
+    "dist": "w",
+    "v": {
+     "tamquan": 0.65,
+     "nghimon2": 0.25,
+     "none": 0.1
+    }
+   },
+   "stupas": {
+    "dist": "w",
+    "v": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.2
+    }
+   },
+   "bell": {
+    "p": 0.45
+   },
+   "garden": {
+    "p": 0.6
+   }
+  },
+  "modern": {
+   "vi": "Chùa/đền xây mới bê tông",
+   "share": {
+    "core": 0.15,
+    "ringA": 0.1,
+    "ringB": 0.05
+   },
+   "hall": {
+    "bays": {
+     "dist": "w",
+     "v": {
+      "3": 0.4,
+      "5": 0.6
+     }
+    },
+    "bayW": {
+     "dist": "u",
+     "v": [
+      3.3,
+      4.2
+     ],
+     "step": 0.1
+    },
+    "depth": {
+     "dist": "u",
+     "v": [
+      10,
+      16
+     ],
+     "step": 0.5
+    },
+    "colH": {
+     "dist": "u",
+     "v": [
+      3.6,
+      4.8
+     ],
+     "step": 0.1
+    }
+   },
+   "floors": {
+    "dist": "w",
+    "v": {
+     "1": 0.6,
+     "2": 0.4
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "double": 0.7,
+     "triple": 0.3
+    }
+   },
+   "roofToken": {
+    "dist": "w",
+    "v": {
+     "tmp.roof.glazed_green": 0.45,
+     "tmp.roof.glazed_yellow": 0.3,
+     "tmp.roof.scale": 0.25
+    }
+   },
+   "column": {
+    "dist": "w",
+    "v": {
+     "tmp.concrete.red": 0.7,
+     "tmp.wood.lacquer": 0.3
+    }
+   },
+   "statue": {
+    "p": 0.5
+   },
+   "lanterns": {
+    "p": 0.85
+   }
+  }
+ },
+ "roofParams": {
+  "note": "all curved roofs are js/lm/kit.js vnRoof(...) + vnRidge(...); parameters per seed — this is where most visual diversity of the family lives",
+  "rise": "depth × u(0.38, 0.52)",
+  "over": {
+   "dist": "u",
+   "v": [
+    0.8,
+    1.4
+   ],
+   "step": 0.1
+  },
+  "lift": {
+   "mieu": {
+    "dist": "u",
+    "v": [
+     0.4,
+     0.7
+    ]
+   },
+   "dinh": {
+    "dist": "u",
+    "v": [
+     0.7,
+     1.2
+    ]
+   },
+   "chua": {
+    "dist": "u",
+    "v": [
+     0.6,
+     1
+    ]
+   },
+   "modern": {
+    "dist": "u",
+    "v": [
+     0.9,
+     1.4
+    ]
+   }
+  },
+  "flare": {
+   "dist": "u",
+   "v": [
+    0.4,
+    0.8
+   ]
+  },
+  "sag": {
+   "dist": "u",
+   "v": [
+    0.1,
+    0.25
+   ]
+  },
+  "ridgeK": {
+   "dist": "u",
+   "v": [
+    0.35,
+    0.6
+   ]
+  },
+  "tiers": "double = lower skirt roof over a clerestory band 0.8–1.4 m high (chồng diêm); triple only modern",
+  "token": {
+   "dist": "w",
+   "v": {
+    "tmp.roof.muihai": 0.55,
+    "tmp.roof.scale": 0.3,
+    "tmp.roof.glazed_green": 0.1,
+    "tmp.roof.glazed_yellow": 0.05
+   }
+  },
+  "modernOverride": "roofToken",
+  "ridge": {
+   "ornament": {
+    "dist": "w",
+    "v": {
+     "pearl": 0.4,
+     "lotus": 0.2,
+     "gourd": 0.15,
+     "none": 0.25
+    }
+   },
+   "ends": {
+    "dist": "w",
+    "v": {
+     "curl_leaf": 0.45,
+     "fishtail": 0.25,
+     "plain": 0.3
+    }
+   },
+   "corner": {
+    "dist": "w",
+    "v": {
+     "leaf_curl": 0.55,
+     "tall_curl": 0.3,
+     "plain": 0.15
+    }
+   },
+   "atlas": "tmp.atlas.ornaments"
+  }
+ },
+ "modules": [
+  {
+   "id": "column_wood",
+   "vi": "Cột gỗ tròn trên chân tảng",
+   "dims": [
+    0.5,
+    "colH",
+    0.5
+   ],
+   "tris": {
+    "T3": 140,
+    "T2M": 56,
+    "T1": 20
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      "colH/2",
+      0
+     ],
+     "s": [
+      "colR*0.9",
+      "colR",
+      "colH"
+     ],
+     "m": "wood",
+     "c": "column",
+     "note": "slight entasis; 12 seg T3, 8 T2M, 6 T1"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.12,
+      0
+     ],
+     "s": [
+      0.6,
+      0.24,
+      0.6
+     ],
+     "m": "stone",
+     "c": "tmp.stone.blue",
+     "note": "plinth stone (chân tảng); round 8 seg T>=2"
+    }
+   ]
+  },
+  {
+   "id": "hall_front_panels",
+   "vi": "Gian mặt tiền cửa bức bàn",
+   "dims": [
+    "bayW",
+    "colH",
+    0.12
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 10,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "bayW/2",
+      "colH/2",
+      0
+     ],
+     "s": [
+      "bayW",
+      "colH"
+     ],
+     "m": "wood",
+     "c": "tmp.wood.doors",
+     "note": "state: closed / 2 leaves removed (dark interior + warm glow at night)"
+    },
+    {
+     "t": "b",
+     "p": [
+      "bayW/2",
+      0.15,
+      0.05
+     ],
+     "s": [
+      "bayW",
+      0.3,
+      0.1
+     ],
+     "m": "wood",
+     "c": "tmp.wood.ironwood",
+     "note": "sill beam (ngưỡng)"
+    }
+   ],
+   "repeat": "bay"
+  },
+  {
+   "id": "hall_front_lattice",
+   "vi": "Gian mặt tiền cửa lưới",
+   "dims": [
+    "bayW",
+    "colH",
+    0.12
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 10,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "bayW/2",
+      "colH/2",
+      0
+     ],
+     "s": [
+      "bayW",
+      "colH"
+     ],
+     "m": "cutout",
+     "c": "tmp.atlas.openings#0"
+    }
+   ],
+   "repeat": "bay"
+  },
+  {
+   "id": "end_wall_gable",
+   "vi": "Tường hồi bít đốc",
+   "dims": [
+    "depth",
+    "colH+rise",
+    0.35
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 24,
+    "T1": 10
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "depth/2",
+      "colH/2",
+      0
+     ],
+     "s": [
+      "depth",
+      "colH",
+      0.35
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "x",
+     "fn": "gableFill",
+     "args": {
+      "note": "stepped or straight gable; ceramic vent panel tmp.vent.ceramic p 0.4; moon window atlas#1 p 0.3"
+     },
+     "m": "stucco",
+     "c": "wall"
+    }
+   ]
+  },
+  {
+   "id": "roof_vn",
+   "vi": "Mái cong đầu đao",
+   "dims": [
+    "L",
+    "rise",
+    "D"
+   ],
+   "tris": {
+    "T3": 1400,
+    "T2M": 520,
+    "T1": 180
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "vnRoof",
+     "args": {
+      "over": "roofParams.over",
+      "lift": "roofParams.lift",
+      "flare": "roofParams.flare",
+      "sag": "roofParams.sag",
+      "ridgeK": "roofParams.ridgeK",
+      "ns": "seg(14)",
+      "nt": "seg(6)"
+     },
+     "m": "roofTile",
+     "c": "roofToken"
+    },
+    {
+     "t": "x",
+     "fn": "vnRidge",
+     "args": {
+      "dragons": false,
+      "pearl": "ridge.ornament==\"pearl\"",
+      "curls": "ridge.ends!=\"plain\""
+     },
+     "m": "roofTile",
+     "c": "tmp.trim.roof"
+    }
+   ],
+   "note": "T1: ns 7 / nt 3, no ridge ornaments beyond 20 m; decal tmp.decal.moss along eaves by age"
+  },
+  {
+   "id": "roof_skirt",
+   "vi": "Mái dưới (chồng diêm)",
+   "dims": [
+    "L+1.2",
+    1,
+    "D+1.2"
+   ],
+   "tris": {
+    "T3": 700,
+    "T2M": 260,
+    "T1": 90
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "vnRoof",
+     "args": {
+      "rise": "0.55",
+      "ridgeK": 1,
+      "over": 0.9,
+      "lift": "roofParams.lift*0.8",
+      "note": "ring skirt — build as vnRoof with the top cut at the clerestory band"
+     },
+     "m": "roofTile",
+     "c": "roofToken"
+    },
+    {
+     "t": "b",
+     "p": [
+      "L/2",
+      0.6,
+      "D/2"
+     ],
+     "s": [
+      "L",
+      1.1,
+      "D"
+     ],
+     "m": "wood",
+     "c": "tmp.trim.wood#1",
+     "note": "clerestory band, lattice"
+    }
+   ]
+  },
+  {
+   "id": "gate_tamquan",
+   "vi": "Cổng tam quan 2 tầng mái",
+   "dims": [
+    9,
+    7.5,
+    3
+   ],
+   "tris": {
+    "T3": 1900,
+    "T2M": 700,
+    "T1": 240
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      1.6,
+      1.5
+     ],
+     "s": [
+      2.2,
+      3.2,
+      2.6
+     ],
+     "m": "stucco",
+     "c": "wall",
+     "note": "side opening L, arch atlas#3"
+    },
+    {
+     "t": "b",
+     "p": [
+      7.5,
+      1.6,
+      1.5
+     ],
+     "s": [
+      2.2,
+      3.2,
+      2.6
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      4.5,
+      2.4,
+      1.5
+     ],
+     "s": [
+      3.4,
+      4.8,
+      3
+     ],
+     "m": "stucco",
+     "c": "wall",
+     "note": "centre opening, taller; upper floor with blank board panel (tmp.trim.wood#5)"
+    },
+    {
+     "t": "x",
+     "fn": "vnRoof",
+     "args": {
+      "ridgeK": 0.4,
+      "lift": 0.9,
+      "tiers": 2
+     },
+     "m": "roofTile",
+     "c": "roofToken"
+    },
+    {
+     "t": "x",
+     "fn": "vnRoof",
+     "args": {
+      "ridgeK": 0.5,
+      "lift": 0.6,
+      "tiers": 1,
+      "note": "low side roofs"
+     },
+     "m": "roofTile",
+     "c": "roofToken"
+    }
+   ],
+   "variants": {
+    "openings": {
+     "dist": "w",
+     "v": {
+      "1": 0.2,
+      "3": 0.8
+     }
+    },
+    "upperTier": {
+     "dist": "w",
+     "v": {
+      "bellLoft": 0.4,
+      "plain": 0.6
+     }
+    }
+   }
+  },
+  {
+   "id": "gate_pillars",
+   "vi": "Nghi môn trụ biểu",
+   "dims": [
+    8,
+    6.5,
+    1
+   ],
+   "tris": {
+    "T3": 600,
+    "T2M": 220,
+    "T1": 70
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      2.6,
+      0.5
+     ],
+     "s": [
+      0.8,
+      5.2,
+      0.8
+     ],
+     "m": "stucco",
+     "c": "tmp.trim.gate#0"
+    },
+    {
+     "t": "b",
+     "p": [
+      7.5,
+      2.6,
+      0.5
+     ],
+     "s": [
+      0.8,
+      5.2,
+      0.8
+     ],
+     "m": "stucco",
+     "c": "tmp.trim.gate#0"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      5.6,
+      0.5
+     ],
+     "s": [
+      0.9,
+      0.8,
+      0.9
+     ],
+     "m": "stucco",
+     "c": "tmp.trim.gate#1",
+     "note": "lantern capital; ornament sprite atlas#4 above"
+    },
+    {
+     "t": "b",
+     "p": [
+      7.5,
+      5.6,
+      0.5
+     ],
+     "s": [
+      0.9,
+      0.8,
+      0.9
+     ],
+     "m": "stucco",
+     "c": "tmp.trim.gate#1",
+     "note": "lantern capital; ornament sprite atlas#4 above"
+    },
+    {
+     "t": "b",
+     "p": [
+      4,
+      0.25,
+      0.5
+     ],
+     "s": [
+      6.4,
+      0.5,
+      0.3
+     ],
+     "m": "stucco",
+     "c": "tmp.wall.yellow",
+     "note": "low wall between (nghimon2)"
+    }
+   ],
+   "variants": {
+    "count": {
+     "dist": "w",
+     "v": {
+      "2": 0.55,
+      "4": 0.45
+     }
+    },
+    "spacing": {
+     "dist": "u",
+     "v": [
+      2.2,
+      3.4
+     ],
+     "step": 0.1
+    },
+    "height": {
+     "dist": "u",
+     "v": [
+      4.5,
+      7
+     ],
+     "step": 0.5
+    }
+   },
+   "note": "pillar faces carry blank sunken panels — never characters"
+  },
+  {
+   "id": "enclosure_wall",
+   "vi": "Tường bao + ô gốm",
+   "dims": [
+    1,
+    1.6,
+    0.25
+   ],
+   "tris": {
+    "T3": 16,
+    "T2M": 8,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.8,
+      0
+     ],
+     "s": [
+      1,
+      1.6,
+      0.25
+     ],
+     "m": "brick",
+     "c": "wall"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.5,
+      0.9,
+      0.13
+     ],
+     "s": [
+      0.8,
+      0.6
+     ],
+     "m": "ceramic",
+     "c": "tmp.vent.ceramic",
+     "note": "every 2nd–4th metre",
+     "tier": "T>=2M"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      1.65,
+      0
+     ],
+     "s": [
+      1,
+      0.1,
+      0.4
+     ],
+     "m": "roofTile",
+     "c": "tmp.trim.gate#3",
+     "note": "tile coping"
+    }
+   ],
+   "repeat": "x",
+   "height": {
+    "dist": "u",
+    "v": [
+     1.2,
+     2.2
+    ],
+    "step": 0.1
+   }
+  },
+  {
+   "id": "stupa",
+   "vi": "Tháp mộ",
+   "dims": [
+    2.2,
+    "h",
+    2.2
+   ],
+   "tris": {
+    "T3": 480,
+    "T2M": 200,
+    "T1": 60
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "stupaTiers",
+     "args": {
+      "tiers": {
+       "dist": "w",
+       "v": {
+        "3": 0.35,
+        "5": 0.45,
+        "7": 0.2
+       }
+      },
+      "base": {
+       "dist": "u",
+       "v": [
+        1.4,
+        2.4
+       ],
+       "step": 0.2
+      },
+      "taper": {
+       "dist": "u",
+       "v": [
+        0.78,
+        0.88
+       ]
+      },
+      "tierH": {
+       "dist": "u",
+       "v": [
+        0.7,
+        1.1
+       ]
+      },
+      "finial": {
+       "dist": "w",
+       "v": {
+        "lotus": 0.5,
+        "gourd": 0.5
+       }
+      },
+      "plan": {
+       "dist": "w",
+       "v": {
+        "square": 0.65,
+        "hexagon": 0.2,
+        "octagon": 0.15
+       }
+      }
+     },
+     "m": "stone",
+     "c": {
+      "dist": "w",
+      "v": {
+       "tmp.wall.laterite": 0.4,
+       "tmp.wall.white": 0.35,
+       "tmp.stone.blue": 0.25
+      }
+     }
+    }
+   ],
+   "note": "each tier = box/prism + corbel slab + tiny curled corners (T>=2)"
+  },
+  {
+   "id": "bell_pavilion",
+   "vi": "Gác chuông nhỏ",
+   "dims": [
+    3.2,
+    6,
+    3.2
+   ],
+   "tris": {
+    "T3": 900,
+    "T2M": 340,
+    "T1": 110
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.3,
+      1.6,
+      0.3
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.2
+     ],
+     "m": "wood",
+     "c": "column"
+    },
+    {
+     "t": "c",
+     "p": [
+      2.9,
+      1.6,
+      0.3
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.2
+     ],
+     "m": "wood",
+     "c": "column"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.3,
+      1.6,
+      2.9
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.2
+     ],
+     "m": "wood",
+     "c": "column"
+    },
+    {
+     "t": "c",
+     "p": [
+      2.9,
+      1.6,
+      2.9
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.2
+     ],
+     "m": "wood",
+     "c": "column"
+    },
+    {
+     "t": "x",
+     "fn": "vnRoof",
+     "args": {
+      "tiers": 2,
+      "ridgeK": 0,
+      "note": "pyramidal, 4 equal corners"
+     },
+     "m": "roofTile",
+     "c": "roofToken"
+    },
+    {
+     "t": "c",
+     "p": [
+      1.6,
+      2.4,
+      1.6
+     ],
+     "s": [
+      0.35,
+      0.45,
+      0.9
+     ],
+     "m": "metal",
+     "c": "tmp.bronze",
+     "note": "bell"
+    }
+   ]
+  },
+  {
+   "id": "incense_burner",
+   "vi": "Lư hương lớn",
+   "dims": [
+    1,
+    1.4,
+    1
+   ],
+   "tris": {
+    "T3": 260,
+    "T2M": 80,
+    "T1": 24
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.8,
+      0
+     ],
+     "s": [
+      0.45,
+      0.35,
+      0.6
+     ],
+     "m": "metal",
+     "c": "tmp.bronze"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.25,
+      0
+     ],
+     "s": [
+      0.12,
+      0.12,
+      0.5
+     ],
+     "m": "metal",
+     "c": "tmp.bronze",
+     "note": "3 legs T>=2, single stem T1"
+    }
+   ],
+   "fx": "incense smoke ribbon (weather/fx package) 05:00–21:00, 2× on festival days"
+  },
+  {
+   "id": "stone_lantern",
+   "vi": "Đèn đá",
+   "dims": [
+    0.6,
+    1.6,
+    0.6
+   ],
+   "tris": {
+    "T3": 120,
+    "T2M": 40,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.6,
+      0
+     ],
+     "s": [
+      0.3,
+      1.2,
+      0.3
+     ],
+     "m": "stone",
+     "c": "tmp.stone.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.35,
+      0
+     ],
+     "s": [
+      0.5,
+      0.35,
+      0.5
+     ],
+     "m": "stone",
+     "c": "tmp.stone.blue"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.35,
+      0.26
+     ],
+     "s": [
+      0.2,
+      0.2
+     ],
+     "m": "emit",
+     "c": "lanternGlow",
+     "note": "warm glow 18:00–22:00"
+    }
+   ]
+  },
+  {
+   "id": "stele_house",
+   "vi": "Nhà bia",
+   "dims": [
+    2.4,
+    3.2,
+    2.4
+   ],
+   "tris": {
+    "T3": 700,
+    "T2M": 260,
+    "T1": 80
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.2,
+      0.9,
+      1.2
+     ],
+     "s": [
+      0.9,
+      1.4,
+      0.25
+     ],
+     "m": "stone",
+     "c": "tmp.stone.blue",
+     "note": "blank stele face; abstract carved border only"
+    },
+    {
+     "t": "x",
+     "fn": "vnRoof",
+     "args": {
+      "tiers": 1,
+      "ridgeK": 0.2
+     },
+     "m": "roofTile",
+     "c": "roofToken"
+    }
+   ]
+  },
+  {
+   "id": "lotus_pond",
+   "vi": "Ao sen",
+   "dims": [
+    "w",
+    0.6,
+    "d"
+   ],
+   "tris": {
+    "T3": 180,
+    "T2M": 60,
+    "T1": 20
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "w/2",
+      0.3,
+      "d/2"
+     ],
+     "s": [
+      "w",
+      0.6,
+      "d"
+     ],
+     "m": "stone",
+     "c": "tmp.stone.blue",
+     "note": "stone kerb ring; water surface handled by water package (still, lotus leaf decals, flowers in May–Aug)"
+    }
+   ],
+   "size": {
+    "w": {
+     "dist": "u",
+     "v": [
+      4,
+      12
+     ],
+     "step": 0.5
+    },
+    "d": {
+     "dist": "u",
+     "v": [
+      3,
+      8
+     ],
+     "step": 0.5
+    }
+   },
+   "shape": {
+    "dist": "w",
+    "v": {
+     "rect": 0.5,
+     "half_moon": 0.4,
+     "round": 0.1
+    }
+   }
+  },
+  {
+   "id": "statue_plinth",
+   "vi": "Bệ tượng trắng (trừu tượng)",
+   "dims": [
+    1.6,
+    4,
+    1.6
+   ],
+   "tris": {
+    "T3": 600,
+    "T2M": 200,
+    "T1": 60
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.5,
+      0
+     ],
+     "s": [
+      0.8,
+      0.9,
+      1
+     ],
+     "m": "stone",
+     "c": "tmp.stone.blue",
+     "note": "lotus base"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      2.3,
+      0
+     ],
+     "s": [
+      0.3,
+      0.45,
+      2.6
+     ],
+     "m": "stone",
+     "c": "statueWhite",
+     "note": "simplified standing figure silhouette, low detail, no face detail, white stone #ECE8DE"
+    }
+   ],
+   "style": "modern only"
+  },
+  {
+   "id": "lantern_string",
+   "vi": "Dây đèn lồng đỏ",
+   "dims": [
+    1,
+    0.4,
+    0.4
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 20,
+    "T1": 0
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.5,
+      0,
+      0
+     ],
+     "s": [
+      0.16,
+      0.16,
+      0.32
+     ],
+     "m": "emit",
+     "c": "lanternRed",
+     "note": "one lantern per 1.2 m under eaves; 8 seg; T1 = emissive sprite"
+    }
+   ],
+   "repeat": "x",
+   "night": "18:00–22:00 lit; festival all night"
+  },
+  {
+   "id": "flags_festival",
+   "vi": "Cờ hội năm màu",
+   "dims": [
+    0.6,
+    5,
+    0.05
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 8,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.3,
+      4,
+      0
+     ],
+     "s": [
+      0.6,
+      1.6
+     ],
+     "m": "fabric",
+     "c": "flag5",
+     "note": "five horizontal colour bands (red, yellow, blue, white, green) — generic festival flag; cloth sway shader"
+    }
+   ],
+   "when": "festival days only: lunar 1st/15th approximated by gameDay % 15 == 0, plus Tết window"
+  }
+ ],
+ "compounds": {
+  "note": "compound = ordered list of zones along the axis from the street (z+) inward; the assembler fits zones into the footprint; leftover → garden (trees from veg package)",
+  "mieu": [
+   "yard (incense_burner p 0.8, stone_lantern ×0–2)",
+   "hall (1 or 3 bays)",
+   "tree beside (banyan/frangipani)"
+  ],
+  "dinh": [
+   "gate (nghimon2/4 or none)",
+   "pond p 0.45 OR yard",
+   "yard (paving tmp.ground.slab | tmp.ground.redtile)",
+   "great hall (đại đình)",
+   "rear sanctuary (hậu cung) when plan = dinh/cong"
+  ],
+  "chua": [
+   "gate (tamquan or nghimon2)",
+   "yard (bell_pavilion p 0.45, incense_burner, bonsai pots ×4–12)",
+   "front hall + main hall (plan dinh/cong)",
+   "rear: ancestors hall p 0.5",
+   "stupa garden (0–3 stupas)"
+  ],
+  "modern": [
+   "gate (tall tamquan, glazed roofs)",
+   "paved yard (statue_plinth p 0.5, lantern posts)",
+   "main hall 1–2 floors on podium 0.9–1.5 m with stairs",
+   "side buildings (kitchen/guest house) as plain civ.xhcn bars"
+  ],
+  "axis": "aligned to the street the footprint faces (XB1 frontage); 10 % of chua/dinh get a 3–12° axis skew relative to the street (common in real towns, breaks repetition)"
+ },
+ "age": {
+  "dist": {
+   "dist": "n",
+   "v": [
+    0.6,
+    0.2,
+    0.1,
+    0.98
+   ]
+  },
+  "byStyle": {
+   "mieu": 0.1,
+   "dinh": 0.15,
+   "chua": 0.05,
+   "modern": -0.45
+  },
+  "drives": [
+   "roof moss decals",
+   "lichen on stone",
+   "soot under eaves",
+   "whitewash flaking to brick"
+  ]
+ },
+ "night": {
+  "hall": {
+   "warm": 2400,
+   "glow": 0.35,
+   "hours": "17:30–21:30"
+  },
+  "lanterns": "18:00–22:00",
+  "floodlight": {
+   "modern": 0.8,
+   "chua": 0.2,
+   "dinh": 0.15,
+   "mieu": 0
+  },
+  "festival": "all lanterns + hall glow 0.6 + incense ×2 + flags",
+  "streetShrineCandle": "mieu always shows one small flicker light (emit 1800K) at night"
+ },
+ "signature": [
+  "style",
+  "plan",
+  "hall bays",
+  "roof tiers",
+  "roof token",
+  "lift/flare buckets (0.1)",
+  "gate type",
+  "stupas",
+  "wall token",
+  "axis skew",
+  "age bucket"
+ ],
+ "lod": {
+  "LOD1": "roof stays real curved geometry at reduced segments (roof silhouette IS the building); walls/front as cards from openings atlas; props → cards",
+  "LOD2": {
+   "mieu": {
+    "wall": "#D9D0BC",
+    "roof": "#6E4A3C"
+   },
+   "dinh": {
+    "wall": "#B8A68A",
+    "roof": "#5E4436"
+   },
+   "chua": {
+    "wall": "#D8B868",
+    "roof": "#6A4636"
+   },
+   "modern": {
+    "wall": "#E0C060",
+    "roof": "#3E7A5A"
+   }
+  },
+  "T1": "roof ns 7/nt 3, no ornaments beyond 20 m, props as cards, no stupa corbels"
+ },
+ "budgets": {
+  "LOD0trisPerBuilding": {
+   "T3": 22000,
+   "T2M": 9000,
+   "T1": 4000,
+   "note": "whole compound of a small chua (gate + 2 halls + 2 stupas + props); mieu ≈ 3k/1.2k/0.6k"
+  },
+  "classesUsed": [
+   "roofTile",
+   "wood",
+   "lacquer",
+   "stucco",
+   "stone",
+   "brick",
+   "ceramic",
+   "metal",
+   "fabric",
+   "cutout",
+   "emit"
+  ]
+ }
+}

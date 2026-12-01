@@ -1,0 +1,28 @@
+{
+ "id": "pano_283_h090",
+ "x": 43.7,
+ "z": -870.4,
+ "near": {
+  "d": 1.01,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.38,
+  "off": -20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.8,
+ "note": "Bridge roadway ahead is open; only right-side railing/parapet, no close central blocker.",
+ "usd": 0.0050730720000000005
+}

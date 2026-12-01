@@ -1,0 +1,298 @@
+{
+  "changed": 150,
+  "text_changed": 147,
+  "reused_prior_draft_audio": 28,
+  "gross": 9300,
+  "cap": 12000,
+  "tasks": 296,
+  "tag_probes": 30,
+  "tag_literal_detections": 0,
+  "qa_count": 150,
+  "qa_exact": 93,
+  "qa_flags": 57,
+  "qa_mean_wer": 0.11661026936026936,
+  "exclamation_lines_before": 132,
+  "exclamation_lines_after": 18,
+  "groups": {
+    "traffic": 32,
+    "greeting": 30,
+    "hawker": 20,
+    "weather": 20,
+    "task": 16,
+    "tutorial": 28,
+    "story": 4
+  },
+  "reels": {
+    "full": {
+      "seconds": 350.3460624999993,
+      "lufs": -16.0,
+      "truePeakDbtp": -4.31,
+      "gainDb": 1.759999999999998,
+      "peakLimiter": false
+    },
+    "ab": {
+      "seconds": 58.31168750000001,
+      "lufs": -16.0,
+      "truePeakDbtp": -4.66,
+      "gainDb": 1.6499999999999986,
+      "peakLimiter": false
+    }
+  },
+  "word_lengths": [
+    {
+      "situation": "road_reaction",
+      "count": 32,
+      "before": {
+        "min": 7,
+        "median": 9.0,
+        "max": 11,
+        "histogram": {
+          "7": 1,
+          "8": 7,
+          "9": 13,
+          "10": 9,
+          "11": 2
+        }
+      },
+      "after": {
+        "min": 2,
+        "median": 3.0,
+        "max": 4,
+        "histogram": {
+          "2": 7,
+          "3": 14,
+          "4": 11
+        }
+      },
+      "max_sentence_after": 4
+    },
+    {
+      "situation": "passing_greeting",
+      "count": 12,
+      "before": {
+        "min": 8,
+        "median": 9.0,
+        "max": 11,
+        "histogram": {
+          "8": 3,
+          "9": 5,
+          "10": 2,
+          "11": 2
+        }
+      },
+      "after": {
+        "min": 3,
+        "median": 4.0,
+        "max": 6,
+        "histogram": {
+          "3": 6,
+          "5": 5,
+          "6": 1
+        }
+      },
+      "max_sentence_after": 6
+    },
+    {
+      "situation": "clicked_conversation",
+      "count": 18,
+      "before": {
+        "min": 8,
+        "median": 9.5,
+        "max": 12,
+        "histogram": {
+          "8": 2,
+          "9": 7,
+          "10": 6,
+          "11": 2,
+          "12": 1
+        }
+      },
+      "after": {
+        "min": 5,
+        "median": 8.0,
+        "max": 9,
+        "histogram": {
+          "5": 1,
+          "7": 7,
+          "8": 9,
+          "9": 1
+        }
+      },
+      "max_sentence_after": 8
+    },
+    {
+      "situation": "street_call",
+      "count": 20,
+      "before": {
+        "min": 8,
+        "median": 10.0,
+        "max": 11,
+        "histogram": {
+          "8": 1,
+          "9": 6,
+          "10": 11,
+          "11": 2
+        }
+      },
+      "after": {
+        "min": 3,
+        "median": 5.0,
+        "max": 6,
+        "histogram": {
+          "3": 2,
+          "4": 5,
+          "5": 9,
+          "6": 4
+        }
+      },
+      "max_sentence_after": 6
+    },
+    {
+      "situation": "weather_mutter",
+      "count": 20,
+      "before": {
+        "min": 8,
+        "median": 10.0,
+        "max": 12,
+        "histogram": {
+          "8": 2,
+          "9": 6,
+          "10": 8,
+          "11": 3,
+          "12": 1
+        }
+      },
+      "after": {
+        "min": 2,
+        "median": 4.0,
+        "max": 6,
+        "histogram": {
+          "2": 3,
+          "3": 4,
+          "4": 6,
+          "5": 1,
+          "6": 6
+        }
+      },
+      "max_sentence_after": 6
+    },
+    {
+      "situation": "task",
+      "count": 16,
+      "before": {
+        "min": 8,
+        "median": 10.0,
+        "max": 12,
+        "histogram": {
+          "8": 3,
+          "9": 3,
+          "10": 6,
+          "11": 3,
+          "12": 1
+        }
+      },
+      "after": {
+        "min": 6,
+        "median": 8.0,
+        "max": 11,
+        "histogram": {
+          "6": 1,
+          "7": 5,
+          "8": 4,
+          "9": 3,
+          "10": 2,
+          "11": 1
+        }
+      },
+      "max_sentence_after": 9
+    },
+    {
+      "situation": "tutorial",
+      "count": 28,
+      "before": {
+        "min": 7,
+        "median": 10.0,
+        "max": 14,
+        "histogram": {
+          "7": 2,
+          "8": 3,
+          "9": 8,
+          "10": 6,
+          "11": 6,
+          "12": 2,
+          "14": 1
+        }
+      },
+      "after": {
+        "min": 7,
+        "median": 9.0,
+        "max": 16,
+        "histogram": {
+          "7": 3,
+          "8": 6,
+          "9": 6,
+          "10": 2,
+          "11": 7,
+          "12": 2,
+          "16": 2
+        }
+      },
+      "max_sentence_after": 10
+    },
+    {
+      "situation": "story",
+      "count": 4,
+      "before": {
+        "min": 9,
+        "median": 10.0,
+        "max": 10,
+        "histogram": {
+          "9": 1,
+          "10": 3
+        }
+      },
+      "after": {
+        "min": 8,
+        "median": 9.0,
+        "max": 9,
+        "histogram": {
+          "8": 1,
+          "9": 3
+        }
+      },
+      "max_sentence_after": 9
+    }
+  ],
+  "reaction_duration": {
+    "min": 0.51,
+    "median": 1.12,
+    "max": 1.54,
+    "limit": 1.55
+  },
+  "stt": {
+    "device": "cpu",
+    "compute_type": "int8",
+    "priority": "idle",
+    "threads": 2,
+    "model": "medium",
+    "prompt": null
+  },
+  "limitations": "STT is not human listening or proof of Hai Phong intonation. Voice settings unchanged; forwarding unverified.",
+  "sentence_count": 176,
+  "intentional_nl_lines": 14,
+  "tag_counts": {
+    "startled": 4,
+    "curious": 1,
+    "warmly": 2,
+    "sighs": 2,
+    "softly": 1
+  },
+  "secondary_review": {
+    "model": "large-v2",
+    "device": "cpu",
+    "priority": "idle",
+    "count": 8,
+    "exact": 1,
+    "purpose": "Independent review of the eight highest medium WER flags; primary scores retained."
+  }
+}

@@ -1,0 +1,1059 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "market",
+  "familyNo": 8,
+  "source": {
+    "file": "market.json",
+    "sha256": "6657208093d7becfa91262500989dfc917d811d3e9dec2789362dfd5fedc1146"
+  },
+  "generated": true,
+  "rngMode": "salted",
+  "params": {
+    "ring": {
+      "type": "choice",
+      "values": [
+        "core"
+      ],
+      "weights": [
+        1
+      ],
+      "ctxOnly": true,
+      "default": "core",
+      "sig": false
+    },
+    "style": {
+      "type": "choice",
+      "values": [
+        "shed",
+        "hall",
+        "trade"
+      ],
+      "weights": [
+        0.35,
+        0.45,
+        0.2
+      ],
+      "weightsKey": "ring",
+      "weightsBy": {
+        "core": [
+          0.35,
+          0.45,
+          0.2
+        ],
+        "ringA": [
+          0.45,
+          0.35,
+          0.2
+        ],
+        "ringB": [
+          0.7,
+          0.2,
+          0.1
+        ]
+      },
+      "sig": true
+    },
+    "span": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "range",
+          "min": 12,
+          "max": 30,
+          "q": 1
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "bayL": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "range",
+          "min": 5,
+          "max": 7,
+          "q": 0.5
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "eaveH": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "range",
+          "min": 3.6,
+          "max": 5,
+          "q": 0.2
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "pitch": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "range",
+          "min": 12,
+          "max": 22,
+          "q": 1
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "monitor": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "bool",
+          "p": 0.75
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "monitor.w": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "range",
+          "min": 2.5,
+          "max": 5,
+          "q": 0.5
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "monitor.h": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "range",
+          "min": 0.9,
+          "max": 1.5,
+          "q": 0.1
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "sides": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            "open",
+            "perimeterKiosks",
+            "halfWall"
+          ],
+          "weights": [
+            0.45,
+            0.45,
+            0.1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "roof": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            "mkt.roof.tole_rust",
+            "mkt.roof.tole_new",
+            "mkt.roof.tole_blue",
+            "mkt.roof.tole_red"
+          ],
+          "weights": [
+            0.35,
+            0.2,
+            0.25,
+            0.2
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            "lowPitchTole",
+            "flatParapet",
+            "sawtooth"
+          ],
+          "weights": [
+            0.55,
+            0.2,
+            0.25
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            "barrelTole",
+            "flatACP",
+            "gableTole"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        }
+      },
+      "sig": true
+    },
+    "skylight": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "bool",
+          "p": 0.6
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "skylight.every": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            2,
+            3
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "frame": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            "#7D8286",
+            "#2F5D7A",
+            "#7A3B2A"
+          ],
+          "weights": [
+            0.5,
+            0.25,
+            0.25
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "floors": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "weights": [
+            0.15,
+            0.6,
+            0.25
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            2,
+            3,
+            4
+          ],
+          "weights": [
+            0.25,
+            0.5,
+            0.25
+          ]
+        }
+      },
+      "sig": true
+    },
+    "floorH": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "range",
+          "min": 4.2,
+          "max": 4.8,
+          "q": 0.1
+        },
+        "trade": {
+          "type": "range",
+          "min": 4.5,
+          "max": 5.1,
+          "q": 0.1
+        }
+      },
+      "sig": false
+    },
+    "bay": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "range",
+          "min": 4.5,
+          "max": 6,
+          "q": 0.5
+        },
+        "trade": {
+          "type": "range",
+          "min": 6,
+          "max": 8.4,
+          "q": 0.6
+        }
+      },
+      "sig": false
+    },
+    "wall": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            "mkt.wall.cream",
+            "civ.wall.ochre",
+            "civ.wall.paleblue",
+            "mkt.wall.brick"
+          ],
+          "weights": [
+            0.45,
+            0.2,
+            0.15,
+            0.2
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "upper": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            "ventWall",
+            "clerestory",
+            "kiosksWithWindows"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "entrance.count": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            1,
+            2,
+            4
+          ],
+          "weights": [
+            0.3,
+            0.4,
+            0.3
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "entrance.w": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "range",
+          "min": 4,
+          "max": 8,
+          "q": 0.5
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "clad": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "choice",
+          "values": [
+            "civ.clad.acp",
+            "civ.clad.ceramic_white",
+            "mkt.wall.cream"
+          ],
+          "weights": [
+            0.45,
+            0.25,
+            0.3
+          ]
+        }
+      },
+      "sig": false
+    },
+    "canopy": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "hall": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "trade": {
+          "type": "bool",
+          "p": 0.9
+        }
+      },
+      "sig": false
+    },
+    "leanTo": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "bool",
+          "p": 0.8
+        },
+        "hall": {
+          "type": "bool",
+          "p": 0.65
+        },
+        "trade": {
+          "type": "bool",
+          "p": 0.3
+        }
+      },
+      "sig": false
+    },
+    "leanTo.depth": {
+      "type": "range",
+      "min": 2.5,
+      "max": 4.5,
+      "q": 0.5,
+      "sig": false
+    },
+    "leanTo.cover": {
+      "type": "choice",
+      "values": [
+        "mkt.tarp.blue",
+        "mkt.tarp.stripe",
+        "mkt.tarp.orange",
+        "mkt.roof.tole_rust"
+      ],
+      "weights": [
+        0.35,
+        0.15,
+        0.15,
+        0.35
+      ],
+      "sig": true
+    },
+    "outdoorRows": {
+      "type": "bool",
+      "p": 0.45,
+      "sig": false
+    },
+    "items.inoxTank.perRoof": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ],
+      "sig": false
+    },
+    "items.antenna": {
+      "type": "bool",
+      "p": 0.2,
+      "sig": false
+    },
+    "items.patchSheets": {
+      "type": "bool",
+      "p": 0.7,
+      "sig": false
+    },
+    "items.tarpsOnRoof": {
+      "type": "bool",
+      "p": 0.25,
+      "sig": false
+    },
+    "items.tyresWeights": {
+      "type": "bool",
+      "p": 0.15,
+      "sig": false
+    },
+    "age": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "shed": {
+          "type": "normal",
+          "mu": 0.65,
+          "sd": 0.2,
+          "min": 0.2,
+          "max": 1,
+          "q": 0.01
+        },
+        "hall": {
+          "type": "normal",
+          "mu": 0.7000000000000001,
+          "sd": 0.2,
+          "min": 0.25,
+          "max": 1,
+          "q": 0.01
+        },
+        "trade": {
+          "type": "normal",
+          "mu": 0.25000000000000006,
+          "sd": 0.2,
+          "min": 0,
+          "max": 0.6499999999999999,
+          "q": 0.01
+        }
+      },
+      "sigBucket": 0.2,
+      "sig": true
+    }
+  },
+  "sigKeys": [
+    "style",
+    "span",
+    "floors",
+    "roof",
+    "monitor",
+    "sides",
+    "leanTo.cover",
+    "frame",
+    "age"
+  ],
+  "neighbour": {
+    "keys": [
+      "style",
+      "span",
+      "floors",
+      "roof",
+      "monitor",
+      "sides",
+      "leanTo.cover",
+      "frame",
+      "age"
+    ],
+    "minDistance": 1,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "typing": {
+      "osm": {
+        "amenity=marketplace": "market",
+        "building=retail + name contains \"Chợ\"": "market (name is matched in normalized Vietnamese, tool side only)"
+      },
+      "rb": "gap_veto_market areas (60 in core) + RB use=shop footprints ≥ 600 m² with ≥ 3 street sides → market candidate",
+      "excluded": "LM.market (Chợ Sắt) and any js/lm/* footprint"
+    }
+  },
+  "unmapped": [],
+  "paramSources": {
+    "ring": "styles.*.share",
+    "style": "styles",
+    "span": {
+      "shed": "styles.shed.span",
+      "hall": null,
+      "trade": null
+    },
+    "bayL": {
+      "shed": "styles.shed.bayL",
+      "hall": null,
+      "trade": null
+    },
+    "eaveH": {
+      "shed": "styles.shed.eaveH",
+      "hall": null,
+      "trade": null
+    },
+    "pitch": {
+      "shed": "styles.shed.pitch",
+      "hall": null,
+      "trade": null
+    },
+    "monitor": {
+      "shed": "styles.shed.monitor",
+      "hall": null,
+      "trade": null
+    },
+    "monitor.w": {
+      "shed": "styles.shed.monitor.w",
+      "hall": null,
+      "trade": null
+    },
+    "monitor.h": {
+      "shed": "styles.shed.monitor.h",
+      "hall": null,
+      "trade": null
+    },
+    "sides": {
+      "shed": "styles.shed.sides",
+      "hall": null,
+      "trade": null
+    },
+    "roof": {
+      "shed": "styles.shed.roof",
+      "hall": "styles.hall.roof",
+      "trade": "styles.trade.roof"
+    },
+    "skylight": {
+      "shed": "styles.shed.skylight",
+      "hall": null,
+      "trade": null
+    },
+    "skylight.every": {
+      "shed": "styles.shed.skylight.every",
+      "hall": null,
+      "trade": null
+    },
+    "frame": {
+      "shed": "styles.shed.frame",
+      "hall": null,
+      "trade": null
+    },
+    "floors": {
+      "shed": null,
+      "hall": "styles.hall.floors",
+      "trade": "styles.trade.floors"
+    },
+    "floorH": {
+      "shed": null,
+      "hall": "styles.hall.floorH",
+      "trade": "styles.trade.floorH"
+    },
+    "bay": {
+      "shed": null,
+      "hall": "styles.hall.bay",
+      "trade": "styles.trade.bay"
+    },
+    "wall": {
+      "shed": null,
+      "hall": "styles.hall.wall",
+      "trade": null
+    },
+    "upper": {
+      "shed": null,
+      "hall": "styles.hall.upper",
+      "trade": null
+    },
+    "entrance.count": {
+      "shed": null,
+      "hall": "styles.hall.entrance.count",
+      "trade": null
+    },
+    "entrance.w": {
+      "shed": null,
+      "hall": "styles.hall.entrance.w",
+      "trade": null
+    },
+    "clad": {
+      "shed": null,
+      "hall": null,
+      "trade": "styles.trade.clad"
+    },
+    "canopy": {
+      "shed": null,
+      "hall": null,
+      "trade": "styles.trade.canopy"
+    },
+    "leanTo": "annexes.leanTo",
+    "leanTo.depth": "annexes.leanTo.depth",
+    "leanTo.cover": "annexes.leanTo.cover",
+    "outdoorRows": "annexes.outdoorRows",
+    "items.inoxTank.perRoof": "roofClutter.items.inoxTank.perRoof",
+    "items.antenna": "roofClutter.items.antenna",
+    "items.patchSheets": "roofClutter.items.patchSheets",
+    "items.tarpsOnRoof": "roofClutter.items.tarpsOnRoof",
+    "items.tyresWeights": "roofClutter.items.tyresWeights",
+    "age": {
+      "shed": "age.dist",
+      "hall": "age.dist",
+      "trade": "age.dist"
+    }
+  },
+  "declaredAliases": {},
+  "signatureSources": {
+    "style": "style",
+    "span": "span or floors",
+    "floors": "span or floors",
+    "roof": "roof token",
+    "monitor": "monitor",
+    "sides": "sides",
+    "leanTo.cover": "leanTo cover",
+    "frame": "frame colour",
+    "age": "age bucket"
+  }
+}

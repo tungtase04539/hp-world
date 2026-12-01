@@ -1,0 +1,28 @@
+{
+ "id": "pano_153_h180",
+ "x": 576.7,
+ "z": -447.7,
+ "near": {
+  "d": 5.81,
+  "name": "real_shop_signs_0",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.22,
+  "off": 0,
+  "el": 10,
+  "fpAt": 15272,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.9,
+ "note": "Shop fronts with signage and glass doors fill the centre band about 5-6 m away across the sidewalk.",
+ "usd": 0.000812772
+}

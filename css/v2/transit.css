@@ -1,0 +1,31 @@
+.v2-transit{position:fixed;inset:0;z-index:32;pointer-events:none;color:var(--ink,#2a1b17);font:14px/20px var(--font-body,"Be Vietnam Pro",sans-serif)}
+.v2-transit[hidden]{display:none}
+.v2-transit-card,.v2-transit-strip{box-sizing:border-box;background:var(--glass,rgba(255,250,242,.94));border:1px solid var(--line,#d8cdc0);box-shadow:var(--shadow-2,0 14px 40px #2a1b1729);backdrop-filter:blur(12px);border-radius:16px}
+.v2-transit-card{position:absolute;width:320px;max-width:calc(100vw - 24px);left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px}
+.v2-transit-title{display:block;font-size:15px;line-height:20px;margin-bottom:6px}
+.v2-transit-row{display:flex;align-items:center;gap:8px;padding:4px 0}
+.v2-transit-capsule{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:var(--teal,#1b7a80);color:white;font:700 14px/20px var(--font-data,"Saira Condensed",sans-serif)}
+.v2-transit-route{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:18px}
+.v2-transit-times{flex:none;text-align:right;display:grid;gap:0;font-variant-numeric:tabular-nums}
+.v2-transit-times strong{font-family:var(--font-data,"Saira Condensed",sans-serif);font-size:16px}
+.v2-transit-times small,.v2-transit-fine{color:var(--ink-2,#6b5a50);font-size:12px;line-height:18px}
+.v2-transit p{margin:4px 0 0}
+.v2-transit-fare{border-top:1px solid var(--line,#d8cdc0);padding-top:6px;font-size:13px}
+.v2-transit-error{padding:4px 8px;background:var(--error-soft,#ffe1d9);color:var(--error,#a52e19);border-radius:8px}
+.v2-transit-strip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:560px;max-width:calc(100vw - 24px);height:56px;padding:8px 12px;display:flex;align-items:center;gap:12px}
+.v2-transit-strip-body{flex:1;min-width:0;position:relative;display:flex;justify-content:space-between;gap:8px;padding-bottom:12px}
+.v2-transit-strip-body strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.v2-transit-strip-body>span{flex:none;font-family:var(--font-data,"Saira Condensed",sans-serif)}
+.v2-transit-stops{position:absolute;bottom:1px;left:3px;right:3px;height:6px;border-top:2px solid var(--line,#bba99b);display:flex;justify-content:space-between}
+.v2-transit-dot{position:relative;top:-5px;width:8px;height:8px;box-sizing:border-box;background:var(--glass-solid,#fff8ee);border:1px solid var(--ink-2,#6b5a50);border-radius:50%}
+.v2-transit-dot.is-passed{background:var(--ink-2,#6b5a50)}
+.v2-transit-dot.is-next{width:12px;height:12px;top:-7px;border:3px solid var(--sun,#f6b93b)}
+.v2-transit-alight{pointer-events:auto;position:absolute;right:12px;bottom:calc(24px + env(safe-area-inset-bottom,0px));min-height:48px;min-width:44px;max-width:calc(100vw - 24px);padding:10px 16px;border:1px solid var(--teal,#1b7a80);border-radius:12px;background:var(--glass-solid,#fff8ee);color:var(--ink,#2a1b17);font:600 14px/20px var(--font-body,"Be Vietnam Pro",sans-serif);touch-action:manipulation}
+.v2-transit-alight:focus-visible{outline:3px solid var(--sun,#f6b93b);outline-offset:3px}
+.v2-transit-alight[aria-pressed=true]{border-width:2px}
+.v2-transit-preview{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;box-sizing:border-box;max-width:calc(100vw - 24px);padding:4px 12px;border-radius:8px;background:var(--glass-solid,#fff8ee);text-align:center}
+@media(max-width:480px){.v2-transit-card{width:calc(100vw - 24px);bottom:calc(132px + env(safe-area-inset-bottom,0px))}.v2-transit-strip{gap:8px}.v2-transit-strip-body strong{font-size:13px}.v2-transit-strip-body>span{font-size:12px}}
+/* The phone HUD reaches up to the chat button (lean-bottom + 224px).
+   Leave 12px above that control; alight also clears the vehicle button and joystick. */
+@media(max-width:480px){body.touch:not(.touch-pc) .v2-transit-card{bottom:calc(var(--lean-bottom,64px) + 236px)}body.touch:not(.touch-pc) .v2-transit-alight{bottom:calc(var(--lean-bottom,64px) + 158px);max-width:calc(100vw - 96px)}}
+@media(prefers-reduced-motion:reduce){.v2-transit *{animation:none;transition:none}}

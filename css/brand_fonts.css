@@ -1,0 +1,2 @@
+/* Compatibility entry for older consumers. All font faces live in ui3/fonts.css. */
+@import url("./ui3/fonts.css");

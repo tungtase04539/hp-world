@@ -1,0 +1,137 @@
+{
+  "provenance": "Original dialogue, following GIONG_HAI_PHONG.md and TU_LONG_GIOI_TRE.md; text only, no TTS spend.",
+  "characters": {
+    "P1": [
+      {
+        "vi": "Bánh đa vừa chín đây, ăn gì chưa?",
+        "en": "The noodles are ready. Have you eaten?",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Ít hành à? Để tôi nhớ nhá.",
+        "en": "Less spring onion? I will remember.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Bát còn nóng, cầm từ từ thôi.",
+        "en": "The bowl is hot. Take it slowly.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Mưa rồi, kéo ghế vào đây ngồi.",
+        "en": "It is raining. Bring your chair in here.",
+        "nl_intentional": []
+      }
+    ],
+    "P2": [
+      {
+        "vi": "Gói của bạn đây, kiểm lại nhá.",
+        "en": "Here is your parcel. Please check it.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Đợi mình dựng xe một chút.",
+        "en": "Let me park the bike first.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "May quá, đến trước cơn mưa rồi.",
+        "en": "Good timing, I got here before the rain.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Đường kia đông, mình vòng lối này.",
+        "en": "That road is busy. I will go around this way.",
+        "nl_intentional": []
+      }
+    ],
+    "P3": [
+      {
+        "vi": "Đứng nép bên này, tôi bê qua đã.",
+        "en": "Stand this side while I carry this past.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Nặng phết đấy, cùng giữ một tay nào.",
+        "en": "Quite heavy. Give me a hand.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Nghỉ tí, uống ngụm nước đã.",
+        "en": "Let us rest and have some water.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Xong chuyến này là về ăn cơm.",
+        "en": "After this load I am going home for dinner.",
+        "nl_intentional": []
+      }
+    ],
+    "P4": [
+      {
+        "vi": "Ra đây hóng gió cùng tôi nào.",
+        "en": "Come enjoy the breeze with me.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Cứ chậm thôi, có vội gì đâu.",
+        "en": "Take it slowly. There is no hurry.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Sáng nay mát, đi một vòng nhể.",
+        "en": "It is cool this morning. Shall we take a walk?",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Ghế còn chỗ, ngồi nghỉ đã.",
+        "en": "There is room on the bench. Have a rest.",
+        "nl_intentional": []
+      }
+    ],
+    "P5": [
+      {
+        "vi": "Tan học rồi, đi cùng bọn mình không?",
+        "en": "School is over. Want to walk with us?",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Đợi tí, mình cất quyển vở đã.",
+        "en": "One second. Let me put my notebook away.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Ra ghế ngồi chill một lát nhé.",
+        "en": "Let us relax on the bench a little.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Mai có bài nhóm, nhớ mang giấy nhá.",
+        "en": "We have group work tomorrow. Remember the paper.",
+        "nl_intentional": []
+      }
+    ],
+    "P6": [
+      {
+        "vi": "Ngồi đây nghe một đoạn nhé.",
+        "en": "Sit here and listen for a moment.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Dây hơi chùng, đợi mình chỉnh tí.",
+        "en": "The string is loose. Let me tune it.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Đoạn này mình vừa nghĩ ra sáng nay.",
+        "en": "I came up with this part this morning.",
+        "nl_intentional": []
+      },
+      {
+        "vi": "Gió to quá, giữ hộ tờ giấy nhá.",
+        "en": "It is windy. Hold this sheet for me.",
+        "nl_intentional": []
+      }
+    ]
+  }
+}

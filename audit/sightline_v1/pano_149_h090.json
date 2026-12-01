@@ -1,0 +1,28 @@
+{
+ "id": "pano_149_h090",
+ "x": -556.3,
+ "z": 436.6,
+ "near": {
+  "d": 6.15,
+  "name": "fab#27111",
+  "kind": "fab",
+  "b": 27111,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": -10,
+  "el": -3,
+  "fpAt": 27111,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.75,
+ "note": "Real centre shows a narrow alley/passage between the coffee shop and white wall; central sightline is open, not a building block.",
+ "usd": 0.008570172000000001
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_336_h045",
+ "x": -400.7,
+ "z": -688.1,
+ "near": {
+  "d": 4.42,
+  "name": "fab#12352",
+  "kind": "fab",
+  "b": 12352,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.97,
+  "off": 20,
+  "el": -3,
+  "fpAt": 12352,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.4,
+ "confidence": 0.92,
+ "note": "Real centre band is filled by a shop-house front and open store entrance within about 4-5 m.",
+ "usd": 0.0010833719999999998
+}

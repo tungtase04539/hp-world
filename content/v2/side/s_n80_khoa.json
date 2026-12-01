@@ -1,0 +1,730 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n80_khoa",
+  "owner": "n80_khoa",
+  "zone": "K8",
+  "title": {
+    "vi": "Góc bàn ở dãy trọ",
+    "en": "A Table Corner in the Lodgings"
+  },
+  "premise": {
+    "vi": "Khoa muốn có một góc học chung gọn gàng ở dãy trọ, nơi ai cũng có thể ngồi một lúc.",
+    "en": "Khoa wants a tidy shared study corner in the lodgings where anyone can sit for a while."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n80_khoa",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n80_khoa.s1",
+      "title": {
+        "vi": "Bàn chung ngoài hành lang",
+        "en": "A Shared Table by the Hall"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 19
+      },
+      "cast": [
+        "n80_khoa",
+        "n73_ong_trung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l01",
+            "vi": "Mình muốn đặt bàn học chung ở góc dãy trọ.",
+            "en": "I would like a shared study table in a corner of the lodgings.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l02",
+            "vi": "Không cần ai phải có phòng riêng để ngồi đọc.",
+            "en": "Nobody should need a private room just to sit and read.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l03",
+            "vi": "Nhưng bàn không được chắn lối đi và cửa ra.",
+            "en": "But the table must not block the hallway or exit.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l04",
+            "vi": "Ông Trung ghé xem giúp khoảng chung của dãy.",
+            "en": "Trung stopped by to look at the shared space.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l05",
+            "vi": "Để lối thoáng trước, rồi hỏi người ở chung có đồng ý.",
+            "en": "Keep the path clear first, then ask the other residents if they agree.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l06",
+            "vi": "Bạn chụp góc trống, không chụp cửa phòng ai nhé.",
+            "en": "Could you photograph the empty corner without showing anyone’s room door?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Góc trống cạnh bàn chung dãy trọ",
+              "en": "An empty corner beside the shared table in the lodgings"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l07",
+            "vi": "Ảnh cho thấy chiếc ghế có thể kê sát bàn hơn.",
+            "en": "The photo shows the chair can be tucked closer to the table.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l08",
+            "vi": "Mình sẽ hỏi mọi người trước khi chuyển đồ.",
+            "en": "I will ask everyone before moving anything.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l09",
+            "vi": "Tôi chỉ góp ý lối chung, đồ riêng phải hỏi chủ.",
+            "en": "I can advise about the shared path, but ask the owners about their belongings.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l10",
+            "vi": "Mình muốn có chỗ ngồi đọc mà không làm phiền phòng bên.",
+            "en": "I want somewhere to read without disturbing the next room.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l11",
+            "vi": "Bạn đi cùng mình xem lối từ cửa vào nhé.",
+            "en": "Come with me to view the path from the entrance.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s1.l12",
+            "vi": "Nếu có người cần qua, mình tránh sang một bên.",
+            "en": "If someone needs to pass, we will step aside.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n80_khoa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n80_khoa.s2",
+      "title": {
+        "vi": "Chừa lối cho cả dãy",
+        "en": "Leaving Room for Everyone"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 19
+      },
+      "cast": [
+        "n80_khoa",
+        "n73_ong_trung"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l01",
+            "vi": "Mọi người ở đây đã đồng ý thử đặt bàn ở góc này.",
+            "en": "The residents agreed to try the table in this corner.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l02",
+            "vi": "Không ai phải để sách hay đồ riêng trên bàn.",
+            "en": "Nobody has to leave their books or belongings on the table.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l03",
+            "vi": "Mình xếp hai ghế gọn để người mang đồ đi qua.",
+            "en": "I will tuck in the two chairs so people carrying things can pass.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l04",
+            "vi": "Ông Trung nhìn từ cửa xem lối có đủ không.",
+            "en": "Trung will look from the doorway to see whether the path is wide enough.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l05",
+            "vi": "Bạn chụp khoảng đường trống này cho mình nhé.",
+            "en": "Could you photograph this clear stretch of path?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l06",
+            "vi": "Chỉ chụp bàn và nền, không lấy giấy có tên.",
+            "en": "Only photograph the table and floor, not any named papers.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối đi trống cạnh bàn chung",
+              "en": "The clear walkway beside the shared table"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l07",
+            "vi": "Lối này vẫn thông từ cửa vào trong.",
+            "en": "The way is still clear from the entrance inward.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l08",
+            "vi": "Ghế để gọn thì người đi không phải lách.",
+            "en": "With the chairs tucked in, nobody has to squeeze past.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l09",
+            "vi": "Mình sẽ hỏi lại nếu ai thấy chỗ này chưa tiện.",
+            "en": "I will ask again if anyone finds the spot inconvenient.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l10",
+            "vi": "Mọi người có thể ngồi một lúc rồi mang sách về.",
+            "en": "People can sit for a while and then take their books back.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l11",
+            "vi": "Không cần ghi ai đã dùng bàn bao lâu.",
+            "en": "There is no need to record how long anyone uses the table.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s2.l12",
+            "vi": "Mình muốn xem lại ảnh trước khi giữ cách xếp này.",
+            "en": "I want to review the photo before keeping this arrangement.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n80_khoa"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n80_khoa.s3",
+      "title": {
+        "vi": "Một góc ai cũng dùng được",
+        "en": "A Corner Anyone Can Use"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 19
+      },
+      "cast": [
+        "n80_khoa"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l01",
+            "vi": "Mình đã hỏi lại những người ở gần góc bàn.",
+            "en": "I checked again with the residents near the table.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l02",
+            "vi": "Mọi người đồng ý giữ thử cách xếp này.",
+            "en": "Everyone agreed to keep trying this arrangement.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l03",
+            "vi": "Bạn mở album cho mình so ảnh trước và sau nhé.",
+            "en": "Please open the album so I can compare the before and after photos.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l04",
+            "vi": "Ghế không chắn cửa, lối vẫn đủ chỗ đi.",
+            "en": "The chairs do not block the door, and there is still room to walk through.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l05",
+            "vi": "Mình sẽ cất ghế sau khi dùng và giữ bàn sạch.",
+            "en": "I will tuck the chairs away after use and keep the table clean.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l06",
+            "vi": "Ai cần yên tĩnh trong phòng thì mình nói nhỏ.",
+            "en": "If someone needs quiet in their room, we will keep our voices down.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n80_khoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l07",
+            "vi": "Bàn chung có thể dùng ngay mà không cần đặt trước.",
+            "en": "The shared table can be used without booking it.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l08",
+            "vi": "Nếu có người cần lối rộng hơn, mình sẽ đổi chỗ.",
+            "en": "If anyone needs a wider path, I will rearrange it.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l09",
+            "vi": "Ông Trung cũng biết để nhắc mọi người giữ lối.",
+            "en": "Trung knows too, so he can remind people to keep the way clear.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l10",
+            "vi": "Mình vui vì mọi người đã được hỏi trước.",
+            "en": "I am glad everyone was asked first.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n80_khoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n80_khoa.s3.l11",
+            "vi": "Cảm ơn bạn đã cùng mình xem góc bàn này.",
+            "en": "Thank you for looking at this table corner with me.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n80_khoa"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n80_khoa",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1548,
+    "estSec": 103.3,
+    "writtenBy": "G13c"
+  }
+}

@@ -1,0 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+const out=process.env.FIN_HQ_OUT||'C:/Users/Admin/hp-world-work/phaseD/qa/fin-hq',files=fs.readdirSync(out).filter(f=>f.endsWith('.png')).sort();
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+fs.writeFileSync(path.join(out,'screens.json'),JSON.stringify(files.map(name=>({name,sha256:createHash('sha256').update(fs.readFileSync(path.join(out,name))).digest('hex')})),null,2));
+fs.writeFileSync(path.join(out,'index.html'),`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIN-HQ</title><style>body{background:#092a2e;color:#fff3db;font:16px system-ui;margin:24px}a{color:#ffd178}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}figure{margin:0}img{width:100%;height:340px;object-fit:contain;background:#051b1e}</style><h1>FIN-HQ — Nội thất trụ sở Hội</h1><p><a href="../FIN-HQ_REPORT.md">Báo cáo</a> · <a href="browser.json">Browser</a> · <a href="compose-result.json">Compose</a> · <a href="certification.json">Final checks</a> · <a href="gates.json">Original run</a> · <a href="screens.json">Ảnh SHA-256</a></p><main>${files.map(name=>`<figure><a href="${escape(name)}"><img loading="lazy" src="${escape(name)}"></a><figcaption>${escape(name)}</figcaption></figure>`).join('')}</main></html>`);

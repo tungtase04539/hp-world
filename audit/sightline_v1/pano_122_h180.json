@@ -1,0 +1,28 @@
+{
+ "id": "pano_122_h180",
+ "x": -755.8,
+ "z": 140.4,
+ "near": {
+  "d": 6.7,
+  "name": "fab#4357",
+  "kind": "fab",
+  "b": 4357,
+  "flags": "MS|PANO",
+  "y": 1.85,
+  "off": 14,
+  "el": -3,
+  "fpAt": 4357,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.7,
+ "confidence": 0.9,
+ "note": "Real shows a shop-house facade with awning and dark interior filling the centre band at close range.",
+ "usd": 0.0011385719999999998
+}

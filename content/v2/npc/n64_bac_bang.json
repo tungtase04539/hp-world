@@ -1,0 +1,746 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n64_bac_bang",
+  "row": 64,
+  "name": {
+    "vi": "Bác Bằng",
+    "en": "Bằng"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Chủ tạp hoá đầu ngõ",
+    "en": "Neighborhood grocery owner"
+  },
+  "roleTag": "tap_hoa",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bác Bằng cởi mở nhưng không đồn đoán. Nghe chuyện trong ngõ, bác thường kiểm lại rồi mới chỉ cho người cần biết.",
+    "en": "Bác Bằng is sociable but avoids gossip. He checks what he hears in the lane before passing useful news along."
+  },
+  "bio": {
+    "vi": "Bác giữ quầy tạp hoá đầu ngõ, người nhà giúp xếp hàng khi rảnh. Bác quen nhiều hộ quanh đây và có thể chỉ người mở quán tìm nguồn hàng.",
+    "en": "He runs the grocery at the lane entrance, with occasional help stocking shelves from his family. He knows local households and can point shopkeepers toward supplies."
+  },
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K7",
+        "label": {
+          "vi": "Tạp hoá đầu ngõ",
+          "en": "Lane entrance grocery"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "trà mạn",
+      "en": "loose black tea"
+    },
+    {
+      "tag": "so_ghi_hang",
+      "giftKind": "stationery",
+      "vi": "sổ ghi hàng",
+      "en": "stock notebook"
+    },
+    {
+      "tag": "cam_tuoi",
+      "giftKind": "fruit",
+      "vi": "cam tươi",
+      "en": "fresh oranges"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "banh_ngot",
+      "giftKind": "sweet",
+      "vi": "bánh quá ngọt",
+      "en": "very sweet cake"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n62_ong_nam_dinh",
+      "vi": "Người quen thường qua đầu ngõ.",
+      "en": "A familiar neighbor who passes the lane."
+    },
+    {
+      "npc": "n63_ha",
+      "vi": "Khách mua vật dụng cho việc làm diều.",
+      "en": "A customer who buys kite making supplies."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Tạp hoá nghỉ, sáng lại mở.",
+    "en": "The grocery is closed and opens again in the morning."
+  },
+  "lines": [
+    {
+      "id": "n64_bac_bang.d01",
+      "vi": "Chào cháu, bác vừa mở cửa tạp hoá.",
+      "en": "Hello there. I have just opened the grocery.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n64_bac_bang.d02",
+      "vi": "Cháu đi qua ngõ à? Bác đang xếp mấy gói hàng.",
+      "en": "Passing through? I am putting these parcels on the shelves.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n64_bac_bang.d03",
+      "vi": "Giờ này nắng gắt, cháu đứng dưới mái quầy đã.",
+      "en": "It is very sunny now. Stand under the shop awning a moment.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n64_bac_bang.d04",
+      "vi": "Tối rồi mà cháu còn ra ngõ, bác vẫn mở đây.",
+      "en": "Out in the lane tonight? I am still open.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n64_bac_bang.d05",
+      "vi": "Bác cất rổ hàng đây, cháu đi đường để ý xe nhé.",
+      "en": "I am putting the stock away. Watch for traffic on your way.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n64_bac_bang.d06",
+      "vi": "Khi nào cần hỏi tin, cứ ghé quầy bác.",
+      "en": "Come by the counter whenever you need local news.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n64_bac_bang.d07",
+      "vi": "Sáng sớm Bà Sen bán xôi, đi muộn dễ không gặp bà.",
+      "en": "Bà Sen sells sticky rice early, so you may miss her later.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n64_bac_bang.d08",
+      "vi": "Ngày có lễ ở đình, cháu để xe gọn để mọi người dễ qua.",
+      "en": "During a gathering at the communal house, park neatly so people can pass.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n64_bac_bang.d09",
+      "vi": "Muốn tìm người sửa ô tô trong khu, cháu hỏi Anh Quốc.",
+      "en": "For car repairs in the neighborhood, ask Anh Quốc.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n64_bac_bang.d10",
+      "vi": "Bên đình có lễ, bác để lối trước quầy thoáng cho người qua.",
+      "en": "There is a gathering at the communal house. I will keep the shop entrance clear.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "le_den_dinh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n64_bac_bang.d11",
+      "vi": "Nghe nói chim sổng lồng, bác hỏi lại người quanh đây đã.",
+      "en": "I heard a bird got loose. Let me check with the neighbors first.",
+      "voiceRole": "m_elder",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "chim_song_long"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n64_bac_bang.d12",
+      "vi": "Hàng mới về bác để riêng, kiểm xong mới xếp lên kệ.",
+      "en": "I keep new stock separate until I have checked it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n64_bac_bang.d13",
+      "vi": "Quầy nhỏ nên bác để đồ hay dùng ở chỗ dễ lấy.",
+      "en": "The shop is small, so everyday things go where they are easy to reach.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n64_bac_bang.d14",
+      "vi": "Cháu định mở quán thì mình bàn nguồn hàng cho phù hợp.",
+      "en": "If you plan to open a shop, we can discuss suitable suppliers.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n64_bac_bang.d15",
+      "vi": "Bác ghi hàng thiếu vào sổ, để lần sau hỏi tiếp.",
+      "en": "I note missing stock in my book so I can ask about it later.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n64_bac_bang.d16",
+      "vi": "Mưa làm ướt bậc cửa, bác kê thảm vào phía trong.",
+      "en": "Rain has wet the doorstep, so I am moving the mat inside.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n64_bac_bang.d17",
+      "vi": "Có cơn mưa thì hàng giấy phải cất khỏi mép quầy.",
+      "en": "When it rains, paper goods need to go away from the counter edge.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n64_bac_bang.d18",
+      "vi": "Trời oi, bình nước bác để cạnh ghế cho khách nghỉ.",
+      "en": "It is muggy. I have left water by the chair for visitors.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nong"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n64_bac_bang.d19",
+      "vi": "Gió mạnh quá, bác giữ tấm bìa khỏi bay vào đường.",
+      "en": "The wind is strong. I will stop this cardboard blowing into the road.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n64_bac_bang.d20",
+      "vi": "Đơn giao vừa xong à? Cháu đặt túi xuống nghỉ chút.",
+      "en": "Finished delivering? Put your bag down and take a break.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n64_bac_bang.d21",
+      "vi": "Bác thấy cháu từ ca cảng về, uống ngụm nước rồi hẵng đi.",
+      "en": "Back from your port shift? Have some water before you go.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n64_bac_bang.d22",
+      "vi": "Vừa đứng bếp xong, cháu có cần tìm nguyên liệu không?",
+      "en": "Finished cooking? Are you looking for any ingredients?",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n64_bac_bang.d23",
+      "vi": "Hà ghé hỏi giấy màu, bác bảo để bác kiểm trên kệ.",
+      "en": "Hà asked about colored paper. I told her I would check the shelves.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n64_bac_bang.d24",
+      "vi": "Ông Năm Đình đi ngang sáng nay, vẫn mang theo cái chổi.",
+      "en": "Ông Năm Đình passed this morning, carrying his broom as usual.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n64_bac_bang.d25",
+      "vi": "Bác thích nghe khách kể tin đã thấy tận mắt hơn tin truyền miệng.",
+      "en": "I prefer news people have seen themselves to rumors.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n64_bac_bang.d26",
+      "vi": "Mấy cái hộp rỗng bác xếp lại cho gọn lối.",
+      "en": "I stack the empty boxes so the walkway stays clear.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n64_bac_bang.d27",
+      "vi": "Quầy có chỗ ngồi nghỉ, cháu cứ tự nhiên.",
+      "en": "There is a seat by the counter. Make yourself comfortable.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n64_bac_bang.d28",
+      "vi": "Cuối ngày bác xem lại sổ hàng rồi mới kéo cửa.",
+      "en": "At the end of the day I check the stockbook before closing.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n64_bac_bang.d29",
+      "vi": "Người trong ngõ cần hỏi nhau việc gì thường gặp ở đây.",
+      "en": "Neighbors often meet here when they need to ask one another something.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n64_bac_bang.d30",
+      "vi": "Cái cân phải để ngay ngắn thì khách dễ nhìn hơn.",
+      "en": "Keeping the scales level makes them easier for customers to see.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n64_bac_bang.r01",
+        "vi": "À, bác nhớ cháu hay ghé nhìn quầy từ đầu ngõ.",
+        "en": "Ah, I remember you stopping by the counter.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n64_bac_bang.r02",
+        "vi": "Cần tìm món nào mà chưa thấy, cháu cứ hỏi bác.",
+        "en": "If you cannot find something, just ask me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n64_bac_bang.r03",
+        "vi": "Bác nhận ra giọng cháu trước khi quay lại đấy.",
+        "en": "I recognized your voice before I turned around.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n64_bac_bang.r04",
+        "vi": "Quen nhau rồi, bác bớt chút tiền cho món cháu chọn.",
+        "en": "Now that we know each other, I can give you a small discount.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n64_bac_bang.r05",
+        "vi": "Cháu cần hỏi nguồn hàng, bác liên hệ giúp khi tiện.",
+        "en": "If you need supplies, I can help ask about them.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n64_bac_bang.r06",
+        "vi": "Túi nặng quá thì bác giữ cửa cho cháu.",
+        "en": "If your bag is heavy, I will hold the door for you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n64_bac_bang.r07",
+        "vi": "Bác quý cháu như người thân, lúc rảnh nhắn bác ra ghế ngồi.",
+        "en": "You are dear to me. Message me when you are free to sit and talk.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n64_bac_bang.r08",
+        "vi": "Khi quầy vắng, cháu ghé kể bác nghe chuyện làm ăn nhé.",
+        "en": "Come tell me how work is going when the shop is quiet.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n64_bac_bang.r09",
+        "vi": "Có tin khu đáng chú ý, bác nhắn cháu sau khi hỏi cho rõ.",
+        "en": "I will message you useful local news once I have checked it.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n64_bac_bang.r10",
+        "vi": "Người bạn đầu ngõ của bác đây rồi, vào nghỉ chân nào.",
+        "en": "There is my friend from the lane. Come in and rest.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n64_bac_bang.r11",
+        "vi": "Quán cháu thiếu người xếp hàng, bác có thể sang phụ.",
+        "en": "If your shop needs help stocking shelves, I can come over.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n64_bac_bang.r12",
+        "vi": "Danh sách hàng quán cháu, bác ngồi rà cùng cho.",
+        "en": "I can help review the stock list for your shop.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n64_bac_bang.g01",
+        "vi": "Trà này thơm quá, bác dành lúc đóng cửa pha.",
+        "en": "This tea smells lovely. I will brew it after closing.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n64_bac_bang.g02",
+        "vi": "Sổ mới vừa khéo, bác đang cần ghi lại hàng.",
+        "en": "A new notebook is just what I need for the stock.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n64_bac_bang.g03",
+        "vi": "Bác cảm ơn, cháu chu đáo quá.",
+        "en": "Thank you. That is very thoughtful of you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      },
+      {
+        "id": "n64_bac_bang.g04",
+        "vi": "Món quà này bác nhận, để sau quầy cho khỏi thất lạc.",
+        "en": "I will keep this gift behind the counter so it stays safe.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n64_bac_bang.g05",
+        "vi": "Bác không quen dùng món này, vẫn cảm ơn cháu nhiều.",
+        "en": "I am not used to this, but thank you very much.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2288,
+    "estSec": 152.4,
+    "writtenBy": "G13a4"
+  }
+}

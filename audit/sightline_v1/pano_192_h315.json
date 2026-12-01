@@ -1,0 +1,28 @@
+{
+ "id": "pano_192_h315",
+ "x": 347,
+ "z": 881.3,
+ "near": {
+  "d": 6.02,
+  "name": "fab#7679",
+  "kind": "fab",
+  "b": 7679,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.88,
+  "off": -20,
+  "el": -3,
+  "fpAt": 7679,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.72,
+ "note": "Shop front with awning, cafe seating and parked motorbikes fills centre band at ~5 m; road only at right edge.",
+ "usd": 0.0012495719999999998
+}

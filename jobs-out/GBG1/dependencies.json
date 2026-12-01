@@ -1,0 +1,34 @@
+{
+  "shared": "C:/Users/Admin/hp-world-work/dot1/node_modules",
+  "packages": {
+    "sharp": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\deps\\node_modules\\sharp\\dist\\index.cjs",
+      "version": "0.35.5"
+    },
+    "@electric-sql/pglite": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\dot1\\node_modules\\@electric-sql\\pglite\\dist\\index.cjs",
+      "version": "0.5.10"
+    },
+    "ws": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\dot1\\node_modules\\ws\\index.js",
+      "version": "8.22.0"
+    },
+    "jose": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\dot1\\node_modules\\jose\\dist\\webapi\\index.js",
+      "version": "6.2.12"
+    },
+    "pg": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\dot1\\node_modules\\pg\\lib\\index.js",
+      "version": "8.23.1"
+    },
+    "uWebSockets.js": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\dot1\\node_modules\\uWebSockets.js\\uws.js",
+      "version": "20.71.0"
+    },
+    "web-push": {
+      "resolved": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\deps-webpush\\node_modules\\web-push\\src\\index.js",
+      "version": "3.6.7"
+    }
+  },
+  "isolatedSharp": true
+}

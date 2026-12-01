@@ -1,0 +1,8 @@
+{
+  "mode": "street",
+  "code": 1,
+  "startedAt": "2026-11-10T04:38:10.882Z",
+  "finishedAt": "2026-11-10T05:02:22.807Z",
+  "timeoutMs": 7200000,
+  "underGpuLock": true
+}

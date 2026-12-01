@@ -1,0 +1,28 @@
+{
+ "id": "pano_524_h225",
+ "x": 479.2,
+ "z": -411,
+ "near": {
+  "d": 6.02,
+  "name": "real_shop_signs_2",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.26,
+  "off": 20,
+  "el": 10,
+  "fpAt": 1483,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.86,
+ "note": "Shop signs and patterned facade of a two-storey shopfront fill centre at about 6 m; motorbikes and umbrella in front.",
+ "usd": 0.003204372
+}

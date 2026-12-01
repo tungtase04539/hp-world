@@ -1,0 +1,730 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n73_ong_trung",
+  "owner": "n73_ong_trung",
+  "zone": "K8",
+  "title": {
+    "vi": "Bảng tin không ghi tên",
+    "en": "A Notice Board Without Names"
+  },
+  "premise": {
+    "vi": "Ông Trung muốn bảng tin khu phố dễ đọc hơn mà vẫn giữ riêng tư cho từng người.",
+    "en": "Trung wants the neighbourhood notice board to be easier to read while respecting everyone’s privacy."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n73_ong_trung",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n73_ong_trung.s1",
+      "title": {
+        "vi": "Khung bảng trong ngõ",
+        "en": "The Board in the Lane"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 10,
+        "to": 14
+      },
+      "cast": [
+        "n73_ong_trung",
+        "n71_chi_phuong"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l01",
+            "vi": "Ông muốn sắp lại bảng tin cho mọi người dễ tìm thông tin.",
+            "en": "I want to rearrange the notice board so people can find information easily.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l02",
+            "vi": "Giờ mở bếp phường nên ở phần chung, không ghi tên khách.",
+            "en": "The community kitchen hours belong in the public section, without guests’ names.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l03",
+            "vi": "Chị Phương sang xem chỗ treo thông báo.",
+            "en": "Phương has come to look at where the notice will go.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l04",
+            "vi": "Chỉ cần ghi giờ phục vụ và cách đến quán thôi ông.",
+            "en": "Just include the serving hours and how to reach the kitchen.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l05",
+            "vi": "Đúng, chuyện riêng không cần xuất hiện trên bảng.",
+            "en": "Exactly. Private matters do not belong on the board.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l06",
+            "vi": "Cháu chụp khung trống, tránh giấy đang có chữ nhé.",
+            "en": "Please photograph the empty frame, not the written notices.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Khung trống trên bảng tin khu phố",
+              "en": "An empty frame on the neighbourhood notice board"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l07",
+            "vi": "Khung trên cùng hơi cao, có người khó nhìn.",
+            "en": "The top frame is rather high, so some people may struggle to see it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l08",
+            "vi": "Mình để giờ bếp ngang tầm nhìn hơn nhé.",
+            "en": "Let us put the kitchen hours closer to eye level.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l09",
+            "vi": "Ông sẽ hỏi người xem bảng có đọc được không.",
+            "en": "I will ask people using the board whether they can read it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l10",
+            "vi": "Không cần đoán khả năng của từng người.",
+            "en": "There is no need to assume what any individual can see.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l11",
+            "vi": "Cháu đi cùng ông nhìn từ đầu ngõ nhé.",
+            "en": "Come and look with me from the end of the lane.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s1.l12",
+            "vi": "Mình đứng gọn để người trong ngõ đi qua.",
+            "en": "We will stand to one side so people can pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n73_ong_trung.s2",
+      "title": {
+        "vi": "Nhìn bảng từ lối vào",
+        "en": "Viewing the Board from the Entrance"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 10,
+        "to": 14
+      },
+      "cast": [
+        "n73_ong_trung",
+        "n71_chi_phuong"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l01",
+            "vi": "Từ đây thấy bảng, nhưng chữ nhỏ sẽ khó đọc.",
+            "en": "The board is visible from here, but small lettering will be hard to read.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l02",
+            "vi": "Ông sẽ để dòng giờ mở rõ và không viết dài.",
+            "en": "I will make the opening hours clear and keep the notice short.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l03",
+            "vi": "Chị Phương đã đồng ý nội dung giờ phục vụ.",
+            "en": "Phương has agreed to the serving-hours text.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l04",
+            "vi": "Chị kiểm lại nội dung trước khi ông treo nhé.",
+            "en": "I will check the wording before you post it.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l05",
+            "vi": "Cháu chụp khoảng bảng trống từ lối vào giúp ông.",
+            "en": "Could you photograph the empty part of the board from the entrance?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l06",
+            "vi": "Đừng chụp giấy có số điện thoại hay địa chỉ riêng.",
+            "en": "Do not photograph papers with private phone numbers or addresses.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Phần bảng trống nhìn từ lối vào ngõ",
+              "en": "The empty board frame seen from the lane entrance"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l07",
+            "vi": "Ảnh cho thấy khoảng giữa bảng dễ thấy hơn.",
+            "en": "The photo shows the middle of the board is easier to see.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l08",
+            "vi": "Ông sẽ đặt thông báo chung ở chỗ đó.",
+            "en": "I will put the public notice there.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l09",
+            "vi": "Khách muốn hỏi thêm thì trao đổi riêng với chị.",
+            "en": "Anyone wanting to ask more can speak with me privately.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l10",
+            "vi": "Bảng không phải chỗ kể hoàn cảnh của ai.",
+            "en": "The board is not a place to describe anyone’s circumstances.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l11",
+            "vi": "Ông giữ các tin khác ở phần đã được phép công khai.",
+            "en": "I will keep other notices in their authorised public section.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s2.l12",
+            "vi": "Mình xem lại ảnh sau khi giấy được treo nhé.",
+            "en": "Let us review the photo once the notice is up.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n73_ong_trung.s3",
+      "title": {
+        "vi": "Tin chung, chuyện riêng",
+        "en": "Public News, Private Lives"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 10,
+        "to": 14
+      },
+      "cast": [
+        "n73_ong_trung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l01",
+            "vi": "Chị Phương đã kiểm nội dung, ông treo đúng phần chung.",
+            "en": "Phương checked the wording, and I posted it in the public section.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l02",
+            "vi": "Thông báo chỉ nói giờ phục vụ và đường tới quán.",
+            "en": "The notice only gives the serving hours and route to the kitchen.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l03",
+            "vi": "Cháu mở ảnh khung trống để ông so vị trí.",
+            "en": "Please open the empty-frame photo so I can compare its position.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l04",
+            "vi": "Lối ngõ vẫn thông cho người và xe đi qua.",
+            "en": "The lane remains clear for people and vehicles.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l05",
+            "vi": "Ông sẽ thay giấy khi giờ phục vụ thay đổi.",
+            "en": "I will replace the notice if the serving hours change.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l06",
+            "vi": "Trước khi thay, ông hỏi lại chị Phương.",
+            "en": "Before changing it, I will check with Phương again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l07",
+            "vi": "Bảng giờ dễ tìm mà không nêu chuyện riêng ai.",
+            "en": "The hours are easy to find without exposing anyone’s private situation.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l08",
+            "vi": "Ông muốn giữ nguyên nguyên tắc ấy cho tin khác.",
+            "en": "I want to keep that principle for other notices too.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l09",
+            "vi": "Ai thấy chữ khó đọc đều có thể bảo ông đổi.",
+            "en": "Anyone who finds the text hard to read can ask me to change it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l10",
+            "vi": "Cảm ơn chị Phương đã kiểm lời thông báo.",
+            "en": "Thank you, Phương, for checking the wording.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n73_ong_trung.s3.l11",
+            "vi": "Cảm ơn cháu đã nhìn bảng từ phía người đi ngõ.",
+            "en": "Thank you for looking at the board from a passerby’s view.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n73_ong_trung"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n73_ong_trung",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1560,
+    "estSec": 104,
+    "writtenBy": "G13c"
+  }
+}

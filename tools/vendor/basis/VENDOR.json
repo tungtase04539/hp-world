@@ -1,0 +1,116 @@
+{
+  "source": "https://github.com/BinomialLLC/basis_universal",
+  "tag": "v1_50_0_2",
+  "commit": "b76a431c6a39c07fe8bb2edf1cbf44781150ed6b",
+  "vendoredAt": "2026-11-06",
+  "license": "Apache-2.0",
+  "thirdParty": [
+    {
+      "component": "zstd",
+      "license": "BSD-3-Clause",
+      "path": "zstd/*"
+    },
+    {
+      "component": "tinyexr",
+      "license": "BSD-3-Clause",
+      "path": "encoder/3rdparty/tinyexr.h"
+    },
+    {
+      "component": "qoi",
+      "license": "MIT",
+      "path": "encoder/3rdparty/qoi.h"
+    },
+    {
+      "component": "tinydds",
+      "license": "MIT",
+      "path": "encoder/3rdparty/tinydds.h"
+    }
+  ],
+  "files": [
+    {
+      "path": "basis_encoder.js",
+      "bytes": 112986,
+      "sha256": "2c0aa2a648b6fc6006e116074a1dd075d6aaf1adb34d4bfd9818acd79e96537e",
+      "gitBlob": "df876395cb1faeed85385189e43c20128dfc78b4"
+    },
+    {
+      "path": "basis_encoder.wasm",
+      "bytes": 1735264,
+      "sha256": "dea2778b6d1705b4fdf12053e94cda0ac1cc4340a7e06911778a003ba785808a",
+      "gitBlob": "8a0dd64d86655756fd3431a77eddd09dbfb777c9"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    {
+      "path": "LICENSES/Apache-2.0.txt",
+      "bytes": 10343,
+      "sha256": "44b0a56e80b41a1b0a6bd1292515e806539fd97b30be54c2719e6c763190ab57",
+      "gitBlob": "4ed90b952240cb872426e64da9e41252cc61ae3e"
+    },
+    {
+      "path": "LICENSES/BSD-3-clause.txt",
+      "bytes": 4978,
+      "sha256": "849b4babf98a7400533c3e359ebd372b3d29b252eb2e466abfff80940b480188",
+      "gitBlob": "6faf24350453de6d563462bcaae55a15f2fd84f6"
+    },
+    {
+      "path": "LICENSES/MIT.txt",
+      "bytes": 2253,
+      "sha256": "e6dab01bed712a1c5c9a627b0d21b86445092c95a15b7f0779d5a471c187c480",
+      "gitBlob": "9eaec2f4d8fe9d59751de85dd77c02dba9b5581a"
+    },
+    {
+      "path": "LICENSES/Zlib.txt",
+      "bytes": 882,
+      "sha256": "2259b985e96b3fec86eae5afc92e05691d9540073b3fb91cc06c120c507be9a0",
+      "gitBlob": "508a9b5b969ac70b57601f6962b2bc8b40129af3"
+    },
+    {
+      "path": "REUSE_dep5.txt",
+      "bytes": 909,
+      "sha256": "9802f1ecb25135f1349f9f1d80c11e2626cf451c54d01866f9cc95938c9919f2",
+      "gitBlob": "cdba7ccf449694dfbf10317303d49c82362314bc"
+    }
+  ],
+  "api": [
+    "BASIS",
+    "initializeBasis",
+    "BasisEncoder",
+    "setSliceSourceImage",
+    "setCreateKTX2File",
+    "setKTX2UASTCSupercompression",
+    "setKTX2SRGBTransferFunc",
+    "setUASTC",
+    "setRDOUASTC",
+    "setRDOUASTCQualityScalar",
+    "setRDOUASTCDictSize",
+    "setPackUASTCFlags",
+    "setQualityLevel",
+    "setCompressionLevel",
+    "setPerceptual",
+    "setMipGen",
+    "setMipSRGB",
+    "setMipFilter",
+    "setMipWrapping",
+    "setMipSmallestDimension",
+    "setTexType",
+    "setCheckForAlpha",
+    "setForceAlpha",
+    "setSwizzle",
+    "setYFlip",
+    "setComputeStats",
+    "setNoSelectorRDO",
+    "setNoEndpointRDO",
+    "setMaxEndpointClusters",
+    "setMaxSelectorClusters",
+    "encode",
+    "KTX2File.getHeader",
+    "KTX2File.getImageLevelInfo",
+    "KTX2File.startTranscoding",
+    "KTX2File.transcodeImage"
+  ]
+}

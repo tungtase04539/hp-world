@@ -1,0 +1,28 @@
+{
+ "id": "pano_471_h000",
+ "x": 265.9,
+ "z": 122,
+ "near": {
+  "d": 5.99,
+  "name": "tree@267.3,115.9",
+  "kind": "tree",
+  "b": -1,
+  "flags": "",
+  "y": 1.89,
+  "off": 14,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Wide market street recedes far past stalls and shopfronts; no trunk blocks the centre.",
+ "usd": 0.0013143719999999998
+}

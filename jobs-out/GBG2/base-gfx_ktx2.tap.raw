@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: format priorities match the vendored r186 table for every capability subset
+ok 1 - format priorities match the vendored r186 table for every capability subset
+  ---
+  duration_ms: 1.0545
+  type: 'test'
+  ...
+# Subtest: block rounding and actual mip buffers agree with X0b textureBytes for every target
+ok 2 - block rounding and actual mip buffers agree with X0b textureBytes for every target
+  ---
+  duration_ms: 0.6573
+  type: 'test'
+  ...
+# Subtest: profile variants derive their dimensions from the owner budget, preserve aspect and never upscale
+ok 3 - profile variants derive their dimensions from the owner budget, preserve aspect and never upscale
+  ---
+  duration_ms: 0.9234
+  type: 'test'
+  ...
+# Subtest: float processing fixes the periodic boundary and removes a fitted ground lighting plane
+ok 4 - float processing fixes the periodic boundary and removes a fitted ground lighting plane
+  ---
+  duration_ms: 117.67
+  type: 'test'
+  ...
+# Subtest: normal convention, alpha precedence, masks and five measured trim strips
+ok 5 - normal convention, alpha precedence, masks and five measured trim strips
+  ---
+  duration_ms: 25.0061
+  type: 'test'
+  ...
+# Mode: ETC1S Quality 255, Level 1
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# Mode: UASTC LDR Level 2
+# Mode: ETC1S Quality 255, Level 2
+# Mode: ETC1S Quality 255, Level 2
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# Mode: ETC1S Quality 255, Level 4
+# Subtest: 64px encode, runtime decode, headers, quality, array and deterministic byte identity
+ok 6 - 64px encode, runtime decode, headers, quality, array and deterministic byte identity
+  ---
+  duration_ms: 826.7117
+  type: 'test'
+  ...
+# Subtest: encoder factory also runs inside a worker thread
+ok 7 - encoder factory also runs inside a worker thread
+  ---
+  duration_ms: 247.7959
+  type: 'test'
+  ...
+# Subtest: xd2-f789 style package: the row is refused without a qc/textcheck.json record and accepted with one
+ok 8 - xd2-f789 style package: the row is refused without a qc/textcheck.json record and accepted with one
+  ---
+  duration_ms: 2.2392
+  type: 'test'
+  ...
+# Subtest: adapters cover listing entries, exclude look references and refuse missing visual provenance
+ok 9 - adapters cover listing entries, exclude look references and refuse missing visual provenance
+  ---
+  duration_ms: 0.6835
+  type: 'test'
+  ...
+# Subtest: incremental keys include every processing input, and pool accounts for encoder memory
+ok 10 - incremental keys include every processing input, and pool accounts for encoder memory
+  ---
+  duration_ms: 8.1672
+  type: 'test'
+  ...
+# Subtest: numeric map resizing never associates roughness or normals with AO
+ok 11 - numeric map resizing never associates roughness or normals with AO
+  ---
+  duration_ms: 4.2881
+  type: 'test'
+  ...
+# START test/paint
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# OK test/paint
+# SKIP test/paint
+# START test/paint
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# OK test/paint
+# SKIP test/paint
+# START test/paint_two
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# Mode: ETC1S Quality 255, Level 1
+# Mode: UASTC LDR Level 2
+# OK test/paint_two
+# SKIP test/paint_two
+# Subtest: worker ingestion verifies before publication and resumes unchanged rows from cache
+ok 12 - worker ingestion verifies before publication and resumes unchanged rows from cache
+  ---
+  duration_ms: 1642.1204
+  type: 'test'
+  ...
+# Subtest: immutable storage checker: absent, paired, missing twin, hash mismatch, unsafe path
+ok 13 - immutable storage checker: absent, paired, missing twin, hash mismatch, unsafe path
+  ---
+  duration_ms: 233.4952
+  type: 'test'
+  ...
+# Subtest: vendor integrity, inert runtime imports, game isolation and WebGL2-only new code
+not ok 14 - vendor integrity, inert runtime imports, game isolation and WebGL2-only new code
+  ---
+  duration_ms: 1067.6378
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\GBG2-test-base\\tests\\gfx_ktx2.test.mjs:215:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open 'C:\\C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\GBG2-test-base\\tools\\gfx\\basis_node.mjs'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readFileSync (node:fs:441:20)
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/gfx_ktx2.test.mjs:224:19)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4664.9269

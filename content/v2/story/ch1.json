@@ -1,0 +1,1821 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch1",
+  "chapter": 1,
+  "origin": null,
+  "title": {
+    "vi": "Chân ướt chân ráo",
+    "en": "Finding Your Feet"
+  },
+  "turn": {
+    "vi": "Linh cùng bạn đi quanh phố, thử việc mới và hướng tới chiếc xe máy riêng.",
+    "en": "Linh walks the neighborhood with you as you try new work and aim for a motorbike of your own."
+  },
+  "requires": [
+    {
+      "kind": "chapter_done",
+      "id": "ch0"
+    }
+  ],
+  "unlocks": {
+    "zones": [
+      "K3"
+    ],
+    "systems": [
+      "so",
+      "map",
+      "bench_tea",
+      "job_board",
+      "rent_vehicle",
+      "second_job",
+      "street_events",
+      "goal"
+    ],
+    "talentBranch": [
+      "Buôn bán",
+      "Giao tế"
+    ]
+  },
+  "estMin": 27.5,
+  "scenes": [
+    {
+      "id": "ch1.s01",
+      "title": {
+        "vi": "Gặp Linh",
+        "en": "Meeting Linh"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n01_linh",
+        "n07_bac_toan"
+      ],
+      "playMin": 4.5,
+      "talkMin": 1.3,
+      "estMin": 5.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l001",
+            "vi": "Bạn mới đến phải không? Mình là Linh, hay dẫn khách quanh đây.",
+            "en": "You are new here, right? I am Linh. I often guide visitors around here.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l002",
+            "vi": "Người hướng dẫn của bạn nhắn mình trông chừng đường đi hộ.",
+            "en": "Your guide asked me to help you find your way.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l003",
+            "vi": "Yên tâm, mình chỉ chỉ đường thôi, không bắt làm bài kiểm tra.",
+            "en": "Do not worry. I will just show you around, not give you a test.",
+            "voiceRole": "f_young",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l004",
+            "vi": "Linh, cháu lại dẫn người mới đi dạo đấy à?",
+            "en": "Linh, taking another newcomer for a walk?",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l005",
+            "vi": "Vâng, bác xem bạn ấy có nhớ lối qua hồ không nào.",
+            "en": "Yes. See if our friend can remember the way to the lake.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l006",
+            "vi": "Cháu đừng lo, lạc thì quay lại hỏi bác.",
+            "en": "Do not worry. If you get lost, come back and ask me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n07_bac_toan",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l007",
+            "vi": "Mình sinh ra ở khu này nên đi vòng nào cũng gặp người quen.",
+            "en": "I grew up here, so every route seems to bring me past someone I know.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l008",
+            "vi": "Hồi trước mình giúp người nhà mới đến tìm chỗ ở.",
+            "en": "I once helped a relative who was new here find a place to stay.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l009",
+            "vi": "Rồi gặp ai cần hỏi đường, mình lại tiện tay chỉ luôn.",
+            "en": "After that, whenever someone needed directions, I helped them too.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l010",
+            "vi": "Hôm nay mặt đường khô, đi bộ ra hồ dễ chịu lắm.",
+            "en": "The pavement is dry today. It is a pleasant walk to the lake.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l011",
+            "vi": "Mở bản đồ xem mình đang đứng ở đâu trước nhé.",
+            "en": "Open the map and see where we are standing first.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l012",
+            "vi": "Cái ghế gần lối đi là chỗ nghỉ, không phải vạch đích.",
+            "en": "That bench by the path is a place to rest, not a finish line.",
+            "voiceRole": "f_young",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l013",
+            "vi": "Cần ngồi thì cứ ngồi. Bác trông xe gần đây.",
+            "en": "Sit whenever you need to. I look after bikes nearby.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l014",
+            "vi": "Ra phía Tam Bạc nhé, mình đi vừa chân bạn.",
+            "en": "Let us head toward Tam Bạc. I will match your pace.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l015",
+            "vi": "Qua đó mình mở mấy trang Sổ, có chỗ ghi lại nơi đã thấy.",
+            "en": "Once there, we can open some journal pages and record places we have seen.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s01.l016",
+            "vi": "Đi cẩn thận qua chỗ xe rẽ, cháu nhé.",
+            "en": "Watch for turning traffic as you cross.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "hồ Tam Bạc",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch1.s02",
+      "title": {
+        "vi": "Ba trang và một cuộc gọi",
+        "en": "Three Pages and a Call"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "park"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n01_linh",
+        "n08_minh",
+        "n22_chu_loc",
+        "n12_chi_hong",
+        "n51_chu_thang",
+        "n09_co_nu",
+        "n44_chu_lam",
+        "n24_co_ngan"
+      ],
+      "playMin": 8,
+      "talkMin": 1.1,
+      "estMin": 9.1,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l001",
+            "vi": "Đến hồ rồi. Ngồi ghế một chút, mình lấy trà đá.",
+            "en": "Here is the lake. Sit on the bench while I get iced tea.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l002",
+            "vi": "Sổ có chỗ ghi địa danh. Mở thử ba trang đầu đi.",
+            "en": "The journal has a section for places. Try opening the first three pages.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l003",
+            "vi": "Bạn không cần thuộc hết mới được đi tiếp đâu.",
+            "en": "You do not have to memorize everything before moving on.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l004",
+            "vi": "Điện thoại rung kìa, người hướng dẫn của bạn gọi đấy.",
+            "en": "Your phone is ringing. It is your guide.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "category": "dia_danh",
+            "count": 3,
+            "kind": "so"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n01_linh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Người hướng dẫn gọi từ nơi làm việc.",
+            "en": "Your guide calls from their workplace."
+          }
+        },
+        {
+          "type": "by_origin",
+          "variants": {
+            "sinh_vien": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l005",
+                  "vi": "Minh đây. Mình có hỏi Cô Ngân ở chợ về ca thử.",
+                  "en": "Minh here. I asked Cô Ngân at the market about a trial shift.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l006",
+                  "vi": "Cô ấy quen việc xếp hàng, bạn có thể gặp để tìm hiểu.",
+                  "en": "She knows how to arrange goods. You can meet her and learn.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l007",
+                  "vi": "Nếu nghề gợi ý trùng nhóm với ca đầu, chọn nhóm khác nhé.",
+                  "en": "If the suggested job is in your first job's group, pick a different group.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.8,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l008",
+                  "vi": "Bảng việc còn nhiều lựa chọn, không cần theo nghề của mình.",
+                  "en": "There are plenty of choices on the job board. You need not follow mine.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.9,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l009",
+                  "vi": "Làm xong nhắn mình biết bạn thấy thế nào.",
+                  "en": "Message me afterward and tell me how it felt.",
+                  "voiceRole": "m_young",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n08_minh"
+                }
+              }
+            ],
+            "dan_chai": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l010",
+                  "vi": "Chú Lộc đây. Cô Ngân ở chợ có thể chỉ cháu xem hàng.",
+                  "en": "It is Chú Lộc. Cô Ngân at the market can show you the goods.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l011",
+                  "vi": "Cô ấy biết việc bán hàng, cháu hỏi thử nhé.",
+                  "en": "She knows the selling trade. Ask her about it.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l012",
+                  "vi": "Ca mới chọn nhóm khác với việc đầu tiên của cháu.",
+                  "en": "Choose a different group from your first job for this shift.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l013",
+                  "vi": "Không thích bán hàng thì chọn nghề nhóm khác trên bảng.",
+                  "en": "If selling does not suit you, pick a job in another group on the board.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.7,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l014",
+                  "vi": "Xong việc kể chú nghe, không cần vội.",
+                  "en": "Tell me afterward. There is no rush.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n22_chu_loc"
+                }
+              }
+            ],
+            "van_phong": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l015",
+                  "vi": "Chị Hồng đây. Chị quen Cô Ngân ở chợ, cô ấy rành bán hàng.",
+                  "en": "It is Chị Hồng. I know Cô Ngân at the market; she knows selling.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.9,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l016",
+                  "vi": "Em ghé gặp cô ấy để nghe thêm một cách làm việc.",
+                  "en": "Visit her and learn another way of working.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l017",
+                  "vi": "Ca thứ hai nhớ chọn nhóm khác với ca đầu của em.",
+                  "en": "For your second shift, choose a group different from your first.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l018",
+                  "vi": "Nếu bán hàng cùng nhóm, xem nghề khác trên bảng việc.",
+                  "en": "If selling is in the same group, look for another job on the board.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l019",
+                  "vi": "Lúc nghỉ em nhắn chị biết chọn được gì nhé.",
+                  "en": "Message me on your break and tell me what you chose.",
+                  "voiceRole": "f_adult",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n12_chi_hong"
+                }
+              }
+            ],
+            "tho_cang": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l020",
+                  "vi": "Chú Thắng đây! Cô Ngân ở chợ là người chú quen.",
+                  "en": "Chú Thắng here! I know Cô Ngân at the market.",
+                  "voiceRole": "m_middle",
+                  "emotion": "cheerful",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l021",
+                  "vi": "Cô ấy có thể chỉ cháu cách sắp một quầy hàng.",
+                  "en": "She can show you how to arrange a stall.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l022",
+                  "vi": "Nhớ chọn nghề khác nhóm với ca đầu của cháu.",
+                  "en": "Remember to choose a different job group from your first shift.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l023",
+                  "vi": "Bán hàng trùng nhóm thì bảng việc còn nghề khác.",
+                  "en": "If selling is in the same group, the job board has other options.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l024",
+                  "vi": "Làm vừa sức rồi báo chú một tiếng.",
+                  "en": "Work at your own pace and let me know afterward.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.3,
+                  "speaker": "n51_chu_thang"
+                }
+              }
+            ],
+            "bep_que": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l025",
+                  "vi": "Cô Nụ đây. Cô quen Cô Ngân ở chợ, người ấy biết xếp hàng.",
+                  "en": "It is Cô Nụ. I know Cô Ngân at the market; she knows how to arrange goods.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.8,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l026",
+                  "vi": "Cháu ghé nghe cô ấy nói về việc ở quầy.",
+                  "en": "Go listen to her talk about working at a stall.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l027",
+                  "vi": "Ca này chọn nhóm nghề khác với ca đầu của cháu nhé.",
+                  "en": "Choose a different job group from your first shift this time.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l028",
+                  "vi": "Nếu việc bán hàng trùng nhóm, bảng còn nghề khác.",
+                  "en": "If selling is in the same group, the board has other jobs.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l029",
+                  "vi": "Ăn uống đủ rồi hẵng làm, nhớ báo cô khi xong.",
+                  "en": "Eat enough before working, and let me know when you finish.",
+                  "voiceRole": "f_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n09_co_nu"
+                }
+              }
+            ],
+            "tai_xe": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l030",
+                  "vi": "Chú Lâm đây. Chú quen Cô Ngân bán hàng ở chợ.",
+                  "en": "Chú Lâm here. I know Cô Ngân, who sells at the market.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l031",
+                  "vi": "Cô ấy rành cách sắp quầy, cháu có thể hỏi chuyện.",
+                  "en": "She knows how to set up a stall. You can ask her about it.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l032",
+                  "vi": "Ca mới chọn nghề khác nhóm với ca đầu nhé.",
+                  "en": "Choose a different job group from your first shift.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l033",
+                  "vi": "Bán hàng trùng nhóm thì nhìn bảng việc chọn nghề khác.",
+                  "en": "If selling is in the same group, choose another job from the board.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.6,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s02.l034",
+                  "vi": "Xong thì nhắn chú, nhớ dừng xe trước khi xem máy.",
+                  "en": "Message me afterward. Remember to stop the bike before using your phone.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n44_chu_lam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l035",
+            "vi": "Cô Ngân ở gần chợ. Mình cùng xem bảng việc trước.",
+            "en": "Cô Ngân is near the market. Let us look at the job board first.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l036",
+            "vi": "Cô Ngân đây. Quầy này xếp hàng nhẹ phía trên nhé.",
+            "en": "I am Cô Ngân. Put the lighter goods on top at this stall.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n24_co_ngan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l037",
+            "vi": "Thích thử việc khác nhóm thì cứ chọn, không cần giữ chỗ cho cô.",
+            "en": "Choose another group if you like. You do not have to save a place for me.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.2,
+            "speaker": "n24_co_ngan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n24_co_ngan",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "ban_hang_cho",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l038",
+            "vi": "Thế là bạn vừa thử thêm một hướng rồi.",
+            "en": "You have just tried another direction.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s02.l039",
+            "vi": "Cám ơn đã ghé quầy. Làm gì cũng nhớ để lối đi rộng.",
+            "en": "Thanks for visiting the stall. Whatever you do, keep the passage clear.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n24_co_ngan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch1.s03",
+      "title": {
+        "vi": "Tin bên hồ",
+        "en": "News by the Lake"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n21_chi_yen",
+        "n01_linh"
+      ],
+      "playMin": 8,
+      "talkMin": 1.2,
+      "estMin": 9.2,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l001",
+            "vi": "Chị Yến đây. Có khách đang tìm đường gần chợ đấy.",
+            "en": "I am Chị Yến. Someone near the market is looking for directions.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l002",
+            "vi": "Tin phố đến nhanh thật. Bạn muốn cùng mình ra xem không?",
+            "en": "News travels fast. Want to come and see?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l003",
+            "vi": "Khách đứng dưới mái hiên, chưa biết lối ra hồ.",
+            "en": "The visitor is under the awning and cannot find the way to the lake.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l004",
+            "vi": "Mình hỏi rõ nơi khách muốn tới trước, khỏi chỉ nhầm.",
+            "en": "Let us ask where they want to go before giving directions.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l005",
+            "vi": "Để chị chỉ chỗ đứng, hai người cứ đi thong thả.",
+            "en": "I will point you to them. Take your time.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n21_chi_yen",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "event": "khach_lac",
+            "kind": "event"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l006",
+            "vi": "Khách tìm đúng phía hồ rồi. Bạn chỉ dễ hiểu ghê.",
+            "en": "They found the lake. Your directions were easy to follow.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l007",
+            "vi": "Có chuyện gì quanh đây chị thường nghe ở quán trà.",
+            "en": "I usually hear what is happening around here at the tea stall.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l008",
+            "vi": "Trước khi nghỉ, bạn thử thêm một ca bất kỳ nhé.",
+            "en": "Before we rest, try another shift of your choice.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l009",
+            "vi": "Có thể thuê xe khi cần; xem kỹ lựa chọn trên bảng trước.",
+            "en": "You can rent a vehicle if needed. Check the options on the board first.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l010",
+            "vi": "Trà chị để ở đây, làm xong quay lại uống cũng được.",
+            "en": "I will leave the tea here. Come back for it after work.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "giao_hang",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l011",
+            "vi": "Ca thứ ba xong rồi. Bạn bắt đầu quen nhịp phố đấy.",
+            "en": "That is your third shift. You are finding the rhythm here.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l012",
+            "vi": "Ghế sát hồ còn chỗ. Ngồi nghỉ một lát đi.",
+            "en": "There is room on the bench by the lake. Sit for a bit.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l013",
+            "vi": "Mình thích cái cách mọi người truyền nhau tin nhỏ thế này.",
+            "en": "I like how people pass little bits of news along.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l014",
+            "vi": "Có gì mới chị kể, không phải tin nào cũng cần chạy đi.",
+            "en": "I will share any news. Not every bit of it needs you to rush off.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s03.l015",
+            "vi": "Uống xong mình xem bạn muốn để dành cho việc gì.",
+            "en": "After tea, let us see what you want to save toward.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "hồ Tam Bạc",
+            "kind": "eat"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch1.s04",
+      "title": {
+        "vi": "Chiếc xe trong dự định",
+        "en": "A Motorbike to Aim For"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "park"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n01_linh",
+        "n08_minh",
+        "n22_chu_loc",
+        "n12_chi_hong",
+        "n51_chu_thang",
+        "n09_co_nu",
+        "n44_chu_lam"
+      ],
+      "playMin": 2.5,
+      "talkMin": 0.9,
+      "estMin": 3.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l001",
+            "vi": "Bạn đã biết hỏi đường, xem Sổ và thử việc mới.",
+            "en": "You have asked for directions, opened the journal, and tried new work.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l002",
+            "vi": "Mình không định giữ bạn đi cạnh mãi đâu.",
+            "en": "I am not going to keep you walking beside me forever.",
+            "voiceRole": "f_young",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l003",
+            "vi": "Nếu muốn chủ động hơn, mình đặt mục tiêu xe máy riêng nhé.",
+            "en": "If you want more independence, let us set a goal of owning a motorbike.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l004",
+            "vi": "Thuê xe trước cũng được. Không cần mua khi chưa sẵn sàng.",
+            "en": "Renting first is fine too. Do not buy before you are ready.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l005",
+            "vi": "Người hướng dẫn nhắn lại rồi, nghe xem nào.",
+            "en": "Your guide has sent another message. Let us listen.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n01_linh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Một tin thoại mới trên điện thoại.",
+            "en": "A new voice message arrives on the phone."
+          }
+        },
+        {
+          "type": "by_origin",
+          "variants": {
+            "sinh_vien": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l006",
+                  "vi": "Nghe bạn tự hỏi việc, mình yên tâm rồi.",
+                  "en": "Hearing you ask about work on your own puts me at ease.",
+                  "voiceRole": "m_young",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l007",
+                  "vi": "Cứ để dành cho xe máy riêng theo nhịp của bạn.",
+                  "en": "Save toward your own motorbike at your own pace.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n08_minh"
+                }
+              }
+            ],
+            "dan_chai": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l008",
+                  "vi": "Cháu tự tìm việc được rồi, chú tin cháu.",
+                  "en": "You found work on your own. I trust you to manage.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l009",
+                  "vi": "Để dành cho xe máy riêng, chậm cũng được.",
+                  "en": "Save for a motorbike of your own. Slow is fine.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n22_chu_loc"
+                }
+              }
+            ],
+            "van_phong": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l010",
+                  "vi": "Em đã tự chọn ca thứ hai, chị yên tâm đấy.",
+                  "en": "You chose your second shift yourself. I am glad to see it.",
+                  "voiceRole": "f_adult",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l011",
+                  "vi": "Mục tiêu xe máy riêng cứ chia nhỏ mà làm.",
+                  "en": "Take the goal of your own motorbike one step at a time.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n12_chi_hong"
+                }
+              }
+            ],
+            "tho_cang": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l012",
+                  "vi": "Cháu biết hỏi và chờ tín hiệu, chú tin rồi.",
+                  "en": "You know to ask and wait for a signal. I trust you.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l013",
+                  "vi": "Mình nhắm xe máy riêng, không cần hấp tấp.",
+                  "en": "Aim for your own motorbike without rushing.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n51_chu_thang"
+                }
+              }
+            ],
+            "bep_que": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l014",
+                  "vi": "Cháu biết tìm ca vừa sức, cô yên tâm.",
+                  "en": "You can find work that suits you. I am reassured.",
+                  "voiceRole": "f_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l015",
+                  "vi": "Muốn xe máy riêng thì cứ để dành từng chút.",
+                  "en": "If you want a motorbike of your own, save a little at a time.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n09_co_nu"
+                }
+              }
+            ],
+            "tai_xe": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l016",
+                  "vi": "Cháu đã tự chọn đường đi, chú tin tay cháu.",
+                  "en": "You are choosing your own routes now. I trust you.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch1.s04.l017",
+                  "vi": "Nhắm xe máy riêng nhé, xe thuê vẫn dùng trước được.",
+                  "en": "Aim for your own motorbike. The rental can do for now.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n44_chu_lam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l018",
+            "vi": "Bạn thích ghi mục tiêu theo cách nào?",
+            "en": "How would you like to write down that goal?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l019",
+            "vi": "Cả hai cách đều dẫn đến cùng một chiếc xe thôi.",
+            "en": "Either way, it is the same motorbike at the end.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch1.s04.c1",
+          "options": [
+            {
+              "id": "ch1.s04.c1.a",
+              "text": {
+                "vi": "Mình ghi là xe máy riêng.",
+                "en": "I will write down my own motorbike."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch1_xe_rieng"
+                }
+              ],
+              "reply": {
+                "id": "ch1.s04.l020",
+                "vi": "Ghi xong rồi. Khi cần thì mở mục tiêu ra xem.",
+                "en": "Written down. Open your goals whenever you need a reminder.",
+                "voiceRole": "f_young",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3,
+                "speaker": "n01_linh"
+              }
+            },
+            {
+              "id": "ch1.s04.c1.b",
+              "text": {
+                "vi": "Mình ghi là đi lại chủ động.",
+                "en": "I will write down independent travel."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch1_chu_dong"
+                }
+              ],
+              "reply": {
+                "id": "ch1.s04.l021",
+                "vi": "Được, cái tên ấy nghe đúng ý bạn hơn.",
+                "en": "All right. That name sounds more like what you want.",
+                "voiceRole": "f_young",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.5,
+                "speaker": "n01_linh"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l022",
+            "vi": "Lát mình lại gặp. Bạn cứ đi theo lịch của mình nhé.",
+            "en": "See you later. Go at your own pace.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch1.s04.l023",
+            "vi": "À, đừng quên cốc trà vẫn ở cạnh ghế.",
+            "en": "Oh, do not forget your tea is still by the bench.",
+            "voiceRole": "f_young",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "hồ Tam Bạc",
+            "kind": "go"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 93,
+    "viChars": 4433,
+    "estSec": 295.8,
+    "writtenBy": "G13b"
+  }
+}

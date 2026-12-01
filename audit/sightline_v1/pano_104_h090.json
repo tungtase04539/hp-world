@@ -1,0 +1,28 @@
+{
+ "id": "pano_104_h090",
+ "x": -364.6,
+ "z": -296.3,
+ "near": {
+  "d": 7.46,
+  "name": "v1_neu_showroom",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.81,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.524,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.95,
+ "note": "Real centre band is filled by a nearby shopfront facade with glass doors and the NEU sign, about 6 m away.",
+ "usd": 0.0009165719999999999
+}

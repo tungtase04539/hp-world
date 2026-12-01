@@ -1,0 +1,1458 @@
+{
+ "family": "fr_villa",
+ "version": 1,
+ "package": "XD2 (families 1-3)",
+ "name_vi": "Biệt thự Pháp (1–2 tầng + áp mái, mái ngói, hiên, cửa vòm, tường rào)",
+ "familyNo": "3",
+ "units": "metres",
+ "frame": "kit-local: origin front-left of lot frontage at pavement, x along frontage, y up, z toward street (facade z=0). Module-local: origin bottom-left on facade plane.",
+ "partFormat": "D3 kit.mjs style {t:b|c|p, p, s, m:matClass, tex, fit?, rx/ry/rz?}",
+ "rb": {
+  "style": [
+   "VILLA",
+   "CIVIC(style_civic_french_villa)"
+  ],
+  "when": "STYLE.VILLA → fr_villa (239 core buildings); CIVIC flagged style_civic_french_villa → fr_villa with use office (sign plate anchor)"
+ },
+ "footprint": {
+  "frontage": [
+   8,
+   30
+  ],
+  "depth": [
+   8,
+   25
+  ],
+  "note": "villa sits inside its lot; garden setback from the street = lot depth − footprint depth (clamped 2–10 m), boundary wall + gate generated on the lot street edge"
+ },
+ "params": {
+  "plan": {
+   "type": "choice",
+   "values": [
+    "block",
+    "avant_corps",
+    "L",
+    "T",
+    "tower_corner"
+   ],
+   "weights": [
+    0.25,
+    0.25,
+    0.2,
+    0.15,
+    0.15
+   ],
+   "note": "massing composition applied to the real footprint polygon (see SPEC §3)"
+  },
+  "floors": {
+   "type": "choice",
+   "values": [
+    1,
+    2,
+    3
+   ],
+   "weights": [
+    0.2,
+    0.65,
+    0.15
+   ]
+  },
+  "attic": {
+   "type": "choice",
+   "values": [
+    "none",
+    "dormers",
+    "oculus_gable",
+    "mansard"
+   ],
+   "weights": [
+    0.35,
+    0.3,
+    0.2,
+    0.15
+   ]
+  },
+  "groundH": {
+   "type": "range",
+   "min": 3.8,
+   "max": 4.6,
+   "mode": 4.2,
+   "q": 0.1,
+   "sig": false
+  },
+  "storeyH": {
+   "type": "range",
+   "min": 3.6,
+   "max": 4.2,
+   "mode": 3.8,
+   "q": 0.1,
+   "sig": false
+  },
+  "plinthH": {
+   "type": "range",
+   "min": 0.4,
+   "max": 1.2,
+   "mode": 0.7,
+   "q": 0.1,
+   "sigBucket": 0.4
+  },
+  "use": {
+   "type": "choice",
+   "values": [
+    "residence",
+    "office",
+    "cafe_garden",
+    "vacant_shuttered"
+   ],
+   "weights": [
+    0.5,
+    0.2,
+    0.2,
+    0.1
+   ]
+  },
+  "paint": {
+   "type": "choice",
+   "values": [
+    "p.v_yellow",
+    "p.v_cream",
+    "p.v_pink",
+    "p.v_crepi",
+    "p.v_crepi_grey",
+    "p.fr_yellow_aged"
+   ],
+   "weights": [
+    0.3,
+    0.2,
+    0.12,
+    0.15,
+    0.1,
+    0.13
+   ]
+  },
+  "trimSet": {
+   "type": "choice",
+   "values": [
+    "fv_trim_a",
+    "fv_trim_b"
+   ],
+   "weights": [
+    0.6,
+    0.4
+   ]
+  },
+  "hueJit": {
+   "type": "range",
+   "min": -6,
+   "max": 6,
+   "mode": 0,
+   "q": 1,
+   "sigBucket": 4
+  },
+  "valJit": {
+   "type": "range",
+   "min": -0.08,
+   "max": 0.08,
+   "mode": 0,
+   "q": 0.01,
+   "sigBucket": 0.05
+  },
+  "age": {
+   "type": "choice",
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "weights": [
+    0.1,
+    0.35,
+    0.35,
+    0.2
+   ]
+  },
+  "roof": {
+   "type": "choice",
+   "values": [
+    "hip",
+    "hip_tall",
+    "cross_gable",
+    "half_hip",
+    "hip_flared"
+   ],
+   "weights": [
+    0.3,
+    0.15,
+    0.2,
+    0.15,
+    0.2
+   ]
+  },
+  "roofPitch": {
+   "type": "range",
+   "min": 28,
+   "max": 45,
+   "mode": 35,
+   "q": 1,
+   "sigBucket": 6
+  },
+  "roofTex": {
+   "type": "choice",
+   "values": [
+    "roof_marseille_aged",
+    "roof_marseille_new"
+   ],
+   "weights": [
+    0.7,
+    0.3
+   ]
+  },
+  "eave": {
+   "type": "choice",
+   "values": [
+    "boxed",
+    "rafter_ends",
+    "brackets"
+   ],
+   "weights": [
+    0.35,
+    0.35,
+    0.3
+   ]
+  },
+  "veranda": {
+   "type": "choice",
+   "values": [
+    "none",
+    "arcade_front",
+    "loggia_side",
+    "porch_columns",
+    "wrap"
+   ],
+   "weights": [
+    0.2,
+    0.3,
+    0.15,
+    0.25,
+    0.1
+   ]
+  },
+  "arch": {
+   "type": "choice",
+   "values": [
+    "round",
+    "segmental",
+    "flat"
+   ],
+   "weights": [
+    0.45,
+    0.35,
+    0.2
+   ]
+  },
+  "shutterSet": {
+   "type": "choice",
+   "values": [
+    "fv_windows_a",
+    "fv_windows_b"
+   ],
+   "weights": [
+    0.6,
+    0.4
+   ]
+  },
+  "winCell": {
+   "type": "choice",
+   "values": [
+    "arch_closed",
+    "arch_open",
+    "bifora",
+    "balconette",
+    "canopy",
+    "bay"
+   ],
+   "weights": [
+    0.25,
+    0.2,
+    0.15,
+    0.15,
+    0.15,
+    0.1
+   ]
+  },
+  "quoins": {
+   "type": "bool",
+   "p": 0.55
+  },
+  "chimney": {
+   "type": "choice",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "weights": [
+    0.4,
+    0.45,
+    0.15
+   ]
+  },
+  "upperBalcony": {
+   "type": "choice",
+   "values": [
+    "none",
+    "over_porch",
+    "corner"
+   ],
+   "weights": [
+    0.4,
+    0.4,
+    0.2
+   ],
+   "when": {
+    "floors": [
+     2,
+     3
+    ]
+   }
+  },
+  "entry": {
+   "type": "choice",
+   "values": [
+    "fv_doors_gates/entry_arch",
+    "fv_doors_gates/entry_panel"
+   ],
+   "weights": [
+    0.55,
+    0.45
+   ]
+  },
+  "stairs": {
+   "type": "choice",
+   "values": [
+    "straight",
+    "double_side",
+    "none"
+   ],
+   "weights": [
+    0.5,
+    0.3,
+    0.2
+   ]
+  },
+  "fence": {
+   "type": "choice",
+   "values": [
+    "fv_fence_balustrade/wall_railing",
+    "fv_fence_balustrade/spear_fence",
+    "fv_fence_balustrade/glazed_openwork",
+    "fv_fence_balustrade/balustrade",
+    "solid_wall"
+   ],
+   "weights": [
+    0.35,
+    0.25,
+    0.15,
+    0.1,
+    0.15
+   ]
+  },
+  "gate": {
+   "type": "choice",
+   "values": [
+    "fv_doors_gates/gate_double",
+    "fv_doors_gates/gate_single",
+    "both"
+   ],
+   "weights": [
+    0.45,
+    0.2,
+    0.35
+   ]
+  },
+  "garden": {
+   "type": "choice",
+   "values": [
+    "frangipani",
+    "mango",
+    "palms",
+    "paved_parking",
+    "overgrown"
+   ],
+   "weights": [
+    0.25,
+    0.2,
+    0.15,
+    0.25,
+    0.15
+   ],
+   "note": "tree species/props placed by XB6 vegetation from this tag"
+  },
+  "ac": {
+   "type": "choice",
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "weights": [
+    0.3,
+    0.35,
+    0.25,
+    0.1
+   ]
+  }
+ },
+ "neighbourKeys": [
+  "plan",
+  "floors",
+  "attic",
+  "paint",
+  "roof",
+  "veranda",
+  "arch",
+  "winCell",
+  "fence",
+  "shutterSet",
+  "quoins"
+ ],
+ "minNeighbourDistance": 5,
+ "grammar": {
+  "bays": "the real footprint polygon is the main body; plan adds: avant_corps = central (or entrance-side) projection 0.8–1.5 m with its own gable/pediment; L/T = second wing from footprint shape (split by longest edge); tower_corner = 3×3 m square tower one storey higher with pyramid roof at the corner nearest the street corner. Openings every 2.6–3.2 m along each facade; arch type on ground floor; upper floor windows aligned above.",
+  "vertical": "plinth plinthH (stairs to entry) · ground groundH · upper storeyH × (floors−1) · eave · roof (pitch roofPitch) · attic (dormers / oculus in gable / mansard) · chimneys",
+  "rules": [
+   "veranda attaches to the street-facing facade (arcade_front/porch) or the side (loggia_side); wrap = front + one side",
+   "boundary wall on the lot street edge with gate(s) aligned to the entry; fence infill per param; piers every 2.5–3 m",
+   "garden tag → XB6 vegetation (frangipani/mango/palms) and XD3 parking props",
+   "use=office/cafe_garden → small plate anchor on the gate pier (generic word, canvas); vacant_shuttered → all shutters closed + overgrown garden"
+  ]
+ },
+ "shopfrontSlot": {
+  "width": "n/a — no street shopfront; cafe_garden places D3 street props inside the gate",
+  "height": "-",
+  "inset": "-",
+  "contract": "D3-K plug-in contract: slot frame origin = slot bottom-left on the facade plane; size [W 3–6, H 3.6–4.2]; anchors {sign, awning, blade, lamp, plate} as listed in each shopfront module; states vacant/open/closed/temp_closed map to `front` textures (closed) or the D3 interior/fronts.json props (open). D3 fronts.json values (shutter box 0.3, awning 2.75→2.45 over 1.6 m, sign band 3.15–4.05) fit inside every slot of families 1a/1b/1c; fr_shop slots raise the sign band to groundH − 0.9 … − 0.1 (above the arch) and use a blade sign instead when the arch is round."
+ },
+ "roofSet": {
+  "shared": [
+   "roof_ton_rust",
+   "roof_ton_blue",
+   "roof_ton_red",
+   "roof_fibrecement",
+   "roof_flat_concrete",
+   "roof_nem_tiles",
+   "roof_marseille_aged",
+   "roof_marseille_new"
+  ],
+  "clutter": {
+   "atlas": "roof_clutter",
+   "geometry": [
+    "tank_h",
+    "tank_v",
+    "solar",
+    "antenna",
+    "pots",
+    "laundry",
+    "ac_unit",
+    "pergola",
+    "roof_shed_ton"
+   ],
+   "placement": "flat roofs only (and tum tops); keep 0.6 m from the front parapet; tanks over the stair core (rear third) 70 %; solar faces south (+z world south when available, else street side); max 1 antenna; LOD1/LOD2 = the clutter atlas cards (one crossed pair per item) within kit LOD1 radius, nothing beyond"
+  }
+ },
+ "night": {
+  "common": "Night glow = emit class card 0.05 behind each cut window cell (alpha holes reveal it). Lit probability by game hour h: 18–19 0.45, 19–22 0.70, 22–24 0.40, 0–5 0.08, 5–6 0.25; per window seeded (seed+floor+bay), re-rolled every game hour with 15 % churn. Colour mix: warm 3000 K #FFD9A0 / cool fluorescent 6500 K #E8F4FF / TV blue flicker #BFE6FF (2 %, 0.3 Hz). Curtain factor 0.4–1.0 per window. LOD1 uses the card baked night mask (same seeds) — the far city uses LOD2 window texture rows with the same probabilities.",
+  "coolShare": 0.3,
+  "groundShop": "gate pier lamps lit 18–05 (80 %); veranda warm light 50 %; office use: dark after 19:00"
+ },
+ "lodTier": {
+  "T3": "LOD0 ≤ 90 m full modules incl. reveals, side railings, glass planes, clutter; LOD1 cards to 450 m",
+  "T2": "same as T3; LOD0 ≤ 70 m",
+  "T2M": "LOD0 ≤ 40 m: no glass planes (cut fallback), balcony side railings dropped, clutter ≤ 3 items/building, cylinder seg 6; LOD1 ≤ 300 m",
+  "T1": "LOD0 ≤ 25 m: reveals become flat (cells drawn on the wall quad with parallax-lite off), no consoles/capital cards, clutter ≤ 1; LOD1 ≤ 250 m",
+  "T0": "LOD1 cards only to 180 m"
+ },
+ "budget": {
+  "lod0Tris": 6000,
+  "lod0Modules": 120,
+  "lod1": "wall quads + full roof mesh (roof silhouette is the villa identity) + boundary wall quads",
+  "lod2": "massing + roof"
+ },
+ "textureRefs": [
+  "coping",
+  "cornice",
+  "fv_doors_gates/entry_arch",
+  "fv_doors_gates/entry_panel",
+  "fv_doors_gates/gate_double",
+  "fv_doors_gates/gate_single",
+  "fv_fence_balustrade/balustrade",
+  "fv_fence_balustrade/glazed_openwork",
+  "fv_fence_balustrade/spear_fence",
+  "fv_fence_balustrade/wall_railing",
+  "fv_ridge_atlas/chimney",
+  "fv_ridge_atlas/ridge",
+  "fv_stone_plinth",
+  "quoins",
+  "sill",
+  "voussoirs"
+ ],
+ "modules": {
+  "wall_panel": {
+   "desc": "plain wall panel W × storeyH (party-wall returns at both ends 0.1 m)",
+   "size": [
+    4,
+    3.1,
+    0.2
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2,
+      1.55,
+      0
+     ],
+     "s": [
+      4,
+      3.1
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "fit": "sx sy"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "plinth": {
+   "desc": "raised plinth plinthH, rubble stone or stucco band",
+   "size": [
+    4,
+    0.7,
+    0.08
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      2,
+      0.35,
+      0.04
+     ],
+     "s": [
+      4,
+      0.7,
+      0.08
+     ],
+     "m": "wall",
+     "tex": "fv_stone_plinth",
+     "fit": "sx sy"
+    }
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 12,
+    "T1": 12
+   }
+  },
+  "arch_window": {
+   "desc": "arched window 1.2×2.2 + arch card (arch shape in the atlas cell), reveal 0.3",
+   "size": [
+    1.2,
+    2.2,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.6,
+      1.1,
+      -0.3
+     ],
+     "s": [
+      1.2,
+      2.2
+     ],
+     "m": "cut",
+     "tex": "$win",
+     "fit": "sx"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.1,
+      -0.15
+     ],
+     "s": [
+      0.3,
+      2.2
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "ry": 90,
+     "fit": "L"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.2,
+      1.1,
+      -0.15
+     ],
+     "s": [
+      0.3,
+      2.2
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "ry": -90,
+     "fit": "R"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.6,
+      2.2,
+      -0.15
+     ],
+     "s": [
+      1.2,
+      0.3
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "rx": 90,
+     "fit": "sx"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.6,
+      -0.035,
+      0.03
+     ],
+     "s": [
+      1.32,
+      0.07,
+      0.36
+     ],
+     "m": "trim",
+     "tex": "sill",
+     "fit": "sx"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.075,
+      1.1,
+      0.02
+     ],
+     "s": [
+      0.15,
+      2.35,
+      0.05
+     ],
+     "m": "trim",
+     "tex": "$surround",
+     "fit": "L"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.275,
+      1.1,
+      0.02
+     ],
+     "s": [
+      0.15,
+      2.35,
+      0.05
+     ],
+     "m": "trim",
+     "tex": "$surround",
+     "fit": "R"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.6,
+      2.275,
+      0.02
+     ],
+     "s": [
+      1.5,
+      0.15,
+      0.05
+     ],
+     "m": "trim",
+     "tex": "$surround",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 56,
+    "T2M": 56,
+    "T1": 52
+   }
+  },
+  "bay_window": {
+   "desc": "three-sided bay 2.6 wide 0.8 deep, own small hip roof",
+   "size": [
+    2.6,
+    3.2,
+    0.8
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      1.3,
+      1.5,
+      0.8
+     ],
+     "s": [
+      1.6,
+      2.4
+     ],
+     "m": "cut",
+     "tex": "$shutterSet/bay"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.25,
+      1.5,
+      0.4
+     ],
+     "s": [
+      0.95,
+      2.4
+     ],
+     "m": "cut",
+     "tex": "$shutterSet/arch_closed",
+     "ry": -60
+    },
+    {
+     "t": "p",
+     "p": [
+      2.35,
+      1.5,
+      0.4
+     ],
+     "s": [
+      0.95,
+      2.4
+     ],
+     "m": "cut",
+     "tex": "$shutterSet/arch_closed",
+     "ry": 60
+    },
+    {
+     "t": "p",
+     "p": [
+      1.3,
+      3,
+      0.4
+     ],
+     "s": [
+      2.6,
+      1
+     ],
+     "m": "roof",
+     "tex": "$roofTex",
+     "rx": -60
+    }
+   ],
+   "tris": {
+    "T3": 8,
+    "T2M": 8,
+    "T1": 8
+   }
+  },
+  "arcade_bay": {
+   "desc": "veranda arcade bay 2.6 wide: 2 columns + arch card + floor 0.15, depth 2.2",
+   "size": [
+    2.6,
+    3.8,
+    2.2
+   ],
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.15,
+      1.9,
+      0
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.8
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "c",
+     "p": [
+      2.45,
+      1.9,
+      0
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.8
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.3,
+      3.4,
+      0
+     ],
+     "s": [
+      2.6,
+      0.8
+     ],
+     "m": "trim",
+     "tex": "voussoirs"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.3,
+      3.9,
+      -1.1
+     ],
+     "s": [
+      2.6,
+      0.2,
+      2.2
+     ],
+     "m": "trim",
+     "tex": "cornice"
+    }
+   ],
+   "tris": {
+    "T3": 94,
+    "T2M": 62,
+    "T1": 62
+   }
+  },
+  "porch": {
+   "desc": "entry porch 3 × 2 on 2–4 columns, balcony above (upperBalcony over_porch)",
+   "size": [
+    3,
+    3.8,
+    2
+   ],
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.2,
+      1.9,
+      1.8
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.8
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "c",
+     "p": [
+      2.8,
+      1.9,
+      1.8
+     ],
+     "s": [
+      0.14,
+      0.16,
+      3.8
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      3.9,
+      0.9
+     ],
+     "s": [
+      3,
+      0.25,
+      2
+     ],
+     "m": "trim",
+     "tex": "cornice"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      4.5,
+      1.9
+     ],
+     "s": [
+      3,
+      1
+     ],
+     "m": "cut",
+     "tex": "fv_fence_balustrade/balustrade"
+    }
+   ],
+   "tris": {
+    "T3": 94,
+    "T2M": 62,
+    "T1": 62
+   }
+  },
+  "quoin_strip": {
+   "desc": "quoin strip at building corners (trim strip quoins, alternating long/short)",
+   "size": [
+    0.5,
+    3.8,
+    0.04
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.25,
+      1.9,
+      0.02
+     ],
+     "s": [
+      0.5,
+      3.8
+     ],
+     "m": "trim",
+     "tex": "quoins",
+     "fit": "sy"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "eave": {
+   "desc": "eave overhang 0.6–0.9 with rafter ends / brackets / boxed soffit",
+   "size": [
+    4,
+    0.25,
+    0.8
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      2,
+      0,
+      0.4
+     ],
+     "s": [
+      4,
+      0.12,
+      0.8
+     ],
+     "m": "trim",
+     "tex": "$eaveTex",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 12,
+    "T1": 12
+   }
+  },
+  "dormer": {
+   "desc": "roof dormer 1.2 × 1.4 with small hip hood",
+   "size": [
+    1.2,
+    1.4,
+    1.2
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.6,
+      0.7,
+      -0.6
+     ],
+     "s": [
+      1.2,
+      1.4,
+      1.2
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.6,
+      0.7,
+      0.01
+     ],
+     "s": [
+      0.8,
+      1
+     ],
+     "m": "cut",
+     "tex": "$shutterSet/dormer"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.6,
+      1.55,
+      -0.6
+     ],
+     "s": [
+      1.4,
+      1.3
+     ],
+     "m": "roof",
+     "tex": "$roofTex",
+     "rx": -55
+    }
+   ],
+   "tris": {
+    "T3": 16,
+    "T2M": 16,
+    "T1": 16
+   }
+  },
+  "oculus": {
+   "desc": "oculus in gable 0.8 Ø",
+   "size": [
+    0.8,
+    0.8,
+    0.1
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.4,
+      0.4,
+      0.02
+     ],
+     "s": [
+      0.8,
+      0.8
+     ],
+     "m": "cut",
+     "tex": "$shutterSet/oculus"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "chimney": {
+   "desc": "stucco chimney 0.6 × 0.6 × 1.4 above ridge + cap",
+   "size": [
+    0.6,
+    1.4,
+    0.6
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      0.7,
+      -0.3
+     ],
+     "s": [
+      0.6,
+      1.4,
+      0.6
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.3,
+      1.5,
+      -0.3
+     ],
+     "s": [
+      0.7,
+      0.5
+     ],
+     "m": "cut",
+     "tex": "fv_ridge_atlas/chimney"
+    }
+   ],
+   "tris": {
+    "T3": 14,
+    "T2M": 14,
+    "T1": 14
+   }
+  },
+  "ridge": {
+   "desc": "ridge/hip tile row card along roof edges (2 crossed cards)",
+   "size": [
+    4,
+    0.25,
+    0.25
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2,
+      0.12,
+      0
+     ],
+     "s": [
+      4,
+      0.25
+     ],
+     "m": "cut",
+     "tex": "fv_ridge_atlas/ridge",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "boundary_wall": {
+   "desc": "lot boundary: pier every 2.5–3 m (0.5×0.5×2.0, cap) + infill fence cell 1.8 h",
+   "size": [
+    2.8,
+    2,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      1,
+      0
+     ],
+     "s": [
+      0.5,
+      2,
+      0.5
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      2.05,
+      0
+     ],
+     "s": [
+      0.6,
+      0.12,
+      0.6
+     ],
+     "m": "trim",
+     "tex": "coping"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.65,
+      0.3,
+      0
+     ],
+     "s": [
+      2.3,
+      0.6,
+      0.25
+     ],
+     "m": "wall",
+     "tex": "fv_stone_plinth"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.65,
+      1.2,
+      0
+     ],
+     "s": [
+      2.3,
+      1.2
+     ],
+     "m": "cut",
+     "tex": "$fence",
+     "double": true
+    }
+   ],
+   "tris": {
+    "T3": 38,
+    "T2M": 38,
+    "T1": 38
+   }
+  },
+  "gate": {
+   "desc": "gate 3.0 (double) / 1.0 (single) between 2 taller piers 2.4 high",
+   "size": [
+    3,
+    2.4,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      -0.3,
+      1.2,
+      0
+     ],
+     "s": [
+      0.6,
+      2.4,
+      0.6
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      3.3,
+      1.2,
+      0
+     ],
+     "s": [
+      0.6,
+      2.4,
+      0.6
+     ],
+     "m": "wall",
+     "tex": "$wall"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      1.05,
+      0
+     ],
+     "s": [
+      3,
+      2.1
+     ],
+     "m": "cut",
+     "tex": "$gate",
+     "double": true
+    }
+   ],
+   "tris": {
+    "T3": 26,
+    "T2M": 26,
+    "T1": 26
+   }
+  },
+  "entry_door": {
+   "desc": "entrance door 1.6 × 3.0 + stairs (plinthH/0.17 steps)",
+   "size": [
+    1.6,
+    3,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.8,
+      1.5,
+      -0.3
+     ],
+     "s": [
+      1.6,
+      3
+     ],
+     "m": "cut",
+     "tex": "$entry",
+     "fit": "sx"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.5,
+      -0.15
+     ],
+     "s": [
+      0.3,
+      3
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "ry": 90,
+     "fit": "L"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.6,
+      1.5,
+      -0.15
+     ],
+     "s": [
+      0.3,
+      3
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "ry": -90,
+     "fit": "R"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.8,
+      3,
+      -0.15
+     ],
+     "s": [
+      1.6,
+      0.3
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "rx": 90,
+     "fit": "sx"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.1,
+      1.5,
+      0.02
+     ],
+     "s": [
+      0.2,
+      3.2,
+      0.05
+     ],
+     "m": "trim",
+     "tex": "$surround",
+     "fit": "L"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.7,
+      1.5,
+      0.02
+     ],
+     "s": [
+      0.2,
+      3.2,
+      0.05
+     ],
+     "m": "trim",
+     "tex": "$surround",
+     "fit": "R"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      3.1,
+      0.02
+     ],
+     "s": [
+      2,
+      0.2,
+      0.05
+     ],
+     "m": "trim",
+     "tex": "$surround",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 44,
+    "T2M": 44,
+    "T1": 40
+   }
+  },
+  "ac_unit": {
+   "desc": "AC outdoor unit on bracket",
+   "size": [
+    0.8,
+    0.55,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      0.28,
+      0.17
+     ],
+     "s": [
+      0.8,
+      0.55,
+      0.3
+     ],
+     "m": "metal",
+     "tex": "m.ac_white"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      -0.02,
+      0.2
+     ],
+     "s": [
+      0.8,
+      0.03,
+      0.4
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    }
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 24,
+    "T1": 24
+   }
+  }
+ },
+ "signatureCombinations": 386983526400000
+}

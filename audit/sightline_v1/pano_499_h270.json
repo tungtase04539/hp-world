@@ -1,0 +1,28 @@
+{
+ "id": "pano_499_h270",
+ "x": -60.8,
+ "z": -839.3,
+ "near": {
+  "d": 3.22,
+  "name": "fab#11353",
+  "kind": "fab",
+  "b": 11353,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.03,
+  "off": 2,
+  "el": -3,
+  "fpAt": 11353,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 12,
+ "confidence": 0.82,
+ "note": "Real centre band shows a weathered blue building facade across the street, behind a planter and parked car; no near wall.",
+ "usd": 0.004452899999999999
+}

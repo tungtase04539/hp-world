@@ -1,0 +1,37 @@
+{
+  "schema": "npc5-body/2",
+  "sourceSchema": "npc5-source/1",
+  "assetPin": "50c4ff4912ca9628497000cc06d615891e62acff",
+  "profile": { "name": "n2SharedBody", "version": 2, "npcOnly": true },
+  "urls": ["assets/npc5/N1_body_<sex>.glb", "assets_lite/npc5/N1_body_<sex>.glb"],
+  "lod": "hero",
+  "decimationOwner": "NK1k",
+  "sources": [
+    { "path": "assets/N1_Nam.glb", "sex": "male", "sha256": "5d9990dce1c53f17efc899639de6e3a3021f36435c509ae4cc476ce7ab29c84e" },
+    { "path": "assets/N1_Nu.glb", "sex": "female", "sha256": "09249d7d3b5aa0217b463502075d81e42f8d1b3b2fd0ca98cfc6001127214cfb" },
+    { "path": "assets/n2s/N1_body_male.glb", "sex": "male", "sha256": "b77c7ff2fb3088f6d49a93895fb385cd86e5811aa58870c565a5188c3160a082" },
+    { "path": "assets/n2s/N1_body_female.glb", "sex": "female", "sha256": "a7d606b256aaee7280dfca5963e5d0bb84a63d0909588d7d2268a465fa759cda" }
+  ],
+  "rig": {
+    "positionUnits": "metres",
+    "preserveNormalizationRestBindsClips": true,
+    "jointNames": ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase", "Spine02", "Spine01", "Spine", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "neck", "Head", "head_end", "headfront", "RightShoulder", "RightArm", "RightForeArm", "RightHand"],
+    "influences": 4,
+    "weightSumTolerance": 0.0001,
+    "rootHeightScale": { "min": 0.9, "max": 1.06, "reference": "measured source bind-pose crown per sex" },
+    "socketOffsets": "metres converted by the inverse linear part of each source bone world matrix"
+  },
+  "morphs": {
+    "face": ["jawW", "faceL", "cheek", "noseW", "noseB", "browR", "eyeH", "eyeS", "lipF", "chin", "sag"],
+    "faceRange": [-0.8, 0.8],
+    "nonnegative": ["eyeH", "sag"],
+    "limitMm": { "jawW": 8, "faceL": 6, "cheek": 5, "noseW": 4, "noseB": 3, "browR": 3, "eyeH": 2.5, "eyeS": 1.5, "lipF": 2, "chin": 4, "sag": 5 },
+    "build": ["build_slim", "build_heavy", "build_athletic"],
+    "buildRange": [0, 0.7],
+    "atWeight": 0.7,
+    "multipliers": { "build_slim": { "girth": 0.94, "shoulder": 0.97 }, "build_heavy": { "girth": 1.1, "shoulder": 1.03 }, "build_athletic": { "girth": 1.02, "shoulder": 1.05 } },
+    "protected": "neck and hand identity vertices and their garment boundary; head keys confined to the head; coherent eye/mouth field"
+  },
+  "determinism": { "seed": 0, "roundDecimals": 9, "manifestPaths": "relative", "blendContainerExcluded": true },
+  "scope": "Schema, rig and pinned-source receipt only. Actual geometry and validation belong to the external build manifest."
+}

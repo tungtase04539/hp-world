@@ -1,0 +1,138 @@
+TEST_SELECT_INFO base=433f29fb31f08504640c06474356f834e1619163 changed=16 selected=27/1239 full=no graph_ms=1883 parsed=3692 reparsed=3692
+{
+ "base": "433f29fb31f08504640c06474356f834e1619163",
+ "changed": [
+  "jobs-out/GBG1/.gitignore",
+  "jobs-out/GBG1/bounded.mjs",
+  "jobs-out/GBG1/driver.mjs",
+  "jobs-out/GBG1/new-test-green.log",
+  "jobs-out/GBG1/new-test-green.log.command.json",
+  "jobs-out/GBG1/new-test-red.log",
+  "jobs-out/GBG1/new-test-red.log.command.json",
+  "jobs-out/GBG1/prepare-final.log",
+  "jobs-out/GBG1/prepare-final.log.command.json",
+  "jobs-out/GBG1/prepare.log",
+  "jobs-out/GBG1/prepare.log.command.json",
+  "jobs-out/GBG1/provenance.json",
+  "jobs-out/GBG1/selector-plan.log",
+  "tests/gfx_gbg1_gpu.test.mjs",
+  "tools/qa/gfx/xb2ch_probe.mjs",
+  "tools/qa/gfx/xb5b_accept.mjs"
+ ],
+ "selected": [
+  {
+   "file": "tests/a14_phone_icons.test.mjs",
+   "reason": "dep: tests/a14_phone_icons.test.mjs =>* jobs-out/GBG1/.gitignore [register]"
+  },
+  {
+   "file": "tests/a1_release_guard.test.mjs",
+   "reason": "dep: tests/a1_release_guard.test.mjs ~> tools/check_assets.mjs =>>* jobs-out/GBG1/.gitignore [register]"
+  },
+  {
+   "file": "tests/ai/ds_bestof.test.mjs",
+   "reason": "dep: tests/ai/ds_bestof.test.mjs -> tools/ai/ds_bestof.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_fanout.test.mjs",
+   "reason": "dep: tests/ai/ds_fanout.test.mjs -> tools/ai/ds_fanout.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_panel.test.mjs",
+   "reason": "dep: tests/ai/ds_panel.test.mjs -> tools/ai/ds_panel.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_pano_ab.test.mjs",
+   "reason": "dep: tests/ai/ds_pano_ab.test.mjs -> tools/qa/ab_select.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_safety.test.mjs",
+   "reason": "dep: tests/ai/ds_safety.test.mjs -> tools/ai/ds_bestof.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/e10_hermetic_census.test.mjs",
+   "reason": "dep: tests/e10_hermetic_census.test.mjs => tests/gfx_gbg1_gpu.test.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_ao1a_bake.test.mjs",
+   "reason": "dep: tests/gfx_ao1a_bake.test.mjs ~> tools/gfx/bake_kit_ao.mjs =>> tools/qa/gfx/xb2ch_probe.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_gbg1_gpu.test.mjs",
+   "reason": "changed"
+  },
+  {
+   "file": "tests/gfx_ktx2.test.mjs",
+   "reason": "dep: tests/gfx_ktx2.test.mjs ~> tools/gfx/bake_kit_ao.mjs =>> tools/qa/gfx/xb2ch_probe.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_x0es2_publication.test.mjs",
+   "reason": "dep: tests/gfx_x0es2_publication.test.mjs -> tools/gfx/x0es2_rebuild.mjs -> tools/gfx/ingest.mjs ~> tools/gfx/bake_kit_ao.mjs =>> tools/qa/gfx/xb2ch_probe.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb5b_accept.test.mjs",
+   "reason": "dep: tests/gfx_xb5b_accept.test.mjs -> tools/qa/gfx/xb5b_accept.mjs [register]"
+  },
+  {
+   "file": "tests/pages/build_pages.test.mjs",
+   "reason": "dep: tests/pages/build_pages.test.mjs =>* jobs-out/GBG1/.gitignore"
+  },
+  {
+   "file": "tests/pages/rel2_release_blockers.test.mjs",
+   "reason": "dep: tests/pages/rel2_release_blockers.test.mjs =>* jobs-out/GBG1/.gitignore"
+  },
+  {
+   "file": "tests/pol1_provenance.test.mjs",
+   "reason": "name: 'provenance' (jobs-out/GBG1/provenance.json)"
+  },
+  {
+   "file": "tests/ring_prep_final_data.test.mjs",
+   "reason": "dep: tests/ring_prep_final_data.test.mjs =>* jobs-out/GBG1/.gitignore [register]"
+  },
+  {
+   "file": "tests/ring_prep_osm_data.test.mjs",
+   "reason": "dep: tests/ring_prep_osm_data.test.mjs => tests/gfx_gbg1_gpu.test.mjs [register]"
+  },
+  {
+   "file": "tests/v2/g16a_ingestion.test.mjs",
+   "reason": "dep: tests/v2/g16a_ingestion.test.mjs =>* jobs-out/GBG1/.gitignore"
+  },
+  {
+   "file": "tests/v2/g3a_isolation.test.mjs",
+   "reason": "dep: tests/v2/g3a_isolation.test.mjs -> tests/helpers/nx21_port_isolation.mjs => jobs-out/GBG1/.gitignore"
+  },
+  {
+   "file": "tests/v2/g3c_isolation.test.mjs",
+   "reason": "dep: tests/v2/g3c_isolation.test.mjs -> tests/helpers/nx21_port_isolation.mjs => jobs-out/GBG1/.gitignore"
+  },
+  {
+   "file": "tests/v2/g4d_isolation.test.mjs",
+   "reason": "dep: tests/v2/g4d_isolation.test.mjs ~> tools/qa/gfx/xb2ch_probe.mjs"
+  },
+  {
+   "file": "tests/v2/i1e_activation.test.mjs",
+   "reason": "dep: tests/v2/i1e_activation.test.mjs ~> tools/qa/i1_boot_smoke.mjs -> tools/qa/i1_offgraph.mjs =>> tools/qa/gfx/xb2ch_probe.mjs"
+  },
+  {
+   "file": "tests/v2/i1h_qa.test.mjs",
+   "reason": "dep: tests/v2/i1h_qa.test.mjs -> tools/qa/i1h_materials.mjs ~> tools/qa/i1_offparity.mjs -> tools/qa/i1_offgraph.mjs =>> tools/qa/gfx/xb2ch_probe.mjs"
+  },
+  {
+   "file": "tests/v2/nx21_port_isolation.test.mjs",
+   "reason": "dep: tests/v2/nx21_port_isolation.test.mjs -> tests/helpers/nx21_port_isolation.mjs => jobs-out/GBG1/.gitignore"
+  },
+  {
+   "file": "tests/voice_qa/contracts.test.mjs",
+   "reason": "dep: tests/voice_qa/contracts.test.mjs -> tools/voice_qa/cli.mjs -> tools/voice_qa/host.mjs =>> tools/qa/gfx/xb2ch_probe.mjs"
+  },
+  {
+   "file": "tests/voice_qa/host.test.mjs",
+   "reason": "dep: tests/voice_qa/host.test.mjs -> tools/voice_qa/cli.mjs -> tools/voice_qa/host.mjs =>> tools/qa/gfx/xb2ch_probe.mjs"
+  }
+ ],
+ "full": false,
+ "total": 1239,
+ "selectedBeforeFull": 27,
+ "graphMs": 1883,
+ "parsed": 3692,
+ "reparsed": 3692
+}

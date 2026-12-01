@@ -1,0 +1,313 @@
+{
+  "sources": [
+    {
+      "path": "D4/assets/garment_flats.svg",
+      "bytes": 54188,
+      "sha256": "6648102eaa0d91ffb44bd080bcceeffa2cd58aec00c5978def69916a6289182a",
+      "lfSha256": "6648102eaa0d91ffb44bd080bcceeffa2cd58aec00c5978def69916a6289182a"
+    },
+    {
+      "path": "D4/assets/height_chart.svg",
+      "bytes": 12933,
+      "sha256": "636d83c92395329e4ad29ddeb509ef42ef40656e14643eee1c49f7023866e2f2",
+      "lfSha256": "636d83c92395329e4ad29ddeb509ef42ef40656e14643eee1c49f7023866e2f2"
+    },
+    {
+      "path": "D4/assets/icons/craft_mark.svg",
+      "bytes": 854,
+      "sha256": "87e24388e66376aa420658f37f194370480c68a1c893b31bbcfa9ab1054a2a63",
+      "lfSha256": "8eafaaef727d3cff654971d022f0d1ff0c1b84ff679b9733c5ba1bece3f183cb"
+    },
+    {
+      "path": "D4/assets/icons/origin_bamboo_rod.svg",
+      "bytes": 392,
+      "sha256": "6403a3793dda72cc0c1864693d779228bea21063bc45131b4d0eae23d5de7e5a",
+      "lfSha256": "6403a3793dda72cc0c1864693d779228bea21063bc45131b4d0eae23d5de7e5a"
+    },
+    {
+      "path": "D4/assets/icons/origin_bicycle.svg",
+      "bytes": 425,
+      "sha256": "1eb52aef308a88e08bf10cb68d765784b2ae015c9e335ec9840dcd51fac6ca1c",
+      "lfSha256": "1eb52aef308a88e08bf10cb68d765784b2ae015c9e335ec9840dcd51fac6ca1c"
+    },
+    {
+      "path": "D4/assets/icons/origin_camera_old.svg",
+      "bytes": 389,
+      "sha256": "68792ba3bdc2f5b8f4d19086db303c8fa7e1ba078505563cba37d18ee9a6ac9e",
+      "lfSha256": "68792ba3bdc2f5b8f4d19086db303c8fa7e1ba078505563cba37d18ee9a6ac9e"
+    },
+    {
+      "path": "D4/assets/icons/origin_hardhat_gloves.svg",
+      "bytes": 435,
+      "sha256": "bb561d12692edf452d2f12bf7d03e59e6afafd66f37342d7701046391101fcfc",
+      "lfSha256": "bb561d12692edf452d2f12bf7d03e59e6afafd66f37342d7701046391101fcfc"
+    },
+    {
+      "path": "D4/assets/icons/origin_knife_roll.svg",
+      "bytes": 395,
+      "sha256": "485c60d6a5bd850fe1ba2c3d71d8e4b4cd93225ee7eb60541af6df1c1b72f84a",
+      "lfSha256": "485c60d6a5bd850fe1ba2c3d71d8e4b4cd93225ee7eb60541af6df1c1b72f84a"
+    },
+    {
+      "path": "D4/assets/icons/origin_rental_key.svg",
+      "bytes": 444,
+      "sha256": "b66789c273538ca2403ca8f33d6d8dc7074d208a5fdfdc7f55330a32240576b4",
+      "lfSha256": "b66789c273538ca2403ca8f33d6d8dc7074d208a5fdfdc7f55330a32240576b4"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K1.svg",
+      "bytes": 38489,
+      "sha256": "867ca379be38023cd9da7762f5b30801668856fa679a7daf7520ee2a8677e137",
+      "lfSha256": "867ca379be38023cd9da7762f5b30801668856fa679a7daf7520ee2a8677e137"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K2.svg",
+      "bytes": 39359,
+      "sha256": "6e02bf9c313c8efddca66c6a399bf54763c425a5a51096f6bf6bcf22078f43d5",
+      "lfSha256": "6e02bf9c313c8efddca66c6a399bf54763c425a5a51096f6bf6bcf22078f43d5"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K3.svg",
+      "bytes": 38118,
+      "sha256": "33d1e317d4b5724755b724bf0f2014673b52102847e0e0079190704afd26e7f9",
+      "lfSha256": "33d1e317d4b5724755b724bf0f2014673b52102847e0e0079190704afd26e7f9"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K4.svg",
+      "bytes": 38515,
+      "sha256": "33f5a23ecdf50cfe5a35da16a77b38a07b64347f8c62e3c9fa7c996e8345ceb1",
+      "lfSha256": "33f5a23ecdf50cfe5a35da16a77b38a07b64347f8c62e3c9fa7c996e8345ceb1"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K5.svg",
+      "bytes": 36877,
+      "sha256": "0ae27362a0838bd62602dce396284a3142c3fca167f0fbb5ffb09fd77ad82460",
+      "lfSha256": "0ae27362a0838bd62602dce396284a3142c3fca167f0fbb5ffb09fd77ad82460"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K6.svg",
+      "bytes": 41155,
+      "sha256": "dc6e7f8094a1d876b3572949947533b657fb1cce429252d70630b8a09a17b71e",
+      "lfSha256": "dc6e7f8094a1d876b3572949947533b657fb1cce429252d70630b8a09a17b71e"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K7.svg",
+      "bytes": 34869,
+      "sha256": "9f5fb447243836e6d970af13180c4c3786a0a727272250be4e1336827ea3656c",
+      "lfSha256": "9f5fb447243836e6d970af13180c4c3786a0a727272250be4e1336827ea3656c"
+    },
+    {
+      "path": "D4/assets/lineups/lineup_K8.svg",
+      "bytes": 38243,
+      "sha256": "fc98a28c7ec7ce8731563e34b192bcaec552afd9dd890ac60fe36ce28c93fa6d",
+      "lfSha256": "fc98a28c7ec7ce8731563e34b192bcaec552afd9dd890ac60fe36ce28c93fa6d"
+    },
+    {
+      "path": "D4/assets/palette.svg",
+      "bytes": 4720,
+      "sha256": "5ccec7623691c947147b37d25aa22309dcfb8f8ac0e80ff53e378d6f30cc7a4c",
+      "lfSha256": "5ccec7623691c947147b37d25aa22309dcfb8f8ac0e80ff53e378d6f30cc7a4c"
+    },
+    {
+      "path": "D4/assets/sockets.svg",
+      "bytes": 2959,
+      "sha256": "01125d941fae34382f00c5f2a349f2319a7224ee6aa360c061211900b082c597",
+      "lfSha256": "47858265b7556ea45b19a2cf1ff84d1b8678dc4b41183639f9d2f47b8411e553"
+    },
+    {
+      "path": "D4/data/garment_flats_order.json",
+      "bytes": 246,
+      "sha256": "3b2f310c4cc4da2ca7e813c87a1810af14ab887dc19c02d9e22d85e1130c7576",
+      "lfSha256": "3b2f310c4cc4da2ca7e813c87a1810af14ab887dc19c02d9e22d85e1130c7576"
+    },
+    {
+      "path": "D4/data/kit.json",
+      "bytes": 54330,
+      "sha256": "fc40de2057d57467e5ff21c4cd5898564948ba031894178fe0253f72741395cd",
+      "lfSha256": "fc40de2057d57467e5ff21c4cd5898564948ba031894178fe0253f72741395cd"
+    },
+    {
+      "path": "D4/data/looks.json",
+      "bytes": 90571,
+      "sha256": "679944ba6a236390ae28fd307b71ce63862bc0d547344afe58b2fa421ad47a21",
+      "lfSha256": "679944ba6a236390ae28fd307b71ce63862bc0d547344afe58b2fa421ad47a21"
+    },
+    {
+      "path": "D4/data/player_outfits.json",
+      "bytes": 12786,
+      "sha256": "bed51c8e55bbc8efc83b84393830bd6306fcd0df359d5aec21c5623129c10ea8",
+      "lfSha256": "bed51c8e55bbc8efc83b84393830bd6306fcd0df359d5aec21c5623129c10ea8"
+    },
+    {
+      "path": "D4/SPEC.md",
+      "bytes": 76219,
+      "sha256": "b821fd8c7f2ccbbeac1fb4eaf476de74b5921614fcfa00a383c19bf854675aff",
+      "lfSha256": "b821fd8c7f2ccbbeac1fb4eaf476de74b5921614fcfa00a383c19bf854675aff"
+    },
+    {
+      "path": "D4/src/build.mjs",
+      "bytes": 33810,
+      "sha256": "80c2e2364dbc54718616b3cc3355779fe6f3cd6019cd0530a47f98f859ac0947",
+      "lfSha256": "4f9e4994db3481e6c1023801f5db9c101ac331844af24ef13fb5ced219b39df6"
+    },
+    {
+      "path": "D4/src/kit.mjs",
+      "bytes": 30602,
+      "sha256": "c4620142ddc111739a0f4ff0a0112564c4345683ee38014ca0d7b11e4ebaabb7",
+      "lfSha256": "c4620142ddc111739a0f4ff0a0112564c4345683ee38014ca0d7b11e4ebaabb7"
+    },
+    {
+      "path": "D4/src/npcs.mjs",
+      "bytes": 26874,
+      "sha256": "493ed21f79ee0b4cc28725ca503484333e5b7e2d33e3eeb63dce59264ddbfa2f",
+      "lfSha256": "b1e8b6b2bc03daf2fbdae79f1e88a9783e81008cd317a2efe91795e572980ca0"
+    }
+  ],
+  "ingestion": [
+    {
+      "path": "assets/v2/D4/garment_flats.svg",
+      "source": "D4/assets/garment_flats.svg",
+      "bytes": 54188,
+      "sha256": "6648102eaa0d91ffb44bd080bcceeffa2cd58aec00c5978def69916a6289182a"
+    },
+    {
+      "path": "assets/v2/D4/height_chart.svg",
+      "source": "D4/assets/height_chart.svg",
+      "bytes": 12933,
+      "sha256": "636d83c92395329e4ad29ddeb509ef42ef40656e14643eee1c49f7023866e2f2"
+    },
+    {
+      "path": "assets/v2/D4/icons/craft_mark.svg",
+      "source": "D4/assets/icons/craft_mark.svg",
+      "bytes": 854,
+      "sha256": "87e24388e66376aa420658f37f194370480c68a1c893b31bbcfa9ab1054a2a63"
+    },
+    {
+      "path": "assets/v2/D4/icons/origin_bamboo_rod.svg",
+      "source": "D4/assets/icons/origin_bamboo_rod.svg",
+      "bytes": 392,
+      "sha256": "6403a3793dda72cc0c1864693d779228bea21063bc45131b4d0eae23d5de7e5a"
+    },
+    {
+      "path": "assets/v2/D4/icons/origin_bicycle.svg",
+      "source": "D4/assets/icons/origin_bicycle.svg",
+      "bytes": 425,
+      "sha256": "1eb52aef308a88e08bf10cb68d765784b2ae015c9e335ec9840dcd51fac6ca1c"
+    },
+    {
+      "path": "assets/v2/D4/icons/origin_camera_old.svg",
+      "source": "D4/assets/icons/origin_camera_old.svg",
+      "bytes": 389,
+      "sha256": "68792ba3bdc2f5b8f4d19086db303c8fa7e1ba078505563cba37d18ee9a6ac9e"
+    },
+    {
+      "path": "assets/v2/D4/icons/origin_hardhat_gloves.svg",
+      "source": "D4/assets/icons/origin_hardhat_gloves.svg",
+      "bytes": 435,
+      "sha256": "bb561d12692edf452d2f12bf7d03e59e6afafd66f37342d7701046391101fcfc"
+    },
+    {
+      "path": "assets/v2/D4/icons/origin_knife_roll.svg",
+      "source": "D4/assets/icons/origin_knife_roll.svg",
+      "bytes": 395,
+      "sha256": "485c60d6a5bd850fe1ba2c3d71d8e4b4cd93225ee7eb60541af6df1c1b72f84a"
+    },
+    {
+      "path": "assets/v2/D4/icons/origin_rental_key.svg",
+      "source": "D4/assets/icons/origin_rental_key.svg",
+      "bytes": 444,
+      "sha256": "b66789c273538ca2403ca8f33d6d8dc7074d208a5fdfdc7f55330a32240576b4"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K1.svg",
+      "source": "D4/assets/lineups/lineup_K1.svg",
+      "bytes": 38489,
+      "sha256": "867ca379be38023cd9da7762f5b30801668856fa679a7daf7520ee2a8677e137"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K2.svg",
+      "source": "D4/assets/lineups/lineup_K2.svg",
+      "bytes": 39359,
+      "sha256": "6e02bf9c313c8efddca66c6a399bf54763c425a5a51096f6bf6bcf22078f43d5"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K3.svg",
+      "source": "D4/assets/lineups/lineup_K3.svg",
+      "bytes": 38118,
+      "sha256": "33d1e317d4b5724755b724bf0f2014673b52102847e0e0079190704afd26e7f9"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K4.svg",
+      "source": "D4/assets/lineups/lineup_K4.svg",
+      "bytes": 38515,
+      "sha256": "33f5a23ecdf50cfe5a35da16a77b38a07b64347f8c62e3c9fa7c996e8345ceb1"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K5.svg",
+      "source": "D4/assets/lineups/lineup_K5.svg",
+      "bytes": 36877,
+      "sha256": "0ae27362a0838bd62602dce396284a3142c3fca167f0fbb5ffb09fd77ad82460"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K6.svg",
+      "source": "D4/assets/lineups/lineup_K6.svg",
+      "bytes": 41155,
+      "sha256": "dc6e7f8094a1d876b3572949947533b657fb1cce429252d70630b8a09a17b71e"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K7.svg",
+      "source": "D4/assets/lineups/lineup_K7.svg",
+      "bytes": 34869,
+      "sha256": "9f5fb447243836e6d970af13180c4c3786a0a727272250be4e1336827ea3656c"
+    },
+    {
+      "path": "assets/v2/D4/lineups/lineup_K8.svg",
+      "source": "D4/assets/lineups/lineup_K8.svg",
+      "bytes": 38243,
+      "sha256": "fc98a28c7ec7ce8731563e34b192bcaec552afd9dd890ac60fe36ce28c93fa6d"
+    },
+    {
+      "path": "assets/v2/D4/palette.svg",
+      "source": "D4/assets/palette.svg",
+      "bytes": 4720,
+      "sha256": "5ccec7623691c947147b37d25aa22309dcfb8f8ac0e80ff53e378d6f30cc7a4c"
+    },
+    {
+      "path": "assets/v2/D4/sockets.svg",
+      "source": "D4/assets/sockets.svg",
+      "bytes": 2959,
+      "sha256": "01125d941fae34382f00c5f2a349f2319a7224ee6aa360c061211900b082c597"
+    },
+    {
+      "path": "content/v2/look_kit.json",
+      "source": "D4/data/kit.json",
+      "bytes": 54330,
+      "sha256": "fc40de2057d57467e5ff21c4cd5898564948ba031894178fe0253f72741395cd"
+    },
+    {
+      "path": "content/v2/npc_looks.json",
+      "source": "D4/data/looks.json",
+      "bytes": 90571,
+      "sha256": "679944ba6a236390ae28fd307b71ce63862bc0d547344afe58b2fa421ad47a21"
+    },
+    {
+      "path": "content/v2/player_outfits.json",
+      "source": "D4/data/player_outfits.json",
+      "bytes": 12786,
+      "sha256": "bed51c8e55bbc8efc83b84393830bd6306fcd0df359d5aec21c5623129c10ea8"
+    },
+    {
+      "path": "docs/v2/design/D4/SPEC.md",
+      "source": "D4/SPEC.md",
+      "bytes": 76219,
+      "sha256": "b821fd8c7f2ccbbeac1fb4eaf476de74b5921614fcfa00a383c19bf854675aff"
+    }
+  ],
+  "references": [
+    {
+      "path": "content/v2/npc_index.json",
+      "bytes": 2029219,
+      "sha256": "123c1cf24d292add23daef4a3773a6c84e28e574e62ad4f9b686325aec15d2b7"
+    }
+  ]
+}

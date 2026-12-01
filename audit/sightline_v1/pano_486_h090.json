@@ -1,0 +1,28 @@
+{
+ "id": "pano_486_h090",
+ "x": 742,
+ "z": 501.4,
+ "near": {
+  "d": 3.13,
+  "name": "fab#5969",
+  "kind": "fab",
+  "b": 5969,
+  "flags": "MS|PANO|EDIT",
+  "y": 2.04,
+  "off": -8,
+  "el": -3,
+  "fpAt": 5969,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.85,
+ "note": "Cafe Ngoc Nang glass shopfront fills centre band ~4-5 m away, with potted palm and parked scooter in front.",
+ "usd": 0.000903972
+}

@@ -1,0 +1,7 @@
+{
+  "note": "Finite fractional G3 recorder times; G0/G3a schema does not require integer milliseconds.",
+  "raw": [
+    {"atMs": 200.375, "kind": "kd", "payload": {"c": "lift"}},
+    {"atMs": 1101.875, "kind": "ku", "payload": {"c": "lift"}}
+  ]
+}

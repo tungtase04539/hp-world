@@ -1,0 +1,1197 @@
+{
+  "version": 1,
+  "cases": {
+    "perfect": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 1200,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 1845,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 2519,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3158,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3758,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 4427,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5044,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5658,
+          "reactionMs": 600,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 6329,
+          "reactionMs": 600,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "start",
+              "x": 0.85,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 6629,
+          "reactionMs": 900,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.15,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 6929,
+          "reactionMs": 1200,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.15,
+              "y": 0.15
+            }
+          }
+        },
+        {
+          "atMs": 7229,
+          "reactionMs": 1500,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.85,
+              "y": 0.15
+            }
+          }
+        },
+        {
+          "atMs": 7529,
+          "reactionMs": 1800,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "end",
+              "x": 0.85,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 8129,
+          "reactionMs": 600,
+          "kind": "tip",
+          "payload": {
+            "cueId": "c9",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 8729,
+          "reactionMs": 600,
+          "kind": "heat_high",
+          "payload": {
+            "cueId": "c10",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 82700,
+          "reactionMs": 26657,
+          "kind": "heat_low",
+          "payload": {
+            "cueId": "c11",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 83300,
+          "reactionMs": 600,
+          "kind": "raft_lift",
+          "payload": {
+            "cueId": "c12",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 83900,
+          "reactionMs": 600,
+          "kind": "basket_down",
+          "payload": {
+            "cueId": "c13",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 96400,
+          "reactionMs": 12500,
+          "kind": "basket_up",
+          "payload": {
+            "cueId": "c14",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 97000,
+          "reactionMs": 600,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c15",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 97600,
+          "reactionMs": 600,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c16",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 98200,
+          "reactionMs": 600,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c17",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 2
+          }
+        },
+        {
+          "atMs": 98800,
+          "reactionMs": 600,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c18",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 3
+          }
+        },
+        {
+          "atMs": 99400,
+          "reactionMs": 600,
+          "kind": "pour_start",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 100600,
+          "reactionMs": 1800,
+          "kind": "pour_release",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 600,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c20",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        }
+      ]
+    },
+    "average": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 1800,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 2445,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3119,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3758,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 4358,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5027,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5644,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 6258,
+          "reactionMs": 1200,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 6929,
+          "reactionMs": 1200,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "start",
+              "x": 0.85,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 7229,
+          "reactionMs": 1500,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.15,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 7529,
+          "reactionMs": 1800,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.15,
+              "y": 0.15
+            }
+          }
+        },
+        {
+          "atMs": 7829,
+          "reactionMs": 2100,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.85,
+              "y": 0.15
+            }
+          }
+        },
+        {
+          "atMs": 8129,
+          "reactionMs": 2400,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "end",
+              "x": 0.85,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 8729,
+          "reactionMs": 1200,
+          "kind": "tip",
+          "payload": {
+            "cueId": "c9",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 9329,
+          "reactionMs": 1200,
+          "kind": "heat_high",
+          "payload": {
+            "cueId": "c10",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 83300,
+          "reactionMs": 27257,
+          "kind": "heat_low",
+          "payload": {
+            "cueId": "c11",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 83900,
+          "reactionMs": 1200,
+          "kind": "raft_lift",
+          "payload": {
+            "cueId": "c12",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 84500,
+          "reactionMs": 1200,
+          "kind": "basket_down",
+          "payload": {
+            "cueId": "c13",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 97000,
+          "reactionMs": 13100,
+          "kind": "basket_up",
+          "payload": {
+            "cueId": "c14",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 97600,
+          "reactionMs": 1200,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c15",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 98200,
+          "reactionMs": 1200,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c16",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 98800,
+          "reactionMs": 1200,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c17",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 2
+          }
+        },
+        {
+          "atMs": 99400,
+          "reactionMs": 1200,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c18",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 3
+          }
+        },
+        {
+          "atMs": 100000,
+          "reactionMs": 1200,
+          "kind": "pour_start",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 2400,
+          "kind": "pour_release",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 101800,
+          "reactionMs": 1200,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c20",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        }
+      ]
+    },
+    "sloppy": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 2400,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3045,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3719,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 4358,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 4958,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5627,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 6244,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 6858,
+          "reactionMs": 1800,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 7529,
+          "reactionMs": 1800,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "start",
+              "x": 0.5175,
+              "y": 0.5175
+            }
+          }
+        },
+        {
+          "atMs": 7829,
+          "reactionMs": 2100,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.4825,
+              "y": 0.5175
+            }
+          }
+        },
+        {
+          "atMs": 8129,
+          "reactionMs": 2400,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.4825,
+              "y": 0.4825
+            }
+          }
+        },
+        {
+          "atMs": 8429,
+          "reactionMs": 2700,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.5175,
+              "y": 0.4825
+            }
+          }
+        },
+        {
+          "atMs": 8729,
+          "reactionMs": 3000,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "end",
+              "x": 0.5175,
+              "y": 0.5175
+            }
+          }
+        },
+        {
+          "atMs": 9329,
+          "reactionMs": 1800,
+          "kind": "tip",
+          "payload": {
+            "cueId": "c9",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 9929,
+          "reactionMs": 1800,
+          "kind": "heat_high",
+          "payload": {
+            "cueId": "c10",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 89900,
+          "reactionMs": 33857,
+          "kind": "heat_low",
+          "payload": {
+            "cueId": "c11",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 90500,
+          "reactionMs": 7800,
+          "kind": "raft_lift",
+          "payload": {
+            "cueId": "c12",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 91100,
+          "reactionMs": 7800,
+          "kind": "basket_down",
+          "payload": {
+            "cueId": "c13",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 98600,
+          "reactionMs": 14700,
+          "kind": "basket_up",
+          "payload": {
+            "cueId": "c14",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 104200,
+          "reactionMs": 7800,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c15",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 104800,
+          "reactionMs": 7800,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c16",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 105400,
+          "reactionMs": 7800,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c17",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 2
+          }
+        },
+        {
+          "atMs": 106000,
+          "reactionMs": 7800,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c18",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 3
+          }
+        },
+        {
+          "atMs": 106600,
+          "reactionMs": 7800,
+          "kind": "pour_start",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 108100,
+          "reactionMs": 9300,
+          "kind": "pour_release",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 108400,
+          "reactionMs": 7800,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c20",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        }
+      ]
+    },
+    "bot": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 1200,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 1845,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 2519,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3158,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 3758,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 4427,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5044,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 5658,
+          "reactionMs": 0,
+          "kind": "pound",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 6329,
+          "reactionMs": 0,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "start",
+              "x": 0.85,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 6629,
+          "reactionMs": 0,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.15,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 6929,
+          "reactionMs": 0,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.15,
+              "y": 0.15
+            }
+          }
+        },
+        {
+          "atMs": 7229,
+          "reactionMs": 0,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "sample",
+              "x": 0.85,
+              "y": 0.15
+            }
+          }
+        },
+        {
+          "atMs": 7529,
+          "reactionMs": 0,
+          "kind": "filter",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "gia_cua",
+            "value": {
+              "phase": "end",
+              "x": 0.85,
+              "y": 0.85
+            }
+          }
+        },
+        {
+          "atMs": 8129,
+          "reactionMs": 0,
+          "kind": "tip",
+          "payload": {
+            "cueId": "c9",
+            "orderId": "o0",
+            "stationId": "gia_cua"
+          }
+        },
+        {
+          "atMs": 8729,
+          "reactionMs": 0,
+          "kind": "heat_high",
+          "payload": {
+            "cueId": "c10",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 82700,
+          "reactionMs": 0,
+          "kind": "heat_low",
+          "payload": {
+            "cueId": "c11",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 83300,
+          "reactionMs": 0,
+          "kind": "raft_lift",
+          "payload": {
+            "cueId": "c12",
+            "orderId": "o0",
+            "stationId": "noi_rieu"
+          }
+        },
+        {
+          "atMs": 83900,
+          "reactionMs": 0,
+          "kind": "basket_down",
+          "payload": {
+            "cueId": "c13",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 96400,
+          "reactionMs": 0,
+          "kind": "basket_up",
+          "payload": {
+            "cueId": "c14",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 97000,
+          "reactionMs": 0,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c15",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 97600,
+          "reactionMs": 0,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c16",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 98200,
+          "reactionMs": 0,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c17",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 2
+          }
+        },
+        {
+          "atMs": 98800,
+          "reactionMs": 0,
+          "kind": "topping",
+          "payload": {
+            "cueId": "c18",
+            "orderId": "o0",
+            "stationId": "chan_bat",
+            "value": 3
+          }
+        },
+        {
+          "atMs": 99400,
+          "reactionMs": 0,
+          "kind": "pour_start",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 100600,
+          "reactionMs": 0,
+          "kind": "pour_release",
+          "payload": {
+            "cueId": "c19",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 0,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c20",
+            "orderId": "o0",
+            "stationId": "chan_bat"
+          }
+        }
+      ]
+    }
+  }
+}

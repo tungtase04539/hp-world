@@ -1,0 +1,16 @@
+// One isolated two-file VPS2 smoke. No daemon main(), CI state, queues or noibo ref writes.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRemoteRunner, ciExec } from './noibo_ci.next.mjs';
+const out = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');
+const sha = execFileSync('git', ['-C', 'C:/Users/Admin/hp-world', 'rev-parse', 'noibo'], { encoding: 'utf8', timeout: 10000, windowsHide: true }).trim();
+const logs = [], runner = createRemoteRunner({ requested: 'vps2', recordFile: `${out}/smoke-running`,
+  exec: async (cmd, args, opts) => { const r = await ciExec(cmd, args, opts); console.log(`SMOKE_TRANSPORT ${cmd} stage=${opts.input ? 'upload' : opts.stdoutFile ? 'download' : args.at(-1).includes('--remote-worker') ? 'worker' : cmd === 'git' ? 'git' : 'cleanup'} code=${r.code}`); for (const line of r.stdout.split('\n')) if (/^HPCI_REMOTE_ERROR stage=[a-z]+$/.test(line)) console.log(line); return r; },
+  logLine: (line) => { logs.push(line); console.log(line); }, local: async () => { throw new Error('Smoke requires VPS2; local fallback is not a smoke pass'); } });
+const files = ['tests/net/traffic_jam_metrics.test.mjs', 'server/test/g1_worldclock.test.js'];
+const start = Date.now(), result = await runner.run(sha, `${out}/smoke`, {}, { only: files, conc: 16 });
+const report = { sha, host: runner.host, files, elapsedMs: Date.now() - start, logs, results: result.info };
+fs.writeFileSync(`${out}/VPS2_SMOKE.json`, JSON.stringify(report, null, 2) + '\n');
+console.log(JSON.stringify(report));
+if (runner.host !== 'vps2' || result.info.length !== 2 || result.info.some((x) => x.status !== 'pass' || !(x.pass > 0))) process.exitCode = 1;

@@ -1,0 +1,28 @@
+{
+ "id": "pano_137_h225",
+ "x": -308.8,
+ "z": 69.4,
+ "near": {
+  "d": 7.17,
+  "name": "w3_pgbank",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 1.82,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.571,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.82,
+ "note": "Real centre band is filled by a shuttered shop-house facade with awnings and a doorway about 7 m away.",
+ "usd": 0.0009237719999999999
+}

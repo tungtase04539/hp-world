@@ -1,0 +1,19 @@
+{
+  "help": {"vi": "WASD / phím mũi tên để đi · E để tương tác", "en": "WASD / arrows to walk · E to interact"},
+  "helpTouch": {"vi": "Chạm các mũi tên để đi · Chạm nút để tương tác", "en": "Touch the arrows to walk · Touch a button to interact"},
+  "keyboardAction": {"vi": "E · {action}", "en": "E · {action}"},
+  "move": {
+    "left": {"vi": "Sang trái", "en": "Move left"},
+    "up": {"vi": "Đi lên", "en": "Move forward"},
+    "down": {"vi": "Đi xuống", "en": "Move back"},
+    "right": {"vi": "Sang phải", "en": "Move right"}
+  },
+  "leave": {"vi": "Rời phòng", "en": "Leave the room"},
+  "sit": {"vi": "Ngồi vào chỗ", "en": "Take a seat"},
+  "sitMine": {"vi": "Ngồi vào chỗ của bạn", "en": "Take your assigned seat"},
+  "stand": {"vi": "Đứng lên", "en": "Stand up"},
+  "goTo": {"vi": "Sang phòng bên", "en": "Go to the next room"},
+  "more": {"vi": "Thêm hành động", "en": "More actions"},
+  "moreShort": {"vi": "Thêm", "en": "More"},
+  "unavailable": {"vi": "Chưa thể vào phòng hoặc thực hiện hành động này.", "en": "This room or action is unavailable at the moment."}
+}

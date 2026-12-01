@@ -1,5 +1,8 @@
 // Flood toàn bộ vùng nước từ Bến Bính, kiểm tra tới được các bến không
 import { groundHeightNoDeck, WORLD_BOUNDS as W } from '../js/terrain.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 const STEP = 40;
 const GW = Math.ceil((W.maxX - W.minX) / STEP), GH = Math.ceil((W.maxZ - W.minZ) / STEP);
 const wet = new Uint8Array(GW * GH);
@@ -46,5 +49,7 @@ for (let i = 0; i < wet.length; i++) {
   else if (wet[i]) { rgb[o] = 220; rgb[o + 1] = 60; rgb[o + 2] = 50; }
   else { rgb[o] = 70; rgb[o + 1] = 160; rgb[o + 2] = 80; }
 }
-writePNG('water_debug.png', GW, GH, rgb);
+const debugDir = process.env.HPW_DEBUG_DIR || os.tmpdir();
+fs.mkdirSync(debugDir, { recursive: true });
+writePNG(path.join(debugDir, 'water_debug.png'), GW, GH, rgb);
 console.log('đã ghi water_debug.png', GW, 'x', GH);

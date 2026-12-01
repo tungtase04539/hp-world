@@ -42,6 +42,10 @@ q '[out:json][timeout:60];way(id:1124706318,868234608,240394078,236830096,961921
 #     Triển lãm 240463140 đã nằm sẵn trong osm_buildings.json — process_osm lấy từ đó)
 q '[out:json][timeout:60];way(id:961958396);out geom;' osm_lm3_geom.json
 
+# 7d. BV Hữu nghị Việt Tiệp (số 1 Nhà Thương — KHÁC Cung VH Việt Tiệp ở 7c): khuôn viên amenity=hospital 240457737 + bãi xe
+#     rợp cây phía bắc amenity=parking 241801953 (chung cạnh) → gen_landmark_polys.mjs LM_POLY.bvviettiep (hợp 2 way) + LM_PARTS
+q '[out:json][timeout:60];way(id:240457737,241801953);out geom;' osm_lm4_geom.json
+
 # 8. Cây thật (node natural=tree) trung tâm
 q '[out:json][timeout:90];node["natural"="tree"](20.845,106.652,20.884,106.712);out;' osm_trees.json
 
@@ -55,6 +59,20 @@ q '[out:json][timeout:90];way["railway"="rail"](20.82,106.55,20.90,106.75);out g
 #     Thêm rel[natural=water] (sông có đảo = multipolygon, tag nằm trên relation → way outer không có tag);
 #     process_osm ghép các member outer thành vòng kín. CHÚ Ý Overpass hay 406/busy → retry mirror.
 q '[out:json][timeout:90];(way["natural"="water"](20.845,106.652,20.884,106.712);rel["natural"="water"](20.845,106.652,20.884,106.712);way(id:236743184););out geom;' osm_water_dt.json
+# WLAKE (ODbL): supplement riêng, không trộn vào WATER đã ghim. Giữ các way/relation
+# natural=water chưa có theo type+id, có ít nhất một đỉnh cách Nhà hát < 2350 m.
+# Bbox rộng hơn về nam để có hồ Lâm Tường/Ông Báo; out geom giữ cả outer và inner.
+mkdir -p data
+q '[out:json][timeout:180];(way["natural"="water"](20.835,106.657,20.881,106.707);rel["natural"="water"](20.835,106.657,20.881,106.707););out geom;' data/osm_water_supp.json
+node --input-type=module <<'WLAKE_FILTER'
+import fs from 'node:fs';
+const file = 'data/osm_water_supp.json', data = JSON.parse(fs.readFileSync(file, 'utf8'));
+const old = new Set(JSON.parse(fs.readFileSync('osm_water_dt.json', 'utf8')).elements.map(e => `${e.type}:${e.id}`));
+const ux = 111320 * Math.cos(20.85750 * Math.PI / 180);
+data.elements = data.elements.filter(e => !old.has(`${e.type}:${e.id}`) &&
+  (e.geometry || (e.members || []).flatMap(m => m.geometry || [])).some(p => Math.hypot((p.lon - 106.68182) * ux, -(p.lat - 20.85750) * 110574) < 2350));
+fs.writeFileSync(file, JSON.stringify(data) + '\n');
+WLAKE_FILTER
 
 # 12. Sử dụng đất ±2,1 km quanh gốc (Đợt 3 W2-D → node gen_landuse.mjs ở gốc repo → ../js/landuse_data.js):
 #     landuse/amenity(trường, chợ, bãi xe, nơi thờ tự...)/leisure/natural/quảng trường/khu đi bộ/công trình

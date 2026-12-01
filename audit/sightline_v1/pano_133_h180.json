@@ -1,0 +1,28 @@
+{
+ "id": "pano_133_h180",
+ "x": -73.4,
+ "z": 4,
+ "near": {
+  "d": 5.46,
+  "name": "fab#3713",
+  "kind": "fab",
+  "b": 3713,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.91,
+  "off": -6,
+  "el": -3,
+  "fpAt": 3713,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.667,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.72,
+ "note": "Shopfront facade with a dark alley/passage opening fills most of the centre band at about 6-7 m.",
+ "usd": 0.004338372
+}

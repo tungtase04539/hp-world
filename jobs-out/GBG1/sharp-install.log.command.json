@@ -1,0 +1,21 @@
+{
+  "cmd": "cmd.exe",
+  "args": [
+    "/d",
+    "/c",
+    "npm",
+    "install",
+    "--prefix",
+    "jobs-out/GBG1/deps",
+    "--ignore-scripts",
+    "--no-save",
+    "--package-lock=false",
+    "sharp@0.35.5"
+  ],
+  "startedAt": "2026-11-10T04:21:57.796Z",
+  "finishedAt": "2026-11-10T04:22:04.058Z",
+  "timeoutMs": 240000,
+  "timedOut": false,
+  "code": 0,
+  "signal": null
+}

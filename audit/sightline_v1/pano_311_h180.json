@@ -1,0 +1,28 @@
+{
+ "id": "pano_311_h180",
+ "x": -177.8,
+ "z": -888.7,
+ "near": {
+  "d": 2.71,
+  "name": "bridge_group_conc",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.06,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 20,
+ "confidence": 0.72,
+ "note": "Real centre shows an old concrete building beyond the bridge parapet/glass railing, roughly 20 m away.",
+ "usd": 0.006219072
+}

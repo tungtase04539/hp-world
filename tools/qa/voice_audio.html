@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Voice digital loopback measurement</title>
+<script type="module">
+const ctx = new AudioContext({sampleRate:48000,latencyHint:'interactive'});
+await ctx.audioWorklet.addModule('./voice_capture.js');
+const captures={}, pcs=[], taps=[]; let mic,recording=true;
+function tap(stream,key) {
+  const source=ctx.createMediaStreamSource(stream), node=new AudioWorkletNode(ctx,'capture');
+  taps.push(node);node.port.postMessage(recording);
+  captures[key]=[];
+  node.port.onmessage=e=>captures[key].push(e.data);
+  if(key.startsWith('remote')){const panner=ctx.createPanner();panner.panningModel='HRTF';panner.distanceModel='inverse';panner.positionX.value=2+Number(key.replace('remote',''));panner.positionZ.value=-3;source.connect(panner).connect(node);}else source.connect(node); const gain=ctx.createGain(); gain.gain.value=0;
+  node.connect(gain).connect(ctx.destination);
+}
+window.voiceMeasure={
+ async init(sender){await ctx.resume(); if(sender){mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});tap(mic,'input');}return {sampleRate:ctx.sampleRate,state:ctx.state};},
+ async offer(){const pc=new RTCPeerConnection({iceServers:[]});pcs.push(pc);for(const track of mic.getTracks())pc.addTrack(track,mic);let offer=await pc.createOffer();offer.sdp=offer.sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*)/g,'a=fmtp:$1 $2;usedtx=1;maxaveragebitrate=24000').replace(/a=ptime:\d+/g,'a=ptime:20');await pc.setLocalDescription(offer);await ice(pc);return pc.localDescription.toJSON();},
+ async answer(offer,key){const pc=new RTCPeerConnection({iceServers:[]});pcs.push(pc);pc.ontrack=e=>{tap(e.streams[0],key); const audio=new Audio();audio.srcObject=e.streams[0];audio.play().catch(()=>{});};await pc.setRemoteDescription(offer);await pc.setLocalDescription(await pc.createAnswer());await ice(pc);return pc.localDescription.toJSON();},
+ async accept(answer,index){await pcs[index].setRemoteDescription(answer);},
+ clear(){for(const key in captures)captures[key]=[];},
+ endCapture(){recording=false;for(const node of taps)node.port.postMessage(false);for(const key in captures)captures[key]=[];},
+ data(){const t=ctx.getOutputTimestamp();return {captures,clock:{contextTime:t.contextTime,wallMs:performance.timeOrigin+t.performanceTime},state:ctx.state};},
+ async stats(){return Promise.all(pcs.map(async pc=>Array.from((await pc.getStats()).values()).filter(x=>['inbound-rtp','outbound-rtp','candidate-pair','codec'].includes(x.type))));},
+ close(){pcs.forEach(p=>p.close());mic?.getTracks().forEach(t=>t.stop());ctx.close();}
+};
+function ice(pc){return pc.iceGatheringState==='complete'?Promise.resolve():new Promise(resolve=>pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')resolve();}));}
+</script>

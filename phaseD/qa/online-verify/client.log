@@ -1,0 +1,624 @@
+✔ hour boundaries and task/weather precedence (0.8009ms)
+✔ settings reject invalid values and clamp each independent bus (0.5361ms)
+✔ street cooldown, priority protection, no immediately repeated variant (0.2217ms)
+✔ production origins cannot enable internal pilot (0.1098ms)
+✔ HTTP failure backs off, in-flight loads deduplicate and memory stays bounded (0.7729ms)
+✔ hidden/disposed mixer cancels demand loads (0.1324ms)
+✔ catalog uses final casual situations and complete bilingual timed cues (0.2233ms)
+✔ decode completed after disposal cannot repopulate the cache (5.3461ms)
+✔ active PCM is protected from eviction; unloaded clips respect the cap (0.3643ms)
+✔ rejected chatter does not advance the spoken variant history (0.6083ms)
+✔ a committed club debit retried after HTTP 503 keeps its receipt and charges once (1.6073ms)
+✔ club receipts survive transport ambiguity and clear on a definitive business refusal (0.2209ms)
+✔ response lost: account-scoped UUID survives unmount/remount/reload and clears only after resolution (5.7994ms)
+✔ season rewards have Vietnamese and English labels (0.8395ms)
+✔ badge paths retain geometry and pass Pages sign checking without exemptions (29.1897ms)
+✔ hint stays inside every requested viewport, including orientation changes and edge controls (1.3775ms)
+✔ offscreen and behind-camera targets intersect the viewport edge without NaN (0.6666ms)
+✔ single-action events, skip chapter and replay cannot unlock deferred steps or duplicate completion (1.4796ms)
+✔ old T0–T14 migration preserves learning and never issues rewards (0.5866ms)
+✔ NPC practice remains visibly distinct from real completion and cannot replace it during merge (0.1356ms)
+✔ local resume, bad JSON, quota denial and isolated account keys (1.3085ms)
+✔ full target course is 55–60 minutes and IDs/events are permanent and unique (0.1761ms)
+✔ feedback lesson is deferred in public solo and remains learnable online (0.0928ms)
+✔ eating before lesson survives advancing to food (1.1924ms)
+✔ eating before lesson survives reload (0.1699ms)
+✔ food observation requires a saved successful meal (0.089ms)
+✔ stop lesson uses a real signal stripe, red phase, incoming direction, elevation and a stopped vehicle (1.9434ms)
+✔ real 3D projection, marker lifecycle and route overlay use the existing camera and path (12.0203ms)
+✔ D4 story menu routes supported content while preserving the existing job/legacy adapters (3.768ms)
+✖ D4 catalog has original reviewed scenes, neighborhood stories and two routes per daily (3.5875ms)
+✔ D4 all thirty daily errands support both board visits and an actual desk conversation (21.1635ms)
+✔ D4 event is open from the first instant through fourteen days, never after end (2.4547ms)
+✖ D4 wait cap uses saved step-entry authority time and survives reload (0.825ms)
+✖ R4 pinned snapshots keep desk notes and a three minute clock-only wait cap (0.5818ms)
+✔ D4 solo calendar, distance evidence, claim once and cosmetic persist together (1.4893ms)
+✔ all shipped VI/EN keys and text are complete and intact (4522.0687ms)
+✔ checker detects missing, empty, damaged text and mismatched slots (0.2681ms)
+✔ birth year gate is conservative when birthday is unknown; sends existing protocol bands (0.4927ms)
+✔ separate analytics consent defaults off and can be withdrawn (0.3892ms)
+✔ brand and legal/demo distribution contract (11.6396ms)
+✔ new demo and legal text passes the shipped-content guard after release stripping (210.4963ms)
+✔ 60/30 fps scheduler reaches requested average on 90 and 144 Hz RAF (2.037ms)
+✔ stalled tab does not bank frames and cap change starts fresh (0.1346ms)
+✔ saved shadows=false still prepares world and player casters before menu change (1.6033ms)
+✔ service worker keeps v3 cache and waits for old tabs before activation (6.5188ms)
+✔ touch phone reuses the D15 launcher without creating a second surface (0.9353ms)
+✔ D9 reminder: ten minutes, first economy event, snooze and linked suppression (0.7438ms)
+✔ D9 name moderation includes famous-name impersonation and existing filter (62.1957ms)
+✔ D9 review: legacy entry resumes before anonymous sign-in; failed resume cannot create or exchange (133.6521ms)
+✔ D9 review: entry exchange -> new net session -> D14 refresh/join; expired access retries with current Supabase JWT (25.3931ms)
+✔ D9 review: missing/mismatched cloud identity and D14 auth rejection preserve recovery (8.9581ms)
+✔ D9 review: solo static import graph never loads js/net; front door guards import and Google callback (31.2064ms)
+✔ D9 review: pinned PUBLIC_SOLO blocks auth with both clean and stale trusted server storage (9.1303ms)
+[hp chat] PRIVATE
+✔ D2 client keeps no events without consent and clears queued data on revocation (1.8067ms)
+✔ D2 mic capture is opt-in, bounded, expired evidence omitted and disabling stops recorder (0.6213ms)
+✔ D2 early errors/unhandled rejections are deduplicated and diagnostics exclude chat (0.7612ms)
+✖ reviewed experiences use real activity anchors on reachable land (10.5144ms)
+✔ cluster taps choose the nearest visible experience, respecting filters (0.6467ms)
+✔ cooldown and disabled toasts preserve unannounced first visits (0.5547ms)
+✔ public online boot enables existing job service, content and hosts without QA flags (2.4842ms)
+✖ S30: six locations, stable receipts, no jobs or fetch chain (0.6723ms)
+✖ S30: choices terminate, bilingual bubbles stay short (3.0732ms)
+✔ S30: reset unfinished chapter; preserve claimed chapter receipt and other quests (0.8966ms)
+✔ S30: importing a legacy backup applies the same upgrade without altering money or starter receipts (1.1601ms)
+✔ 14-day scenarios conserve money and share one daily time budget (15.4087ms)
+✔ D1 wage/catalog pace remains 160 job minutes and vehicle days 1/4/7 (0.7681ms)
+✔ repeatable side sources stay bounded for every dish; paid spins always destroy money (2.9514ms)
+✔ VI and EN keys and interpolation slots match (6.0671ms)
+✔ landmark labels retain their Vietnamese names in EN (1.1161ms)
+✔ player-facing copy uses accented place names (148.8023ms)
+✔ phone contact, call and quest labels have EN paths (0.4443ms)
+✔ a road crossing between two valid posts splits the decorative span (2.1994ms)
+✔ kerb setback rejects near-road supports; sidewalks are valid and grounded (0.6533ms)
+✔ water/invalid terrain breaks a run rather than reconnecting across it (0.5141ms)
+✔ separate park edges never form a diagonal chord (0.199ms)
+✔ selected variant supports block the road; an overhead arm does not (0.3574ms)
+✔ a long support footprint is checked after rotation/scale, not just its anchor (0.7592ms)
+✔ a low beam spanning a narrow road is rejected even with both ends off-road (0.1745ms)
+✔ grounding measures the supporting base, not the centre of an overhead arm (1.3821ms)
+✔ transparent foliage card corners do not replace a shrub planting root (0.5397ms)
+(node:75836) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/fixlamps_scene.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\hp-world-work\phaseD\online-verify\tools\qa\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ pedestrian sole follows every rendered ground layer (0.6827ms)
+✔ GPU slots: two holders, third waits, legacy slot, override, reentry and dead owner (6911.8553ms)
+✔ overview far covers every map corner and raises near only aloft (1.2628ms)
+✔ default/off path and orthographic cameras retain projection and fog (0.37ms)
+✔ aloft haze preserves ENV5 weather extinction while clearing only the baseline air (0.2059ms)
+✔ autoQuality near-view fog does not restore the white horizon wall (0.1484ms)
+✔ startup recovers manifest, texture and terrain failures with bounded backoff; fatal worker releases queue (6.4474ms)
+✔ every tier bounds HLOD draw calls while retaining nearest cells (17.9307ms)
+✔ negative coordinates retain unique ownership and tie ordering is reproducible (0.8817ms)
+✔ empty or remote terrain needs no resident building cell (0.1786ms)
+✔ worker payload URLs stay relative to the game page, including a Pages subdirectory (0.1558ms)
+✔ software tier uses the same lite resources, terrain density and radius as tier 1 (0.7179ms)
+✔ bridge/port merge preserves transformed positions, unit normals and linear material colors (2.2572ms)
+✔ textured or transparent objects retain their original rendering path (0.7164ms)
+✔ visible HUD reserves touch space; manual and automatic folds release it immediately (4.106ms)
+✔ hide-all and hidden/inert ancestors release built-in and data-hud rectangles (4.0811ms)
+✔ portrait defaults keep menu, weather and chat compact, map independent (0.1648ms)
+✔ walking folds automatic groups but preserves manually opened groups (0.0856ms)
+✔ corrupted or duplicate bindings recover to unique reserved keys (0.2689ms)
+✔ ordinary SVG artwork never contains notification dot (131.5227ms)
+✔ new HUD release content stays inside the explicit Pages policy (243.1053ms)
+✔ Tam Bac paving 256 (77.5963ms)
+✔ Tam Bac paving 512 (232.8601ms)
+✔ lake ribbon layer, kerb distance and faces (0.9012ms)
+✔ Vietnam clock follows UTC+7 at four daylight boundaries (0.6032ms)
+✔ time mode defaults to Vietnam and can switch during a session (0.5402ms)
+✔ two clients with different local clocks resolve the same server hour (0.2402ms)
+✔ weather schedule uses the same Vietnam hour in real-time mode (0.1212ms)
+✔ online weather stays identical when clients select different display clock modes (217.906ms)
+✔ offline keeps the draft in RAM, makes zero requests, and explicit retry succeeds (1.5844ms)
+✔ double click shares one in-flight request and unknown result needs explicit repeat (0.4043ms)
+✔ clear 400/401/429 failures allow retry; 500 and missing receipt remain uncertain (1.0944ms)
+✔ failed or expired image never silently drops from the request (0.3393ms)
+✔ public solo never creates feedback UI or performs network requests (0.417ms)
+✔ VI/EN input bound includes reproduction steps without collecting unrelated data (0.322ms)
+✔ automatic diagnostic attachment excludes chat, mic, credentials and URL query (0.5986ms)
+✔ invitation metadata stays consistent, private, and site-relative in both builds (1.05ms)
+✔ front door pictures and OG art match provenance or the documented D7b derivatives (42.3082ms)
+✔ invitation uses the site mode and preserves legal, age, identity and boot hooks (0.4318ms)
+✔ first page transfer delta stays under 10 KiB, with no new asset reference (99.9652ms)
+✔ LD preload/stream/retry: center, tier 1 (371.0214ms)
+✔ LD preload/stream/retry: entry, tier 1 (319.0847ms)
+✔ LD preload/stream/retry: data, tier 1 (287.9817ms)
+✔ LD preload/stream/retry: stream, tier 1 (316.0998ms)
+✔ LD preload/stream/retry: retry, tier 1 (381.0356ms)
+✔ LD preload/stream/retry: dedup, tier 1 (399.9284ms)
+✔ LD preload/stream/retry: timeout, tier 1 (341.5696ms)
+✔ LD preload/stream/retry: crash, tier 1 (350.0173ms)
+✔ LD preload/stream/retry: cache, tier 1 (322.1154ms)
+✔ LD preload/stream/retry: boot, tier 1 (281.8056ms)
+✔ LD preload/stream/retry: center, tier 3 (318.0475ms)
+✔ LD preload/stream/retry: entry, tier 3 (376.7431ms)
+✔ LD preload/stream/retry: data, tier 3 (263.973ms)
+✔ LD preload/stream/retry: stream, tier 3 (383.2538ms)
+✔ LD preload/stream/retry: retry, tier 3 (418.3223ms)
+✔ LD preload/stream/retry: dedup, tier 3 (340.0948ms)
+✔ LD preload/stream/retry: timeout, tier 3 (388.0959ms)
+✔ LD preload/stream/retry: crash, tier 3 (338.4013ms)
+✔ LD preload/stream/retry: cache, tier 3 (373.6684ms)
+✔ LD preload/stream/retry: boot, tier 3 (273.0026ms)
+✔ readiness stays with the original boot chain; partial cache cannot hide the catalog notice (3.1512ms)
+✔ LD worker: progress beyond 60s completes byte-exactly (5.2783ms)
+✔ LD worker: stalled body aborts and releases request (1.1055ms)
+✔ LD fallback: progress beyond 60s completes byte-exactly (1.7331ms)
+✔ LD fallback: stalled body aborts and releases request (0.8517ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/server/test/helpers/client.mjs:3
+import { startServer } from '../../src/main.js';
+         ^^^^^^^^^^^
+SyntaxError: The requested module '../../src/main.js' does not provide an export named 'startServer'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:326:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:429:5)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\ld_queue_frontage.test.mjs (371.8473ms)
+file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/server/test/helpers/client.mjs:3
+import { startServer } from '../../src/main.js';
+         ^^^^^^^^^^^
+SyntaxError: The requested module '../../src/main.js' does not provide an export named 'startServer'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:326:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:429:5)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+✖ tests\ld_queue_server.test.mjs (221.0962ms)
+✔ FIFO: later poll cannot take an available slot before the head, even with two free (0.8929ms)
+✔ a held reservation renews behind waiters without another slot; old release is harmless (0.4825ms)
+✔ poll lease ends at exactly 30s; polling does not reorder FIFO; ticket expires at 60s (1.0499ms)
+✔ L4 keeps FIFO, but existing live/resumable session reconnects without another reservation (0.129ms)
+✔ HELLO of an older ticket replaces the account reservation in capacity accounting (0.1607ms)
+✔ Retry-After accepts dates/seconds, rejects invalid hints, and honours the longer hint (0.1181ms)
+✔ LD social QA resolves the checked worktree from its script when invoked elsewhere (994.2917ms)
+✔ fishing is limited to authored riverbank sites on dry land (2.3213ms)
+✔ fish IDs remain unique for QUAN, check-ins stay within the demo set (0.2507ms)
+✔ online cast window uses synchronized server time with client clock sixty seconds either way (0.581ms)
+✔ Leisure content has English names, fish descriptions and check-in framing tips (0.2251ms)
+✔ kite eligibility ends when afternoon, wind or dry weather ends (0.1618ms)
+✔ lost purchase response, offline retry and reload preserve one request and one debit (2.5654ms)
+✔ temporary HTTP errors and thrown transport errors keep the pending intent (1.2947ms)
+✔ cafe chooses vacant D1 chair after A leaves and B stays at chair 1 (0.6189ms)
+✔ shared VN clock uses real elapsed time and exact 05:00/07:00 boundaries (0.1025ms)
+✔ initial position, horse leg, cannon screen, rook path and side validation (1.6546ms)
+✔ palace, elephant river and eye, pawns cannot retreat (0.1543ms)
+✔ kings cannot face; discovered check and stalemate count as loss (0.3223ms)
+✔ clock consumes active side, terminal games freeze, AI moves remain legal (59.0833ms)
+✔ perpetual checking loses rather than letting the checking side force a draw (0.6044ms)
+✔ morning boundary, rhythm tolerance, deterministic shuttle trajectory (0.2232ms)
+✔ public solo purchase retry, insufficient funds, reload and NPC chess (8.5566ms)
+✔ activity anchors and the entire lap stay on dry land around the actual lake (7.1088ms)
+✔ A* cho đi bộ qua lối đi; xe chỉ theo lòng đường (1.1887ms)
+✔ tìm kiếm bỏ dấu và xếp ưu tiên tên bắt đầu bằng truy vấn (0.3409ms)
+✔ xe bám vào nút lòng đường dù lối đi bộ gần hơn (0.0765ms)
+✔ thuyền đi trên đồ thị nước và không đi qua đường bộ (0.1483ms)
+✔ chia sẻ toạ độ chính xác cần hai phía từ 16 tuổi, bạn bè và không chặn (0.1109ms)
+✔ xoay và thu phóng thuần giữ được toạ độ 1:1 (0.1638ms)
+✔ xe không đi ngược chiều đường đôi; đi bộ được qua ngõ h (0.148ms)
+✔ locomotion thresholds retain state around walk/run boundaries (0.796ms)
+✔ seating wins over stale speed; movement wins over stationary gestures (0.2154ms)
+✔ distant updates are sparse, tier-aware and safe for local actors (0.1403ms)
+✔ N4 visual adapter preserves authoritative identity, split shifts and a revocable gate (0.8158ms)
+✔ N4 owns visual sampling while legacy named schedules remain live and baseline animation can resume (15.1391ms)
+✔ B3 greetings preserve actual age/sex voices and subtitles (0.7595ms)
+✔ unrecorded occupation text remains intact without local audio pilot (0.1349ms)
+✔ 40 role contracts provide four candidates each and stable story bindings (1.0564ms)
+✔ youth presets use adolescent bases; adult occupations never assign them (0.5863ms)
+✔ shared build inventory includes all eight bases and never absolute source paths (9.1023ms)
+✔ every occupation provides both male and female base choices without assigning adolescent bodies to adult work (0.3766ms)
+✔ QA queue can poll sooner without zero-delay spinning or changing default timing (0.6127ms)
+✔ N4 pedestrian budget reserves named actors, with distinct tier 0 and 1 (1.0166ms)
+✔ split shifts, overnight and explicit feature gates are half-open (0.1845ms)
+✔ LOD hysteresis prevents boundary oscillation and tier 0 culls sooner (0.1102ms)
+✔ slots reject water, buildings, carriageway, reserved quest desks and radius (0.1896ms)
+✔ reactions respect shifts and the thirty second per-person greeting cooldown (0.1256ms)
+✔ work loops pass through commute, reservation, work, break and leave using their own period (0.0929ms)
+✔ physical road and rail corridors stay blocked even when surface query misses a gap (1.9469ms)
+✔ occupational activity routes certify every segment and sample continuous distance (2.496ms)
+✔ authored residents keep stable identities while morning and evening have more walkers than overnight (3.2999ms)
+✔ new story residents receive age and gender appropriate bases without a catalog preset (1.236ms)
+✔ three nearby bikes and passengers stay posed 3D on every tier despite GLB cap and traffic far flag (3.1339ms)
+✖ all 40 N4 roles, all story bindings and six extra roles have >=25 bilingual lines (9.1298ms)
+✔ Vietnam periods cross UTC day boundary and do not use machine local timezone (0.3154ms)
+✔ weather respects rain priority, wind and daylight (0.1226ms)
+✔ all facts must match, missing facts cannot claim acquaintance or an active quest (0.1111ms)
+✔ selection only returns conditions that hold across roles, hours, weather and context (8.2653ms)
+✔ no adjacent repeats with constant randomness, changing roles/conditions and bounded history (3.6807ms)
+✔ context-specific quest text is reachable and unrelated quest text excluded (2.1731ms)
+✔ young slang requires explicit age, allowed role, enabled flag and casual scene; expires at review (12.8498ms)
+✔ unknown role falls back safely and bad random values stay in bounds (0.6103ms)
+✔ Vietnamese accent lint: NFC, no mojibake, controls, replacement chars or long lines (2.5463ms)
+✔ runtime reads context only on speech events and wardrobe signal becomes a fact (5.288ms)
+✔ dialogue adds a social line, keeps original story lines, language and completion action (37.627ms)
+✔ two asynchronous zero results required; camera movement revokes visibility immediately (5.5939ms)
+✔ high/orthographic camera and potentially moving occluders fail open (0.8125ms)
+✔ returning player keeps position; unavailable N1 leaves appearance pending (0.7243ms)
+✔ optional integrations stay closed until their APIs are present (0.5302ms)
+✔ photo intention follows the actual orbit camera forward direction in every quadrant (0.7628ms)
+✔ map bridge exposes only finite public points and checked routes (0.2685ms)
+✔ T7 rejects an early second checkpoint and replay, then advances in order (0.1908ms)
+✔ 14 immutable unique stamps; completion has a decorative title only (1.2785ms)
+✔ legacy collection is detached and cannot import stamps or rewards (0.1922ms)
+✔ catalog fails closed without all 14 reachable playable landmarks (0.1665ms)
+✔ board evidence needs location and dwell; old discovery alone never counts (0.4288ms)
+✔ photo metadata checks angle wrap, distance and finite yaw (0.2666ms)
+✔ online intent is never optimistic; only increasing server revisions apply (0.2749ms)
+✔ Contacts reports real motorbike failure and never dismounts by a synthetic click (10.0183ms)
+✔ all map labels share collision and duplicate budget at each zoom (1.7899ms)
+✔ phone map fills app and keeps one title/close path with floating controls (23.7522ms)
+✔ registry exposes only solo apps in public solo (3.9228ms)
+✔ P/M/Esc respect typing fields and modifier keys (0.8767ms)
+✔ route result remains unchanged on fixed graph (2.5166ms)
+✔ off route for two seconds reroutes once; return and stillness do not (0.925ms)
+✔ reverse travel reroutes after sustained movement; passenger never reroutes (0.5269ms)
+✔ 10 Hz walking samples accumulate motion instead of appearing stationary (0.7292ms)
+✔ one Activities launcher routes world interactions and cleans up both activity families (1.2773ms)
+✔ sweep preserves every dry 150m grid location and important feature classes (20.7833ms)
+✔ preupload scan catches NaN attributes and collapsed pavement UVs with provenance (2.0675ms)
+✔ preupload scan accepts uniform world-space paving UVs (1.6593ms)
+(node:61548) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tools/qa/sweep/geometry.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\hp-world-work\phaseD\online-verify\tools\qa\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ quest contract rejects unsafe fields, conditions and values (1.4673ms)
+✔ eligibility and reducer keep version, reject repeat events and preserve input (0.4648ms)
+✔ dialogue choices cannot grant money or point to a missing node (0.1639ms)
+✔ tutorial skip all grants once and all steps are stable (0.6777ms)
+✔ quest book uses the Vietnam calendar cycle despite active-first server order or older claimed rows (1.9712ms)
+✔ quest book selects the newest row within one cycle and keeps one-time progress (0.1946ms)
+✔ actual OSM sidewalk bends do not stretch ribbon tiles by over 30 times (475.9636ms)
+✔ solo follows URL, remembered server and explicit off (1.0701ms)
+✔ public Pages pins solo independently of server URL or storage (2.0385ms)
+✔ 2010 is blocked in 2026, 2009 accepted; front door agrees (0.6285ms)
+✔ solo VI/EN has no internal promises and covers storage and hosting (4.2207ms)
+✔ site rewrite retains email and supports future main domain (0.6417ms)
+✔ public content overrides require QA; netprobe is not published (5.4388ms)
+✔ SW waits for old tabs then deletes only obsolete hpworld caches (1.851ms)
+✔ front door waits for boot-ready and character resumes start (0.7995ms)
+✔ negative cells, crossing triangles and custom attributes preserve exact geometry (1.4292ms)
+✔ drawRange is honored, unsupported groups stay unchanged (0.45ms)
+✔ disabled experiment does not mutate scene (0.3987ms)
+✔ carrier preserves bounds for legacy distance culling away from the origin (25.3929ms)
+✔ optional constructors preserve the gameplay random stream, including failure (0.6137ms)
+✖ V2 choice is durable and skips the unselected reaction across scene boundaries (0.7539ms)
+✔ V2 missing flags select the documented first variant, paired flags stay exclusive (0.2561ms)
+✖ V2 save upgrade retains chapter receipts and economic state, restarts incomplete v30 (1.4682ms)
+✖ V2 physical acknowledgements exist at the narrative action, not an answer claiming it happened (0.2004ms)
+✖ all 512 persistent choice combinations survive scene reloads and reach the ending without showing a false callback (0.406ms)
+✔ scene lease restores public job NPCs, labels, boards and homes (NPC4=false) (1.2ms)
+✔ scene lease restores public job NPCs, labels, boards and homes (NPC4=true) (0.377ms)
+✔ final meal never ACKs from waiting or reopening; only the real meal event unlocks it (0.5443ms)
+✔ catalog covers every tour landmark with finite 3–5 second paths (1.0045ms)
+✔ queue, account isolation, force, skip, cleanup and camera restoration (6.2108ms)
+✔ market host remains inside the real selling zone (2.4765ms)
+✔ 18 tour scenes retain stable milestones and zero rewards; every dialogue edge resolves (1.9229ms)
+✔ all seven stamps and twelve facts are wired once, with manual Quán Hoa and finale (1.0198ms)
+✔ chapter upgrade preserves completed receipts and removes unfinished V2 chapter (0.3351ms)
+✔ new local guides have actual NPC4 roles and indoor door matches shared authority (72.9198ms)
+✔ talent chapter mapping opens all eight branches exactly once (0.4326ms)
+✔ R-TOUR HIGH: fixture, resume, fast and entry smoke never certify a full journey (1.3569ms)
+✔ R-TOUR HIGH: requires all four configurations, ordered timing and real phone input (0.9147ms)
+✔ R-TOUR NOTE: traffic/net failures block acceptance even with four completed journeys (0.7907ms)
+✔ TOUR test launcher preserves failures from either suite while running both (3699.1915ms)
+✔ all tour kinds validate, select pinned actions and reduce to done (3.2183ms)
+✔ tour schema rejects unsafe event names, missing IDs and invalid match values (0.2606ms)
+✔ opening cinematic has no implicit NPC gate; explicit targets and finale detail survive (0.3406ms)
+✔ several talk steps select distinct pinned dialogues instead of reopening the first conversation (0.5868ms)
+✔ synchronous ACK, exact ID match, rerender, retry and cleanup (2.6712ms)
+✔ event-only waits for matching future event; postcard dispatch needs no invented ACK (0.3388ms)
+✔ intent queue serializes revision owners, retries only definitive stale rejection once (28.7569ms)
+✔ caption preserves literal player text and bounds stamp count (0.7654ms)
+✔ photo event follows a valid local blob, filters tour and evicts oldest (2.434ms)
+✔ solo persists validated unique stamps and duplicate receipt unblocks replay (1.401ms)
+✔ online ACK only, isolates account changes and never writes solo (0.257ms)
+✔ in-flight response from previous identity cannot emit success (0.1548ms)
+✔ all seven catalog drawings are distinct original SVG and bilingual facts have sources (1.085ms)
+✔ OSM yes, -1, no and implicit roundabout survive graph construction (8.4872ms)
+✔ right normal puts northbound vehicles east, southbound west (0.425ms)
+✔ an isolated roundabout remains a routable counterclockwise directed ring (0.2774ms)
+✔ all phases agree for two clients; no conflicting greens or pedestrian green (6.6822ms)
+✔ nearby signal nodes use a tier-independent coordinated clock (1.1363ms)
+✔ amber stops when safe, commits within braking distance; red always stops (0.145ms)
+✔ following reacts to speed and closing gap, permits smooth departure (0.1344ms)
+✔ side-by-side bike bodies remain separate while car bumpers cannot overlap (0.2332ms)
+✔ corner paths preserve parallel lane spacing and meet both endpoint tangents (1.6574ms)
+✔ walking back at a dead end keeps the same physical sidewalk without a lateral jump (0.4022ms)
+✔ major road, right approach and vehicles already on roundabout have priority (0.2305ms)
+✔ stop line follows painted stripe and holds pedestrians clear (1.285ms)
+✔ public roadnet arm fields are sufficient to locate painted stop lines (0.5989ms)
+✔ bridge approaches obey ground-level lights but elevated spans ignore lights below them (0.3954ms)
+✔ starvation recovery grants right-of-way instead of creating a circular wait (0.6099ms)
+✔ a later junction cannot overwrite the movement needed to release an earlier junction (0.3778ms)
+✔ parallel lanes through a gentle road bend clear together, while a sharp turn waits (0.379ms)
+✔ ten simulated minutes: red line never crossed and each cycle makes progress (10.8009ms)
+✔ scripted routes follow directed public road edges and right-hand lanes deterministically (52.7366ms)
+✔ C1b T11/T13 finish and skip wait for accepted state after RESUME without cancelling (4.9217ms)
+✔ C1b protected scene suppresses real physics dispatch but resumes it on cleanup (2.3986ms)
+✔ C1b finish keeps receipt on transport/CAPS failure and replays after a lost committed response (1.1772ms)
+✔ semantic foreground/background pairs meet AA normal text (0.8757ms)
+✔ all published icon IDs are unique, standalone and available in sprite (147.912ms)
+✔ illustration registry has every size and stable relative files (20.1784ms)
+✔ graphics settings and D4 use shared kit with reduced motion (24.2772ms)
+✔ atlas: ≤ 8×14 ô, tên mới C3 + bí danh (1.0613ms)
+✔ SIGN_EXT: mọi mô-đun có dải biển M_SIGN trong SIGN_Y (2.2949ms)
+✔ OPEN_BOX: mô-đun có thật, hộp trong bay (0.8196ms)
+✔ C4: độ chói vùng tường ô U_/S_/P_ ≥ 0,85 (2.6928ms)
+✔ W7D-01 lô ≥ 3 m và LÁT KÍN mặt phố [0, L] (3.000 dãy ngẫu nhiên) (26.2951ms)
+✔ W7D-02 mỗi lô có ≤ 1 nhà quan sát trội (không 2 quan sát khác nhau cách ≥ 3 m trong cùng lô) — trừ lô gộp do luật ≥ 3 m (≤ 5 %) (16.3881ms)
+✔ W7D-03 cắt đa giác: mảnh LÁT KÍN (tổng diện tích = gốc), mỗi mảnh nằm trong dải của nó, đơn, cùng chiều (17.1054ms)
+✔ W7D-10 bộ sinh: tách dãy đạt chỉ tiêu + tự kiểm hình học trên dữ liệu thật (0.2874ms)
+✔ W7D-11 phủ quyết nhà thật theo ảnh: trần 150, đếm khớp (0.1327ms)
+✔ W7D-12 nhà nhỏ đứng riêng (ki-ốt) chỉ 1 tầng: không tăng vọt, toàn file ≥ 1 tầng (17.6666ms)
+✔ W7D-13 RB_PARCELS: kiểu cổng 0..4, cổng trang trọng rộng 5,5–7 m, tường ≥ 2 đỉnh (0.4052ms)
+✔ W7D-15 (FIXER) tách dãy không làm mất hero: hero giữ còn chỗ bám, hero cửa hàng chuyển sang lô (0.4707ms)
+✔ W7D-16 (FIXER) MONO_RX: không ký tự điều khiển, ranh giới từ thật (0.3236ms)
+﹣ W7D-14 audit/facade_fp.json: cột mono (0/1/2) ở cuối obs và open (0.4645ms) # không có audit/facade_fp.json (sparse checkout)
+✔ image overlay maps conventional PNG rows into bottom-up atlas and preserves semantic glass mask (1.1367ms)
+✔ overlay validation is atomic and excludes ground/sign modules (0.2666ms)
+✔ disabled, missing and malformed assets retain procedural pixels (0.4601ms)
+✔ opaque RGB and separate masks decode successfully without modifying other cells (0.262ms)
+✔ pale neutral image borders receive wall tint; colored trim and actual panes retain classes (0.1784ms)
+✔ glass membership cannot be synthesized by filtering wall and keep class IDs (0.1383ms)
+✔ bounds, aliased cell overlap and non-opaque semantic pixels fail atomically (0.2694ms)
+✔ hung fetch releases procedural fallback and aborts network request (5.763ms)
+✔ decoder finishing after timeout cannot change or use transferred fallback pixels (31.864ms)
+✔ WG-01 bằng chứng âm: view giữa khung không có cây gần ⇒ cấm (pano_251 θ +9° h270; chỉ h315 ở mép θ −35,7° thấy) (0.8952ms)
+✔ WG-02 cây gần CÓ THẬT vẫn trồng được (pano_121 h135 giữa khung có nhóm 2 cây lớn; 189 h000 nhóm phủ gốc dù hẹp) (0.2958ms)
+✔ WG-03 mỗi nhóm bụi thật một lần trong một camera: không còn 2 nhóm view khác nhau cùng camera trùng phương ±6° (5.0652ms)
+✔ WG-04 hàng rào là thuộc tính NHÓM: chỉ nhóm bụi/chậu mang cờ (+4), đủ rộng (≥ 6°), và không phải mọi nhóm của view (1.5864ms)
+✔ D4-01 mọi chữ SHOP_SIGNS là TỪ CHUNG/địa danh được phép (0 chữ ngoài danh sách) (1.4049ms)
+✔ D4-02 quét thương hiệu SHOP_SIGNS = 0 (BRAND_MAP + BRAND_WATCH) (338.9817ms)
+✔ D4-03 khối SHOP_SIGNS giữ lưới an toàn thương hiệu + dùng nền ảnh + bỏ nhà vân tay không biển (0.7123ms)
+✔ D1-01 mặt nạ mặt: bit hợp lệ, chỉ trên chương trình có mặt nạ, hàm runtime khớp (1.414ms)
+✔ D1-02 hero không mặt nạ (giữ) nhận mọi mặt; buildHero bỏ mặt chống (0.835ms)
+✔ D1-03 heroAt vẫn khớp mọi hero (khoá tâm không đổi vì mặt nạ) (0.9396ms)
+✔ W7R-01 WallSet: gợi ý cổng trên ĐOẠN NGẮN của polyline vẫn thành cổng tại đúng điểm tia (0.9254ms)
+✔ W7R-02 WallSet: 2 gợi ý cách xa trên một dãy = 2 cổng; gợi ý trùng chỗ không chồng cổng (0.18ms)
+✔ W7R-03 WallSet: không gợi ý ⇒ luật cũ (dãy ≥ 10 m, 1 cổng giữa đoạn dài nhất, ev = false); dãy 6–10 m không cổng (0.1543ms)
+✔ W7R-04 RB_PARCELS: cổng trang trọng ⇒ có bằng chứng ảnh (ev = 1); cổng không chồng nhau; có ≥ 1 cổng trang trọng (10.563ms)
+✔ W7R-05 ki-ốt không ảnh không áp lên nhà có mặt phố (pano_007 h315: nhà ống 2 T dãy Quang Trung) (19.192ms)
+✔ S1 mọi mô-đun có dải biển (SIGN_EXT) đều có bảng chữ, chữ trong phạm vi WORDS hoặc −2 (0.6399ms)
+✔ S2 chữ ĂN UỐNG chỉ trên mô-đun quán; NHÀ NGHỈ không bao giờ ở dải biển trệt (0.2169ms)
+✔ S3 bộ trệt theo ảnh không lẫn loại: FG1/FG2/FG4 (bán lẻ/kính) không có mô-đun quán; FG11 (quán ăn) toàn mô-đun quán (trừ quán mở) (0.1663ms)
+✔ S4 số mâu thuẫn chữ ↔ bộ trệt = 0 trên MỌI bộ (G*, GH, FG*): mô-đun nào cũng ra chữ hợp với chính nó (0.2939ms)
+✔ S5 dải biển trệt cao ≤ min(1,2 m; 0,3·tầng trệt) (0.0815ms)
+✔ opt-in grip preserves the F5 values through the existing vehicle adapter (0.8253ms)
+✔ different client clocks converge through the existing server clock channel (1.2576ms)
+✔ A1 seasonal totals and normalized hourly probabilities (1.73ms)
+✔ late join, reload, rewind and differing local clocks reproduce every parameter (3.9085ms)
+✔ holds bounded, finite transitions, and no repeated indefinite extension (2.864ms)
+✔ invalid clock and input fail explicitly (0.5259ms)
+✔ chunked reconnect replay equals a fresh late join (93.6168ms)
+✔ A4 thick cover hides direct sun while clear remains neutral (0.3919ms)
+ℹ tests 369
+ℹ suites 0
+ℹ pass 355
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 49137.8521
+
+✖ failing tests:
+
+test at tests\content4.test.mjs:18:1
+✖ D4 catalog has original reviewed scenes, neighborhood stories and two routes per daily (3.5875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'live' !== 'reviewed'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/content4.test.mjs:24:118)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'live',
+    expected: 'reviewed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\content4.test.mjs:61:1
+✖ D4 wait cap uses saved step-entry authority time and survives reload (0.825ms)
+  TypeError: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/content4.test.mjs:65:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\content4.test.mjs:73:1
+✖ R4 pinned snapshots keep desk notes and a three minute clock-only wait cap (0.5818ms)
+  TypeError: Cannot convert undefined or null to object
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/content4.test.mjs:76:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\discover.test.mjs:23:1
+✖ reviewed experiences use real activity anchors on reachable land (10.5144ms)
+  AssertionError [ERR_ASSERTION]: music-opera wrong position
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/discover.test.mjs:25:1054)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\dot3q_story.test.mjs:9:1
+✖ S30: six locations, stable receipts, no jobs or fetch chain (0.6723ms)
+  TypeError: Cannot read properties of undefined (reading 'zoneId')
+      at file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/dot3q_story.test.mjs:11:56
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/dot3q_story.test.mjs:11:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+
+test at tests\dot3q_story.test.mjs:19:1
+✖ S30: choices terminate, bilingual bubbles stay short (3.0732ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(d)
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/dot3q_story.test.mjs:24:61)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\ld_queue_frontage.test.mjs:1:1
+✖ tests\ld_queue_frontage.test.mjs (371.8473ms)
+  'test failed'
+
+test at tests\ld_queue_server.test.mjs:1:1
+✖ tests\ld_queue_server.test.mjs (221.0962ms)
+  'test failed'
+
+test at tests\npc_talk.test.mjs:8:1
+✖ all 40 N4 roles, all story bindings and six extra roles have >=25 bilingual lines (9.1298ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      binh_giao: '12',
+      captain: '20',
+      catba: '40',
+      coba: '03',
+  ...
+      hien_lai: '11',
+  -   linh_sang: '31',
+      loc_ho: '39',
+      mai_nhac: '30',
+      man_ga: '31',
+      nghiem_buu: '32',
+      phuc_anh: '29',
+      sau_bien3: '18',
+      thao_hoa: '05',
+  -   tour_bay: '17',
+  -   tour_hong: '05',
+  -   tour_lam: '11',
+  -   tour_minh: '34',
+  -   tour_nu: '03',
+  -   tour_thoa: '03',
+  -   tour_toan: '33',
+      truc_so: '09',
+      xichlo: '14',
+      yen_tra: '01'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/npc_talk.test.mjs:11:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { guide: '31', coba: '03', xichlo: '14', captain: '20', fisherman: '18', catba: '40', florist: '05', man_ga: '31', nghiem_buu: '32', thao_hoa: '05', loc_ho: '39', truc_so: '09', yen_tra: '01', hien_lai: '11', binh_giao: '12', phuc_anh: '29', sau_bien3: '18', mai_nhac: '30' },
+    expected: { guide: '31', coba: '03', xichlo: '14', captain: '20', fisherman: '18', catba: '40', florist: '05', man_ga: '31', nghiem_buu: '32', thao_hoa: '05', loc_ho: '39', truc_so: '09', yen_tra: '01', hien_lai: '11', binh_giao: '12', phuc_anh: '29', sau_bien3: '18', mai_nhac: '30', linh_sang: '31', tour_toan: '33', tour_nu: '03', tour_hong: '05', tour_minh: '34', tour_lam: '11', tour_thoa: '03', tour_bay: '17' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\story2.test.mjs:11:1
+✖ V2 choice is durable and skips the unselected reaction across scene boundaries (0.7539ms)
+  TypeError: Cannot read properties of undefined (reading 'nodes')
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/story2.test.mjs:12:68)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+
+test at tests\story2.test.mjs:33:1
+✖ V2 save upgrade retains chapter receipts and economic state, restarts incomplete v30 (1.4682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'old',
+      'receipt',
+  -   'new'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/story2.test.mjs:35:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'old', 'receipt' ],
+    expected: [ 'old', 'receipt', 'new' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\story2.test.mjs:42:1
+✖ V2 physical acknowledgements exist at the narrative action, not an answer claiming it happened (0.2004ms)
+  AssertionError [ERR_ASSERTION]: coach:basic
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/story2.test.mjs:44:154)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\story2.test.mjs:50:1
+✖ all 512 persistent choice combinations survive scene reloads and reach the ending without showing a false callback (0.406ms)
+  AssertionError [ERR_ASSERTION]: 0: story.1.1 opens
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/online-verify/tests/story2.test.mjs:58:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

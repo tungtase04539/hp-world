@@ -1,0 +1,780 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n45_anh_dat",
+  "row": 45,
+  "name": {
+    "vi": "Anh Đạt",
+    "en": "Đạt"
+  },
+  "zone": "K5",
+  "kept": false,
+  "role": {
+    "vi": "Tài xế taxi đêm",
+    "en": "Night taxi driver"
+  },
+  "roleTag": "tai_xe_taxi",
+  "jobLink": "taxi",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Đạt nói chậm, chú ý hành khách và thích kể chuyện sau khi đã dừng xe. Anh cẩn thận với những chuyến khuya và luôn ưu tiên nghỉ khi mệt.",
+    "en": "Đạt speaks gently, pays attention to passengers, and tells stories only after stopping the car. He takes night driving and rest seriously."
+  },
+  "bio": {
+    "vi": "Anh lái taxi đêm gần ga, ban ngày ngủ để tối còn tỉnh táo. Anh sống gần người thân; những chuyến đêm khiến anh giữ nhiều chuyện đường phố trong lòng.",
+    "en": "He drives a night taxi near the station and sleeps by day to stay alert. He lives near family; his night journeys have left him with stories to share."
+  },
+  "hours": "18–06",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "work",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Điểm đón taxi gần ga",
+          "en": "Taxi pickup near the station"
+        }
+      },
+      "rain": "same"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 14,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 17,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 18,
+      "to": 24,
+      "activity": "work",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Điểm đón taxi gần ga",
+          "en": "Taxi pickup near the station"
+        }
+      },
+      "rain": "same"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_lai",
+      "giftKind": "tea",
+      "vi": "trà hoa nhài",
+      "en": "jasmine blossom tea"
+    },
+    {
+      "tag": "khan_mem",
+      "giftKind": "household",
+      "vi": "khăn vải mềm",
+      "en": "soft cloth"
+    },
+    {
+      "tag": "sach_pho",
+      "giftKind": "book",
+      "vi": "sách ảnh phố",
+      "en": "street photography book"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "huong_thom",
+      "giftKind": "household",
+      "vi": "túi thơm mùi gắt",
+      "en": "strongly scented sachet"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Chào nhau ở điểm đón khách gần ga.",
+      "en": "They greet each other at the station pickup point."
+    },
+    {
+      "npc": "n42_anh_hien",
+      "vi": "Quen người dạy lái trong sân tập.",
+      "en": "Knows the instructor at the driving yard."
+    },
+    {
+      "npc": "n46_chi_hue",
+      "vi": "Biết nhà trọ cạnh ga để chỉ khách cần nghỉ.",
+      "en": "Knows the lodging house near the station for passengers seeking rest."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Đang nghỉ ca, tối lại đón khách gần ga.",
+    "en": "Off shift; back for station pickups this evening."
+  },
+  "lines": [
+    {
+      "id": "n45_anh_dat.d01",
+      "vi": "Chào em, ca tối của anh vừa bắt đầu.",
+      "en": "Hello. My evening shift has just started.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n45_anh_dat.d02",
+      "vi": "Đêm yên rồi, em cần hỏi đường quanh ga à?",
+      "en": "It is quiet tonight. Do you need directions around the station?",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "dem"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n45_anh_dat.d03",
+      "vi": "Trời sắp sáng, anh kiểm xe trước chuyến cuối.",
+      "en": "Dawn is near. I am checking the car before my last ride.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n45_anh_dat.d04",
+      "vi": "Chào em, cứ nói nơi muốn đến khi xe đang đỗ.",
+      "en": "Hello. Tell me where you need to go while we are parked.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n45_anh_dat.d05",
+      "vi": "Em vào nhà nghỉ chân nhé, anh còn đón khách.",
+      "en": "Go in and rest. I still have passengers to pick up.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n45_anh_dat.d06",
+      "vi": "Anh hết ca rồi, hẹn gặp em tối khác.",
+      "en": "My shift is over. See you another evening.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n45_anh_dat.d07",
+      "vi": "Khách xuống tàu khuya thường tìm xe ngay gần cửa ga.",
+      "en": "Late train passengers often look for a ride near the station entrance.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n45_anh_dat.d08",
+      "vi": "Qua phố Lương Khánh Thiện ban đêm vẫn phải nhìn người sang đường.",
+      "en": "Even at night, watch for pedestrians on Lương Khánh Thiện.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n45_anh_dat.d09",
+      "vi": "Cần hỏi phòng nghỉ gần ga, em tìm Chị Huệ.",
+      "en": "If you need a room near the station, ask Chị Huệ.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n45_anh_dat.d10",
+      "vi": "Có người lạc trước ga, anh dừng vào chỗ an toàn hỏi thử.",
+      "en": "Someone looks lost outside the station. I will pull over safely and ask.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n45_anh_dat.d11",
+      "vi": "Xe kia chết máy sát lề, mình chừa lối cho họ xử lý.",
+      "en": "That vehicle has stalled by the kerb. Let us leave room for them.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "xe_chet_may"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n45_anh_dat.d12",
+      "vi": "Khách cài dây xong anh mới cho xe lăn bánh.",
+      "en": "I set off only after the passenger has fastened their seat belt.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n45_anh_dat.d13",
+      "vi": "Trước ca anh xem đèn và gương cho rõ.",
+      "en": "Before my shift I check the lights and mirrors.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n45_anh_dat.d14",
+      "vi": "Muốn nhận cuộc gọi thì anh tìm chỗ dừng xe trước.",
+      "en": "If I need to answer a call, I find a safe place to stop first.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n45_anh_dat.d15",
+      "vi": "Kính mờ vì mưa, anh đợi nhìn rõ rồi mới đi.",
+      "en": "Rain has fogged the glass. I will wait until I can see clearly.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n45_anh_dat.d16",
+      "vi": "Mưa lớn thế này, khách lên xe cẩn thận kẻo trượt.",
+      "en": "In this heavy rain, passengers should take care getting in.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n45_anh_dat.d17",
+      "vi": "Nắng sớm chói gương, anh chỉnh lại trước lúc về.",
+      "en": "The morning sun is glaring in my mirror. I will adjust it before heading home.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n45_anh_dat.d18",
+      "vi": "Gió luồn vào cửa xe, anh khép kính bớt.",
+      "en": "Wind is coming through the window, so I will close it a little.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n45_anh_dat.d19",
+      "vi": "Em vừa rời cảng à? Ngồi xuống uống nước trước đã.",
+      "en": "Just left the port? Sit down and have some water first.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n45_anh_dat.d20",
+      "vi": "Sau ca bếp mà còn thức, em nhớ kiếm lúc nghỉ.",
+      "en": "Still awake after your kitchen shift? Make time to rest.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n45_anh_dat.d21",
+      "vi": "Vừa chạy chuyến dài, em thấy mệt thì dừng nghỉ nhé.",
+      "en": "After a long drive, stop and rest if you are tired.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n45_anh_dat.d22",
+      "vi": "Có đêm ga vắng, tiếng hành lý kéo nghe rất rõ.",
+      "en": "On quiet nights, you can hear luggage rolling across the station.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n45_anh_dat.d23",
+      "vi": "Anh giữ ghế sau gọn để khách đặt túi dễ hơn.",
+      "en": "I keep the back seat clear so passengers can set down their bags.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n45_anh_dat.d24",
+      "vi": "Đèn trong xe dịu một chút, khách đỡ chói mắt.",
+      "en": "A softer cabin light is easier on passengers’ eyes.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n45_anh_dat.d25",
+      "vi": "Gần hết ca, anh hay ghé chào người thân trước khi ngủ.",
+      "en": "Near the end of a shift, I often greet family before going to sleep.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n45_anh_dat.d26",
+      "vi": "Mỗi người lên xe đều có cách kể chuyện khác nhau.",
+      "en": "Everyone who gets in has a different way of telling a story.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n45_anh_dat.d27",
+      "vi": "Không muốn nói chuyện cũng được, khách cứ nghỉ.",
+      "en": "Passengers are welcome to rest quietly if they do not want to talk.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n45_anh_dat.d28",
+      "vi": "Anh thích lúc phố còn yên trước buổi sáng.",
+      "en": "I like the quiet streets just before morning.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n45_anh_dat.d29",
+      "vi": "Tập lái cần người hướng dẫn, đừng tự thử ngoài đường.",
+      "en": "Learn with an instructor; do not practise alone in traffic.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n45_anh_dat.d30",
+      "vi": "Nước uống anh để sẵn, hết chuyến mới lấy.",
+      "en": "I keep water ready and drink it after a ride.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n45_anh_dat.r01",
+        "vi": "Gần sáng mà gặp em, anh không còn thấy người lạ nữa.",
+        "en": "When I see you near dawn, I no longer feel I am meeting a stranger.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n45_anh_dat.r02",
+        "vi": "Thấy em ở ga đêm, anh nhận ra ngay.",
+        "en": "I recognise you when I see you at the station at night.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n45_anh_dat.r03",
+        "vi": "Em hỏi thăm ca lái làm anh thấy đêm bớt dài.",
+        "en": "Asking about my shift makes the night feel shorter.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n45_anh_dat.r04",
+        "vi": "Quen nhau rồi, anh giúp em xem lại đường về.",
+        "en": "Now we know each other, I can help you check your route home.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n45_anh_dat.r05",
+        "vi": "Em mang nhiều túi, để anh giúp đặt vào cốp.",
+        "en": "You have several bags. Let me help put them in the boot.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n45_anh_dat.r06",
+        "vi": "Cần chỗ dừng an toàn để xem đường, anh chỉ cho.",
+        "en": "If you need a safe place to stop and check directions, I can show you.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n45_anh_dat.r07",
+        "vi": "Mình thân rồi, hết ca hẹn nhau uống nước nhé.",
+        "en": "We are friends now. Let us meet for a drink after my shift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n45_anh_dat.r08",
+        "vi": "Anh có chuyện chuyến xe đêm muốn kể, hôm nào em ghé nhé.",
+        "en": "I have a story from a night ride to tell you. Come by sometime.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n45_anh_dat.r09",
+        "vi": "Em cứ nhắn anh khi muốn hẹn lúc ga vắng.",
+        "en": "Message me if you would like to meet when the station is quiet.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n45_anh_dat.r10",
+        "vi": "Em là tri kỷ của anh; mở cửa hàng anh phụ đón khách.",
+        "en": "You are a dear friend. If you open a shop, I will help welcome customers.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n45_anh_dat.r11",
+        "vi": "Anh tặng bạn tri kỷ tấm ảnh phố chụp lúc hửng sáng.",
+        "en": "For my closest friend, a photograph of the street at dawn.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n45_anh_dat.r12",
+        "vi": "Cần người sắp đồ trước cửa hàng, anh qua giúp.",
+        "en": "If you need someone to arrange things at the shop, I will help.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n45_anh_dat.g01",
+        "vi": "Khăn mềm này lau mặt kính vừa khéo, cảm ơn em.",
+        "en": "This soft cloth is just right for the glass. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n45_anh_dat.g02",
+        "vi": "Sách ảnh phố đẹp thật, anh đọc lúc nghỉ ca.",
+        "en": "What a lovely book of street photographs. I will read it on break.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n45_anh_dat.g03",
+        "vi": "Anh nhận món quà nhé, cảm ơn em nhiều.",
+        "en": "I will accept your gift. Thank you very much.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n45_anh_dat.g04",
+        "vi": "Mùi này hơi gắt trong xe, nhưng anh cảm ơn em đã chọn.",
+        "en": "The scent is a bit strong for the car, but thank you for choosing it.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2122,
+    "estSec": 141.5,
+    "writtenBy": "G13a3"
+  }
+}

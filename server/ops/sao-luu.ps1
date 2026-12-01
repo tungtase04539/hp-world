@@ -6,11 +6,21 @@
 # Bản sao lưu nằm ở server\data\backups\hp-NGÀY-GIỜ.dump, tự xoá bản cũ hơn 14 ngày. Máy chủ phải đang mở.
 # Lỗi → ghi server\data\backups\last_error.txt và gửi Telegram (nếu đã cài).
 param(
+  [string]$OpsConfig = '',
   [string]$ThuMucChep = '',
   [switch]$TestMode
 )
+if ($OpsConfig) {
+  & node (Join-Path $PSScriptRoot 'reliable.mjs') backup $OpsConfig
+  exit $LASTEXITCODE
+}
 . "$PSScriptRoot\chung.ps1"
 $s = Get-HpSettings -TestMode:$TestMode
+$backupEnv = Read-DotEnv
+if (-not $s.Test -and ($backupEnv['DEMO_PUBLIC'] -eq 'true' -or $env:DEMO_PUBLIC -eq 'true')) {
+  Write-Loi 'Public demo requires -OpsConfig; refusing an unencrypted backup.'
+  Exit-Ops 1
+}
 New-Item -ItemType Directory -Force -Path $script:BackupDir | Out-Null
 $logFile = Join-Path $script:BackupDir 'sao-luu.log'
 function Write-Log([string]$t) { Add-Content -LiteralPath $logFile -Value ((Get-Date).ToString('s') + ' ' + $t) -Encoding UTF8 }

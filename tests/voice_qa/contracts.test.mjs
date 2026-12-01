@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {contracts,PROVIDES,REQUIRES,EXPORT_FILES,brandScanInput} from '../../tools/voice_qa/cli.mjs';
+import {validateTakes,buildTakes,safeId,decodeSafeId} from '../../tools/voice_qa/takes.mjs';
+import {sha256,canonical,contained,writeNew,checkedFile} from '../../tools/voice_qa/common.mjs';
+import {scoreText,normalizeText} from '../../tools/voice_qa/text.mjs';
+import {scanBrandText} from '../../tools/ci_brand_grep.mjs';
+import {ROOT,line,takes,temp} from './helpers.mjs';
+test('all 16 Provides and all 5 Requires: source regex + actual runtime, schemas and run guide',async()=>{const r=await contracts();assert.equal(PROVIDES.length,13);assert.equal(REQUIRES.length,5);assert.equal(r.provides,16);assert.equal(r.requires,5);assert.equal(r.ok,true,JSON.stringify(r.rows));assert.equal(r.rows.length,21);});
+test('minimal dry fixture valid, generated rejects unresolved inputs',async()=>{const f=JSON.parse(await fs.readFile(new URL('./fixtures/takes-minimal.json',import.meta.url),'utf8'));assert.equal(validateTakes(f).ok,true);f.mode='generated';assert.equal(validateTakes(f).ok,false);assert.ok(validateTakes(f).errors.every(e=>e.path));assert.equal(validateTakes(takes()).ok,true);});
+test('generated exact payload, no changed script words, selected take and casting',()=>{for(const mutate of [t=>t.lines[0].request.payload.seed++,t=>t.lines[0].request.payload.text='Đổi lời.',t=>t.lines[0].ttsText='Đổi lời.',t=>t.lines[0].selectedTake=2,t=>t.lines[0].voice_id='edge_blocked',t=>t.lines[0].request.payload.headers={Authorization:'secret'},t=>t.lines[0].request.payload.endpoint='blocked',t=>t.lines[0].takes[0].credits=NaN]){const t=takes();mutate(t);assert.equal(validateTakes(t).ok,false);}const t=takes();t.lines[0].ttsText='[warm] Chào bạn nhé.';t.lines[0].request.payload.text=t.lines[0].ttsText;t.lines[0].takes[0].payloadSha256=sha256(canonical(t.lines[0].request.payload));assert.equal(validateTakes(t).ok,true);t.lines[0].ttsText='[warm] Trào bạn nhé.';assert.equal(validateTakes(t).ok,false);assert.equal(validateTakes(takes(),{approvedCast:['another']}).ok,false);});
+test('safe IDs Unicode round-trip collision detection, no truncation and unsafe paths',async()=>{const cases=['hello','a.b','a/b','Người Hải Phòng','đ','😀','e\u0301','é'];assert.equal(new Set(cases.map(safeId)).size,cases.length);for(const id of cases)assert.equal(decodeSafeId(safeId(id)),id);assert.throws(()=>decodeSafeId('h2_ff'));assert.throws(()=>safeId('\ud800'));assert.equal(safeId('x'.repeat(200)).length,403);const dir=await temp();try{for(const p of ['../x','/x',['C',':','/x'].join(''),['\\','\\','server','\\file'].join(''),'a/../x'])await assert.rejects(contained(dir,p,{output:true}));await assert.rejects(contained(dir,'a'.repeat(260),{output:true}),/long/);await fs.symlink(dir,path.join(dir,'escape'));await assert.rejects(contained(dir,'escape/a',{output:true}),/Symlink/);await assert.rejects(writeNew(dir,'take1/audio','x'),/Protected/);await fs.writeFile(path.join(dir,'x'),'abc');await assert.rejects(checkedFile(dir,'x','f'.repeat(64)),/Hash/);}finally{await fs.rm(dir,{recursive:true,force:true});}});
+test('build dry text copies reject duplicates and unequal copies; corpus self-scores without mutation',async()=>{const entries=await Promise.all(EXPORT_FILES.map(async p=>({path:p,text:await fs.readFile(path.join(ROOT,p),'utf8')})));const dry=buildTakes(entries);assert.equal(dry.lines.length,6208);assert.equal(dry.lines.reduce((n,l)=>n+[...l.vi].length,0),289991);const before=JSON.stringify(dry),start=performance.now();for(const l of dry.lines){assert.equal(scoreText(l.vi,l.vi).status,'PASS',l.lineId);const n=normalizeText(l.vi);assert.equal(normalizeText(n.text).text,n.text);}assert.equal(JSON.stringify(dry),before);assert.ok(performance.now()-start<600000);assert.throws(()=>buildTakes([entries[0],entries[0]]),/Duplicate/);const bad=structuredClone(entries[0]),x=JSON.parse(bad.text);x.lines[0].vi+=' khác';bad.text=JSON.stringify(x);assert.throws(()=>buildTakes([entries[0],bad]),/Unequal/);});
+test('brand Markdown globs are comments, retain original line and prohibited fixture hit',()=>{const forbidden=['Sam','sung'].join(''),text=['# Hướng dẫn','`tests/voice_qa/*.test.mjs`',forbidden].join('\n');const r=brandScanInput(scanBrandText,'fixture.md',text);assert.equal(r.state,'code');assert.ok(r.hits.some(h=>h.line===3&&h.text===forbidden));assert.equal(r.hits.some(h=>h.line===2),false);});
+test('validator fails closed with field paths for malformed producer shapes, never throws',()=>{for(const mutate of [t=>t.mastering.codecs=3,t=>t.script.files=[null],t=>t.lines=[null],t=>t.lines[0].takes=[null],t=>t.lines[0].request=null,t=>t.lines[0].settings=undefined,t=>t.lines[0].nl_intentional=null,t=>t.script=null,t=>t.cast=[]]){const t=takes();mutate(t);let r;assert.doesNotThrow(()=>r=validateTakes(t));assert.equal(r.ok,false);assert.ok(r.errors.every(e=>e.path&&e.message));}});
+test('all new JavaScript modules parse without importing execution-only worker entrypoints',async()=>{const {subprocess}=await import('../../tools/voice_qa/common.mjs');for(const name of (await fs.readdir(path.join(ROOT,'tools/voice_qa'))).filter(f=>f.endsWith('.mjs'))){const r=await subprocess(process.execPath,['--check',path.join(ROOT,'tools/voice_qa',name)],{timeoutMs:10000});assert.equal(r.code,0,name);}});
+test('nested producer objects reject unknown fields, secret settings and malformed payloads with field paths',()=>{
+  for(const mutate of [t=>t.cast.extra='x',t=>t.script.extra='x',t=>t.mastering.extra='x',t=>t.mastering.settings={apiKey:'x'},t=>t.mastering.settings=[],t=>t.lines[0].request.payload='x',t=>t.lines[0].takes[0].extra='x',t=>t.lines[0].takes[0].masters.extra='x',t=>{t.lines[0].ttsText=null;t.lines[0].takes[0].tagRemoval={};}]){
+    const t=takes();mutate(t);let v;assert.doesNotThrow(()=>v=validateTakes(t));assert.equal(v.ok,false);assert.ok(v.errors.every(e=>e.path));
+  }
+});
+test('containment rejects a generation root reached through a symlink ancestor',async()=>{
+  const dir=await temp();try{
+    const real=path.join(dir,'real');await fs.mkdir(path.join(real,'generation'),{recursive:true});
+    await fs.symlink(real,path.join(dir,'alias'));
+    await assert.rejects(contained(path.join(dir,'alias','generation'),'qa/out.json',{output:true}),/symlink|alias/);
+  }finally{await fs.rm(dir,{recursive:true,force:true});}
+});
+test('a producer retake cannot disguise script deletion as audio-tag removal',()=>{
+  const t=takes(),l=t.lines[0],payload=structuredClone(l.request.payload);payload.text=l.ttsText.replace('Chào','');
+  l.takes.push({...l.takes[0],take:2,assetId:l.assetId+'-take2',payloadSha256:sha256(canonical(payload)),tagRemoval:{removedTag:'Chào',originalTtsText:l.ttsText,submittedTtsText:payload.text,reason:'invalid script rewrite',evidence:{ownerExplicit:true}}});
+  l.selectedTake=2;assert.equal(validateTakes(t).ok,false);
+});

@@ -1,0 +1,9 @@
+Error: ENOENT: no such file or directory, open 'C:\Users\Admin\hp-world-work\phaseD\jobs\wt\GBG2\jobs-out\GBG2\aa-t3\base-r1\result.json'
+    at Object.openSync (node:fs:561:18)
+    at Object.readFileSync (node:fs:445:35)
+    at file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/aa-t3/recipe-run.mjs:25:51
+    at Array.map (<anonymous>)
+    at file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/aa-t3/recipe-run.mjs:25:30
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)

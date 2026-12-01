@@ -1,0 +1,28 @@
+{
+ "id": "pano_493_h180",
+ "x": -851.5,
+ "z": 109.8,
+ "near": {
+  "d": 4.75,
+  "name": "fab#22974",
+  "kind": "fab",
+  "b": 22974,
+  "flags": "GOOGLE|PANO",
+  "y": 1.95,
+  "off": -16,
+  "el": -3,
+  "fpAt": 22974,
+  "fpAtFlags": "GOOGLE|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.8,
+ "confidence": 0.88,
+ "note": "Shop-house facade with door and window fills centre band directly ahead; alley opening is left of centre.",
+ "usd": 0.000851172
+}

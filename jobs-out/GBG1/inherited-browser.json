@@ -1,0 +1,42 @@
+{
+  "group": "browser",
+  "results": [
+    {
+      "side": "base",
+      "code": 0,
+      "files": [
+        "tests/v2/g9_phone.test.mjs",
+        "tests/v2/g17b_cups_tab_dom.test.mjs"
+      ],
+      "summary": [
+        "# tests 100",
+        "# pass 100",
+        "# fail 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 18896.1543"
+      ],
+      "failures": [],
+      "log": "jobs-out\\GBG1\\inherited-browser-base.tap"
+    },
+    {
+      "side": "final",
+      "code": 0,
+      "files": [
+        "tests/v2/g9_phone.test.mjs",
+        "tests/v2/g17b_cups_tab_dom.test.mjs"
+      ],
+      "summary": [
+        "# tests 100",
+        "# pass 100",
+        "# fail 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 19771.9276"
+      ],
+      "failures": [],
+      "log": "jobs-out\\GBG1\\inherited-browser-final.tap"
+    }
+  ],
+  "sameFailures": true
+}

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bootTestServer, openWs, nextMessage, waitClose } from './helpers/client.mjs';
+import { waitProbeStats, deadline } from './fixtures/nx23/wait_stats.mjs';
 import { Writer, encodePing, encodeReady } from '../../js/shared/codec.js';
 import { S2C } from '../../js/shared/protocol.js';
 import { validateResult, PROBE } from '../src/api/netprobe.js';
@@ -41,9 +42,11 @@ test('CIDR helpers', () => {
 
 test('/probe answers PING, closes on anything else, enforces the per-socket limits', async () => {
   const s = await bootTestServer();
+  const socks = [];
   try {
     const w = new Writer(64);
     const ws = await openWs(s.ws + '/probe');
+    socks.push(ws);
     for (let i = 0; i < 3; i++) {
       ws.send(encodePing(w, 1000 + i));
       const m = await nextMessage(ws);
@@ -51,16 +54,25 @@ test('/probe answers PING, closes on anything else, enforces the per-socket limi
       assert.equal(m.clientTime, 1000 + i);
       await new Promise((r) => setTimeout(r, PROBE.MIN_GAP_MS + 5));
     }
+    const policyClose = waitClose(ws);
     ws.send(encodeReady(w));
-    const { code } = await waitClose(ws);
+    const { code } = await policyClose;
     assert.equal(code, 1008);
+    await waitProbeStats(s.app, { open: 0, perIpKeys: 0 });
 
     // too fast → closed
     const ws2 = await openWs(s.ws + '/probe');
+    socks.push(ws2);
+    const rateClose = waitClose(ws2);
     ws2.send(encodePing(w, 1)); ws2.send(encodePing(w, 2)); ws2.send(encodePing(w, 3));
-    assert.equal((await waitClose(ws2)).code, 4006);
+    const rate = await rateClose;
+    assert.equal(rate.code, 4006);
+    await waitProbeStats(s.app, { open: 0, perIpKeys: 0 });
     assert.equal(s.app.get('netprobe').stats().open, 0);
-  } finally { await s.app.stop('test'); }
+  } finally {
+    for (const ws of socks) ws.terminate();
+    await deadline(s.app.stop('test'), 10000, 'probe server stop');
+  }
 });
 
 test('/probe caps sockets per address', async () => {
@@ -68,11 +80,22 @@ test('/probe caps sockets per address', async () => {
   const socks = [];
   try {
     for (let i = 0; i < PROBE.MAX_PER_IP; i++) socks.push(await openWs(s.ws + '/probe'));
+    await waitProbeStats(s.app, { open: PROBE.MAX_PER_IP, perIpKeys: 1 });
     await assert.rejects(openWs(s.ws + '/probe'), (e) => e.status === 429);
-    socks.pop().close();
-    await new Promise((r) => setTimeout(r, 100));
+    const reclaim = socks.at(-1);
+    const reclaimed = waitClose(reclaim);
+    reclaim.close(1000, 'test reclaim');
+    const closed = await reclaimed;
+    assert.equal(closed.code, 1000);
+    assert.equal(closed.reason, 'test reclaim');
+    await waitProbeStats(s.app, { open: PROBE.MAX_PER_IP - 1, perIpKeys: 1 });
+    socks.pop();
     socks.push(await openWs(s.ws + '/probe'));
-  } finally { for (const x of socks) x.terminate(); await s.app.stop('test'); }
+    await waitProbeStats(s.app, { open: PROBE.MAX_PER_IP, perIpKeys: 1 });
+  } finally {
+    for (const x of socks) x.terminate();
+    await deadline(s.app.stop('test'), 10000, 'probe server stop');
+  }
 });
 
 test('POST /v1/netprobe stores results, rate-limits, admin summary aggregates by carrier', async () => {

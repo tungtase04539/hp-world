@@ -1,0 +1,28 @@
+{
+ "id": "pano_131_h135",
+ "x": -190.6,
+ "z": 27.4,
+ "near": {
+  "d": 6.19,
+  "name": "fab#3696",
+  "kind": "fab",
+  "b": 3696,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3696,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.762,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "construction",
+ "realNearDistM": 12,
+ "confidence": 0.45,
+ "note": "Centre shows unfinished construction building behind a sandy site entrance; cafe shopfront closer only at band's right edge.",
+ "usd": 0.0031521719999999995
+}

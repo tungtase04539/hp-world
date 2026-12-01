@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi" data-theme="day">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="/">
+  <!-- The asset worker resolves against location.href, independently of base.
+       Keep a root URL while this explicit fixture document remains mounted. -->
+  <script>history.replaceState(null,'','/'+location.search+'#nx26-fixture');</script>
+  <title>NX26 · Máy ảnh công việc</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/ui3/fonts.css">
+  <link rel="stylesheet" href="css/ui3/tokens.css">
+  <link rel="stylesheet" href="css/ui3/components.css">
+  <link rel="stylesheet" href="css/uikit.css">
+  <style>
+    html,body{margin:0;height:100%;overflow:hidden;background:#bdd6d4;color:#203a40;font:14px sans-serif}
+    canvas{position:fixed;inset:0;width:100%;height:100%}
+    #job{position:fixed;inset:0;pointer-events:none}#job button,#job input,#job .g6-photo-viewfinder{pointer-events:auto}
+    #job .g6-service-frame{background:transparent}
+    #topRight{display:none}#fixture{position:fixed;bottom:6px;left:8px;z-index:20;font-size:11px;max-width:280px}
+    #fixture p{margin:2px;background:#fff6e6;padding:2px 5px}#fixture button{min-height:30px}
+    body.d4-photograph #job{visibility:hidden}
+  </style>
+  <script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+</head>
+<body>
+  <div id="topRight"></div><main id="job"></main>
+  <aside id="fixture"><p>NX26 · Cảnh kiểm thử với người mẫu tự dựng.</p><p id="state">Đang chuẩn bị I1…</p><button id="begin" disabled>Nhận việc chụp ảnh</button></aside>
+  <script type="module" src="/tests/v2/fixtures/nx26/stage.mjs"></script>
+</body>
+</html>

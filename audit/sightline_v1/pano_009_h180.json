@@ -1,0 +1,28 @@
+{
+ "id": "pano_009_h180",
+ "x": -718.6,
+ "z": 219.3,
+ "near": {
+  "d": 5.62,
+  "name": "#Box:b23029:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.91,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "square_or_park",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.62,
+ "note": "Real centre is open paved lakeside plaza with open pergola frame; the red sign sits off to the right.",
+ "usd": 0.001596072
+}

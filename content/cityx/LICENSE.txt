@@ -1,0 +1,33 @@
+CITYX phase 2 derived geographic database
+
+Copyright OpenStreetMap contributors and Overture Maps Foundation.
+Footprints: Overture Maps release 2026-09-23.0; source CSV SHA-256 is recorded
+in manifest.json. Upstream attribution and licenses:
+https://docs.overturemaps.org/attribution/
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+This derived geographic database is made available under ODbL 1.0.
+The complete machine-readable database is the set of .json.gz tile files
+listed in manifest.json. Each gzip payload contains a JSON object with:
+key/x/z (450-metre cell), buildings (polygon, inferred height, facade type,
+wall/roof palette, seed), procedural prop locations, junction data, and mesh
+attributes encoded as base64 little-endian typed arrays. Coordinates use
+the existing project origin 106.68182 E, 20.85750 N, x east and z south.
+Generation: tools/gen_cityx.mjs --csv <output of tools/fetch_overture.py>.
+OSM extension: tools/fetch_cityx.mjs <external response.json>, then
+tools/process_osm.mjs --cityx --region <external response.json>.
+The response bounding box, acquisition date and SHA-256 are in OSM_SOURCE.json.
+Only numeric geometry, highway categories and widths enter the shipped database;
+raw names, operators and other source tags remain outside the repository.
+
+Modifications: street corridor clipping, duplicate filtering, reuse of the
+existing 1600-1750 m RB01 band, inferred heights/types, procedural facades,
+roof palettes and vegetation. No source business names or photos are included.
+Commercial landmark identity is replaced with a generic shopping-centre label.
+Facade and street-furniture artwork is original procedural project artwork.
+Phase 2 adds service/footway/path/living_street concrete alleys, frontage direction,
+pedestrian nav/spawn candidate segments (not active NPCs), ground-use surfaces,
+kerbs, markings, parking, balconies, entrance canopies and instanced furniture.
+All new canvas lettering is ASCII generic shop categories. No photographic
+texture, real commercial logo or source business name is included.

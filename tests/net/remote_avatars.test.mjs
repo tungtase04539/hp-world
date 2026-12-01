@@ -91,7 +91,8 @@ test('mặt cầu: y vẽ = mặt cầu khi y bản ghi ở tầng cầu, = mặ
 
 test('ngồi sau: gắn vào người lái xe máy gần nhất (1 thân xe, người ngồi sau không vẽ riêng)', () => {
   const { ra, camera } = setup(3);
-  ra.enter(1, { x: 0, z: 0, y: 1.8, yaw: 0, spd: 8, state: packState(MODE.MOTO, SFLAG.CARGO) }, null, 0);
+  // XE V2: MOTO + CARGO giờ là Ô TÔ (constants.js vmodeOf) — xe máy chở người dùng cờ 0
+  ra.enter(1, { x: 0, z: 0, y: 1.8, yaw: 0, spd: 8, state: packState(MODE.MOTO, 0) }, null, 0);
   ra.enter(2, { x: 0, z: -0.6, y: 1.8, yaw: 0, spd: 8, state: packState(MODE.PILLION, 0) }, null, 0);
   let s;
   for (let f = 0; f < 10; f++) s = ra.frame(1 / 60, 200 + f * 16.7, camera.position);

@@ -1,0 +1,1483 @@
+{
+ "family": "tube_new",
+ "version": 1,
+ "package": "XD2 (families 1-3)",
+ "name_vi": "Nhà ống mới (2010+, 5–7 tầng, kính nhôm, tấm ốp)",
+ "familyNo": "1c",
+ "units": "metres",
+ "frame": "kit-local: origin front-left of lot frontage at pavement, x along frontage, y up, z toward street (facade z=0). Module-local: origin bottom-left on facade plane.",
+ "partFormat": "D3 kit.mjs style {t:b|c|p, p, s, m:matClass, tex, fit?, rx/ry/rz?}",
+ "rb": {
+  "style": [
+   "TUBE",
+   "MODERN(RS)"
+  ],
+  "when": "RS.MODERN → tube_new; STYLE.TUBE floors ≥ 6 → tube_new; floors 4–5 → 25 %"
+ },
+ "footprint": {
+  "frontage": [
+   3.5,
+   8
+  ],
+  "depth": [
+   10,
+   30
+  ]
+ },
+ "params": {
+  "floors": {
+   "type": "choice",
+   "values": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "weights": [
+    0.1,
+    0.35,
+    0.35,
+    0.2
+   ]
+  },
+  "groundH": {
+   "type": "range",
+   "min": 3.8,
+   "max": 4.6,
+   "mode": 4.2,
+   "q": 0.1,
+   "sig": false
+  },
+  "storeyH": {
+   "type": "range",
+   "min": 3.3,
+   "max": 3.7,
+   "mode": 3.4,
+   "q": 0.1,
+   "sig": false
+  },
+  "groundUse": {
+   "type": "choice",
+   "values": [
+    "home",
+    "shop",
+    "office",
+    "vacant"
+   ],
+   "weights": [
+    0.35,
+    0.45,
+    0.15,
+    0.05
+   ]
+  },
+  "front": {
+   "type": "choice",
+   "values": [
+    "glass",
+    "shutter_half",
+    "shutter_grey",
+    "shutter_white"
+   ],
+   "weights": [
+    0.45,
+    0.2,
+    0.2,
+    0.15
+   ],
+   "tex": {
+    "glass": "tn_front_glass",
+    "shutter_half": "tn_front_shutter",
+    "shutter_grey": "t9_front_shutter_grey",
+    "shutter_white": "t9_front_shutter_white"
+   }
+  },
+  "archetype": {
+   "type": "choice",
+   "values": [
+    "frame",
+    "louvre",
+    "stone_grid",
+    "balcony_stack",
+    "offset_box",
+    "double_height"
+   ],
+   "weights": [
+    0.22,
+    0.18,
+    0.16,
+    0.2,
+    0.14,
+    0.1
+   ],
+   "note": "facade composition — see SPEC §1c"
+  },
+  "paint": {
+   "type": "choice",
+   "values": [
+    "p.acp_white",
+    "p.acp_champ",
+    "p.acp_graph",
+    "p.granite",
+    "p.sand",
+    "p.smooth"
+   ],
+   "weights": [
+    0.22,
+    0.12,
+    0.14,
+    0.16,
+    0.14,
+    0.22
+   ]
+  },
+  "paint2": {
+   "type": "choice",
+   "values": [
+    "p.slats",
+    "p.granite",
+    "p.acp_graph",
+    "p.acp_white",
+    "p.sand"
+   ],
+   "weights": [
+    0.25,
+    0.2,
+    0.2,
+    0.2,
+    0.15
+   ]
+  },
+  "hueJit": {
+   "type": "range",
+   "min": -6,
+   "max": 6,
+   "mode": 0,
+   "q": 1,
+   "sigBucket": 4
+  },
+  "valJit": {
+   "type": "range",
+   "min": -0.08,
+   "max": 0.08,
+   "mode": 0,
+   "q": 0.01,
+   "sigBucket": 0.05
+  },
+  "age": {
+   "type": "choice",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "weights": [
+    0.45,
+    0.45,
+    0.1
+   ]
+  },
+  "glazing": {
+   "type": "choice",
+   "values": [
+    "tn_glazing/slide_grey",
+    "tn_glazing/fixed_black",
+    "tn_glazing/curtain_white",
+    "tn_glazing/transom"
+   ],
+   "weights": [
+    0.3,
+    0.25,
+    0.25,
+    0.2
+   ]
+  },
+  "screen": {
+   "type": "choice",
+   "values": [
+    "none",
+    "tn_glazing/louvre_wood",
+    "tn_glazing/perforated"
+   ],
+   "weights": [
+    0.45,
+    0.35,
+    0.2
+   ]
+  },
+  "railing": {
+   "type": "choice",
+   "values": [
+    "tn_railings/glass",
+    "tn_railings/flatbar_black",
+    "tn_railings/horizontal_black",
+    "tn_railings/inox_cable"
+   ],
+   "weights": [
+    0.4,
+    0.25,
+    0.2,
+    0.15
+   ]
+  },
+  "balconyDepth": {
+   "type": "range",
+   "min": 0.8,
+   "max": 1.4,
+   "mode": 1.1,
+   "q": 0.1,
+   "sigBucket": 0.3
+  },
+  "setbackTop": {
+   "type": "choice",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "weights": [
+    0.45,
+    0.4,
+    0.15
+   ],
+   "note": "number of top floors set back 1.5–3 m (terrace with planters)"
+  },
+  "topper": {
+   "type": "choice",
+   "values": [
+    "flat_parapet",
+    "pergola",
+    "terrace_garden",
+    "roof_slab_overhang",
+    "mini_mansard"
+   ],
+   "weights": [
+    0.2,
+    0.25,
+    0.25,
+    0.2,
+    0.1
+   ]
+  },
+  "clutterTank": {
+   "type": "choice",
+   "values": [
+    "tank_h_inox",
+    "tank_v_inox",
+    "two_tanks",
+    "hidden"
+   ],
+   "weights": [
+    0.35,
+    0.25,
+    0.15,
+    0.25
+   ]
+  },
+  "clutterSolar": {
+   "type": "bool",
+   "p": 0.3
+  },
+  "clutterPots": {
+   "type": "bool",
+   "p": 0.55
+  },
+  "balconyClutter": {
+   "type": "choice",
+   "values": [
+    "none",
+    "plants",
+    "laundry",
+    "plants+laundry"
+   ],
+   "weights": [
+    0.35,
+    0.35,
+    0.15,
+    0.15
+   ]
+  },
+  "ac": {
+   "type": "choice",
+   "values": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "weights": [
+    0.15,
+    0.35,
+    0.35,
+    0.15
+   ]
+  },
+  "awning": {
+   "type": "choice",
+   "values": [
+    "none",
+    "retractable",
+    "glass_canopy"
+   ],
+   "weights": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "when": {
+    "groundUse": [
+     "shop",
+     "office"
+    ]
+   }
+  }
+ },
+ "neighbourKeys": [
+  "floors",
+  "archetype",
+  "paint",
+  "paint2",
+  "glazing",
+  "screen",
+  "railing",
+  "setbackTop",
+  "topper",
+  "front"
+ ],
+ "minNeighbourDistance": 4,
+ "grammar": {
+  "bays": "archetype decides the facade: frame = ACP frame around a 2–3 storey glazing field; louvre = full-height wood/perforated screen over floors 2..n with balconies behind; stone_grid = granite grid with deep punched glazing; balcony_stack = glass-balustrade balcony every floor; offset_box = a projecting box over 2 floors offset left/right (seeded); double_height = ground + first floor as one 7–8 m glazed shop front.",
+  "vertical": "ground groundH · upper storeyH × (floors−1) · setbackTop floors set back 1.5–3 m · topper",
+  "rules": [
+   "paint = main cladding, paint2 = accent (frame/fins/box)",
+   "glass balustrades use cut atlas glass cell + real glass plane only on LOD0 T3/T2",
+   "roof terraces get planters + pergola when topper = pergola/terrace_garden",
+   "neighbouring tube_new buildings never share archetype AND paint (minNeighbourDistance covers)"
+  ]
+ },
+ "shopfrontSlot": {
+  "width": "frontage − 0.4",
+  "height": "groundH − 0.4 (double_height: 2 storeys)",
+  "inset": 0.3,
+  "shutterBox": "hidden in slab",
+  "contract": "D3-K plug-in contract: slot frame origin = slot bottom-left on the facade plane; size [W 3–6, H 3.6–4.2]; anchors {sign, awning, blade, lamp, plate} as listed in each shopfront module; states vacant/open/closed/temp_closed map to `front` textures (closed) or the D3 interior/fronts.json props (open). D3 fronts.json values (shutter box 0.3, awning 2.75→2.45 over 1.6 m, sign band 3.15–4.05) fit inside every slot of families 1a/1b/1c; fr_shop slots raise the sign band to groundH − 0.9 … − 0.1 (above the arch) and use a blade sign instead when the arch is round."
+ },
+ "roofSet": {
+  "shared": [
+   "roof_ton_rust",
+   "roof_ton_blue",
+   "roof_ton_red",
+   "roof_fibrecement",
+   "roof_flat_concrete",
+   "roof_nem_tiles",
+   "roof_marseille_aged",
+   "roof_marseille_new"
+  ],
+  "clutter": {
+   "atlas": "roof_clutter",
+   "geometry": [
+    "tank_h",
+    "tank_v",
+    "solar",
+    "antenna",
+    "pots",
+    "laundry",
+    "ac_unit",
+    "pergola",
+    "roof_shed_ton"
+   ],
+   "placement": "flat roofs only (and tum tops); keep 0.6 m from the front parapet; tanks over the stair core (rear third) 70 %; solar faces south (+z world south when available, else street side); max 1 antenna; LOD1/LOD2 = the clutter atlas cards (one crossed pair per item) within kit LOD1 radius, nothing beyond"
+  }
+ },
+ "night": {
+  "common": "Night glow = emit class card 0.05 behind each cut window cell (alpha holes reveal it). Lit probability by game hour h: 18–19 0.45, 19–22 0.70, 22–24 0.40, 0–5 0.08, 5–6 0.25; per window seeded (seed+floor+bay), re-rolled every game hour with 15 % churn. Colour mix: warm 3000 K #FFD9A0 / cool fluorescent 6500 K #E8F4FF / TV blue flicker #BFE6FF (2 %, 0.3 Hz). Curtain factor 0.4–1.0 per window. LOD1 uses the card baked night mask (same seeds) — the far city uses LOD2 window texture rows with the same probabilities.",
+  "coolShare": 0.35,
+  "groundShop": "glass fronts lit until 22:00, then 30 % keep display light; LED strip under slabs (emit line) on 25 % of buildings"
+ },
+ "lodTier": {
+  "T3": "LOD0 ≤ 90 m full modules incl. reveals, side railings, glass planes, clutter; LOD1 cards to 450 m",
+  "T2": "same as T3; LOD0 ≤ 70 m",
+  "T2M": "LOD0 ≤ 40 m: no glass planes (cut fallback), balcony side railings dropped, clutter ≤ 3 items/building, cylinder seg 6; LOD1 ≤ 300 m",
+  "T1": "LOD0 ≤ 25 m: reveals become flat (cells drawn on the wall quad with parallax-lite off), no consoles/capital cards, clutter ≤ 1; LOD1 ≤ 250 m",
+  "T0": "LOD1 cards only to 180 m"
+ },
+ "budget": {
+  "lod0Tris": 2600,
+  "lod0Modules": 60,
+  "lod1": "quads + setback steps",
+  "lod2": "stepped box"
+ },
+ "textureRefs": [
+  "planter",
+  "roof_clutter/laundry",
+  "roof_clutter/solar_heater",
+  "roof_marseille_new",
+  "slab_white",
+  "t9_front_shutter_grey",
+  "t9_front_shutter_white",
+  "tn_front_glass",
+  "tn_front_shutter",
+  "tn_glazing/curtain_white",
+  "tn_glazing/fixed_black",
+  "tn_glazing/louvre_wood",
+  "tn_glazing/perforated",
+  "tn_glazing/slide_grey",
+  "tn_glazing/transom",
+  "tn_railings/flatbar_black",
+  "tn_railings/glass",
+  "tn_railings/horizontal_black",
+  "tn_railings/inox_cable"
+ ],
+ "modules": {
+  "wall_panel": {
+   "desc": "plain wall panel W × storeyH (party-wall returns at both ends 0.1 m)",
+   "size": [
+    4,
+    3.1,
+    0.2
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2,
+      1.55,
+      0
+     ],
+     "s": [
+      4,
+      3.1
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "fit": "sx sy"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "glazing_bay": {
+   "desc": "floor-to-ceiling glazing W × (storeyH−0.4), reveal 0.25",
+   "size": [
+    4.6,
+    3,
+    0.25
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      1.5,
+      -0.25
+     ],
+     "s": [
+      4.6,
+      3
+     ],
+     "m": "cut",
+     "tex": "$glazing",
+     "fit": "sx"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.5,
+      -0.125
+     ],
+     "s": [
+      0.25,
+      3
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "ry": 90,
+     "fit": "L"
+    },
+    {
+     "t": "p",
+     "p": [
+      4.6,
+      1.5,
+      -0.125
+     ],
+     "s": [
+      0.25,
+      3
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "ry": -90,
+     "fit": "R"
+    },
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      3,
+      -0.125
+     ],
+     "s": [
+      4.6,
+      0.25
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "rx": 90,
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 8,
+    "T2M": 8,
+    "T1": 4
+   }
+  },
+  "glass_pane": {
+   "desc": "real glass plane 0.02 in front of the glazing card (LOD0 T3/T2 only)",
+   "size": [
+    4.6,
+    3,
+    0.01
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      1.5,
+      -0.23
+     ],
+     "s": [
+      4.6,
+      3
+     ],
+     "m": "glass",
+     "tex": "g.grey",
+     "fit": "sx sy",
+     "tiers": "T3,T2"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "frame_surround": {
+   "desc": "ACP frame around a 2-storey glazing field (archetype frame): 0.4 thick, 0.5 proud",
+   "size": [
+    5,
+    7,
+    0.5
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.2,
+      3.5,
+      0.25
+     ],
+     "s": [
+      0.4,
+      7,
+      0.5
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "fit": "L sy"
+    },
+    {
+     "t": "b",
+     "p": [
+      4.8,
+      3.5,
+      0.25
+     ],
+     "s": [
+      0.4,
+      7,
+      0.5
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "fit": "R sy"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.5,
+      6.8,
+      0.25
+     ],
+     "s": [
+      5,
+      0.4,
+      0.5
+     ],
+     "m": "wall",
+     "tex": "$wall",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 36,
+    "T2M": 36,
+    "T1": 36
+   }
+  },
+  "louvre_screen": {
+   "desc": "vertical slat screen 0.3 in front of glazing (screen param), 1 cut plane + 2 rails",
+   "size": [
+    4.6,
+    3,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      1.5,
+      0.3
+     ],
+     "s": [
+      4.6,
+      3
+     ],
+     "m": "cut",
+     "tex": "$screen",
+     "fit": "sx sy"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.3,
+      3,
+      0.15
+     ],
+     "s": [
+      4.6,
+      0.06,
+      0.3
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 14,
+    "T2M": 14,
+    "T1": 14
+   }
+  },
+  "balcony_glass": {
+   "desc": "balcony slab 0.2 thick white edge + balustrade 1.1",
+   "size": [
+    4.6,
+    1.1,
+    1.1
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      2.3,
+      -0.06,
+      0.55
+     ],
+     "s": [
+      4.6,
+      0.12,
+      1.1
+     ],
+     "m": "trim",
+     "tex": "slab_white",
+     "fit": "sx"
+    },
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      0.55,
+      1.1
+     ],
+     "s": [
+      4.6,
+      1.1
+     ],
+     "m": "cut",
+     "tex": "$railing",
+     "fit": "sx"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.55,
+      0.55
+     ],
+     "s": [
+      1.1,
+      1.1
+     ],
+     "m": "cut",
+     "tex": "$railing",
+     "ry": -90,
+     "fit": "L",
+     "double": true
+    },
+    {
+     "t": "p",
+     "p": [
+      4.6,
+      0.55,
+      0.55
+     ],
+     "s": [
+      1.1,
+      1.1
+     ],
+     "m": "cut",
+     "tex": "$railing",
+     "ry": 90,
+     "fit": "R",
+     "double": true
+    }
+   ],
+   "tris": {
+    "T3": 18,
+    "T2M": 14,
+    "T1": 18
+   }
+  },
+  "offset_box": {
+   "desc": "projecting box 0.8 out over 2 floors, offset to one side (archetype offset_box)",
+   "size": [
+    3,
+    6.8,
+    0.8
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      3.4,
+      0.4
+     ],
+     "s": [
+      3,
+      6.8,
+      0.8
+     ],
+     "m": "wall",
+     "tex": "$wall2"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      3.4,
+      0.81
+     ],
+     "s": [
+      2.4,
+      6
+     ],
+     "m": "cut",
+     "tex": "$glazing"
+    }
+   ],
+   "tris": {
+    "T3": 14,
+    "T2M": 14,
+    "T1": 14
+   }
+  },
+  "planter": {
+   "desc": "concrete planter box on slab edge with plant mass",
+   "size": [
+    4.6,
+    0.6,
+    0.5
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      2.3,
+      0.3,
+      0.25
+     ],
+     "s": [
+      4.6,
+      0.6,
+      0.5
+     ],
+     "m": "trim",
+     "tex": "planter",
+     "fit": "sx"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.3,
+      0.75,
+      0.25
+     ],
+     "s": [
+      4.4,
+      0.4,
+      0.4
+     ],
+     "m": "metal",
+     "tex": "m.leaf",
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 24,
+    "T1": 24
+   }
+  },
+  "shopfront": {
+   "desc": "glazed/shutter ground slot (D3-K), 0.3 inset under slab",
+   "size": [
+    4.6,
+    4.2,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      1.75,
+      -0.3
+     ],
+     "s": [
+      4.6,
+      3.5
+     ],
+     "m": "cut",
+     "tex": "$front",
+     "fit": "sx"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.9,
+      -0.15
+     ],
+     "s": [
+      0.3,
+      3.8
+     ],
+     "m": "wall",
+     "tex": "$wall2",
+     "ry": 90,
+     "fit": "L"
+    },
+    {
+     "t": "p",
+     "p": [
+      4.6,
+      1.9,
+      -0.15
+     ],
+     "s": [
+      0.3,
+      3.8
+     ],
+     "m": "wall",
+     "tex": "$wall2",
+     "ry": -90,
+     "fit": "R"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.3,
+      3.65,
+      -0.15
+     ],
+     "s": [
+      4.6,
+      0.3,
+      0.3
+     ],
+     "m": "metal",
+     "tex": "m.alu",
+     "fit": "sx"
+    }
+   ],
+   "anchors": {
+    "sign": {
+     "y": [
+      3.8499999999999996,
+      4.75
+     ],
+     "w": "min(4.6 − 0.4, 5.0)",
+     "z": 0.12,
+     "owner": "XD3 sign system / D8 art (generic words only, canvas lettering)"
+    },
+    "awning": {
+     "y": 3.55,
+     "from": 0,
+     "to": 1.6,
+     "owner": "XD3 awning"
+    },
+    "blade": {
+     "x": "W − 0.25",
+     "y": [
+      4,
+      5.8
+     ],
+     "owner": "XD3"
+    },
+    "lamp": {
+     "x": "W/2",
+     "y": 3.7,
+     "z": 0.25
+    },
+    "plate": {
+     "x": 0.35,
+     "y": 1.6,
+     "note": "house number plate — digits only, canvas"
+    }
+   },
+   "tris": {
+    "T3": 18,
+    "T2M": 18,
+    "T1": 14
+   }
+  },
+  "canopy_glass": {
+   "desc": "glass canopy on 2 tie rods",
+   "size": [
+    4.6,
+    0.05,
+    1.4
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.3,
+      3.9,
+      0.7
+     ],
+     "s": [
+      4.6,
+      1.4
+     ],
+     "m": "glass",
+     "tex": "g.clear",
+     "rx": -90,
+     "fit": "sx"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.5,
+      4.3,
+      0.7
+     ],
+     "s": [
+      0.015,
+      0.015,
+      1.6
+     ],
+     "m": "metal",
+     "tex": "m.inox",
+     "rx": 60
+    },
+    {
+     "t": "c",
+     "p": [
+      4.1,
+      4.3,
+      0.7
+     ],
+     "s": [
+      0.015,
+      0.015,
+      1.6
+     ],
+     "m": "metal",
+     "tex": "m.inox",
+     "rx": 60
+    }
+   ],
+   "tris": {
+    "T3": 82,
+    "T2M": 50,
+    "T1": 50
+   }
+  },
+  "pergola": {
+   "desc": "steel pergola 3 × 3 on 4 posts",
+   "size": [
+    3,
+    2.4,
+    3
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      1.2,
+      -0.05
+     ],
+     "s": [
+      0.08,
+      2.4,
+      0.08
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.95,
+      1.2,
+      -0.05
+     ],
+     "s": [
+      0.08,
+      2.4,
+      0.08
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      1.2,
+      -2.95
+     ],
+     "s": [
+      0.08,
+      2.4,
+      0.08
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.95,
+      1.2,
+      -2.95
+     ],
+     "s": [
+      0.08,
+      2.4,
+      0.08
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      2.4,
+      -1.5
+     ],
+     "s": [
+      3,
+      0.08,
+      3
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark",
+     "note": "replace by 6 slats at LOD0 T3"
+    }
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 60,
+    "T1": 60
+   }
+  },
+  "mini_mansard": {
+   "desc": "\"mái Thái\" mini mansard skirt 0.9 high at 60° along the front, Marseille or nem tile",
+   "size": [
+    4.4,
+    0.9,
+    0.6
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.2,
+      0.45,
+      0.25
+     ],
+     "s": [
+      4.4,
+      1.05
+     ],
+     "m": "roof",
+     "tex": "roof_marseille_new",
+     "rx": -30,
+     "fit": "sx"
+    }
+   ],
+   "tris": {
+    "T3": 2,
+    "T2M": 2,
+    "T1": 2
+   }
+  },
+  "ac_unit": {
+   "desc": "AC outdoor unit on bracket",
+   "size": [
+    0.8,
+    0.55,
+    0.3
+   ],
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      0.28,
+      0.17
+     ],
+     "s": [
+      0.8,
+      0.55,
+      0.3
+     ],
+     "m": "metal",
+     "tex": "m.ac_white"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      -0.02,
+      0.2
+     ],
+     "s": [
+      0.8,
+      0.03,
+      0.4
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    }
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 24,
+    "T1": 24
+   }
+  },
+  "tank_h": {
+   "desc": "horizontal inox tank on stand",
+   "size": [
+    1.5,
+    1.4,
+    0.9
+   ],
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.95,
+      0
+     ],
+     "s": [
+      0.45,
+      0.45,
+      1.5
+     ],
+     "m": "metal",
+     "tex": "m.inox",
+     "rz": 90
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.45,
+      0.25,
+      0
+     ],
+     "s": [
+      0.06,
+      0.5,
+      0.8
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.45,
+      0.25,
+      0
+     ],
+     "s": [
+      0.06,
+      0.5,
+      0.8
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    }
+   ],
+   "tris": {
+    "T3": 64,
+    "T2M": 48,
+    "T1": 48
+   }
+  },
+  "tank_v": {
+   "desc": "vertical inox tank",
+   "size": [
+    1,
+    1.6,
+    1
+   ],
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.85,
+      0
+     ],
+     "s": [
+      0.5,
+      0.5,
+      1.5
+     ],
+     "m": "metal",
+     "tex": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.05,
+      0
+     ],
+     "s": [
+      1.1,
+      0.1,
+      1.1
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark"
+    }
+   ],
+   "tris": {
+    "T3": 52,
+    "T2M": 36,
+    "T1": 36
+   }
+  },
+  "solar": {
+   "desc": "solar heater (tube rack card + tank)",
+   "size": [
+    1.8,
+    1.4,
+    1.2
+   ],
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.75,
+      0
+     ],
+     "s": [
+      1.8,
+      1.4
+     ],
+     "m": "cut",
+     "tex": "roof_clutter/solar_heater",
+     "rx": -50
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.35,
+      -0.45
+     ],
+     "s": [
+      0.2,
+      0.2,
+      1.8
+     ],
+     "m": "metal",
+     "tex": "m.inox",
+     "rz": 90
+    }
+   ],
+   "tris": {
+    "T3": 42,
+    "T2M": 26,
+    "T1": 26
+   }
+  },
+  "pots": {
+   "desc": "potted plants cluster",
+   "size": [
+    0.9,
+    0.8,
+    0.4
+   ],
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.2,
+      0.18,
+      0.2
+     ],
+     "s": [
+      0.17,
+      0.13,
+      0.36
+     ],
+     "m": "metal",
+     "tex": "m.pot_terracotta"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.2,
+      0.55,
+      0.2
+     ],
+     "s": [
+      0.3,
+      0.3,
+      0.4
+     ],
+     "m": "metal",
+     "tex": "m.leaf"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.65,
+      0.15,
+      0.2
+     ],
+     "s": [
+      0.14,
+      0.11,
+      0.3
+     ],
+     "m": "metal",
+     "tex": "m.pot_glaze"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.65,
+      0.45,
+      0.2
+     ],
+     "s": [
+      0.22,
+      0.22,
+      0.32
+     ],
+     "m": "metal",
+     "tex": "m.leaf"
+    }
+   ],
+   "tris": {
+    "T3": 160,
+    "T2M": 96,
+    "T1": 96
+   }
+  },
+  "laundry": {
+   "desc": "laundry line with 2 cards",
+   "size": [
+    2,
+    1.8,
+    0.1
+   ],
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      1,
+      1.7,
+      0.5
+     ],
+     "s": [
+      0.012,
+      0.012,
+      2
+     ],
+     "m": "metal",
+     "tex": "m.steel_dark",
+     "rz": 90
+    },
+    {
+     "t": "p",
+     "p": [
+      0.6,
+      1.35,
+      0.5
+     ],
+     "s": [
+      0.5,
+      0.7
+     ],
+     "m": "cut",
+     "tex": "roof_clutter/laundry"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.3,
+      1.4,
+      0.5
+     ],
+     "s": [
+      0.45,
+      0.6
+     ],
+     "m": "cut",
+     "tex": "roof_clutter/laundry",
+     "flipX": true
+    }
+   ],
+   "tris": {
+    "T3": 44,
+    "T2M": 28,
+    "T1": 28
+   }
+  }
+ },
+ "signatureCombinations": 917294284800
+}

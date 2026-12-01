@@ -1,0 +1,28 @@
+{
+ "id": "pano_520_h045",
+ "x": -357.2,
+ "z": -619.9,
+ "near": {
+  "d": 5.64,
+  "name": "fab#12936",
+  "kind": "fab",
+  "b": 12936,
+  "flags": "SYNTH|PANO",
+  "y": 1.9,
+  "off": 10,
+  "el": -3,
+  "fpAt": 12936,
+  "fpAtFlags": "SYNTH|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.6,
+ "confidence": 0.72,
+ "note": "Centre shows an open-front tarp-covered eatery/shop with dark interior, not a solid corrugated wall.",
+ "usd": 0.0043740720000000005
+}

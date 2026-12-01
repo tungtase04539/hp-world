@@ -1,0 +1,671 @@
+"""NPC-only N1 scalp and continuous morph fields; no IO at import."""
+import collections
+import copy
+import json
+import math
+from pathlib import Path
+
+FACE = "jawW faceL cheek noseW noseB browR eyeH eyeS lipF chin sag".split()
+BUILD = ["build_slim", "build_heavy", "build_athletic"]
+LIMIT_MM = dict(zip(FACE, [8, 6, 5, 4, 3, 3, 2.5, 1.5, 2, 4, 5]))
+MULTIPLIERS = {"build_slim": (.94, .97), "build_heavy": (1.10, 1.03), "build_athletic": (1.02, 1.05)}
+
+
+def mip_chain(width, height):
+    result = []
+    while True:
+        result.append({"width": width, "height": height, "bytes": width * height * 4})
+        if width == 1 and height == 1:
+            return result
+        width, height = max(1, width // 2), max(1, height // 2)
+
+
+def welded_ids(points):
+    import numpy as np
+    # Source UV/normal splits are preserved in output, welded only for analysis.
+    table = {}
+    return np.array([table.setdefault(tuple(np.round(p, 6)), len(table)) for p in points], dtype=np.int32)
+
+
+def seam_vertices(points, triangles, joints, weights, names):
+    """The actual A12 identity-mask boundary, including both sides of UV splits."""
+    import numpy as np
+    identity = [names.index(n) for n in ["Head", "head_end", "headfront", "neck", "LeftHand", "RightHand"]]
+    keep = np.sum(weights * np.isin(joints, identity), axis=1) > .30
+    selected = np.any(keep[triangles], axis=1)
+    weld = welded_ids(points)
+    edges = collections.defaultdict(set)
+    for ti, tri in enumerate(weld[triangles]):
+        for k in range(3):
+            edges[tuple(sorted((int(tri[k]), int(tri[(k + 1) % 3]))))].add(bool(selected[ti]))
+    boundary = set(v for edge, flags in edges.items() if len(flags) == 2 for v in edge)
+    # Interior neck/hand vertices are protected from body builds as well.
+    return np.isin(weld, list(boundary)), keep
+
+
+def morph_field(points, sex, crown, head_weight, protected):
+    """Same spatial field for skin, eyes, teeth, mouth and class A topology.
+
+    No mesh/component index controls displacement. Coincident subpart points
+    receive identical deltas. Garment consumers can reuse this function or the
+    retained source-index mapping, without a nearest-object transfer heuristic.
+    """
+    import numpy as np
+    p = np.asarray(points, dtype=np.float64)
+    x, y, z = p.T
+    cx = 0.0
+    # Anatomical landmarks measured against the pinned metre-space source.
+    eye = crown - (.147 if sex == "male" else .140)
+    mouth = crown - (.211 if sex == "male" else .211)
+    chin = crown - (.263 if sex == "male" else .265)
+    nose = eye - .034
+    front = np.clip((z - .005) / .045, 0, 1)
+    head = (head_weight > .30).astype(float) * (~protected)
+    def gauss(center, spread):
+        return np.exp(-.5 * ((y - center) / spread) ** 2)
+    def bell(center_x, center_y, sx, sy):
+        return np.exp(-.5 * (((np.abs(x) - center_x) / sx) ** 2 + ((y - center_y) / sy) ** 2))
+    face_gate = head * front * np.clip((y - chin + .018) / .028, 0, 1)
+    raw = {}
+    raw["jawW"] = np.column_stack((np.tanh(x / .028) * gauss(chin + .025, .035), x * 0, x * 0))
+    # Uniform translation around the eye/mouth, with a smooth neck falloff.
+    raw["faceL"] = np.column_stack((x * 0, np.clip((y - mouth) / .06, -1, 1), x * 0))
+    raw["cheek"] = np.column_stack((np.tanh(x / .035) * bell(.048, eye - .043, .032, .026), x * 0,
+                                     .35 * bell(.048, eye - .043, .032, .026)))
+    raw["noseW"] = np.column_stack((np.tanh(x / .009) * bell(0, nose, .020, .025), x * 0, x * 0))
+    raw["noseB"] = np.column_stack((x * 0, x * 0, bell(0, eye - .015, .017, .030)))
+    raw["browR"] = np.column_stack((x * 0, x * 0, bell(.035, eye + .022, .032, .016)))
+    raw["eyeH"] = np.column_stack((x * 0, -bell(.035, eye + .009, .024, .012), x * 0))
+    raw["eyeS"] = np.column_stack((x * 0, np.tanh((y - eye) / .006) * bell(.035, eye, .026, .018), x * 0))
+    raw["lipF"] = np.column_stack((x * 0, x * 0, bell(0, mouth, .028, .011)))
+    raw["chin"] = np.column_stack((x * 0, -.35 * bell(0, chin + .012, .036, .020),
+                                    bell(0, chin + .012, .036, .020)))
+    sag = np.maximum(bell(.049, mouth - .006, .028, .034),
+                     .65 * bell(.035, eye - .016, .027, .011))
+    raw["sag"] = np.column_stack((x * 0, -sag, .20 * sag))
+    result = {}
+    for name, delta in raw.items():
+        delta *= face_gate[:, None]
+        norm = np.linalg.norm(delta, axis=1)
+        delta *= (LIMIT_MM[name] / 1000) / max(1.0, float(norm.max(initial=0)))
+        result[name] = delta.astype("<f4")
+    t = y / crown
+    # All three girth sections sit on a constant plateau: exact radial scale.
+    shoulder = np.clip((t - .72) / .035, 0, 1) * np.clip((.85 - t) / .045, 0, 1)
+    body_gate = np.clip((t - .08) / .12, 0, 1) * np.clip((.865 - t) / .035, 0, 1)
+    body_gate *= (head_weight < .05) * (~protected)
+    for name, (girth, width) in MULTIPLIERS.items():
+        sx = ((girth - 1) * (1 - shoulder) + (width - 1) * shoulder) / .7
+        sz = (girth - 1) / .7
+        delta = np.column_stack(((x - cx) * sx * body_gate, x * 0, z * sz * body_gate))
+        result[name] = delta.astype("<f4")
+    return result
+
+
+def decode_images(document, binary, work):
+    import bpy
+    import numpy as np
+    result = []
+    for i, image in enumerate(document["images"]):
+        v = document["bufferViews"][image["bufferView"]]
+        payload = binary[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
+        file = Path(work) / ("decode_" + str(i) + (".png" if image["mimeType"] == "image/png" else ".jpg"))
+        file.write_bytes(payload)
+        decoded = bpy.data.images.load(str(file), check_existing=False)
+        decoded.colorspace_settings.name = "Non-Color"
+        pixels = np.empty(len(decoded.pixels), dtype=np.float32)
+        decoded.pixels.foreach_get(pixels)
+        h, w = decoded.size[1], decoded.size[0]
+        # Blender rows are bottom-up, glTF texture coordinates are top-down.
+        pixels = np.clip(np.floor(pixels.reshape(h, w, 4)[::-1] * 255 + .5), 0, 255).astype(np.uint8)
+        result.append(pixels)
+        bpy.data.images.remove(decoded)
+        file.unlink()
+    return result
+
+
+def rebake_head_pixels(points, triangles, uv, image, head_weight, sex, crown):
+    """Erase photo-baked fringe on retained skin without changing source bytes.
+
+    UV rasterization uses actual metre-space positions. Small anatomical eye,
+    brow, nostril and lip ellipses protect dark facial features. Only selected
+    dark head pixels receive sampled cheek skin; body/garment pixels are fixed.
+    """
+    import numpy as np
+    base = image.copy()
+    h, w = base.shape[:2]
+    eye = crown - (.147 if sex == "male" else .140)
+    cheek = ((head_weight > .5) & (points[:, 2] > .065) & (np.abs(points[:, 0]) > .035)
+             & (np.abs(points[:, 0]) < .060) & (points[:, 1] > eye - .055) & (points[:, 1] < eye - .020))
+    samples = base[np.clip((uv[cheek, 1] * h).astype(int), 0, h - 1),
+                   np.clip((uv[cheek, 0] * w).astype(int), 0, w - 1), :3]
+    skin = np.median(samples, axis=0) if len(samples) else np.array([207., 160., 124.])
+    painted = np.zeros((h, w), dtype=bool)
+    protected_pixels = np.zeros((h, w), dtype=bool)
+    for tri in triangles:
+        if head_weight[tri].max() < .3:
+            continue
+        q = uv[tri] * np.array([w, h])
+        xmin, xmax = max(0, int(np.floor(q[:, 0].min()))), min(w - 1, int(np.ceil(q[:, 0].max())))
+        ymin, ymax = max(0, int(np.floor(q[:, 1].min()))), min(h - 1, int(np.ceil(q[:, 1].max())))
+        det = (q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (q[1, 1] - q[0, 1])
+        if abs(det) < 1e-8 or xmax < xmin or ymax < ymin:
+            continue
+        xx, yy = np.meshgrid(np.arange(xmin, xmax + 1) + .5, np.arange(ymin, ymax + 1) + .5)
+        b1 = ((xx - q[0, 0]) * (q[2, 1] - q[0, 1]) - (yy - q[0, 1]) * (q[2, 0] - q[0, 0])) / det
+        b2 = ((yy - q[0, 1]) * (q[1, 0] - q[0, 0]) - (xx - q[0, 0]) * (q[1, 1] - q[0, 1])) / det
+        b0 = 1 - b1 - b2
+        p = b0[:, :, None] * points[tri[0]] + b1[:, :, None] * points[tri[1]] + b2[:, :, None] * points[tri[2]]
+        x, y, z = p[:, :, 0], p[:, :, 1], p[:, :, 2]
+        def ellipse(cx, cy, rx, ry):
+            return ((np.abs(x) - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1
+        features = (ellipse(.033, eye - .002, .020, .010) | ellipse(.033, eye + .023, .022, .004)
+                    | ellipse(.012, eye - .043, .016, .010) | ellipse(0, eye - .064, .033, .012))
+        ear = (np.abs(x) > .073) & (z < .035) & (z > -.045) & (y > eye - .085) & (y < eye + .025)
+        region = (y > eye - .035) & (z > .030)
+        color = image[ymin:ymax + 1, xmin:xmax + 1, :3]
+        inside = (b0 >= -1e-8) & (b1 >= -1e-8) & (b2 >= -1e-8)
+        protected_pixels[ymin:ymax + 1, xmin:xmax + 1] |= inside & (features | ear)
+        # Blend the new scalp tone over its forehead join. This also erases
+        # light photo-baked fringe pixels, whose colour alone is ambiguous.
+        forehead = (y > eye + .025) & (z > .035)
+        selected = inside & region & ~features & ~ear & ((color.max(axis=2) < 155) | forehead)
+        variation = .98 + (((xx * 73 + yy * 151) % 23) / 1000)
+        replacement = np.clip(skin[None, None, :] * variation[:, :, None], 0, 255).astype(np.uint8)
+        base[ymin:ymax + 1, xmin:xmax + 1, :3][selected] = replacement[selected]
+        painted[ymin:ymax + 1, xmin:xmax + 1] |= selected
+    # UV islands can overlap. Restore the union of every feature window after
+    # all triangles, so traversal order cannot erase an eye through another UV.
+    base[protected_pixels] = image[protected_pixels]
+    painted = np.any(base != image, axis=2)
+    return base, {"paintedPixels": int(painted.sum()), "protectedPixels": int(protected_pixels.sum()),
+                  "protectedOriginalSha256": __import__('hashlib').sha256(image[protected_pixels].tobytes()).hexdigest(),
+                  "protectedRebakedSha256": __import__('hashlib').sha256(base[protected_pixels].tobytes()).hexdigest(),
+                  "originalPixelSha256": __import__('hashlib').sha256(image.tobytes()).hexdigest(),
+                  "rebakedPixelSha256": __import__('hashlib').sha256(base.tobytes()).hexdigest(),
+                  "changedPixelMaskSha256": __import__('hashlib').sha256(painted.tobytes()).hexdigest()}
+
+
+def hair_region(points, triangles, uv, albedo, head_weight, protected, sex):
+    """Reproducible hairline: crown-connected dark UV region, anatomical guard.
+
+    The eye/lip/brow window is excluded from the UV classifier. The explicit
+    anatomical hairline defines the scalp replacement region. Original vertex
+    arrays remain unchanged; detached highlight islands use connectivity.
+    """
+    import numpy as np
+    p = points
+    centers = p[triangles].mean(axis=1)
+    crown = float(p[:, 1].max())
+    h, w = albedo.shape[:2]
+    bary = [(1/3, 1/3, 1/3), (.6, .2, .2), (.2, .6, .2), (.2, .2, .6)]
+    dark = np.zeros(len(triangles), dtype=np.int32)
+    for b in bary:
+        sample = np.sum(uv[triangles] * np.array(b)[None, :, None], axis=1)
+        color = albedo[np.clip((sample[:, 1] * h).astype(int), 0, h - 1),
+                       np.clip((sample[:, 0] * w).astype(int), 0, w - 1), :3].astype(float)
+        r, g, b = color.T
+        dark += ((color.max(axis=1) < 140) & (r - g < 45) & (g - b < 35)
+                 & (b <= r + 6) & (g <= r + 6))
+    eye = crown - (.147 if sex == "male" else .140)
+    x, y, z = centers.T
+    def feature(cx, cy, rx, ry):
+        return ((np.abs(x) - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1
+    eye_mouth = ((z > .055) & (z < .111) &
+                (feature(.033, eye, .024, .014) | feature(.033, eye + .023, .025, .009)
+                 | feature(0, eye - .064, .035, .013)))
+    eye_mouth |= (np.abs(x) < .022) & (np.abs(y - eye + .042) < .025) & (z > .07)
+    feature_guard = eye_mouth.copy()
+    biological = ((np.abs(x) < .073) & (z > .035) & (z < .112)
+                  & (y > eye - .155) & (y < eye + .075) & (dark < 2))
+    biological |= ((np.abs(x) < .065) & (z > .035) & (y < eye - .032) & (y > eye - .17))
+    biological |= ((np.abs(x) < .032) & (z > .035) & (y < eye - .025) & (y > eye - .17))
+    biological |= ((np.abs(x) > .060) & (np.abs(x) < .10) & (z > -.040) & (z < .035)
+                   & (y > eye - .080) & (y < eye + .018) & (dark < 2))
+    biological |= ((np.abs(x) < .062) & (z > -.045) & (z < .070)
+                   & (y < eye - .075) & (y > eye - .22))
+    eye_mouth |= biological
+    candidate = ((dark >= 2) & (centers[:, 1] > crown - (.34 if sex == "male" else .60))
+                 & (np.abs(centers[:, 0]) < .15) & ~eye_mouth)
+    eligible = ((head_weight[triangles].max(axis=1) > .30) | (y > eye - .030)
+                | ((z < -.055) & (y > crown - .60)))
+    candidate &= eligible
+    q = points[triangles]
+    geometric_normal = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+    # Double-sided source curls include inward-facing sheets over the brow.
+    # Their pale edge pixels cannot be identified by albedo darkness alone.
+    inward_fringe = ((geometric_normal[:, 2] < -.1 * np.linalg.norm(geometric_normal, axis=1))
+                    & (z > .045) & (y > eye + .005) & (head_weight[triangles].max(axis=1) > .30)
+                    & ~feature_guard)
+    angle = np.arctan2(centers[:, 2] - .014, centers[:, 0])
+    front = np.sin(angle)
+    line = eye - .005 + .075 * np.maximum(front, 0) ** 2 - .087 * np.maximum(-front, 0) ** 2
+    above_hairline = ((centers[:, 1] > line) & (head_weight[triangles].max(axis=1) > .3)
+                      & (dark > 0))
+    weld = welded_ids(points)
+    # Source UV seams and detached cards do not form a single crown component.
+    deleted = candidate | above_hairline
+    # UV islands are split in the pinned scan, unlike welded biological skin.
+    # Classifying their aggregate removes pale antialiased edges of dark hair
+    # cards without punching a checkerboard of holes in shaded face/ear skin.
+    uv_links = collections.defaultdict(list)
+    for ti, tri in enumerate(triangles):
+        for vi in tri:
+            uv_links[int(vi)].append(ti)
+    visited = np.zeros(len(triangles), dtype=bool)
+    hair_island = np.zeros(len(triangles), dtype=bool)
+    for start in range(len(triangles)):
+        if visited[start]:
+            continue
+        todo, group = [start], []
+        visited[start] = True
+        while todo:
+            ti = todo.pop()
+            group.append(ti)
+            for vi in triangles[ti]:
+                for nb in uv_links[int(vi)]:
+                    if not visited[nb]:
+                        visited[nb] = True
+                        todo.append(nb)
+        q = centers[group]
+        if (q[:, 1].min() > crown - (.34 if sex == "male" else .60)
+                and np.abs(q[:, 0]).max() < .15 and np.mean(dark[group] >= 2) > .55):
+            deleted[group] = ~eye_mouth[group]
+            vertices = points[triangles[group]].reshape(-1, 3)
+            if (vertices[:, 1].max() > eye + .055 or vertices[:, 2].max() > .113
+                    or np.abs(vertices[:, 0]).max() > .075 or vertices[:, 2].min() < -.045):
+                hair_island[group] = eligible[group] & ~eye_mouth[group]
+    deleted &= ~eye_mouth
+    deleted |= hair_island
+    deleted |= inward_fringe
+    deleted[np.any(protected[triangles], axis=1) & ~hair_island] = False
+    # A highlighted hair card can have no dark sample. Remove detached retained
+    # head islands, while requiring every triangle to be in the rig/anatomy
+    # hair region. This requirement is essential: collar islands are garment
+    # geometry even when their height lies near the nape.
+    adjacency = collections.defaultdict(list)
+    for ti in np.flatnonzero(~deleted):
+        for vi in weld[triangles[ti]]:
+            adjacency[int(vi)].append(int(ti))
+    seen = np.zeros(len(triangles), dtype=bool)
+    for start in np.flatnonzero(~deleted):
+        if seen[start]:
+            continue
+        todo, group = [int(start)], []
+        seen[start] = True
+        while todo:
+            ti = todo.pop()
+            group.append(ti)
+            for vi in weld[triangles[ti]]:
+                for nb in adjacency[int(vi)]:
+                    if not seen[nb]:
+                        seen[nb] = True
+                        todo.append(nb)
+        q = centers[group]
+        face = ((q[:, 2] > .040) & (q[:, 1] < eye + .027) & (np.abs(q[:, 0]) < .065))
+        ear = ((np.abs(q[:, 0]) > .060) & (q[:, 2] > -.045) & (q[:, 2] < .045)
+               & (q[:, 1] > eye - .085) & (q[:, 1] < eye + .018) & (dark[group] == 0))
+        if len(group) < 1000 and eligible[group].all() and not face.any() and not ear.any():
+            deleted[group] = True
+    if deleted.sum() < 100:
+        raise ValueError("HAIRLINE_NOT_IDENTIFIED")
+    kept_edges = collections.defaultdict(list)
+    removed_edges = set()
+    for ti, tri in enumerate(triangles):
+        for k in range(3):
+            a, b = int(tri[k]), int(tri[(k + 1) % 3])
+            key = tuple(sorted((int(weld[a]), int(weld[b]))))
+            if deleted[ti]:
+                removed_edges.add(key)
+            else:
+                kept_edges[key].append((a, b))
+    # Reverse the retained face edge: cap winds away from the original surface.
+    boundary = [tuple(reversed(rows[0])) for key, rows in sorted(kept_edges.items())
+                if key in removed_edges and len(rows) == 1]
+    return deleted, boundary, weld
+
+
+def scalp_cap(points, boundary, weld, sex, crown, skin_vertices, source_normals):
+    """Closed anatomical skull, plus exact stitches at selected source cut edges.
+
+    The source has nonmanifold strands and open hair cards, so a fan over its
+    boundary is not a skull. A closed ellipsoid supplies the missing surface;
+    boundary stitches preserve every retained face/ear/neck coordinate. There
+    is one skin surface with zero shell offset and fresh scalp UVs.
+    """
+    import numpy as np
+    if not boundary:
+        raise ValueError("SCALP_NO_BOUNDARY")
+    vertices, normals, texcoords, indices, seam_pairs = [], [], [], [], []
+    eye = crown - (.147 if sex == "male" else .140)
+    center = np.array([0., eye - .025, .014])
+    radii = np.array([.079 if sex == "male" else .076, .160 if sex == "male" else .156, .102])
+    def hairline(angle):
+        front = math.sin(angle)
+        return eye - .065 + .110 * max(front, 0) ** 4 - .035 * max(-front, 0) ** 2
+    def skull(theta, angle):
+        p = center + radii * np.array([math.sin(theta) * math.cos(angle),
+                     math.cos(theta), math.sin(theta) * math.sin(angle)])
+        # Recess the added skull behind the original eyes/mouth. The retained
+        # scan remains the authoritative face surface, including subparts.
+        p[2] -= .035 * max(math.sin(angle), 0) ** 4 * max(0, min(1, (eye + .060 - p[1]) / .060))
+        p[0] *= 1 - .33 * max(0, min(1, (eye - .005 - p[1]) / .095))
+        p[2] -= .020 * max(math.sin(angle), 0) ** 4 * max(0, min(1, (eye - .025 - p[1]) / .060))
+        if math.sin(angle) < 0:
+            p[2] = center[2] + (p[2] - center[2]) * (1 - .35 * max(0, min(1, (eye - .030 - p[1]) / .075)))
+        return p
+    def vertex(p):
+        index = len(vertices)
+        vertices.append(p)
+        normal = (p - center) / radii ** 2
+        normal /= max(1e-8, np.linalg.norm(normal))
+        normals.append(normal)
+        texcoords.append([.5 + p[0] / .24, .5 + (p[2] + .008) / .28])
+        return index
+    segments, bands = 64, 32
+    top = vertex(center + np.array([0, radii[1], 0]))
+    rings = []
+    for band in range(1, bands):
+        ring = []
+        for k in range(segments):
+            angle = 2 * math.pi * k / segments
+            maximum = math.acos(max(-1, min(1, (hairline(angle) - center[1]) / radii[1])))
+            theta = maximum * band / (bands - 1)
+            ring.append(vertex(skull(theta, angle)))
+        rings.append(ring)
+    # Close under the scalp, entirely inside the retained face/neck volume.
+    bottom = vertex(np.array([0., eye - .065, .005]))
+    for k in range(segments):
+        kk = (k + 1) % segments
+        indices.append([top, rings[0][kk], rings[0][k]])
+        indices.append([bottom, rings[-1][k], rings[-1][kk]])
+        for a, b in zip(rings, rings[1:]):
+            indices.extend([[a[k], a[kk], b[kk]], [a[k], b[kk], b[k]]])
+    mapping = {}
+    for a, b in boundary:
+        mid = (points[a] + points[b]) * .5
+        angle = math.atan2(mid[2] - center[2], mid[0])
+        if not skin_vertices[a] or not skin_vertices[b]:
+            continue
+        if min(points[a, 1], points[b, 1]) < eye + .025:
+            continue
+        if max(abs(points[a, 0]), abs(points[b, 0])) > .070 or min(points[a, 2], points[b, 2]) < .060:
+            continue
+        directions = (points[[a, b]] - center) / radii
+        projected_pair = center + radii * directions / np.linalg.norm(directions, axis=1)[:, None]
+        if np.linalg.norm(projected_pair - points[[a, b]], axis=1).max() > .016:
+            continue
+        for old in [a, b]:
+            key = int(weld[old])
+            if key not in mapping:
+                original = points[old].astype(np.float64)
+                root = vertex(original)
+                seam_pairs.append([root, old])
+                direction = (original - center) / radii
+                projected = center + radii * direction / max(1e-8, np.linalg.norm(direction))
+                angle = math.atan2(direction[2], direction[0])
+                if projected[1] < hairline(angle):
+                    theta = math.acos(max(-1, min(1, (hairline(angle) - center[1]) / radii[1])))
+                    projected = skull(theta, angle)
+                inner = vertex(projected)
+                mapping[key] = (root, inner)
+        aa, cc = mapping[int(weld[a])]
+        bb, dd = mapping[int(weld[b])]
+        indices.extend([[aa, bb, dd], [aa, dd, cc]])
+    vertices = np.asarray(vertices, dtype="<f4")
+    triangles = np.asarray(indices, dtype="<u4")
+    normals = np.zeros_like(vertices, dtype=np.float64)
+    q = vertices[triangles].astype(np.float64)
+    area_normal = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+    for k in range(3):
+        np.add.at(normals, triangles[:, k], area_normal)
+    normals /= np.maximum(np.linalg.norm(normals, axis=1)[:, None], 1e-12)
+    for new, old in seam_pairs:
+        normals[new] = source_normals[old]
+    return {"POSITION": vertices, "NORMAL": np.asarray(normals, dtype="<f4"),
+            "TEXCOORD_0": np.clip(np.asarray(texcoords, dtype="<f4"), .01, .99),
+            "indices": triangles, "seamPairs": seam_pairs,
+            "groups": [len(mapping)], "closedSkullVertices": 2 + (bands - 1) * segments,
+            "closedSkullTriangles": 2 * segments * (bands - 1)}
+
+
+def girth_at(points, triangles, height, torso=None):
+    """Convex torso section perimeter from actual triangle-plane intersections."""
+    import numpy as np
+    rows = []
+    for tri in triangles:
+        if torso is not None and not torso[tri].all():
+            continue
+        q = points[tri]
+        if q[:, 1].min() > height or q[:, 1].max() < height:
+            continue
+        for k in range(3):
+            a, b = q[k], q[(k + 1) % 3]
+            if (a[1] <= height < b[1]) or (b[1] <= height < a[1]):
+                p = a + (b - a) * ((height - a[1]) / (b[1] - a[1]))
+                if abs(p[0]) < .23:
+                    rows.append((float(p[0]), float(p[2])))
+    rows = sorted(set(rows))
+    if len(rows) < 3:
+        raise ValueError("GIRTH_EMPTY_SECTION")
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    lower, upper = [], []
+    for row in rows:
+        while len(lower) > 1 and cross(lower[-2], lower[-1], row) <= 0:
+            lower.pop()
+        lower.append(row)
+    for row in reversed(rows):
+        while len(upper) > 1 and cross(upper[-2], upper[-1], row) <= 0:
+            upper.pop()
+        upper.append(row)
+    hull = lower[:-1] + upper[:-1]
+    return sum(math.dist(a, b) for a, b in zip(hull, hull[1:] + hull[:1]))
+
+
+def build_body(sources, d4, upstream, out, context):
+    import numpy as np
+    from core import (GLB, accessor, png_bytes, read_glb, rounded, save_blend,
+                      sha, socket_anchors, stable_json, write_immutable)
+    receipt = context["bodyContract"]
+    source_contract = context["sourceContract"]
+    for pin in receipt["sources"]:
+        file = Path(sources) / pin["path"]
+        if sha(file.read_bytes()) != pin["sha256"]:
+            raise ValueError("SOURCE_HASH: " + pin["path"])
+    parts, textures, evidence = [], [], {}
+    work = Path(out) / ".decode"
+    work.mkdir(exist_ok=False)
+    try:
+        for sex, short, filename in [("male", "M", "N1_Nam.glb"), ("female", "F", "N1_Nu.glb")]:
+            source = (Path(sources) / "assets" / filename).read_bytes()
+            document, binary = read_glb(source)
+            names = [document["nodes"][i]["name"] for i in document["skins"][0]["joints"]]
+            if names != receipt["rig"]["jointNames"]:
+                raise ValueError("SOURCE_JOINT_ORDER")
+            primitive = document["meshes"][0]["primitives"][0]
+            attrs = {k: accessor(document, binary, v) for k, v in primitive["attributes"].items()}
+            points = attrs["POSITION"]
+            triangles = accessor(document, binary, primitive["indices"]).reshape(-1, 3).astype(np.int32)
+            if len(triangles) != 29900:
+                raise ValueError("SOURCE_TOPOLOGY")
+            crown = float(points[:, 1].max())
+            protected, identity = seam_vertices(points, triangles, attrs["JOINTS_0"], attrs["WEIGHTS_0"], names)
+            head_weight = np.sum(attrs["WEIGHTS_0"] * np.isin(attrs["JOINTS_0"],
+                [names.index(n) for n in ["Head", "head_end", "headfront"]]), axis=1)
+            decoded = decode_images(document, binary, work)
+            albedo_image = document["textures"][document["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
+            deleted, boundary, weld = hair_region(points, triangles, attrs["TEXCOORD_0"],
+                decoded[albedo_image], head_weight, protected, sex)
+            kept = triangles[~deleted]
+            uv = attrs["TEXCOORD_0"]
+            image = decoded[albedo_image]
+            cc = image[np.clip((uv[:, 1] * image.shape[0]).astype(int), 0, image.shape[0] - 1),
+                       np.clip((uv[:, 0] * image.shape[1]).astype(int), 0, image.shape[1] - 1), :3].astype(float)
+            skin_vertices = (cc[:, 0] > 145) & (cc[:, 0] - cc[:, 1] > 25) & (cc[:, 1] - cc[:, 2] > 12)
+            decoded[albedo_image], rebake = rebake_head_pixels(points, kept, attrs["TEXCOORD_0"],
+                decoded[albedo_image], head_weight, sex, crown)
+            cap = scalp_cap(points, boundary, weld, sex, crown, skin_vertices, attrs["NORMAL"])
+            # Every source vertex/attribute stays verbatim. Deleted hair indices
+            # are unreferenced; keeping this array enables exact class A transfer.
+            fields = morph_field(points, sex, crown, head_weight, protected | identity)
+            face_fields = morph_field(points, sex, crown, head_weight, protected)
+            fields.update({n: face_fields[n] for n in FACE})
+            ranges = {n: ([0, .8] if n in ["eyeH", "sag"] else [-.8, .8]) for n in FACE}
+            ranges.update({n: [0, .7] for n in BUILD})
+            cap_fields = morph_field(cap["POSITION"], sex, crown, np.ones(len(cap["POSITION"])),
+                                      np.zeros(len(cap["POSITION"]), dtype=bool))
+            for name in BUILD:
+                cap_fields[name][:] = 0
+            for new, old in cap["seamPairs"]:
+                for name in FACE + BUILD:
+                    cap_fields[name][new] = fields[name][old]
+            writer = GLB(document, binary)
+            j = writer.document
+            j["asset"]["generator"] = "NPC5 scalp/body v2; original N1 rig/clip bytes"
+            # Original images are decoded once to deterministic lossless PNG.
+            # No source/player file is ever written or re-encoded in place.
+            texture_ids = []
+            for i, pixels in enumerate(decoded):
+                target = 2048 if i == albedo_image else 1024 if i == document["textures"][document["materials"][0]["normalTexture"]["index"]]["source"] else 512
+                factor = max(1, pixels.shape[0] // target)
+                if factor > 1:
+                    hh, ww = pixels.shape[:2]
+                    if hh % factor or ww % factor:
+                        raise ValueError("TEXTURE_RESIZE_RATIO")
+                    pixels = np.floor(pixels.reshape(hh // factor, factor, ww // factor, factor, 4).mean(axis=(1, 3)) + .5).astype(np.uint8)
+                payload = png_bytes(pixels)
+                relative = "assets/npc5/textures/" + sex + "_source_" + str(i) + ".png"
+                entry = write_immutable(out, relative, payload)
+                texture_id = sex + "_source_" + str(i)
+                textures.append({"id": texture_id, "role": "other", "file": entry,
+                    "contentSha256": entry["sha256"], "allocationId": texture_id, "width": pixels.shape[1],
+                    "height": pixels.shape[0], "format": "rgba8", "encoding": "png",
+                    "mipGeneration": "complete-gpu-chain", "mips": mip_chain(pixels.shape[1], pixels.shape[0])})
+                texture_ids.append(texture_id)
+                j["images"][i] = {"bufferView": writer.view(payload), "mimeType": "image/png", "name": texture_id}
+            size = 512
+            yy, xx = np.indices((size, size))
+            # A low-amplitude, deterministic stubble field in the D4 G channel.
+            noise = ((xx * 73 + yy * 151 + (xx * yy) % 97) % 29).astype(np.uint8)
+            mask = np.zeros((size, size, 4), dtype=np.uint8)
+            mask[:, :, 1] = np.where((xx * 7 + yy * 11) % 13 < 2, 25 + noise, 0)
+            mask[:, :, 3] = 124 + noise // 3
+            # Sample unshadowed cheek skin, never a recoloured n2 body.
+            uv = attrs["TEXCOORD_0"]
+            eye = crown - (.147 if sex == "male" else .140)
+            skin_sample = ((head_weight > .5) & (points[:, 2] > .065)
+                           & (np.abs(points[:, 0]) > .035) & (np.abs(points[:, 0]) < .060)
+                           & (points[:, 1] > eye - .055) & (points[:, 1] < eye - .020))
+            h, w = decoded[albedo_image].shape[:2]
+            samples = decoded[albedo_image][np.clip((uv[skin_sample, 1] * h).astype(int), 0, h - 1),
+                                           np.clip((uv[skin_sample, 0] * w).astype(int), 0, w - 1), :3]
+            skin_rgb = np.median(samples, axis=0) if len(samples) else np.array([207, 160, 124])
+            scalp = np.empty_like(mask)
+            scalp[:, :, :3] = np.clip(skin_rgb[None, None, :] * (.98 + noise[:, :, None] / 900), 0, 255)
+            scalp[:, :, 3] = 255
+            for role, pixels in [("albedo", scalp), ("mask", mask)]:
+                payload = png_bytes(pixels)
+                texture_id = sex + "_scalp_" + role
+                entry = write_immutable(out, "assets/npc5/textures/" + texture_id + ".png", payload)
+                textures.append({"id": texture_id, "role": "mask" if role == "mask" else "other", "file": entry,
+                    "contentSha256": entry["sha256"], "allocationId": texture_id, "width": size, "height": size,
+                    "format": "rgba8", "encoding": "png", "mipGeneration": "complete-gpu-chain", "mips": mip_chain(size, size)})
+                texture_ids.append(texture_id)
+                if role == "albedo":
+                    image_id = len(j["images"])
+                    j["images"].append({"bufferView": writer.view(payload), "mimeType": "image/png", "name": texture_id})
+                    texture_index = len(j["textures"])
+                    j["textures"].append({"source": image_id})
+            material_id = len(j["materials"])
+            j["materials"].append({"name": "NPC5 scalp skin", "pbrMetallicRoughness": {
+                "baseColorTexture": {"index": texture_index}, "roughnessFactor": .6, "metallicFactor": 0},
+                "extras": {"materialClass": "PartTint", "aSlot": [10, 4, 11, 3],
+                           "maskTextureId": sex + "_scalp_mask", "scalpOffsetM": 0}})
+            retained = copy.deepcopy(primitive)
+            retained["indices"] = writer.array(kept, "SCALAR", 5125)
+            retained["attributes"]["_NPC5_SOURCE"] = writer.array(np.arange(len(points)), "SCALAR", 5125)
+            retained["attributes"]["_ASLOT"] = writer.array(np.tile([10, 4, 11, 3], (len(points), 1)), "VEC4")
+            retained["targets"] = [{"POSITION": writer.array(fields[name], bounds=True)} for name in FACE + BUILD]
+            cap_attrs = {k: writer.array(cap[k], "VEC2" if k == "TEXCOORD_0" else "VEC3", bounds=k == "POSITION")
+                         for k in ["POSITION", "NORMAL", "TEXCOORD_0"]}
+            cap_joints = np.zeros((len(cap["POSITION"]), 4), dtype=np.uint8)
+            cap_joints[:, 0] = names.index("Head")
+            cap_weights = np.zeros((len(cap["POSITION"]), 4), dtype="<f4")
+            cap_weights[:, 0] = 1
+            for new, old in cap["seamPairs"]:
+                cap_joints[new] = attrs["JOINTS_0"][old]
+                cap_weights[new] = attrs["WEIGHTS_0"][old]
+            cap_attrs["JOINTS_0"] = writer.array(cap_joints, "VEC4", 5121)
+            cap_attrs["WEIGHTS_0"] = writer.array(cap_weights, "VEC4")
+            cap_attrs["_ASLOT"] = writer.array(np.tile([10, 4, 11, 3], (len(cap["POSITION"]), 1)), "VEC4")
+            new_cap = {"attributes": cap_attrs, "indices": writer.array(cap["indices"], "SCALAR", 5125),
+                "material": material_id, "targets": [{"POSITION": writer.array(cap_fields[name], bounds=True)} for name in FACE + BUILD],
+                "extras": {"npc5Scalp": True, "offsetM": 0,
+                    "closedSkull": {"vertices": cap["closedSkullVertices"], "triangles": cap["closedSkullTriangles"]}}}
+            mesh = j["meshes"][0]
+            mesh["primitives"] = [retained, new_cap]
+            mesh["weights"] = [0] * len(FACE + BUILD)
+            mesh["extras"] = {**mesh.get("extras", {}), "targetNames": FACE + BUILD,
+                "morphRanges": ranges, "faceSculptLimitMm": LIMIT_MM, "classATransfer": "_NPC5_SOURCE"}
+            source_hash = sha(source)
+            j["scenes"][0]["extras"] = {**j["scenes"][0].get("extras", {}), "n2SharedBody": {
+                "version": 2, "gender": sex, "npcOnly": True, "sourceSha256": source_hash,
+                "scalp": {"algorithm": "anatomical hairline; four-sample UV region; retained-skin UV fringe rebake",
+                    "removedTriangles": int(deleted.sum()), "capTriangles": len(cap["indices"]), "offsetM": 0},
+                "crownHeightM": crown, "heightScaleClamp": [.9, 1.06]}}
+            emitted = writer.finish()
+            ibm = accessor(document, binary, document["skins"][0]["inverseBindMatrices"])
+            anchors = socket_anchors(document, source_contract["sockets"])
+            measures = {}
+            torso = np.sum(attrs["WEIGHTS_0"] * np.isin(attrs["JOINTS_0"],
+                [names.index(n) for n in ["Hips", "Spine02", "Spine01", "Spine", "LeftUpLeg", "RightUpLeg"]]), axis=1) > .5
+            for name in BUILD:
+                morphed = points.astype(np.float64) + fields[name] * .7
+                measurements = {}
+                for key, at in [("chest", .69), ("waist", .58), ("hip", .51)]:
+                    before = girth_at(points, triangles, crown * at, torso)
+                    after = girth_at(morphed, triangles, crown * at, torso)
+                    measurements[key] = {"baseM": before, "atPoint7M": after, "multiplier": after / before}
+                band = ((points[:, 1] > crown * .76) & (points[:, 1] < crown * .79) & ~identity)
+                width0 = float(np.ptp(points[band, 0]))
+                width1 = float(np.ptp(morphed[band, 0]))
+                measurements["shoulder"] = {"baseM": width0, "atPoint7M": width1, "multiplier": width1 / width0}
+                measures[name] = measurements
+            audit = rounded({"schema": "npc5-body-audit/2", "sex": sex, "sourceSha256": source_hash,
+                "sourceVertices": len(points), "sourceTriangles": len(triangles), "sourceCrownHeightM": crown,
+                "protectedSourceIds": np.flatnonzero(protected).tolist(),
+                "identitySourceIds": np.flatnonzero(identity).tolist(),
+                "removedTriangleIds": np.flatnonzero(deleted).tolist(), "boundaryEdges": boundary,
+                "capSeamPairs": cap["seamPairs"], "capGroups": cap["groups"],
+                "closedSkull": {"vertices": cap["closedSkullVertices"], "triangles": cap["closedSkullTriangles"]},
+                "morphSupport": {name: {"moved": int(np.sum(np.linalg.norm(fields[name], axis=1) > 1e-9)),
+                    "maxMm": float(np.linalg.norm(fields[name], axis=1).max()) * 1000} for name in FACE + BUILD},
+                "measurements": measures, "headRebake": rebake,
+                "clips": [a["name"] for a in document.get("animations", [])],
+                "anchors": anchors, "removedHairIndexSha256": sha(triangles[deleted].astype("<u4").tobytes())})
+            audit_entry = write_immutable(out, "audits/N1_body_" + sex + ".json", stable_json(audit) + b"\n")
+            for variant, tree, other in [("full", "assets", "lite"), ("lite", "assets_lite", "full")]:
+                part_id = "body_" + sex + "_hero_" + variant
+                entry = write_immutable(out, tree + "/npc5/N1_body_" + sex + ".glb", emitted)
+                parts.append({"id": part_id, "kind": "body", "designId": "N1_body_" + sex, "sex": short,
+                    "lod": "hero", "variant": variant, "file": entry,
+                    "triangles": len(kept) + len(cap["indices"]), "twinId": "body_" + sex + "_hero_" + other,
+                    "morphNames": FACE + BUILD, "morphs": {n: 0 for n in FACE + BUILD},
+                    "skin": {"jointNames": names, "inverseBindSha256": sha(ibm.astype("<f4").tobytes())},
+                    "materialClass": "PartTint", "aSlot": [10, 4, 11, 3], "anchors": anchors, "sockets": [],
+                    "textureIds": texture_ids, "audit": audit_entry, "sourceSha256": source_hash,
+                    "profile": {"n2SharedBody": 2, "npcOnly": True},
+                    "blend": "blends/N1_body_" + sex + ".blend", "decimationOwner": "NK1k"})
+            blend = Path(out) / "blends" / ("N1_body_" + sex + ".blend")
+            blend.parent.mkdir(exist_ok=True)
+            if blend.exists():
+                raise ValueError("IMMUTABLE_BLEND_EXISTS")
+            save_blend(Path(out) / "assets/npc5" / ("N1_body_" + sex + ".glb"), blend, ranges)
+            evidence[sex] = {"audit": audit_entry, "measurements": measures, "sourceCrownHeightM": crown,
+                             "sourceVertices": len(points), "sourceTriangles": len(triangles),
+                             "removedTriangles": int(deleted.sum()), "capTriangles": len(cap["indices"])}
+    finally:
+        if work.exists() and not any(work.iterdir()):
+            work.rmdir()
+    return {"parts": parts, "textures": textures, "evidence": evidence}

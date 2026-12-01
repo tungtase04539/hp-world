@@ -1,0 +1,30 @@
+{
+  "names": [
+    "XB1 index hashes, schema and unmapped bounds",
+    "XB1 normalizer byte regeneration",
+    "XB1 distribution fidelity tube_old: 20000 independent samples",
+    "XB1 distribution fidelity tube_90s: 20000 independent samples",
+    "XB1 distribution fidelity tube_new: 20000 independent samples",
+    "XB1 distribution fidelity fr_shop: 20000 independent samples",
+    "XB1 distribution fidelity fr_villa: 20000 independent samples",
+    "XB1 distribution fidelity collective_old: 20000 independent samples",
+    "XB1 distribution fidelity highrise_new: 20000 independent samples",
+    "XB1 distribution fidelity port_warehouse: 20000 independent samples",
+    "XB1 distribution fidelity civic: 20000 independent samples",
+    "XB1 distribution fidelity market: 20000 independent samples",
+    "XB1 distribution fidelity temple: 20000 independent samples",
+    "XB1 distribution fidelity f10_suburban: 20000 independent samples",
+    "XB1 distribution fidelity f11_estate: 20000 independent samples",
+    "XB1 distribution fidelity f12_roadside: 20000 independent samples",
+    "XB1 every declared source distribution is accounted for"
+  ],
+  "skips": [],
+  "counts": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

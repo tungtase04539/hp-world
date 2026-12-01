@@ -1,0 +1,25 @@
+✔ D9 configuration: missing is disabled, D14 secret-file layout works, other projects refused (0.8817ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D9 JWKS: signature, expiry, issuer, audience, subject and role fail closed (19.6734ms)
+✔ D9 identity transaction: consent, age, duplicate names, replay, linking, return on another device and takeover (2475.5185ms)
+✔ encrypted backup authenticates payload, key and header; no plaintext (1.9213ms)
+✔ test mode rejects live env/ports and strips inherited secrets and live Docker overrides (83.7655ms)
+✔ supervisor actions serialize; disabling supervision prevents any later recovery action (12.515ms)
+✔ age floor and bands, invalid years (0.4603ms)
+✔ PoW is bounded, IP bound, single use, expires, cannot consume with bad answer (3.2206ms)
+✔ Turnstile validates success AND hostname and never accepts oversized token (0.6371ms)
+✔ image decoder rejects scripts, corrupt and oversized input, strips metadata (32.3429ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ public registration, no invite/account ceiling, quota atomic, close and maintenance persist (3183.4037ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ WS concurrent IP cap rejects second socket and frees capacity on close (1922.6664ms)
+✔ owner registration switch also closes legacy invite mode (2318.5933ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11747.9915

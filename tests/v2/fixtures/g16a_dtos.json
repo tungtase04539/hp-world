@@ -1,0 +1,895 @@
+{
+  "format": "g16a.dtos/1",
+  "validationContext": "Third parsed catalog argument supplies membership and catalog.pages.layout.rules.api; absence fails closed. The two required positional parameters are unchanged.",
+  "requestId": "00000000-0000-4000-8000-000000000002",
+  "photoId": "00000000-0000-4000-8000-000000000001",
+  "shot": {
+    "capturedAtMs": 1000,
+    "width": 400,
+    "height": 400,
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "qx": 0,
+      "qy": 0,
+      "qz": 0,
+      "qw": 1,
+      "fov": 60
+    },
+    "landmarkId": "opera",
+    "tags": []
+  },
+  "state": {
+    "entries": {},
+    "progress": {
+      "pages": {
+        "landmarks": {
+          "confirmed": 0,
+          "total": 27,
+          "pct": 0
+        },
+        "cong_trinh": {
+          "confirmed": 0,
+          "total": 40,
+          "pct": 0
+        },
+        "stories": {
+          "confirmed": 0,
+          "total": 60,
+          "pct": 0
+        },
+        "am_thuc": {
+          "confirmed": 0,
+          "total": 30,
+          "pct": 0
+        },
+        "ca": {
+          "confirmed": 0,
+          "total": 16,
+          "pct": 0
+        },
+        "dieu": {
+          "confirmed": 0,
+          "total": 18,
+          "pct": 0
+        },
+        "rare": {
+          "confirmed": 0,
+          "total": 30,
+          "pct": 0
+        },
+        "photos": {
+          "confirmed": 0,
+          "total": 60,
+          "pct": 0
+        }
+      },
+      "overall": {
+        "confirmed": 0,
+        "total": 281,
+        "pct": 0
+      }
+    },
+    "rewards": {
+      "frames": [
+        "phim",
+        "polaroid",
+        "vien_kem",
+        "vien_trang"
+      ],
+      "prints": [],
+      "titles": []
+    },
+    "toldStories": [],
+    "evidence": {
+      "fishMaxG": {},
+      "missions": {}
+    }
+  },
+  "photo": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "capturedAtMs": 1000,
+    "hour": 12,
+    "weather": {
+      "state": "clear",
+      "precipitation": 0
+    },
+    "landmarkId": "opera",
+    "missionId": null,
+    "frameId": "polaroid"
+  },
+  "verdict": {
+    "pass": true,
+    "checks": {
+      "inFrame": true,
+      "size": true,
+      "level": true,
+      "hour": true,
+      "weather": true,
+      "distance": true
+    },
+    "reasons": []
+  },
+  "requests": {
+    "import": {
+      "action": "import",
+      "requestId": "00000000-0000-4000-8000-000000000002",
+      "ids": [
+        "so.landmarks.passport_opera"
+      ]
+    },
+    "visit": {
+      "action": "visit",
+      "requestId": "00000000-0000-4000-8000-000000000002",
+      "entryId": "so.landmarks.passport_opera"
+    },
+    "mission": {
+      "action": "mission",
+      "requestId": "00000000-0000-4000-8000-000000000002",
+      "missionId": "so.photos.m_opera",
+      "photoId": "00000000-0000-4000-8000-000000000001",
+      "shot": {
+        "capturedAtMs": 1000,
+        "width": 400,
+        "height": 400,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1,
+          "fov": 60
+        },
+        "landmarkId": "opera",
+        "tags": []
+      }
+    },
+    "tell": {
+      "action": "tell",
+      "requestId": "00000000-0000-4000-8000-000000000002",
+      "entryId": "so.stories.cc01",
+      "enabled": true
+    },
+    "albumPost": {
+      "requestId": "00000000-0000-4000-8000-000000000002",
+      "photoId": "00000000-0000-4000-8000-000000000001",
+      "shot": {
+        "capturedAtMs": 1000,
+        "width": 400,
+        "height": 400,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "qx": 0,
+          "qy": 0,
+          "qz": 0,
+          "qw": 1,
+          "fov": 60
+        },
+        "landmarkId": "opera",
+        "tags": []
+      },
+      "image": "/9j/wAALCAGQAZABAREA/9oACAEBAAA/AAD/2Q==",
+      "tile": "/9j/wAALCACgAKABAREA/9oACAEBAAA/AAD/2Q=="
+    },
+    "albumDelete": {
+      "requestId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  "responses": {
+    "state": {
+      "entries": {},
+      "progress": {
+        "pages": {
+          "landmarks": {
+            "confirmed": 0,
+            "total": 27,
+            "pct": 0
+          },
+          "cong_trinh": {
+            "confirmed": 0,
+            "total": 40,
+            "pct": 0
+          },
+          "stories": {
+            "confirmed": 0,
+            "total": 60,
+            "pct": 0
+          },
+          "am_thuc": {
+            "confirmed": 0,
+            "total": 30,
+            "pct": 0
+          },
+          "ca": {
+            "confirmed": 0,
+            "total": 16,
+            "pct": 0
+          },
+          "dieu": {
+            "confirmed": 0,
+            "total": 18,
+            "pct": 0
+          },
+          "rare": {
+            "confirmed": 0,
+            "total": 30,
+            "pct": 0
+          },
+          "photos": {
+            "confirmed": 0,
+            "total": 60,
+            "pct": 0
+          }
+        },
+        "overall": {
+          "confirmed": 0,
+          "total": 281,
+          "pct": 0
+        }
+      },
+      "rewards": {
+        "frames": [
+          "phim",
+          "polaroid",
+          "vien_kem",
+          "vien_trang"
+        ],
+        "prints": [],
+        "titles": []
+      },
+      "toldStories": [],
+      "evidence": {
+        "fishMaxG": {},
+        "missions": {}
+      }
+    },
+    "mission": {
+      "state": {
+        "entries": {},
+        "progress": {
+          "pages": {
+            "landmarks": {
+              "confirmed": 0,
+              "total": 27,
+              "pct": 0
+            },
+            "cong_trinh": {
+              "confirmed": 0,
+              "total": 40,
+              "pct": 0
+            },
+            "stories": {
+              "confirmed": 0,
+              "total": 60,
+              "pct": 0
+            },
+            "am_thuc": {
+              "confirmed": 0,
+              "total": 30,
+              "pct": 0
+            },
+            "ca": {
+              "confirmed": 0,
+              "total": 16,
+              "pct": 0
+            },
+            "dieu": {
+              "confirmed": 0,
+              "total": 18,
+              "pct": 0
+            },
+            "rare": {
+              "confirmed": 0,
+              "total": 30,
+              "pct": 0
+            },
+            "photos": {
+              "confirmed": 0,
+              "total": 60,
+              "pct": 0
+            }
+          },
+          "overall": {
+            "confirmed": 0,
+            "total": 281,
+            "pct": 0
+          }
+        },
+        "rewards": {
+          "frames": [
+            "phim",
+            "polaroid",
+            "vien_kem",
+            "vien_trang"
+          ],
+          "prints": [],
+          "titles": []
+        },
+        "toldStories": [],
+        "evidence": {
+          "fishMaxG": {},
+          "missions": {}
+        }
+      },
+      "verdict": {
+        "pass": true,
+        "checks": {
+          "inFrame": true,
+          "size": true,
+          "level": true,
+          "hour": true,
+          "weather": true,
+          "distance": true
+        },
+        "reasons": []
+      }
+    },
+    "albumList": {
+      "photos": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "capturedAtMs": 1000,
+          "hour": 12,
+          "weather": {
+            "state": "clear",
+            "precipitation": 0
+          },
+          "landmarkId": "opera",
+          "missionId": null,
+          "frameId": "polaroid"
+        }
+      ],
+      "capacity": 100
+    },
+    "albumPost": {
+      "photo": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "capturedAtMs": 1000,
+        "hour": 12,
+        "weather": {
+          "state": "clear",
+          "precipitation": 0
+        },
+        "landmarkId": "opera",
+        "missionId": null,
+        "frameId": "polaroid"
+      }
+    },
+    "albumDelete": {
+      "deleted": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "errors": {
+    "missingContext": "invalid_so_context",
+    "unknownAction": "invalid_so_action",
+    "unknownKind": "invalid_so_response_kind",
+    "badKeys": "invalid_so_request",
+    "badResponse": "invalid_so_response",
+    "badImage": "invalid_so_image",
+    "badMetadata": "so_metadata_too_large",
+    "badBody": "so_body_too_large"
+  },
+  "verified": {
+    "state": {
+      "entries": {
+        "so.ca.ca01": {
+          "id": "so.ca.ca01",
+          "page": "ca",
+          "state": "confirmed",
+          "seenAt": 1000,
+          "confirmedAt": 1000
+        },
+        "so.photos.m_opera": {
+          "id": "so.photos.m_opera",
+          "page": "photos",
+          "state": "confirmed",
+          "seenAt": 1000,
+          "confirmedAt": 1000
+        },
+        "so.cong_trinh.ct01": {
+          "id": "so.cong_trinh.ct01",
+          "page": "cong_trinh",
+          "state": "confirmed",
+          "seenAt": 1000,
+          "confirmedAt": 1000
+        },
+        "so.stories.cc01": {
+          "id": "so.stories.cc01",
+          "page": "stories",
+          "state": "confirmed",
+          "seenAt": 1000,
+          "confirmedAt": 1000
+        },
+        "so.am_thuc.mon01": {
+          "id": "so.am_thuc.mon01",
+          "page": "am_thuc",
+          "state": "confirmed",
+          "seenAt": 1000,
+          "confirmedAt": 1000,
+          "stamps": {
+            "tim": 1000,
+            "nem": 1000,
+            "hoc": 1000
+          }
+        }
+      },
+      "progress": {
+        "pages": {
+          "landmarks": {
+            "confirmed": 0,
+            "total": 27,
+            "pct": 0
+          },
+          "cong_trinh": {
+            "confirmed": 1,
+            "total": 40,
+            "pct": 2.5
+          },
+          "stories": {
+            "confirmed": 1,
+            "total": 60,
+            "pct": 1.6666666666666667
+          },
+          "am_thuc": {
+            "confirmed": 1,
+            "total": 30,
+            "pct": 3.3333333333333335
+          },
+          "ca": {
+            "confirmed": 1,
+            "total": 16,
+            "pct": 6.25
+          },
+          "dieu": {
+            "confirmed": 0,
+            "total": 18,
+            "pct": 0
+          },
+          "rare": {
+            "confirmed": 0,
+            "total": 30,
+            "pct": 0
+          },
+          "photos": {
+            "confirmed": 1,
+            "total": 60,
+            "pct": 1.6666666666666667
+          }
+        },
+        "overall": {
+          "confirmed": 5,
+          "total": 281,
+          "pct": 1.7793594306049823
+        }
+      },
+      "rewards": {
+        "frames": [
+          "ca_ky_luc",
+          "phim",
+          "polaroid",
+          "tem",
+          "tranh_cong_trinh",
+          "vien_kem",
+          "vien_trang"
+        ],
+        "prints": [
+          {
+            "id": "print.ct01",
+            "entryId": "so.cong_trinh.ct01",
+            "art": "assets/v2/d6/elev/opera.svg",
+            "frameId": "tranh_cong_trinh",
+            "scaleBarM": 10,
+            "dims": {
+              "w": 29,
+              "h": 21.7,
+              "src": "lm:nhahat"
+            }
+          }
+        ],
+        "titles": []
+      },
+      "toldStories": [
+        "so.stories.cc01"
+      ],
+      "evidence": {
+        "fishMaxG": {
+          "so.ca.ca01": 850
+        },
+        "missions": {
+          "so.photos.m_opera": {
+            "photoId": "00000000-0000-4000-8000-000000000001",
+            "confirmedAtMs": 1000,
+            "hour": 12,
+            "weather": {
+              "state": "clear",
+              "precipitation": 0
+            }
+          }
+        }
+      }
+    },
+    "mission": {
+      "state": {
+        "entries": {
+          "so.ca.ca01": {
+            "id": "so.ca.ca01",
+            "page": "ca",
+            "state": "confirmed",
+            "seenAt": 1000,
+            "confirmedAt": 1000
+          },
+          "so.photos.m_opera": {
+            "id": "so.photos.m_opera",
+            "page": "photos",
+            "state": "confirmed",
+            "seenAt": 1000,
+            "confirmedAt": 1000
+          },
+          "so.cong_trinh.ct01": {
+            "id": "so.cong_trinh.ct01",
+            "page": "cong_trinh",
+            "state": "confirmed",
+            "seenAt": 1000,
+            "confirmedAt": 1000
+          },
+          "so.stories.cc01": {
+            "id": "so.stories.cc01",
+            "page": "stories",
+            "state": "confirmed",
+            "seenAt": 1000,
+            "confirmedAt": 1000
+          },
+          "so.am_thuc.mon01": {
+            "id": "so.am_thuc.mon01",
+            "page": "am_thuc",
+            "state": "confirmed",
+            "seenAt": 1000,
+            "confirmedAt": 1000,
+            "stamps": {
+              "tim": 1000,
+              "nem": 1000,
+              "hoc": 1000
+            }
+          }
+        },
+        "progress": {
+          "pages": {
+            "landmarks": {
+              "confirmed": 0,
+              "total": 27,
+              "pct": 0
+            },
+            "cong_trinh": {
+              "confirmed": 1,
+              "total": 40,
+              "pct": 2.5
+            },
+            "stories": {
+              "confirmed": 1,
+              "total": 60,
+              "pct": 1.6666666666666667
+            },
+            "am_thuc": {
+              "confirmed": 1,
+              "total": 30,
+              "pct": 3.3333333333333335
+            },
+            "ca": {
+              "confirmed": 1,
+              "total": 16,
+              "pct": 6.25
+            },
+            "dieu": {
+              "confirmed": 0,
+              "total": 18,
+              "pct": 0
+            },
+            "rare": {
+              "confirmed": 0,
+              "total": 30,
+              "pct": 0
+            },
+            "photos": {
+              "confirmed": 1,
+              "total": 60,
+              "pct": 1.6666666666666667
+            }
+          },
+          "overall": {
+            "confirmed": 5,
+            "total": 281,
+            "pct": 1.7793594306049823
+          }
+        },
+        "rewards": {
+          "frames": [
+            "ca_ky_luc",
+            "phim",
+            "polaroid",
+            "tem",
+            "tranh_cong_trinh",
+            "vien_kem",
+            "vien_trang"
+          ],
+          "prints": [
+            {
+              "id": "print.ct01",
+              "entryId": "so.cong_trinh.ct01",
+              "art": "assets/v2/d6/elev/opera.svg",
+              "frameId": "tranh_cong_trinh",
+              "scaleBarM": 10,
+              "dims": {
+                "w": 29,
+                "h": 21.7,
+                "src": "lm:nhahat"
+              }
+            }
+          ],
+          "titles": []
+        },
+        "toldStories": [
+          "so.stories.cc01"
+        ],
+        "evidence": {
+          "fishMaxG": {
+            "so.ca.ca01": 850
+          },
+          "missions": {
+            "so.photos.m_opera": {
+              "photoId": "00000000-0000-4000-8000-000000000001",
+              "confirmedAtMs": 1000,
+              "hour": 12,
+              "weather": {
+                "state": "clear",
+                "precipitation": 0
+              }
+            }
+          }
+        }
+      },
+      "verdict": {
+        "pass": true,
+        "checks": {
+          "inFrame": true,
+          "size": true,
+          "level": true,
+          "hour": true,
+          "weather": true,
+          "distance": true
+        },
+        "reasons": []
+      }
+    },
+    "albumList": {
+      "photos": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "capturedAtMs": 1000,
+          "hour": 12,
+          "weather": {
+            "state": "clear",
+            "precipitation": 0
+          },
+          "landmarkId": "opera",
+          "missionId": "so.photos.m_opera",
+          "frameId": "tem"
+        }
+      ],
+      "capacity": 100
+    },
+    "albumPost": {
+      "photo": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "capturedAtMs": 1000,
+        "hour": 12,
+        "weather": {
+          "state": "clear",
+          "precipitation": 0
+        },
+        "landmarkId": "opera",
+        "missionId": "so.photos.m_opera",
+        "frameId": "tem"
+      }
+    }
+  },
+  "failed": {
+    "state": {
+      "entries": {},
+      "progress": {
+        "pages": {
+          "landmarks": {
+            "confirmed": 0,
+            "total": 27,
+            "pct": 0
+          },
+          "cong_trinh": {
+            "confirmed": 0,
+            "total": 40,
+            "pct": 0
+          },
+          "stories": {
+            "confirmed": 0,
+            "total": 60,
+            "pct": 0
+          },
+          "am_thuc": {
+            "confirmed": 0,
+            "total": 30,
+            "pct": 0
+          },
+          "ca": {
+            "confirmed": 0,
+            "total": 16,
+            "pct": 0
+          },
+          "dieu": {
+            "confirmed": 0,
+            "total": 18,
+            "pct": 0
+          },
+          "rare": {
+            "confirmed": 0,
+            "total": 30,
+            "pct": 0
+          },
+          "photos": {
+            "confirmed": 0,
+            "total": 60,
+            "pct": 0
+          }
+        },
+        "overall": {
+          "confirmed": 0,
+          "total": 281,
+          "pct": 0
+        }
+      },
+      "rewards": {
+        "frames": [
+          "phim",
+          "polaroid",
+          "vien_kem",
+          "vien_trang"
+        ],
+        "prints": [],
+        "titles": []
+      },
+      "toldStories": [],
+      "evidence": {
+        "fishMaxG": {},
+        "missions": {}
+      }
+    },
+    "verdict": {
+      "pass": false,
+      "checks": {
+        "inFrame": true,
+        "size": false,
+        "level": true,
+        "hour": false,
+        "weather": true,
+        "distance": true
+      },
+      "reasons": [
+        {
+          "code": "size",
+          "vi": "Chưa đúng cỡ chủ thể trong khung.",
+          "en": "Adjust the subject size in the frame."
+        },
+        {
+          "code": "hour",
+          "vi": "Chưa đúng giờ phố của đề chụp.",
+          "en": "The city hour does not match the brief."
+        }
+      ]
+    }
+  },
+  "httpErrors": {
+    "unauthorized": 401,
+    "not_eligible": 403,
+    "not_found": 404,
+    "invalid_request": 400,
+    "album_full": 409,
+    "idempotency_conflict": 409,
+    "position_unavailable": 409,
+    "rate_limited": 429,
+    "unavailable": 503
+  },
+  "adapters": {
+    "success": {
+      "ok": true,
+      "data": {
+        "entries": {},
+        "progress": {
+          "pages": {
+            "landmarks": {
+              "confirmed": 0,
+              "total": 27,
+              "pct": 0
+            },
+            "cong_trinh": {
+              "confirmed": 0,
+              "total": 40,
+              "pct": 0
+            },
+            "stories": {
+              "confirmed": 0,
+              "total": 60,
+              "pct": 0
+            },
+            "am_thuc": {
+              "confirmed": 0,
+              "total": 30,
+              "pct": 0
+            },
+            "ca": {
+              "confirmed": 0,
+              "total": 16,
+              "pct": 0
+            },
+            "dieu": {
+              "confirmed": 0,
+              "total": 18,
+              "pct": 0
+            },
+            "rare": {
+              "confirmed": 0,
+              "total": 30,
+              "pct": 0
+            },
+            "photos": {
+              "confirmed": 0,
+              "total": 60,
+              "pct": 0
+            }
+          },
+          "overall": {
+            "confirmed": 0,
+            "total": 281,
+            "pct": 0
+          }
+        },
+        "rewards": {
+          "frames": [
+            "phim",
+            "polaroid",
+            "vien_kem",
+            "vien_trang"
+          ],
+          "prints": [],
+          "titles": []
+        },
+        "toldStories": [],
+        "evidence": {
+          "fishMaxG": {},
+          "missions": {}
+        }
+      }
+    },
+    "failure": {
+      "ok": false,
+      "error": "unavailable",
+      "status": 503
+    }
+  }
+}

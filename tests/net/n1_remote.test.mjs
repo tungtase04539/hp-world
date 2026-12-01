@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { createRemoteAvatars, decodeAppearance } from '../../js/net/remote_avatars.js';
+import { withN1Gender } from '../../js/shared/n1.js';
+import { MODE } from '../../js/shared/constants.js';
+
+test('N1 remote profile: gender survives ENTER/LOOK, near rig selection, distant crowd and removal', async () => {
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.3, 500);
+  camera.position.set(0, 4, 8); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
+  const ra = createRemoteAvatars({ scene, camera, tier: 3 });
+  const female = withN1Gender(null, 'female'), male = withN1Gender(null, 'male');
+  assert.equal(decodeAppearance(female).gender, 'female');
+  assert.equal(decodeAppearance(female).hairLong, true);
+  for (let i = 0; i < 50; i++) ra.enter(10 + i, { x: i < 20 ? i % 5 : 80 + i, z: Math.floor(i / 5), y: 2, yaw: 0, spd: 0, state: MODE.WALK }, i % 2 ? female : male, 1000);
+  ra.frame(1 / 60, 1120, camera.position);
+  let players = ra.positions();
+  assert.equal(players.length, 50);
+  assert.equal(players.find(p => p.netId === 11).gender, 'female');
+  assert.equal(players.find(p => p.netId === 11).n1, true);
+  assert.equal(players.find(p => p.netId === 59).n1, false);
+  ra.look(11, male);
+  assert.equal(ra.positions().find(p => p.netId === 11).gender, 'male');
+  ra.hide(11, true); ra.frame(1 / 60, 1250, camera.position);
+  assert.equal(ra.positions().find(p => p.netId === 11).drawn, false);
+  ra.leave(11);
+  assert.equal(ra.positions().some(p => p.netId === 11), false);
+  ra.dispose();
+  assert.equal(scene.children.length, 0);
+  await new Promise(resolve => setTimeout(resolve, 10));
+});

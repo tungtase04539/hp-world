@@ -1,0 +1,730 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n74_hau",
+  "owner": "n74_hau",
+  "zone": "K8",
+  "title": {
+    "vi": "Lối trống trước tủ điện",
+    "en": "A Clear Path to the Electrical Cabinet"
+  },
+  "premise": {
+    "vi": "Hậu muốn người trong ngõ biết báo sự cố đúng người mà không tự mở tủ điện.",
+    "en": "Hậu wants neighbours to report an electrical issue to the right person without opening the cabinet themselves."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n74_hau",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n74_hau.s1",
+      "title": {
+        "vi": "Một lối đến tủ điện",
+        "en": "A Path to the Cabinet"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n74_hau",
+        "n73_ong_trung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l01",
+            "vi": "Mình kiểm tủ điện trong khu theo phần việc của mình.",
+            "en": "I check the neighbourhood electrical cabinet as part of my work.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l02",
+            "vi": "Người đi ngõ không cần mở tủ hay chạm dây.",
+            "en": "People in the lane do not need to open the cabinet or touch wires.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l03",
+            "vi": "Mình muốn lối vào trống để người có trách nhiệm tới được.",
+            "en": "I want the approach clear so the authorised worker can reach it.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l04",
+            "vi": "Ông Trung vừa ghé, mình hỏi cách báo tin chung.",
+            "en": "Trung stopped by, so I asked how to share a general notice.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l05",
+            "vi": "Tôi có thể ghi cách liên hệ người phụ trách trên bảng.",
+            "en": "I can put the contact procedure for the responsible person on the board.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l06",
+            "vi": "Bạn chụp lối đi từ xa, không chụp bên trong tủ nhé.",
+            "en": "Could you photograph the path from a distance, not the cabinet interior?",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối đi trước tủ điện khu phố",
+              "en": "The path in front of the neighbourhood electrical cabinet"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l07",
+            "vi": "Ảnh cho thấy chiếc thùng đang sát lối.",
+            "en": "The picture shows a box close to the path.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l08",
+            "vi": "Mình sẽ nhờ chủ thùng chuyển nó, không tự ý lấy.",
+            "en": "I will ask the owner to move it rather than taking it myself.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l09",
+            "vi": "Tôi sẽ nói rõ chỉ người có trách nhiệm xử lý điện.",
+            "en": "I will make it clear that only the responsible worker handles electrical repairs.",
+            "voiceRole": "m_elder",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l10",
+            "vi": "Cảm ơn ông. Mình muốn mọi người biết có thể báo tin.",
+            "en": "Thank you. I want everyone to know they can report a problem.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l11",
+            "vi": "Không cần ai tự thử xem dây còn điện hay không.",
+            "en": "Nobody needs to test a wire to see whether it is live.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s1.l12",
+            "vi": "Bạn đi cùng mình xem lối từ đầu ngõ nhé.",
+            "en": "Come with me to view the approach from the end of the lane.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n74_hau"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n74_hau.s2",
+      "title": {
+        "vi": "Báo người có trách nhiệm",
+        "en": "Reporting to the Right Person"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n74_hau",
+        "n73_ong_trung"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l01",
+            "vi": "Mình đứng ngoài khoảng an toàn để nhìn lối.",
+            "en": "We will stay at a safe distance while looking at the approach.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l02",
+            "vi": "Chủ thùng đã đồng ý tự chuyển nó khỏi cửa.",
+            "en": "The box owner agreed to move it away from the entrance.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l03",
+            "vi": "Bạn chỉ cần chụp khoảng đường trống phía trước.",
+            "en": "You only need to photograph the clear path in front.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l04",
+            "vi": "Mình tự kiểm tủ khi có đủ điều kiện an toàn.",
+            "en": "I will check the cabinet myself when the safety conditions are met.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l05",
+            "vi": "Ông Trung đang chuẩn bị lời nhắc ngắn cho bảng tin.",
+            "en": "Trung is preparing a short reminder for the notice board.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l06",
+            "vi": "Lời nhắc không cần ghi chi tiết kỹ thuật.",
+            "en": "The reminder does not need technical details.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Khoảng đường trống trước tủ điện",
+              "en": "The clear approach to the electrical cabinet"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l07",
+            "vi": "Từ đầu ngõ đã thấy đường đến tủ không bị chắn.",
+            "en": "From the lane entrance we can see the approach is unobstructed.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l08",
+            "vi": "Nếu ai thấy dây hỏng, họ nên đứng xa và báo.",
+            "en": "If anyone sees a damaged wire, they should stay away and report it.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l09",
+            "vi": "Tôi sẽ ghi lời nhắc ấy, không ghi tên người báo.",
+            "en": "I will write that reminder without naming whoever reports a problem.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l10",
+            "vi": "Không ai phải chụp sát hay chạm vào để chứng minh.",
+            "en": "Nobody needs to photograph it up close or touch it as proof.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l11",
+            "vi": "Mình sẽ kiểm tra và gọi hỗ trợ phù hợp khi cần.",
+            "en": "I will check it and call appropriate help when needed.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s2.l12",
+            "vi": "Bạn mở ảnh trước khi dọn để mình đối chiếu nhé.",
+            "en": "Please open the photo from before the path was cleared for comparison.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n74_hau.s3",
+      "title": {
+        "vi": "Giữ lối cho lần sau",
+        "en": "Keeping the Approach Clear"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n74_hau"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l01",
+            "vi": "Ảnh cũ giúp mình thấy thùng đã chắn lối thế nào.",
+            "en": "The old photo shows how the box blocked the approach.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l02",
+            "vi": "Giờ chủ thùng đã đặt nó ở chỗ khác.",
+            "en": "The owner has now placed it elsewhere.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l03",
+            "vi": "Ông Trung đã kiểm nội dung lời nhắc trước khi treo.",
+            "en": "Trung checked the reminder before posting it.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l04",
+            "vi": "Chỉ ghi cách báo người phụ trách, không đưa chỉ dẫn sửa.",
+            "en": "It only explains how to report an issue, not how to repair it.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l05",
+            "vi": "Bạn mở album cho mình nhìn lại hai khoảng đường nhé.",
+            "en": "Please open the album so I can compare the two views.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l06",
+            "vi": "Lối thông không có nghĩa là ai cũng được mở tủ.",
+            "en": "A clear approach does not mean everyone may open the cabinet.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n74_hau"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l07",
+            "vi": "Mình sẽ kiểm lối cùng lịch công việc của mình.",
+            "en": "I will check the approach as part of my work schedule.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l08",
+            "vi": "Nếu đồ lại vướng, mình hỏi chủ đồ trước khi chuyển.",
+            "en": "If something blocks it again, I will ask its owner before moving it.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l09",
+            "vi": "Ông Trung sẽ giữ lời nhắc ngắn và dễ hiểu.",
+            "en": "Trung will keep the reminder short and clear.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l10",
+            "vi": "Cảm ơn bạn đã đứng xa và giúp nhìn lối.",
+            "en": "Thank you for keeping your distance and checking the path.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n74_hau"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n74_hau.s3.l11",
+            "vi": "Biết báo đúng người là đủ để bắt đầu xử lý.",
+            "en": "Knowing whom to notify is enough to get help started.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n74_hau"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n74_hau",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1638,
+    "estSec": 109,
+    "writtenBy": "G13c"
+  }
+}

@@ -1,0 +1,747 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n02_chi_thao",
+  "row": 2,
+  "name": {
+    "vi": "Chị Thảo",
+    "en": "Thảo"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Bán hoa tại Quán hoa",
+    "en": "Flower seller at Quán hoa"
+  },
+  "roleTag": "ban_hoa",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Thảo nhanh tay và nói thẳng, đôi khi trêu khách quen. Chị chăm chút từng cành và không thích ai chắn lối quầy hoa.",
+    "en": "Thảo works briskly and speaks her mind, teasing regulars now and then. She tends each stem and keeps the stall entrance clear."
+  },
+  "bio": {
+    "vi": "Chị bán hoa ở Quán hoa, nơi gắn với gian hoa của mẹ. Những đồ cũ ở quầy khiến chị muốn sắp lại chuyện của hai mẹ con.",
+    "en": "Thảo sells flowers at Quán hoa, where her mother had a stall. Old things at the counter bring their shared history to mind."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: thao_hoa",
+  "hours": "06–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Chị Thảo",
+          "en": "Thảo’s home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Lối tới Quán hoa",
+          "en": "Street to Quán hoa"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K1",
+        "near": "Quán hoa",
+        "label": {
+          "vi": "Gian hoa của Chị Thảo",
+          "en": "Thảo’s flower stall"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Lối tới Quán hoa",
+          "en": "Street to Quán hoa"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Chị Thảo",
+          "en": "Thảo’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "giay_goi",
+      "giftKind": "craft",
+      "vi": "giấy gói hoa",
+      "en": "flower wrapping paper"
+    },
+    {
+      "tag": "cuc_trang",
+      "giftKind": "flower",
+      "vi": "hoa cúc trắng",
+      "en": "white chrysanthemums"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "hoa_nhua",
+      "giftKind": "flower",
+      "vi": "bó hoa nhựa",
+      "en": "plastic bouquet"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n01_linh",
+      "vi": "Quen Linh từ khi còn nhỏ",
+      "en": "Has known Linh since childhood"
+    },
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Anh Phúc chụp ảnh hoa cho quầy",
+      "en": "Phúc photographs flowers at the stall"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Gian hoa nghỉ, 6 giờ mở lại.",
+    "en": "Flower stall closed. Back at 6."
+  },
+  "lines": [
+    {
+      "id": "n02_chi_thao.d01",
+      "vi": "Sớm thế em, chị vừa thay nước cho mấy xô hoa.",
+      "en": "You are early. I have just changed the flower buckets’ water.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n02_chi_thao.d02",
+      "vi": "Chào em, sáng nay thích ngắm hoa nào cứ xem nhé.",
+      "en": "Morning! Take a look at whichever flowers catch your eye.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n02_chi_thao.d03",
+      "vi": "Giữa trưa hoa cần mát, em đứng vào trong này đi.",
+      "en": "The flowers need shade at midday. Come inside here.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n02_chi_thao.d04",
+      "vi": "Chiều rồi, chị đang nhặt lại những cành còn tươi.",
+      "en": "It is afternoon; I am sorting the stems that are still fresh.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n02_chi_thao.d05",
+      "vi": "Chị gói nốt bó này rồi nghỉ, em đi đường cẩn thận.",
+      "en": "I will finish wrapping this bouquet and close. Take care on your way.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n02_chi_thao.d06",
+      "vi": "Lúc khác ghé nhé, chị để lối ngoài này cho khách qua.",
+      "en": "Come by another time. I will keep this path clear for customers.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n02_chi_thao.d07",
+      "vi": "Quán hoa ở sát Nhà hát lớn, đi bộ qua sân là tới.",
+      "en": "Quán hoa is close to Nhà hát lớn; cross the square on foot.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n02_chi_thao.d08",
+      "vi": "Lúc tan buổi diễn khách hay dừng xem hoa, em đừng chắn lối nhé.",
+      "en": "People stop for flowers after a show. Please keep the path clear.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n02_chi_thao.d09",
+      "vi": "Muốn hỏi sách cũ thì tìm Bác Trực ở cạnh Nhà hát lớn.",
+      "en": "For old books, find Trực beside Nhà hát lớn.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n02_chi_thao.d10",
+      "vi": "Đám cưới đi qua kìa, chị sẽ giữ bó hoa khỏi chạm người đi đường.",
+      "en": "A wedding party is passing. I will keep the bouquet clear of passersby.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "dam_cuoi"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n02_chi_thao.d11",
+      "vi": "Mưa rào rồi, giúp chị kéo mấy xô hoa vào dưới mái với.",
+      "en": "A sudden shower! Help me pull the flower buckets under the awning.",
+      "voiceRole": "f_adult",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n02_chi_thao.d12",
+      "vi": "Cành này chị cắt ngắn để vừa chiếc lọ nhỏ.",
+      "en": "I am trimming this stem to fit a small vase.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n02_chi_thao.d13",
+      "vi": "Hoa mỏng cánh chị gói lỏng tay, ép chặt dễ dập.",
+      "en": "I wrap delicate flowers loosely so their petals do not bruise.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n02_chi_thao.d14",
+      "vi": "Em chọn màu trước đi, chị sẽ tìm cành còn tươi.",
+      "en": "Pick a colour and I will find the freshest stems.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n02_chi_thao.d15",
+      "vi": "Mưa tạt vào quầy, chị chuyển giấy gói ra phía trong.",
+      "en": "Rain is blowing into the stall. I will move the wrapping paper inside.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n02_chi_thao.d16",
+      "vi": "Đường ướt rồi, để bó hoa vào túi cho em khỏi dính mưa.",
+      "en": "The street is wet. I will bag your flowers to keep off the rain.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n02_chi_thao.d17",
+      "vi": "Nắng gắt thì chị xoay xô vào chỗ có bóng mái.",
+      "en": "When the sun is strong, I turn the buckets toward the shade.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n02_chi_thao.d18",
+      "vi": "Hôm lạnh cành hoa đứng lâu hơn, tay chị thì cứ muốn tìm cốc nóng.",
+      "en": "Flowers last longer in the cold, but my hands want a hot cup.",
+      "voiceRole": "f_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n02_chi_thao.d19",
+      "vi": "Găng tay ca cảng còn bụi kìa, để chị giữ bó hoa cho.",
+      "en": "Your port gloves are still dusty. Let me hold the bouquet for you.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n02_chi_thao.d20",
+      "vi": "Vừa giao hàng à? Bó hoa này gói phẳng, dễ đặt trong túi hơn.",
+      "en": "Finished delivering? I can wrap this bouquet flat so it fits in your bag.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n02_chi_thao.d21",
+      "vi": "Em làm bếp xong thì rửa tay nhé, lát chị đưa cành mới.",
+      "en": "Wash up after your kitchen shift and I will show you the fresh stems.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n02_chi_thao.d22",
+      "vi": "Mấy sợi dây buộc chị cất trong ngăn kéo bên trái.",
+      "en": "I keep the tying ribbons in the left drawer.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n02_chi_thao.d23",
+      "vi": "Linh đi nhanh lắm, muốn gặp thì gọi trước khi bạn ấy rẽ nhé.",
+      "en": "Linh walks fast. Call out before she turns the corner.",
+      "voiceRole": "f_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n02_chi_thao.d24",
+      "vi": "Chị thích bó hoa thấp, đặt bàn không che mặt người đối diện.",
+      "en": "I like low bouquets; they do not hide the person across the table.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n02_chi_thao.d25",
+      "vi": "Có chiếc lá bị rách, chị để riêng chứ không bỏ vào bó.",
+      "en": "This leaf is torn. I will set it aside, not put it in the bouquet.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n02_chi_thao.d26",
+      "vi": "Hôm nay giấy gói màu nhạt hợp với mấy cành này nhỉ.",
+      "en": "The pale wrapping paper suits these stems today.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n02_chi_thao.d27",
+      "vi": "Ngắm cũng được, không mua hoa chị vẫn cho em đứng xem.",
+      "en": "Just looking is fine. You can stay without buying flowers.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n02_chi_thao.d28",
+      "vi": "Chỗ này gió lùa, chị buộc lại tấm giấy cho khỏi bay.",
+      "en": "The breeze comes through here. I will tie the paper down.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n02_chi_thao.d29",
+      "vi": "Mấy chiếc xô phải rửa sạch thì nước mới đỡ có mùi.",
+      "en": "Clean buckets keep the water from smelling stale.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n02_chi_thao.d30",
+      "vi": "Cành cong một chút lại hợp lọ miệng rộng đấy em.",
+      "en": "A slightly curved stem looks nice in a wide-mouthed vase.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n02_chi_thao.r01",
+        "vi": "Chị nhớ em rồi, mấy lần em ghé đều đứng ngắm xô hoa này.",
+        "en": "I remember you now. You have stopped by this bucket several times.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n02_chi_thao.r02",
+        "vi": "Em thích hoa tươi lâu hay thích mùi thơm hơn?",
+        "en": "Do you prefer long-lasting flowers or a lovely scent?",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n02_chi_thao.r03",
+        "vi": "Hôm nào quầy vắng, em cứ đứng xem chị bó hoa.",
+        "en": "When the stall is quiet, watch me arrange a bouquet.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n02_chi_thao.r04",
+        "vi": "Khách quen rồi, chị bớt cho em một chút khi mua hoa nhé.",
+        "en": "You are a regular now. I will give you a small discount on flowers.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n02_chi_thao.r05",
+        "vi": "Cần giữ bó hoa lúc đi việc, cứ gửi chị trông giúp.",
+        "en": "Need someone to watch a bouquet while you run an errand? Leave it with me.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n02_chi_thao.r06",
+        "vi": "Em đỡ hộ chị tờ giấy, gió cứ thổi bay khỏi mặt bàn.",
+        "en": "Hold the paper for me; the wind keeps blowing it off the table.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "than": [
+      {
+        "id": "n02_chi_thao.r07",
+        "vi": "Em ghé đều thế, chị để sẵn ấm trà. Lát rảnh ngồi với chị nhé.",
+        "en": "You visit so often I have tea ready. Sit with me when you have time.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n02_chi_thao.r08",
+        "vi": "Chị muốn kể em nghe về gian hoa của mẹ, lúc nào rảnh ghé nhé.",
+        "en": "I want to tell you about my mother’s flower stall. Come by when you can.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n02_chi_thao.r09",
+        "vi": "Chị nhắn em sau khi xếp xong đám giấy cũ trong quầy.",
+        "en": "I will message you after I sort the old papers in the stall.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n02_chi_thao.r10",
+        "vi": "Bó này chị lựa riêng cho em. Hiếm ai hiểu tính chị bằng em.",
+        "en": "I chose this bouquet for you. Few people know me as well as you do.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n02_chi_thao.r11",
+        "vi": "Mai mốt em mở quán, chị sang phụ bày mấy lọ hoa.",
+        "en": "When you open a shop, I can help arrange some flowers there.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n02_chi_thao.r12",
+        "vi": "Em cần góc quầy sáng hơn, chị giúp chọn hoa hợp chỗ đặt.",
+        "en": "If your counter needs brightening, I can help choose flowers for it.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n02_chi_thao.g01",
+        "vi": "Đúng thứ chị thích rồi, cảm ơn em tinh ý thế.",
+        "en": "Just what I like. Thank you for noticing.",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n02_chi_thao.g02",
+        "vi": "Món này chị sẽ để gần quầy, nhìn thấy là nhớ đến em.",
+        "en": "I will keep this near the stall and think of you when I see it.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n02_chi_thao.g03",
+        "vi": "Chị cảm ơn nhé, em mang tới tận đây làm chị vui rồi.",
+        "en": "Thank you. It is kind of you to bring it all this way.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n02_chi_thao.g04",
+        "vi": "Chị không quen dùng món này, nhưng chị cảm ơn tấm lòng của em.",
+        "en": "I do not usually use this, but I appreciate the thought.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2423,
+    "estSec": 161.5,
+    "writtenBy": "G13a1"
+  }
+}

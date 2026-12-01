@@ -1,0 +1,6 @@
+@media (min-width:1px){
+ @media (orientation:portrait){
+  #phone.phoneNative[data-phone-layout=portrait] :is(.nx22-nested,:where(.nx22-a,.nx22-b))[data-note="a,b/* literal */"]{content:"{},/* literal */";color:var(--ink)}
+ }
+}
+@keyframes nx22-cue{from{opacity:0}50%,to{opacity:1}}

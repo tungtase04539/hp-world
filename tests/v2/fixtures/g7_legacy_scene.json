@@ -1,0 +1,39 @@
+[
+  {
+    "snapshot": {
+      "layout": [],
+      "people": []
+    },
+    "objects": 14,
+    "calls": 8,
+    "triangles": 96
+  },
+  {
+    "snapshot": {
+      "layout": [
+        {
+          "item": "home_chair",
+          "x": 1,
+          "z": 1,
+          "rotation": 0
+        },
+        {
+          "item": "home_plant",
+          "x": 2,
+          "z": 2,
+          "rotation": 0
+        }
+      ],
+      "people": [
+        {
+          "x": 3,
+          "z": 3,
+          "seat": null
+        }
+      ]
+    },
+    "objects": 29,
+    "calls": 20,
+    "triangles": 240
+  }
+]

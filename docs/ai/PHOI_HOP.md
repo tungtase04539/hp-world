@@ -25,6 +25,27 @@ Số liệu gốc: `C:/Users/Admin/hp-world-work/collab/` (bench, `results.md`, 
 9. **Opus chỉ đọc kết quả ngắn và kiểm bằng máy**: một dòng JSON, test, diff. Không đọc lại toàn bộ những gì DeepSeek đã đọc.
 10. **Không bao giờ gửi bí mật hay dữ liệu người chơi.** Ba lớp: `ds_min.guardText` chạy trên MỌI đề gửi đi (`ds_min.chat`, `ds_lib.runDsCc`, `ds_cc` — finding/spec/brief nguyên văn cũng qua lá chắn); deny Read của `ds_cc`; bản sao làm việc không chứa bí mật (`prepWorkdir` mặc định worktree và TỪ CHỐI khi gặp `.env*`, `server/data`, khoá). Nếu lá chắn báo, KHÔNG được lách hay gỡ-rồi-gửi: sửa đề.
 
+## 0b. Giờ thấp điểm — xếp lịch việc DeepSeek (21/10/2026)
+- Cao điểm 01:00–04:00 + 06:00–10:00 UTC, thứ Hai–Sáu (= 08–11 + 13–17 giờ VN), giá ×2. Thấp điểm: mọi giờ khác + cuối tuần.
+- **Từ 21/10/2026 (chủ dự án): MỌI việc DeepSeek, kể cả nhỏ, chỉ chạy giờ thấp điểm; Claude và chủ dự án chờ được.** Đã cài vào mã:
+  `ds_min.chat` chờ thấp điểm trước mỗi lần gọi mạng (lỗi lá chắn vẫn ném ngay); `ds_cc` chỉ bắt đầu khi còn ≥ 20 phút tới cao điểm kế
+  tiếp; ngoại lệ duy nhất `HPW_DS_ALLOW_PEAK=1` do CHỦ DỰ ÁN đặt. Test: `tests/ai/ds_offpeak.test.mjs`.
+- Việc lớn (đọc/chấm hàng nghìn ảnh, quét nghiên cứu, fan-out > ~$1): chạy qua `node tools/ai/ds_offpeak.mjs run -- <lệnh resumable>` — tự chờ,
+  tự dừng trước giờ cao điểm 30 s và chạy tiếp ở khung rẻ sau (`status` xem giờ).
+- **Suy luận (thinking) là phần tiền lớn nhất khi đọc ảnh** (21/10: đọc ảnh có suy luận ~8.600 token ra/ảnh; 19,52 USD trong 48 phút,
+  100 % giá cao điểm, do 4 tác tử đợt 6 chạy song song trước khi có luật thấp điểm). **ĐÃ ĐO 21/10 (chủ dự án cho thử): tắt suy luận
+  khi ĐỌC ảnh rẻ hơn 64 % (0,0017 so với 0,0047 USD/ảnh) nhưng KÉM RÕ** — Opus chấm mù 30 góc × 8 nhóm trường: bật thắng 71, tắt thắng
+  17, ngang 152; bịa/sai lớn 7 so với 12 góc (tắt kém nhất ở số tầng, cây, đất trống). → Đọc ảnh GIỮ BẬT suy luận; tiết kiệm bằng giờ thấp
+  điểm, không bằng tắt suy luận. Muốn thử lại (đề khác, mô hình mới) thì làm đúng cách này: A/B ~30 góc, chấm MÙ (khoá X/Y để riêng).
+  KHÔNG đổi cấu hình GIÁM KHẢO (`ds_pano_compare` v3) giữa chừng một chiến dịch đo — điểm trước/sau phải cùng cấu hình.
+- Tiết kiệm phía Claude khi chờ: không giữ tác tử Claude sống chỉ để đợi thấp điểm. Khởi chạy DeepSeek TÁCH RỜI khỏi tác tử
+  (detached, có tệp trạng thái `_status.json`, như bộ hẹn giờ đọc ảnh đợt 6) để tiến trình vẫn sống khi tác tử kết thúc — nhớ bài học
+  bên dưới: tiến trình nền KHÔNG tách rời sẽ chết theo tác tử. Opus quay lại kiểm khi tệp trạng thái báo xong.
+- Thứ tự hợp lý: trong giờ cao điểm làm phần KHÔNG cần DeepSeek (Claude thiết kế/review, code, chụp GPU, test); chuẩn bị đề + công cụ
+  để khi vào thấp điểm chỉ việc bấm chạy. Ví dụ đợt 6: dựng/kiểm pipeline trên mẫu 20 ảnh lúc cao điểm, đọc đủ 4.385 ảnh lúc 04:00 UTC.
+- Bài học 21/10: tác tử Sonnet chạy ds_fanout nền rồi TRẢ KẾT QUẢ SỚM → tiến trình nền bị giết, cả 8 việc nghiên cứu mất trắng.
+  Tác tử điều phối PHẢI đợi việc nền xong (vòng chờ có giới hạn) trước khi trả kết quả.
+
 ---
 
 ## 1. Số đo nền (DeepSeek-V4.1-Flash, giờ thấp điểm, 18/10/2026)

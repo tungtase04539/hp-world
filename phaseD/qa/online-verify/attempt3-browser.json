@@ -1,0 +1,1415 @@
+[
+  {
+    "client": 1,
+    "mobile": false,
+    "errors": [
+      "__hp is not defined"
+    ],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 522,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1792999266093.4502,
+      "dayT": 0.5979870711828161,
+      "serverDayT": 0.5979871938691316,
+      "tel": {
+        "stateSent": 165,
+        "snapsIn": 859,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 108,
+        "rttLast": 2.4,
+        "rttP50": 2.6,
+        "rttP95": 6.1
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.774,
+        "tagMs": 0.044,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 8,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi1"
+    },
+    "peers": [
+      {
+        "netId": 523,
+        "name": "Nguoi2",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 524,
+        "name": "Nguoi3",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 525,
+        "name": "Nguoi4",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "reconnected": true,
+    "lastState": {
+      "text": "Phố Cảng\nThành phố Hoa Phượng Đỏ\n\nDạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật.\n\n⏳ Đang dựng thành phố…\nĐang tải mã…\n🇻🇳 Tiếng Việt\n🇬🇧 English\nCài đặt\n\nChính sách dữ liệu\n\nCài đặt demo\nGóp ý / Khiếu nại\nGiới thiệu demo\n\nChào bạn đến Phố Cảng! Demo 2 tuần, mở 24/7 và mở hết nội dung ngay ngày đầu. Tiến độ của bạn được giữ khi ra bản chính.\n\nDùng nút Góp ý trong game; tham gia Zalo và Discord chính thức khi chủ dự án cung cấp liên kết. Cảm ơn bạn đã giúp phố ngày một vui và đẹp hơn!\n\nQuà tri ân: danh hiệu vĩnh viễn “Người khai phá Phố Cảng”. Dữ liệu danh hiệu đã được định nghĩa; việc xác nhận người chơi demo và cấp danh hiệu sẽ thực hiện ở pha kinh tế. Trang giới thiệu này chưa cấp quà.\n\nEnglishĐóng"
+    }
+  },
+  {
+    "client": 2,
+    "mobile": false,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 523,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1792999268463.5754,
+      "dayT": 0.598014500873707,
+      "serverDayT": 0.5980146247157344,
+      "tel": {
+        "stateSent": 117,
+        "snapsIn": 609,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 85,
+        "rttLast": 2.4,
+        "rttP50": 2.4,
+        "rttP95": 5.4
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.559,
+        "tagMs": 0.01,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 8,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi2"
+    },
+    "peers": [
+      {
+        "netId": 522,
+        "name": "Nguoi1",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 524,
+        "name": "Nguoi3",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 525,
+        "name": "Nguoi4",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 523,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 1,
+        "tutorialStep": 0,
+        "names": 3,
+        "serverNow": 1792999275587.3127,
+        "dayT": 0.5980969283888075,
+        "serverDayT": 0.5980970753789832,
+        "tel": {
+          "stateSent": 131,
+          "snapsIn": 680,
+          "snapRecords": 6,
+          "corrections": 0,
+          "chatSent": 0,
+          "chatIn": 0,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 92,
+          "rttLast": 1.8,
+          "rttP50": 2.4,
+          "rttP95": 5.4
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 5,
+          "peds": 0,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 1,
+          "rings": 3,
+          "cap": 40,
+          "ms": 0.618,
+          "tagMs": 0.056,
+          "snaps": 3,
+          "extrap": 3,
+          "n1": 3,
+          "tagAtlas": {
+            "quads": 5,
+            "rings": 3,
+            "tags": 1,
+            "away": 1,
+            "reserved": 1,
+            "hiddenByDeclutter": 2,
+            "lifted": 0,
+            "hideEvents": 1,
+            "showEvents": 2,
+            "cellsUsed": 8,
+            "people": 3,
+            "uploads": 0,
+            "subUploads": 8,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi2"
+      },
+      "text": "Nguoi2\nCấp 0\n☀️ 14:21\n💬\nT hoặc / để chat\nChỗ hẹn đầu tiên\nNgắm địa danh\n↗ Tây Nam · 45 m\n−\n1\nLưu nhân vật · Google\n\nXoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật khách.\n\nNhắc lại sau\n\nDữ liệu chi tiết: bạn quyết định\n\nKhi đồng ý: lấy vị trí mỗi 15 giây và sự kiện nghề, nhiệm vụ, mua bán, kẹt để xem lại phiên. Giữ 30 ngày; không ghi chat/giọng. Tắt sẽ xoá phiên đã ghi và dừng ngay. Không đồng ý: chỉ số tổng hợp tối thiểu. Có thể đổi bất cứ lúc nào tại nút Góp ý → Cài đặt dữ liệu.\n\nHiện đang tắt số liệu chi tiết.\n\nCho phép giữ ~30 giây giọng người ở gần trong RAM để báo cáo vi phạm. Chỉ gửi khi bấm Báo cáo mic; tắt sẽ xoá bộ đệm.\nĐồng ý bậtKhông đồng ý / TắtXoá dữ liệu D2 của tôiĐóng\n↟ Đá cầu vườn hoa"
+    }
+  },
+  {
+    "client": 3,
+    "mobile": true,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/clubs",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/announcement",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/party",
+        "status": 200
+      },
+      {
+        "path": "/v1/platform/whats_new",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 524,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1792999270750.9438,
+      "dayT": 0.5980409773593479,
+      "serverDayT": 0.5980411000456634,
+      "tel": {
+        "stateSent": 73,
+        "snapsIn": 379,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 60,
+        "rttLast": 2.9,
+        "rttP50": 2.5,
+        "rttP95": 6
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.546,
+        "tagMs": 0.043,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 4,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi3"
+    },
+    "peers": [
+      {
+        "netId": 522,
+        "name": "Nguoi1",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 523,
+        "name": "Nguoi2",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 525,
+        "name": "Nguoi4",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 524,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 1,
+        "tutorialStep": 0,
+        "names": 3,
+        "serverNow": 1792999275590.044,
+        "dayT": 0.5980967481938115,
+        "serverDayT": 0.5980971069901078,
+        "tel": {
+          "stateSent": 82,
+          "snapsIn": 428,
+          "snapRecords": 6,
+          "corrections": 0,
+          "chatSent": 0,
+          "chatIn": 0,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 65,
+          "rttLast": 2.6,
+          "rttP50": 2.5,
+          "rttP95": 8.2
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 5,
+          "peds": 0,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 1,
+          "rings": 3,
+          "cap": 40,
+          "ms": 0.588,
+          "tagMs": 0.055,
+          "snaps": 3,
+          "extrap": 3,
+          "n1": 3,
+          "tagAtlas": {
+            "quads": 5,
+            "rings": 3,
+            "tags": 1,
+            "away": 1,
+            "reserved": 1,
+            "hiddenByDeclutter": 2,
+            "lifted": 0,
+            "hideEvents": 1,
+            "showEvents": 2,
+            "cellsUsed": 8,
+            "people": 3,
+            "uploads": 0,
+            "subUploads": 4,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi3"
+      },
+      "text": "Nguoi3\nCấp 0\n☀️ 14:21\nChỗ hẹn đầu tiên\nNgắm địa danh\n↗ Tây Nam · 45 m\n−\n📱\n\nXoay ngang điện thoại để có trải nghiệm đẹp nhất nhé!\n\nVẫn chơi màn hình dọc\nDùng\n1\nLưu nhân vật · Google\n\nXoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật khách.\n\nNhắc lại sau\n\nDữ liệu chi tiết: bạn quyết định\n\nKhi đồng ý: lấy vị trí mỗi 15 giây và sự kiện nghề, nhiệm vụ, mua bán, kẹt để xem lại phiên. Giữ 30 ngày; không ghi chat/giọng. Tắt sẽ xoá phiên đã ghi và dừng ngay. Không đồng ý: chỉ số tổng hợp tối thiểu. Có thể đổi bất cứ lúc nào tại nút Góp ý → Cài đặt dữ liệu.\n\nHiện đang tắt số liệu chi tiết.\n\nCho phép giữ ~30 giây giọng người ở gần trong RAM để báo cáo vi phạm. Chỉ gửi khi bấm Báo cáo mic; tắt sẽ xoá bộ đệm.\nĐồng ý bậtKhông đồng ý / TắtXoá dữ liệu D2 của tôiĐóng"
+    }
+  },
+  {
+    "client": 4,
+    "mobile": true,
+    "errors": [],
+    "http": [
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/refresh",
+        "status": 200
+      },
+      {
+        "path": "/v1/telemetry/boot",
+        "status": 204
+      },
+      {
+        "path": "/v1/auth/supabase/options",
+        "status": 200
+      },
+      {
+        "path": "/v1/join",
+        "status": 200
+      },
+      {
+        "path": "/v1/demo/consent",
+        "status": 200
+      },
+      {
+        "path": "/v1/auth/supabase/session",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/talents",
+        "status": 200
+      },
+      {
+        "path": "/v1/resident",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/state",
+        "status": 200
+      },
+      {
+        "path": "/v1/quest3/catalog",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      },
+      {
+        "path": "/v1/quan",
+        "status": 200
+      },
+      {
+        "path": "/v1/life2",
+        "status": 200
+      }
+    ],
+    "connected": true,
+    "tier": 1,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "status": {
+      "mode": "online",
+      "conn": "live",
+      "netId": 525,
+      "corrEpoch": 0,
+      "started": true,
+      "attached": true,
+      "clockSynced": true,
+      "visible": 3,
+      "quest3Enabled": true,
+      "quest3Revision": 1,
+      "tutorialStep": 0,
+      "names": 3,
+      "serverNow": 1792999272948.058,
+      "dayT": 0.5980664115510164,
+      "serverDayT": 0.5980665284502947,
+      "tel": {
+        "stateSent": 21,
+        "snapsIn": 103,
+        "snapRecords": 3,
+        "corrections": 0,
+        "chatSent": 0,
+        "chatIn": 0,
+        "chatRejected": 0,
+        "reconnects": 0,
+        "resumes": 0,
+        "rejoins": 0,
+        "welcomes": 1,
+        "joinErrors": 0,
+        "offlineMs": 0,
+        "upS": 37,
+        "rttLast": 2.1,
+        "rttP50": 2.6,
+        "rttP95": 7.4
+      },
+      "correct": {
+        "count": 0,
+        "snaps": 0,
+        "lastAt": 0,
+        "lastDist": 0,
+        "lastReason": 0
+      },
+      "ra": {
+        "count": 3,
+        "drawn": 3,
+        "drawCalls": 5,
+        "peds": 0,
+        "bikes": 0,
+        "bikesFar": 0,
+        "tags": 2,
+        "rings": 3,
+        "cap": 40,
+        "ms": 0.577,
+        "tagMs": 0.039,
+        "snaps": 3,
+        "extrap": 3,
+        "n1": 3,
+        "tagAtlas": {
+          "quads": 5,
+          "rings": 3,
+          "tags": 2,
+          "away": 0,
+          "reserved": 2,
+          "hiddenByDeclutter": 1,
+          "lifted": 1,
+          "hideEvents": 0,
+          "showEvents": 2,
+          "cellsUsed": 8,
+          "people": 3,
+          "uploads": 0,
+          "subUploads": 4,
+          "subFail": 0,
+          "draws": 8
+        }
+      },
+      "account": "Nguoi4"
+    },
+    "peers": [
+      {
+        "netId": 522,
+        "name": "Nguoi1",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 523,
+        "name": "Nguoi2",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      },
+      {
+        "netId": 524,
+        "name": "Nguoi3",
+        "x": 15,
+        "z": 80,
+        "state": 0,
+        "gender": "male",
+        "n1": true,
+        "drawn": true,
+        "hidden": false
+      }
+    ],
+    "lastState": {
+      "net": {
+        "mode": "online",
+        "conn": "live",
+        "netId": 525,
+        "corrEpoch": 0,
+        "started": true,
+        "attached": true,
+        "clockSynced": true,
+        "visible": 3,
+        "quest3Enabled": true,
+        "quest3Revision": 1,
+        "tutorialStep": 0,
+        "names": 3,
+        "serverNow": 1792999275594.0876,
+        "dayT": 0.5980967093488905,
+        "serverDayT": 0.5980971537922046,
+        "tel": {
+          "stateSent": 26,
+          "snapsIn": 129,
+          "snapRecords": 6,
+          "corrections": 0,
+          "chatSent": 0,
+          "chatIn": 0,
+          "chatRejected": 0,
+          "reconnects": 0,
+          "resumes": 0,
+          "rejoins": 0,
+          "welcomes": 1,
+          "joinErrors": 0,
+          "offlineMs": 0,
+          "upS": 40,
+          "rttLast": 2.3,
+          "rttP50": 2.6,
+          "rttP95": 7.4
+        },
+        "correct": {
+          "count": 0,
+          "snaps": 0,
+          "lastAt": 0,
+          "lastDist": 0,
+          "lastReason": 0
+        },
+        "ra": {
+          "count": 3,
+          "drawn": 3,
+          "drawCalls": 5,
+          "peds": 0,
+          "bikes": 0,
+          "bikesFar": 0,
+          "tags": 1,
+          "rings": 3,
+          "cap": 40,
+          "ms": 0.668,
+          "tagMs": 0.051,
+          "snaps": 3,
+          "extrap": 3,
+          "n1": 3,
+          "tagAtlas": {
+            "quads": 5,
+            "rings": 3,
+            "tags": 1,
+            "away": 1,
+            "reserved": 1,
+            "hiddenByDeclutter": 2,
+            "lifted": 0,
+            "hideEvents": 1,
+            "showEvents": 2,
+            "cellsUsed": 8,
+            "people": 3,
+            "uploads": 0,
+            "subUploads": 4,
+            "subFail": 0,
+            "draws": 8
+          }
+        },
+        "account": "Nguoi4"
+      },
+      "text": "Nguoi4\nCấp 0\n☀️ 14:21\nChỗ hẹn đầu tiên\nNgắm địa danh\n↗ Tây Nam · 45 m\n−\n📱\n\nXoay ngang điện thoại để có trải nghiệm đẹp nhất nhé!\n\nVẫn chơi màn hình dọc\nDùng\n1\nLưu nhân vật · Google\n\nXoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật khách.\n\nNhắc lại sau\n\nDữ liệu chi tiết: bạn quyết định\n\nKhi đồng ý: lấy vị trí mỗi 15 giây và sự kiện nghề, nhiệm vụ, mua bán, kẹt để xem lại phiên. Giữ 30 ngày; không ghi chat/giọng. Tắt sẽ xoá phiên đã ghi và dừng ngay. Không đồng ý: chỉ số tổng hợp tối thiểu. Có thể đổi bất cứ lúc nào tại nút Góp ý → Cài đặt dữ liệu.\n\nHiện đang tắt số liệu chi tiết.\n\nCho phép giữ ~30 giây giọng người ở gần trong RAM để báo cáo vi phạm. Chỉ gửi khi bấm Báo cáo mic; tắt sẽ xoá bộ đệm.\nĐồng ý bậtKhông đồng ý / TắtXoá dữ liệu D2 của tôiĐóng"
+    }
+  },
+  {
+    "failure": "page.waitForFunction: ReferenceError: __hp is not defined\n    at eval (eval at predicate (eval at evaluate (:234:30)), <anonymous>:1:28)\n    at predicate (eval at evaluate (:234:30), <anonymous>:13:24)\n    at next (eval at evaluate (:234:30), <anonymous>:32:31)\n    at eval (eval at evaluate (:234:30), <anonymous>:42:11)\n    at UtilityScript.evaluate (<anonymous>:236:17)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at C:\\Users\\Admin\\hp-world-work\\phaseD\\online-verify\\tools\\qa\\online_verify_browser.mjs:37:27"
+  }
+]

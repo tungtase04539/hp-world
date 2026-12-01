@@ -1,0 +1,2164 @@
+{
+  "quests": [
+    {
+      "id": "daily.d4.1",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Mũi tên ra ga · Cầu Đất",
+        "en": "The station arrow · Cầu Đất"
+      },
+      "summary": {
+        "vi": "Khách mới tới ga hay đi vòng. Xem giúp mũi tên trên mẫu nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "New arrivals are taking a detour. Check the sample arrow. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Mũi tên rộng dễ nhìn hơn đấy. Chữ để ngay dưới, người tới sau khỏi hỏi vòng.",
+            "en": "A broad arrow is easier to see. Put its label underneath so the next visitor can find it."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "station",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "man_ga",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.1",
+      "neighborhood": "Cầu Đất",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.2",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Phong bì mở nắp · Máy Tơ",
+        "en": "The open envelope · Máy Tơ"
+      },
+      "summary": {
+        "vi": "Phong bì cần mở lại để đọc lời nhắn. Xem nếp nắp bác Nghiêm để sẵn nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The envelope needs to open again. Check the flap fold Nghiem left out. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nắp gấp vào thôi, chưa dán nhé. Người sau còn mở ra đọc được dòng bên trong.",
+            "en": "Fold the flap without sealing it. The next reader still needs the line inside."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "postoffice",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.2",
+      "neighborhood": "Máy Tơ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.3",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Dây buộc thiệp nhỏ · Gia Viên",
+        "en": "The little card tie · Gia Viên"
+      },
+      "summary": {
+        "vi": "Thiệp nhỏ bị dây che mất chữ. Xem cách buộc gọn ở mép nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The tie is covering the little card. Check the edge knot. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Dây ngắn vừa đủ giữ thiệp rồi. Buộc ở mép thôi, đừng che phần lời nhắn.",
+            "en": "The short tie is enough. Tie it at the edge, leaving the message visible."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "quanhoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.3",
+      "neighborhood": "Gia Viên",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.4",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Cốc tránh mép bàn · Tam Bạc",
+        "en": "A cup away from the edge · Tam Bạc"
+      },
+      "summary": {
+        "vi": "Cốc sát mép bàn quá. Xem mẫu đặt cốc để người ngồi dễ cầm. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The cup is near the table edge. Check a layout that is easier to reach. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cốc để lùi vào trong một chút. Quai quay ra phía ghế, ngồi xuống là cầm được.",
+            "en": "Move the cup back from the edge and turn its handle toward the seat."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "lake",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "yen_tra",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.4",
+      "neighborhood": "Tam Bạc",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.5",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Túi giấy vuông góc · Phan Bội Châu",
+        "en": "Square paper corners · Phan Bội Châu"
+      },
+      "summary": {
+        "vi": "Túi giấy cứ nghiêng. Xem mẫu gấp đáy vuông trước khi bỏ tờ giấy vào. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The paper bag keeps tipping. Check its square-bottom fold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Gấp đáy cho vuông trước đã. Cái túi đứng được thì mình mới bỏ tờ mẫu vào.",
+            "en": "Square the base first. Put the sample in once the paper bag can stand."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "market",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.5",
+      "neighborhood": "Phan Bội Châu",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.6",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Lối cửa còn thoáng · Hoàng Văn Thụ",
+        "en": "Room at the entrance · Hoàng Văn Thụ"
+      },
+      "summary": {
+        "vi": "Góc ảnh đẹp còn cần chừa cửa cho người qua. Xem khung mẫu nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "A good photo needs room for the doorway too. Check the sample frame. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Góc ảnh cần thấy rõ lối đi. Chừa cửa cho người qua nhé.",
+            "en": "Leave room at the entrance. A good sample picture still shows the path."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "cathedral",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "phuc_anh",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.6",
+      "neighborhood": "Hoàng Văn Thụ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.7",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Trang mẫu không gập · Minh Khai",
+        "en": "An unfolded sample page · Minh Khai"
+      },
+      "summary": {
+        "vi": "Góc trang có chữ nhỏ. Xem chỗ kẹp để mở ra không bị mất dòng. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "There’s tiny writing in the corner. Check where to clip the page. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Kẹp ở mép trên thôi. Góc giấy có chữ nhỏ, gập vào là người sau đọc thiếu.",
+            "en": "Clip the top edge. Folding the corner would hide its small writing."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "museum",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.7",
+      "neighborhood": "Minh Khai",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.8",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Nút buộc trên tấm mẫu · Thượng Lý",
+        "en": "A knot on the sample · Thượng Lý"
+      },
+      "summary": {
+        "vi": "Nút buộc trên mẫu có vẻ lỏng. Xem cách giữ hai đầu dây nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The sample knot looks loose. Check how its two ends hold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Kéo nhẹ hai đầu là biết nút có chắc không. Mình chỉ xem tấm mẫu ở bảng thôi nhé.",
+            "en": "A gentle pull shows whether the knot holds. Use only the sample on the board."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "bridge",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "binh_giao",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.8",
+      "neighborhood": "Thượng Lý",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.9",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Nhãn túi quay ra · Vạn Mỹ",
+        "en": "A label facing outward · Vạn Mỹ"
+      },
+      "summary": {
+        "vi": "Xoay túi mãi mới thấy nhãn. Xem cách để chữ quay ra ngoài. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The label takes some finding. Check how to face it out. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nhãn quay chữ ra ngoài, mép dán đừng lật. Nhìn một cái là biết túi mẫu nào.",
+            "en": "Turn the label outward and keep its edge flat so the sample bag is easy to find."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "port",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "binh_giao",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.9",
+      "neighborhood": "Vạn Mỹ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.10",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Mép giấy giữ khô · An Biên",
+        "en": "A dry paper edge · An Biên"
+      },
+      "summary": {
+        "vi": "Mép giấy dễ dính nước đọng. Xem chỗ đặt tờ lót còn khô. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The paper edge is near a puddle. Check the dry place for the liner. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Để tờ lót cách chỗ nước đọng một chút. Còn góc khô thì người sau vẫn cầm được.",
+            "en": "Keep the liner clear of the wet patch. Leave a dry corner for the next reader."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "dennghe",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.10",
+      "neighborhood": "An Biên",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.11",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Hộp chỉ chia màu · Hàng Kênh",
+        "en": "Thread sorted by color · Hàng Kênh"
+      },
+      "summary": {
+        "vi": "Mấy cuộn chỉ lẫn màu. Xem mẫu chia hộp cho khỏi phải lục tìm. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The thread colours are mixed up. Check the box arrangement. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Cuộn xanh để cạnh mẫu xanh, cuộn vàng để cạnh mẫu vàng. Thế là khỏi đổ cả hộp ra tìm.",
+            "en": "Keep each spool by its matching sample so nobody has to empty the whole box."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "dinhhk",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.11",
+      "neighborhood": "Hàng Kênh",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.12",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Quạt giấy gấp đều · Dư Hàng",
+        "en": "An evenly folded fan · Dư Hàng"
+      },
+      "summary": {
+        "vi": "Quạt cũ mở hơi khó. Xem mẫu nếp gấp đều, đừng ép giấy quá chặt. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The old fan is stiff. Check the even folds without crushing them. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nếp rộng bằng nhau thì quạt mở dễ. Đừng ép thật chặt, giấy cũ lại rách mất.",
+            "en": "Equal folds open easily. Do not press the old paper too hard."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "chuahang",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.12",
+      "neighborhood": "Dư Hàng",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.13",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Ghế cho khách muộn · Cầu Đất",
+        "en": "A seat for a late arrival · Cầu Đất"
+      },
+      "summary": {
+        "vi": "Khách xuống tàu muộn cũng cần ngồi nghỉ. Xem mẫu chỗ để ghế cạnh bàn. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "Late arrivals need a seat too. Check the chair layout by the desk. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Ghế để sát cạnh bàn, chừa lối khách xuống tàu. Tới muộn cũng có chỗ nghỉ chân.",
+            "en": "Put the seat beside the desk, leaving room for passengers getting off the train. Late arrivals will have somewhere to rest too."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "station",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "man_ga",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.13",
+      "neighborhood": "Cầu Đất",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.14",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Bản chép rõ màu mực · Máy Tơ",
+        "en": "A clear ink sample · Máy Tơ"
+      },
+      "summary": {
+        "vi": "Bản chép cần rõ chữ mà vẫn chừa chỗ viết thêm. Xem mẫu màu mực nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The copy needs legible ink and room for another line. Check the ink sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nét đậm vừa đủ đọc thôi. Chừa mép trắng để người tới sau ghi thêm một dòng.",
+            "en": "Use a readable line and leave a blank margin for the next person."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "postoffice",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.14",
+      "neighborhood": "Máy Tơ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.15",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Thiệp hướng chữ ra ngoài · Gia Viên",
+        "en": "A card with visible words · Gia Viên"
+      },
+      "summary": {
+        "vi": "Tờ thiệp xoay vào trong khó đọc quá. Xem mẫu treo ngang tầm mắt. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The card faces in and is hard to read. Check the eye-level layout. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Thiệp treo ngang tầm mắt. Người đi qua mở được mà không phải kéo cả bó dây.",
+            "en": "Hang the card at eye level so passers-by can open it without tugging on the whole bundle of ties."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "quanhoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.15",
+      "neighborhood": "Gia Viên",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.16",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Tờ lót dưới khay · Tam Bạc",
+        "en": "A liner under the tray · Tam Bạc"
+      },
+      "summary": {
+        "vi": "Tờ lót đang che lời nhắn. Xem mẫu để dưới khay, chừa góc khô để cầm. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The liner covers the note. Check the sample under the tray with a dry corner to hold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Tờ lót nằm dưới khay, không đặt lên lời nhắn. Cái góc giấy khô ấy để cầm nhấc lên.",
+            "en": "Keep the liner under the tray and the note visible. Leave its dry corner free."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "lake",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "yen_tra",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.16",
+      "neighborhood": "Tam Bạc",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.17",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Vải lót trong giỏ · Phan Bội Châu",
+        "en": "A basket liner · Phan Bội Châu"
+      },
+      "summary": {
+        "vi": "Mép vải dễ mắc đồ trong giỏ. Xem cách vuốt gọn vào trong. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The cloth edge catches things in the basket. Check how to tuck it in. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Vuốt mép vải vào trong một chút. Đồ mẫu không mắc vào đó thì xách giỏ mới gọn.",
+            "en": "Tuck in the liner edge so it does not catch the sample."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "market",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.17",
+      "neighborhood": "Phan Bội Châu",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.18",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Góc ảnh chừa chỗ đứng · Hoàng Văn Thụ",
+        "en": "A picture with room to stand · Hoàng Văn Thụ"
+      },
+      "summary": {
+        "vi": "Ảnh cần chừa một chỗ đứng dễ nhận. Xem khoảng trống cạnh lối đi nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The photo needs a clear place to stand. Check the space beside the path. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Khung có một khoảng trống cạnh lối đi nhé. Người tới sau nhìn là biết đứng chỗ nào.",
+            "en": "Leave space beside the path in the frame so the next visitor knows where to stand."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "cathedral",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "phuc_anh",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.18",
+      "neighborhood": "Hoàng Văn Thụ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.19",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Bìa đỡ trang sổ · Minh Khai",
+        "en": "A page support · Minh Khai"
+      },
+      "summary": {
+        "vi": "Sổ cũ không mở phẳng được. Xem tấm bìa đỡ trang, khỏi bẻ gáy. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The old book won’t lie flat. Check the page support that spares its spine. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Tấm bìa để dưới trang đang đọc. Sổ cũ có chỗ đỡ thì khỏi phải bẻ gáy cho phẳng.",
+            "en": "Support the page with cardboard instead of bending the old book flat."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "museum",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.19",
+      "neighborhood": "Minh Khai",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.20",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Chữ ở mốc chân cầu · Thượng Lý",
+        "en": "Words at the bridge marker · Thượng Lý"
+      },
+      "summary": {
+        "vi": "Chữ ở chân cầu cần đọc được từ lối công cộng. Xem mẫu, không cần sát lan can. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The bridge marker should be readable from the public path. Check the sample, clear of the railing. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Chữ mẫu phải đọc được từ chỗ đứng công cộng. Không cần tới sát lan can đâu.",
+            "en": "You should be able to read the sample from the public path, without going up to the railing."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "bridge",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "binh_giao",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.20",
+      "neighborhood": "Thượng Lý",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.21",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Dây vải không xoắn · Vạn Mỹ",
+        "en": "An untwisted cloth tie · Vạn Mỹ"
+      },
+      "summary": {
+        "vi": "Dây xoắn che nét vẽ. Xem mẫu trải phẳng dây trước khi buộc. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "A twisted tie covers the drawing. Check the flat-tie sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "binh_giao"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "binh_giao",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Trải dây cho phẳng rồi mới xem mẫu buộc. Một chỗ xoắn nhỏ cũng che mất nét vẽ.",
+            "en": "Lay the cloth tie flat before looking at the knot diagram. Even a small twist can hide a line."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "port",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "binh_giao",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.21",
+      "neighborhood": "Vạn Mỹ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.22",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Một góc cho tờ nhắn · An Biên",
+        "en": "A corner for a note · An Biên"
+      },
+      "summary": {
+        "vi": "Có người muốn góp thêm lời nhắn. Xem mẫu chừa góc giấy bên cạnh. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "Someone wants to add a note. Check the space left beside the sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Chừa góc trống bên cạnh tờ mẫu. Ai muốn góp thêm lời thì có chỗ đặt giấy vào.",
+            "en": "Leave a clear corner beside the sample for another note."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "dennghe",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.22",
+      "neighborhood": "An Biên",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.23",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Sợi chỉ xanh để lại · Hàng Kênh",
+        "en": "A blue thread kept aside · Hàng Kênh"
+      },
+      "summary": {
+        "vi": "Sợi chỉ xanh còn dùng được. Xem mẫu quấn vào bìa để khỏi rối. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The blue thread can still be used. Check how to wind it onto a card. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Sợi xanh chưa dùng hết thì quấn vào tấm bìa nhỏ. Người sau nhìn màu là lấy đúng cuộn.",
+            "en": "Wind the spare blue thread onto its little card so the next person can find it."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "dinhhk",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.23",
+      "neighborhood": "Hàng Kênh",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.24",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Quạt giấy có quai cầm · Dư Hàng",
+        "en": "A paper fan handle · Dư Hàng"
+      },
+      "summary": {
+        "vi": "Cầm vào cánh quạt dễ nhàu giấy. Xem mẫu quai gấp dày hơn một chút. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "Holding the fan’s leaf creases it. Check the slightly thicker handle fold. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Quai gấp dày hơn phần cánh một chút. Cầm được ở đó thì nếp quạt khỏi nhàu.",
+            "en": "Make the handle slightly thicker so the folded fan stays neat."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "chuahang",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.24",
+      "neighborhood": "Dư Hàng",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.25",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Bút chì nét mềm · Cầu Đất",
+        "en": "A gentle pencil line · Cầu Đất"
+      },
+      "summary": {
+        "vi": "Giấy mỏng dễ hằn sang trang dưới. Xem mẫu nét chì nhẹ tay. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "Thin paper takes pressure marks. Check the light pencil sample. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "man_ga"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "man_ga",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Nét chì nhẹ là đọc được rồi. Giấy mỏng, đè tay quá lại hằn sang trang bên dưới.",
+            "en": "A light pencil line is enough. Pressing hard marks the thin page beneath."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "station",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "man_ga",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.25",
+      "neighborhood": "Cầu Đất",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.26",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Tem giấy hình đèn · Máy Tơ",
+        "en": "A paper lamp stamp · Máy Tơ"
+      },
+      "summary": {
+        "vi": "Tem giấy hình đèn chỉ để chơi thôi. Xem mẫu nét hở phía lối vào. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The paper lamp stamp is just for fun. Check the opening on the entrance side. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "nghiem_buu"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "nghiem_buu",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Hình đèn chừa nét phía lối vào. Mẫu này để vui thôi, không phải tem gửi thư thật.",
+            "en": "Leave a gap by the drawn doorway. This is a paper decoration, not a postage stamp."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "postoffice",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "nghiem_buu",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.26",
+      "neighborhood": "Máy Tơ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.27",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Mẩu giấy thử màu · Gia Viên",
+        "en": "A color-test scrap · Gia Viên"
+      },
+      "summary": {
+        "vi": "Tẩy trên sổ cũ thì tiếc giấy. Xem mẫu thử màu trên mẩu rời trước. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "Erasing could hurt the old page. Check a colour test on scrap paper first. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "thao_hoa"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "thao_hoa",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Thử màu trên mẩu rời trước nhé. Hợp rồi mới dùng, khỏi phải tẩy lên trang sổ cũ.",
+            "en": "Test the color on a spare scrap first, keeping the old notebook clean."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "quanhoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "thao_hoa",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.27",
+      "neighborhood": "Gia Viên",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.28",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Đĩa nhỏ dưới cốc · Tam Bạc",
+        "en": "A little saucer · Tam Bạc"
+      },
+      "summary": {
+        "vi": "Cốc cần đĩa lót mà vẫn dễ nhấc. Xem mẫu để quai quay ra nhé. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The cup needs a saucer and room to lift it. Check the outward handle. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "yen_tra"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "yen_tra",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Đĩa để vừa dưới đáy cốc, quai cốc vẫn quay ra. Có nhấc lên cũng không vướng tay.",
+            "en": "Center the saucer and keep the cup handle facing outward."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "lake",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "yen_tra",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.28",
+      "neighborhood": "Tam Bạc",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.29",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Nhãn gói hàng dễ đọc · Phan Bội Châu",
+        "en": "A readable parcel label · Phan Bội Châu"
+      },
+      "summary": {
+        "vi": "Mở túi lên lại phải xoay nhãn. Xem mẫu đặt chữ cùng chiều miệng túi. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "Opening the bag leaves the label turned away. Check its alignment with the opening. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "truc_so"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "truc_so",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Chữ trên nhãn để cùng một chiều với miệng túi. Mở gói lên là đọc được luôn.",
+            "en": "Align the label with the bag opening so it can be read as the parcel opens."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "market",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "truc_so",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.29",
+      "neighborhood": "Phan Bội Châu",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    },
+    {
+      "id": "daily.d4.30",
+      "version": 4,
+      "kind": "daily",
+      "status": "live",
+      "phase": "personal",
+      "title": {
+        "vi": "Khung ảnh chừa lời nhắn · Hoàng Văn Thụ",
+        "en": "A frame with room for words · Hoàng Văn Thụ"
+      },
+      "summary": {
+        "vi": "Ảnh còn thiếu chỗ ghi chuyện ở đâu. Xem mẫu chừa một dòng dưới ảnh. Có thể xem mẫu hoặc hỏi bàn tin; dưới 8 phút, không cần mua đồ.",
+        "en": "The photo needs a place to say where it was taken. Check the line beneath it. Read the sample or ask at the desk; under 8 minutes, no purchase needed."
+      },
+      "giver": {
+        "npcId": "phuc_anh"
+      },
+      "requires": {},
+      "repeat": {
+        "mode": "daily"
+      },
+      "steps": [
+        {
+          "id": "one_way",
+          "kind": "talk",
+          "target": {
+            "npcId": "phuc_anh",
+            "radiusM": 4
+          },
+          "text": {
+            "vi": "Chừa phần dưới ảnh cho một dòng chữ. Cảnh vẫn rộng, người sau vẫn biết chuyện ở đâu.",
+            "en": "Leave a line beneath the picture for a note without crowding the view."
+          },
+          "anyOf": [
+            {
+              "id": "walk",
+              "kind": "goto",
+              "target": {
+                "landmarkId": "cathedral",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Tới mốc công cộng, đọc mẫu trên bảng.",
+                "en": "Visit the public marker and read the sample."
+              }
+            },
+            {
+              "id": "ask",
+              "kind": "talk",
+              "target": {
+                "npcId": "phuc_anh",
+                "radiusM": 4
+              },
+              "text": {
+                "vi": "Hỏi ở bàn tin, hoặc đọc lời nhắn nếu ngoài ca.",
+                "en": "Ask at the information desk, or read the note left there if no one is on duty."
+              }
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1500
+      },
+      "deskFallback": true,
+      "dialogueId": "dialogue.daily.30",
+      "neighborhood": "Hoàng Văn Thụ",
+      "pacing": {
+        "minMinutes": 1,
+        "maxMinutes": 8
+      }
+    }
+  ]
+}

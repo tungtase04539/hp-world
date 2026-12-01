@@ -1,0 +1,15 @@
+{
+  "status": "FAIL",
+  "issues": [
+    "repeat 1: capture/audit failed",
+    "repeat 2: capture/audit failed",
+    "repeat 2: repeat drift C3_night/after",
+    "repeat 3: capture/audit failed",
+    "repeat 3: repeat drift C3_night/after",
+    "repeat 3: repeat drift C4_night/after",
+    "repeat 3: repeat drift C5_night/after",
+    "strict pair 0 failed",
+    "strict pair 1 failed",
+    "strict pair 2 failed"
+  ]
+}

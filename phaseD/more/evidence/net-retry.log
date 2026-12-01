@@ -1,0 +1,47 @@
+✔ đám đông dày 96 người / 13 m: ≤ 24 bảng, chồng trên màn hình < 10 % bản không gỡ chồng (A/B cùng đám đông) (289.8161ms)
+✔ không nháy: đi bộ 10 s — mỗi bảng bật/tắt cách nhau ≥ 0,5 s, tổng số lần đổi/giây thấp (120.9481ms)
+✔ trễ: bảng bị chiếm chỉ ẩn sau HIDE_S, hiện lại sau SHOW_S; mới vào tầm hiện ngay (mờ dần) (4.1269ms)
+✔ bảng tên nằm TRỌN trên màn hình không chiếm chỗ: maxTags 1 vẫn vẽ bảng ở giữa khung (1.4883ms)
+✔ bảng ngay DƯỚI mép dưới vẫn được NÂNG nấc vào khung (phép thử dọc không chặn nhầm phía dưới) (0.8186ms)
+✔ ưu tiên: bạn bè thắng người lạ gần hơn khi tranh cùng chỗ (3.6425ms)
+✔ 0 cấp phát mỗi khung ở vòng nóng (96 người đi trong đám đông dày) — nametags.js và remote_avatars.js (2946.6738ms)
+✔ lòng đường / vỉa hè / ngoài đường theo bề rộng cấp phố (xsection) (5.6023ms)
+✔ bề rộng riêng của way (w, sw) được tôn trọng; sw = 0 không có vỉa (0.6584ms)
+✔ cấp lạ coi như r (đúng quy ước xsection) (0.7008ms)
+✔ opts.skip bỏ đường cầu nâng theo chỉ số way (Set / hàm / mảng) (1.3606ms)
+✔ ô lưới tuỳ chọn vẫn cho cùng phân loại mặt đường (1.1258ms)
+✔ ổ gà CHỈ trên r/w/h, không trên p/s/t (19.1716ms)
+✔ ổ gà tất định: cùng (x, z) → cùng số; hai probe cùng dữ liệu → cùng kết quả (8.5651ms)
+✔ potholesNear: ghi out [{x,z,r,depth}], trả số ổ, tâm nằm trên lòng phố nhỏ (2.145ms)
+✔ mật độ ổ gà xấp xỉ 1 ổ/40 m làn trên phố nhỏ (1.6471ms)
+✔ ổ gà bám toạ độ âm và đường chéo, không phụ thuộc điểm truy vấn lân cận (3.1124ms)
+✔ ROADS_DT thật: dựng lưới ≤ 150 ms, mọi đỉnh tim đường là road (46.0063ms)
+✖ ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật (99.1231ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4571.1386
+
+✖ failing tests:
+
+test at tests\net\roadprobe.test.mjs:184:1
+✖ ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật (99.1231ms)
+  AssertionError [ERR_ASSERTION]: truy vấn 2.871 µs > 2 µs
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/d-sec-audit/tests/net/roadprobe.test.mjs:198:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

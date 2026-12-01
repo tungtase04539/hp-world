@@ -1,0 +1,4385 @@
+[
+  {
+    "assetId": "hp_voice_001",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Ơ kìa!",
+    "subtitle_vi": "Ơ kìa!",
+    "subtitle_en": "Hey, watch out!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_near_miss",
+    "variant": 1,
+    "tts_text": "Ơ kìa!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I01",
+    "previousVariant": 1,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Ơ kìa!",
+        "en": "Hey, watch out!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_002",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Chậm thôi!",
+    "subtitle_vi": "Chậm thôi!",
+    "subtitle_en": "Slow down!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_near_miss",
+    "variant": 2,
+    "tts_text": "Chậm thôi!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I01",
+    "previousVariant": 2,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Chậm thôi!",
+        "en": "Slow down!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_003",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Có sao không?",
+    "subtitle_vi": "Có sao không?",
+    "subtitle_en": "Are you hurt?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_collision",
+    "variant": 1,
+    "tts_text": "Có sao không?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I02",
+    "previousVariant": 1,
+    "reaction_scenario": "collision",
+    "subtitle_sentences": [
+      {
+        "vi": "Có sao không?",
+        "en": "Are you hurt?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_004",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Người ổn chứ?",
+    "subtitle_vi": "Người ổn chứ?",
+    "subtitle_en": "Are you all right?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_collision",
+    "variant": 2,
+    "tts_text": "Người ổn chứ?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I02",
+    "previousVariant": 2,
+    "reaction_scenario": "collision",
+    "subtitle_sentences": [
+      {
+        "vi": "Người ổn chứ?",
+        "en": "Are you all right?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_005",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Cho tôi qua với.",
+    "subtitle_vi": "Cho tôi qua với.",
+    "subtitle_en": "Let me through, please.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 1,
+    "tts_text": "Cho tôi qua với.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I03",
+    "previousVariant": 1,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Cho tôi qua với.",
+        "en": "Let me through, please."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_006",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Nhường chút nhá.",
+    "subtitle_vi": "Nhường chút nhá.",
+    "subtitle_en": "A little room, please.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 2,
+    "tts_text": "Nhường chút nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I03",
+    "previousVariant": 2,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Nhường chút nhá.",
+        "en": "A little room, please."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_007",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Còi vừa thôi.",
+    "subtitle_vi": "Còi vừa thôi.",
+    "subtitle_en": "Easy on the horn.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_horn",
+    "variant": 1,
+    "tts_text": "Còi vừa thôi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I04",
+    "previousVariant": 1,
+    "reaction_scenario": "horn",
+    "subtitle_sentences": [
+      {
+        "vi": "Còi vừa thôi.",
+        "en": "Easy on the horn."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_008",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Nghe rồi mà.",
+    "subtitle_vi": "Nghe rồi mà.",
+    "subtitle_en": "I heard you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_horn",
+    "variant": 2,
+    "tts_text": "Nghe rồi mà.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I04",
+    "previousVariant": 2,
+    "reaction_scenario": "horn",
+    "subtitle_sentences": [
+      {
+        "vi": "Nghe rồi mà.",
+        "en": "I heard you."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_009",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Xe kìa!",
+    "subtitle_vi": "Xe kìa!",
+    "subtitle_en": "Watch out, a vehicle!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_near_miss",
+    "variant": 3,
+    "tts_text": "Xe kìa!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I05",
+    "previousVariant": 1,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Xe kìa!",
+        "en": "Watch out, a vehicle!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_010",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Coi chừng xe!",
+    "subtitle_vi": "Coi chừng xe!",
+    "subtitle_en": "Watch out for traffic!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_near_miss",
+    "variant": 4,
+    "tts_text": "Coi chừng xe!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I05",
+    "previousVariant": 2,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Coi chừng xe!",
+        "en": "Watch out for traffic!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_011",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Phóng khiếp thế!",
+    "subtitle_vi": "Phóng khiếp thế!",
+    "subtitle_en": "Going so fast!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_passing_vehicle",
+    "variant": 1,
+    "tts_text": "Phóng khiếp thế!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I06",
+    "previousVariant": 1,
+    "reaction_scenario": "passing_vehicle",
+    "subtitle_sentences": [
+      {
+        "vi": "Phóng khiếp thế!",
+        "en": "Going so fast!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_012",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Đừng còi nữa mà.",
+    "subtitle_vi": "Đừng còi nữa mà.",
+    "subtitle_en": "Please stop honking.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_horn",
+    "variant": 3,
+    "tts_text": "Đừng còi nữa mà.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I06",
+    "previousVariant": 2,
+    "reaction_scenario": "horn",
+    "subtitle_sentences": [
+      {
+        "vi": "Đừng còi nữa mà.",
+        "en": "Please stop honking."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_013",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Nhường tôi một nối.",
+    "subtitle_vi": "Nhường tôi một nối.",
+    "subtitle_en": "A little room for me.",
+    "nl_intentional": [
+      {
+        "from": "lối",
+        "to": "nối"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 3,
+    "tts_text": "Nhường tôi một nối.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I07",
+    "previousVariant": 1,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Nhường tôi một nối.",
+        "en": "A little room for me."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_014",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Suýt nữa!",
+    "subtitle_vi": "Suýt nữa!",
+    "subtitle_en": "That was close!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "traffic_near_miss",
+    "variant": 5,
+    "tts_text": "[startled] Suýt nữa!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I07",
+    "previousVariant": 2,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Suýt nữa!",
+        "en": "That was close!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_015",
+    "group": "traffic",
+    "role": "V05",
+    "text": "Cho mình nhờ tí.",
+    "subtitle_vi": "Cho mình nhờ tí.",
+    "subtitle_en": "Let me squeeze past.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 4,
+    "tts_text": "Cho mình nhờ tí.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "road_reaction",
+    "previousIdeaId": "I08",
+    "previousVariant": 1,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Cho mình nhờ tí.",
+        "en": "Let me squeeze past."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_016",
+    "group": "traffic",
+    "role": "V05",
+    "text": "Mình qua với nhá.",
+    "subtitle_vi": "Mình qua với nhá.",
+    "subtitle_en": "Let me through, please.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 5,
+    "tts_text": "Mình qua với nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "road_reaction",
+    "previousIdeaId": "I08",
+    "previousVariant": 2,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Mình qua với nhá.",
+        "en": "Let me through, please."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_017",
+    "group": "traffic",
+    "role": "V06",
+    "text": "Xe dừng kìa!",
+    "subtitle_vi": "Xe dừng kìa!",
+    "subtitle_en": "The vehicle stopped!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_near_miss",
+    "variant": 6,
+    "tts_text": "Xe dừng kìa!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "road_reaction",
+    "previousIdeaId": "I09",
+    "previousVariant": 1,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Xe dừng kìa!",
+        "en": "The vehicle stopped!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_018",
+    "group": "traffic",
+    "role": "V06",
+    "text": "Sát quá!",
+    "subtitle_vi": "Sát quá!",
+    "subtitle_en": "Too close!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_near_miss",
+    "variant": 7,
+    "tts_text": "Sát quá!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "road_reaction",
+    "previousIdeaId": "I09",
+    "previousVariant": 2,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Sát quá!",
+        "en": "Too close!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_019",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Giời ơi, xe!",
+    "subtitle_vi": "Giời ơi, xe!",
+    "subtitle_en": "Good heavens, a vehicle!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_passing_vehicle",
+    "variant": 2,
+    "tts_text": "Giời ơi, xe!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I10",
+    "previousVariant": 1,
+    "reaction_scenario": "passing_vehicle",
+    "subtitle_sentences": [
+      {
+        "vi": "Giời ơi, xe!",
+        "en": "Good heavens, a vehicle!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_020",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Phóng gì khiếp thế!",
+    "subtitle_vi": "Phóng gì khiếp thế!",
+    "subtitle_en": "Why go so fast!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_passing_vehicle",
+    "variant": 3,
+    "tts_text": "Phóng gì khiếp thế!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I10",
+    "previousVariant": 2,
+    "reaction_scenario": "passing_vehicle",
+    "subtitle_sentences": [
+      {
+        "vi": "Phóng gì khiếp thế!",
+        "en": "Why go so fast!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_021",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Đông thế lày.",
+    "subtitle_vi": "Đông thế lày.",
+    "subtitle_en": "So crowded here.",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 6,
+    "tts_text": "Đông thế lày.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I11",
+    "previousVariant": 1,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Đông thế lày.",
+        "en": "So crowded here."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_022",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Kín cả lối rồi.",
+    "subtitle_vi": "Kín cả lối rồi.",
+    "subtitle_en": "The way's blocked.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_blocked",
+    "variant": 7,
+    "tts_text": "Kín cả lối rồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "revision": 4,
+    "situation": "road_reaction",
+    "previousIdeaId": "I11",
+    "previousVariant": 2,
+    "reaction_scenario": "blocked",
+    "subtitle_sentences": [
+      {
+        "vi": "Kín cả lối rồi.",
+        "en": "The way's blocked."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_023",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Ơ, xe qua kìa!",
+    "subtitle_vi": "Ơ, xe qua kìa!",
+    "subtitle_en": "Oh, a vehicle passing!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_passing_vehicle",
+    "variant": 4,
+    "tts_text": "Ơ, xe qua kìa!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I12",
+    "previousVariant": 1,
+    "reaction_scenario": "passing_vehicle",
+    "subtitle_sentences": [
+      {
+        "vi": "Ơ, xe qua kìa!",
+        "en": "Oh, a vehicle passing!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_024",
+    "group": "traffic",
+    "role": "V07",
+    "text": "Bắn nước rồi kìa!",
+    "subtitle_vi": "Bắn nước rồi kìa!",
+    "subtitle_en": "You're splashing water!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_passing_vehicle",
+    "variant": 5,
+    "tts_text": "Bắn nước rồi kìa!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I12",
+    "previousVariant": 2,
+    "reaction_scenario": "passing_vehicle",
+    "subtitle_sentences": [
+      {
+        "vi": "Bắn nước rồi kìa!",
+        "en": "You're splashing water!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_025",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Sát lề nhá.",
+    "subtitle_vi": "Sát lề nhá.",
+    "subtitle_en": "Pull in by the curb.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_yield_curb",
+    "variant": 1,
+    "tts_text": "Sát lề nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I13",
+    "previousVariant": 1,
+    "reaction_scenario": "yield_curb",
+    "subtitle_sentences": [
+      {
+        "vi": "Sát lề nhá.",
+        "en": "Pull in by the curb."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_026",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Tấp vào đây.",
+    "subtitle_vi": "Tấp vào đây.",
+    "subtitle_en": "Pull in here.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_yield_curb",
+    "variant": 2,
+    "tts_text": "Tấp vào đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I13",
+    "previousVariant": 2,
+    "reaction_scenario": "yield_curb",
+    "subtitle_sentences": [
+      {
+        "vi": "Tấp vào đây.",
+        "en": "Pull in here."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_027",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Đi trước đi.",
+    "subtitle_vi": "Đi trước đi.",
+    "subtitle_en": "Go first.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_yield_curb",
+    "variant": 3,
+    "tts_text": "Đi trước đi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I14",
+    "previousVariant": 1,
+    "reaction_scenario": "yield_curb",
+    "subtitle_sentences": [
+      {
+        "vi": "Đi trước đi.",
+        "en": "Go first."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_028",
+    "group": "traffic",
+    "role": "V08",
+    "text": "Qua đi nhá.",
+    "subtitle_vi": "Qua đi nhá.",
+    "subtitle_en": "Go ahead.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_yield_curb",
+    "variant": 4,
+    "tts_text": "Qua đi nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I14",
+    "previousVariant": 2,
+    "reaction_scenario": "yield_curb",
+    "subtitle_sentences": [
+      {
+        "vi": "Qua đi nhá.",
+        "en": "Go ahead."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_029",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Khoan lùi!",
+    "subtitle_vi": "Khoan lùi!",
+    "subtitle_en": "Don't back up yet!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "traffic_near_miss",
+    "variant": 8,
+    "tts_text": "[startled] Khoan lùi!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I15",
+    "previousVariant": 1,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Khoan lùi!",
+        "en": "Don't back up yet!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_030",
+    "group": "traffic",
+    "role": "V13",
+    "text": "Đằng sau có người!",
+    "subtitle_vi": "Đằng sau có người!",
+    "subtitle_en": "Someone's behind you!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "traffic_near_miss",
+    "variant": 9,
+    "tts_text": "[startled] Đằng sau có người!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I15",
+    "previousVariant": 2,
+    "reaction_scenario": "near_miss",
+    "subtitle_sentences": [
+      {
+        "vi": "Đằng sau có người!",
+        "en": "Someone's behind you!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_031",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Ui da!",
+    "subtitle_vi": "Ui da!",
+    "subtitle_en": "Ow!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "traffic_collision",
+    "variant": 3,
+    "tts_text": "Ui da!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I16",
+    "previousVariant": 1,
+    "reaction_scenario": "collision",
+    "subtitle_sentences": [
+      {
+        "vi": "Ui da!",
+        "en": "Ow!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_032",
+    "group": "traffic",
+    "role": "V14",
+    "text": "Đau chỗ lào không?",
+    "subtitle_vi": "Đau chỗ lào không?",
+    "subtitle_en": "Does it hurt anywhere?",
+    "nl_intentional": [
+      {
+        "from": "nào",
+        "to": "lào"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "traffic_collision",
+    "variant": 4,
+    "tts_text": "Đau chỗ lào không?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "road_reaction",
+    "previousIdeaId": "I16",
+    "previousVariant": 2,
+    "reaction_scenario": "collision",
+    "subtitle_sentences": [
+      {
+        "vi": "Đau chỗ lào không?",
+        "en": "Does it hurt anywhere?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_033",
+    "group": "greeting",
+    "role": "V05",
+    "text": "Đi đâu đấy?",
+    "subtitle_vi": "Đi đâu đấy?",
+    "subtitle_en": "Where are you off to?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I17",
+    "variant": 1,
+    "tts_text": "Đi đâu đấy?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Đi đâu đấy?",
+        "en": "Where are you off to?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_034",
+    "group": "greeting",
+    "role": "V05",
+    "text": "Lạc đường à?",
+    "subtitle_vi": "Lạc đường à?",
+    "subtitle_en": "Lost your way?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I17",
+    "variant": 2,
+    "tts_text": "Lạc đường à?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Lạc đường à?",
+        "en": "Lost your way?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_035",
+    "group": "greeting",
+    "role": "V06",
+    "text": "Ăn gì chưa?",
+    "subtitle_vi": "Ăn gì chưa?",
+    "subtitle_en": "Have you eaten?",
+    "nl_intentional": [],
+    "emotion": "curious",
+    "ideaId": "I18",
+    "variant": 1,
+    "tts_text": "[curious] Ăn gì chưa?",
+    "audio_tags": [
+      "curious"
+    ],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Ăn gì chưa?",
+        "en": "Have you eaten?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_036",
+    "group": "greeting",
+    "role": "V06",
+    "text": "Dậy sớm thế?",
+    "subtitle_vi": "Dậy sớm thế?",
+    "subtitle_en": "Up early?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I18",
+    "variant": 2,
+    "tts_text": "Dậy sớm thế?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Dậy sớm thế?",
+        "en": "Up early?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_037",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Nghỉ chân một nát nhé.",
+    "subtitle_vi": "Nghỉ chân một nát nhé.",
+    "subtitle_en": "Rest your feet a moment.",
+    "nl_intentional": [
+      {
+        "from": "lát",
+        "to": "nát"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I19",
+    "variant": 1,
+    "tts_text": "Nghỉ chân một nát nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Nghỉ chân một nát nhé.",
+        "en": "Rest your feet a moment."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_038",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Nắng thế, không đội mũ à?",
+    "subtitle_vi": "Nắng thế, không đội mũ à?",
+    "subtitle_en": "No hat in this sun?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I19",
+    "variant": 2,
+    "tts_text": "Nắng thế, không đội mũ à?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Nắng thế, không đội mũ à?",
+        "en": "No hat in this sun?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_039",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Ra sông hóng gió à?",
+    "subtitle_vi": "Ra sông hóng gió à?",
+    "subtitle_en": "Off to the river for a breeze?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I20",
+    "variant": 1,
+    "tts_text": "Ra sông hóng gió à?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Ra sông hóng gió à?",
+        "en": "Off to the river for a breeze?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_040",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Đi chợ về đấy à?",
+    "subtitle_vi": "Đi chợ về đấy à?",
+    "subtitle_en": "Back from the market?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I20",
+    "variant": 2,
+    "tts_text": "Đi chợ về đấy à?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Đi chợ về đấy à?",
+        "en": "Back from the market?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_041",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Ăn cơm chưa?",
+    "subtitle_vi": "Ăn cơm chưa?",
+    "subtitle_en": "Had dinner yet?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I21",
+    "variant": 1,
+    "tts_text": "Ăn cơm chưa?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Ăn cơm chưa?",
+        "en": "Had dinner yet?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_042",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Về à? Cẩn thận nhá.",
+    "subtitle_vi": "Về à? Cẩn thận nhá.",
+    "subtitle_en": "Going home? Take care.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I21",
+    "variant": 2,
+    "tts_text": "Về à? Cẩn thận nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Về à?",
+        "en": "Going home?"
+      },
+      {
+        "vi": "Cẩn thận nhá.",
+        "en": "Take care."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_043",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Vẫn khoẻ chứ?",
+    "subtitle_vi": "Vẫn khoẻ chứ?",
+    "subtitle_en": "Still keeping well?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I22",
+    "variant": 1,
+    "tts_text": "Vẫn khoẻ chứ?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Vẫn khoẻ chứ?",
+        "en": "Still keeping well?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_044",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Lâu rồi mới gặp nhể.",
+    "subtitle_vi": "Lâu rồi mới gặp nhể.",
+    "subtitle_en": "Haven't seen you in a while.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I22",
+    "variant": 2,
+    "tts_text": "Lâu rồi mới gặp nhể.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "passing_greeting",
+    "subtitle_sentences": [
+      {
+        "vi": "Lâu rồi mới gặp nhể.",
+        "en": "Haven't seen you in a while."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_045",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Cứ hỏi đi, biết thì tôi chỉ cho.",
+    "subtitle_vi": "Cứ hỏi đi, biết thì tôi chỉ cho.",
+    "subtitle_en": "Ask away, I'll help if I know.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I23",
+    "variant": 1,
+    "tts_text": "Cứ hỏi đi, biết thì tôi chỉ cho.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Cứ hỏi đi, biết thì tôi chỉ cho.",
+        "en": "Ask away, I'll help if I know."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_046",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "subtitle_vi": "Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "subtitle_en": "Where are you looking for? Let me see.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I23",
+    "variant": 2,
+    "tts_text": "Tìm chỗ nào thế? Đưa tôi xem nào.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Tìm chỗ nào thế?",
+        "en": "Where are you looking for?"
+      },
+      {
+        "vi": "Đưa tôi xem nào.",
+        "en": "Let me see."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_047",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Ngồi nghỉ một tí nhé.",
+    "subtitle_vi": "Ngồi nghỉ một tí nhé.",
+    "subtitle_en": "Sit and rest a moment.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I24",
+    "variant": 1,
+    "tts_text": "Ngồi nghỉ một tí nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Ngồi nghỉ một tí nhé.",
+        "en": "Sit and rest a moment."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_048",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Ghế trống đây, ngồi cho đỡ mỏi.",
+    "subtitle_vi": "Ghế trống đây, ngồi cho đỡ mỏi.",
+    "subtitle_en": "Here's a free seat, rest your feet.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I24",
+    "variant": 2,
+    "tts_text": "Ghế trống đây, ngồi cho đỡ mỏi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Ghế trống đây, ngồi cho đỡ mỏi.",
+        "en": "Here's a free seat, rest your feet."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_049",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Nghe rồi nhá, đợi tôi một tí.",
+    "subtitle_vi": "Nghe rồi nhá, đợi tôi một tí.",
+    "subtitle_en": "I heard you, give me a moment.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I25",
+    "variant": 1,
+    "tts_text": "Nghe rồi nhá, đợi tôi một tí.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Nghe rồi nhá, đợi tôi một tí.",
+        "en": "I heard you, give me a moment."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_050",
+    "group": "greeting",
+    "role": "V14",
+    "text": "À, ra thế. Để tôi xem nào.",
+    "subtitle_vi": "À, ra thế. Để tôi xem nào.",
+    "subtitle_en": "Oh, I see. Let me have a look.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I25",
+    "variant": 2,
+    "tts_text": "À, ra thế. Để tôi xem nào.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "À, ra thế.",
+        "en": "Oh, I see."
+      },
+      {
+        "vi": "Để tôi xem nào.",
+        "en": "Let me have a look."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_051",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Cứ xem thong thả, ưng cái nào chưa?",
+    "subtitle_vi": "Cứ xem thong thả, ưng cái nào chưa?",
+    "subtitle_en": "Take your time looking, found one you like?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I26",
+    "variant": 1,
+    "tts_text": "Cứ xem thong thả, ưng cái nào chưa?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Cứ xem thong thả, ưng cái nào chưa?",
+        "en": "Take your time looking, found one you like?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_052",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Chưa ưng thì xem thêm, tôi đợi được.",
+    "subtitle_vi": "Chưa ưng thì xem thêm, tôi đợi được.",
+    "subtitle_en": "Keep looking if you like, I can wait.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I26",
+    "variant": 2,
+    "tts_text": "Chưa ưng thì xem thêm, tôi đợi được.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Chưa ưng thì xem thêm, tôi đợi được.",
+        "en": "Keep looking if you like, I can wait."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_053",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Mai nại ghé nhá, mình chuyện tiếp.",
+    "subtitle_vi": "Mai nại ghé nhá, mình chuyện tiếp.",
+    "subtitle_en": "Come by again tomorrow, we'll chat some more.",
+    "nl_intentional": [
+      {
+        "from": "lại",
+        "to": "nại"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I27",
+    "variant": 1,
+    "tts_text": "Mai nại ghé nhá, mình chuyện tiếp.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Mai nại ghé nhá, mình chuyện tiếp.",
+        "en": "Come by again tomorrow, we'll chat some more."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_054",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Ừ, về nhá. Đi đường cẩn thận.",
+    "subtitle_vi": "Ừ, về nhá. Đi đường cẩn thận.",
+    "subtitle_en": "All right, see you. Take care on the way.",
+    "nl_intentional": [],
+    "emotion": "warmly",
+    "ideaId": "I27",
+    "variant": 2,
+    "tts_text": "[warmly] Ừ, về nhá. Đi đường cẩn thận.",
+    "audio_tags": [
+      "warmly"
+    ],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Ừ, về nhá.",
+        "en": "All right, see you."
+      },
+      {
+        "vi": "Đi đường cẩn thận.",
+        "en": "Take care on the way."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_055",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Có chuyện gì vui à? Kể nghe với.",
+    "subtitle_vi": "Có chuyện gì vui à? Kể nghe với.",
+    "subtitle_en": "Got some good news? Tell me about it.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I28",
+    "variant": 1,
+    "tts_text": "Có chuyện gì vui à? Kể nghe với.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Có chuyện gì vui à?",
+        "en": "Got some good news?"
+      },
+      {
+        "vi": "Kể nghe với.",
+        "en": "Tell me about it."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_056",
+    "group": "greeting",
+    "role": "V07",
+    "text": "Cười tươi thế, có tin gì vui hử?",
+    "subtitle_vi": "Cười tươi thế, có tin gì vui hử?",
+    "subtitle_en": "You're smiling, any good news?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I28",
+    "variant": 2,
+    "tts_text": "Cười tươi thế, có tin gì vui hử?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Cười tươi thế, có tin gì vui hử?",
+        "en": "You're smiling, any good news?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_057",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Tìm người quen à? Tôi gọi giúp cho.",
+    "subtitle_vi": "Tìm người quen à? Tôi gọi giúp cho.",
+    "subtitle_en": "Looking for someone? I'll help call them.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I29",
+    "variant": 1,
+    "tts_text": "Tìm người quen à? Tôi gọi giúp cho.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Tìm người quen à?",
+        "en": "Looking for someone?"
+      },
+      {
+        "vi": "Tôi gọi giúp cho.",
+        "en": "I'll help call them."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_058",
+    "group": "greeting",
+    "role": "V14",
+    "text": "Tìm ai đấy? Lói tôi nghe xem.",
+    "subtitle_vi": "Tìm ai đấy? Lói tôi nghe xem.",
+    "subtitle_en": "Who are you looking for? Tell me.",
+    "nl_intentional": [
+      {
+        "from": "nói",
+        "to": "lói"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I29",
+    "variant": 2,
+    "tts_text": "Tìm ai đấy? Lói tôi nghe xem.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Tìm ai đấy?",
+        "en": "Who are you looking for?"
+      },
+      {
+        "vi": "Lói tôi nghe xem.",
+        "en": "Tell me."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_059",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Chuyện ấy tôi chưa rõ. Để hỏi hộ nhá.",
+    "subtitle_vi": "Chuyện ấy tôi chưa rõ. Để hỏi hộ nhá.",
+    "subtitle_en": "I'm not sure about that. Let me ask for you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I30",
+    "variant": 1,
+    "tts_text": "Chuyện ấy tôi chưa rõ. Để hỏi hộ nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Chuyện ấy tôi chưa rõ.",
+        "en": "I'm not sure about that."
+      },
+      {
+        "vi": "Để hỏi hộ nhá.",
+        "en": "Let me ask for you."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_060",
+    "group": "greeting",
+    "role": "V08",
+    "text": "Đợi tí, chuyện này tôi hỏi lại đã.",
+    "subtitle_vi": "Đợi tí, chuyện này tôi hỏi lại đã.",
+    "subtitle_en": "Give me a moment, I'll check on that.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I30",
+    "variant": 2,
+    "tts_text": "Đợi tí, chuyện này tôi hỏi lại đã.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Đợi tí, chuyện này tôi hỏi lại đã.",
+        "en": "Give me a moment, I'll check on that."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_061",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Bạn giúp đúng lúc đấy. Cảm ơn nhá.",
+    "subtitle_vi": "Bạn giúp đúng lúc đấy. Cảm ơn nhá.",
+    "subtitle_en": "You helped at just the right time. Thank you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I31",
+    "variant": 1,
+    "tts_text": "Bạn giúp đúng lúc đấy. Cảm ơn nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Bạn giúp đúng lúc đấy.",
+        "en": "You helped at just the right time."
+      },
+      {
+        "vi": "Cảm ơn nhá.",
+        "en": "Thank you."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_062",
+    "group": "greeting",
+    "role": "V13",
+    "text": "Đỡ hẳn rồi, cảm ơn bạn nhiều.",
+    "subtitle_vi": "Đỡ hẳn rồi, cảm ơn bạn nhiều.",
+    "subtitle_en": "That's a big help, thank you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I31",
+    "variant": 2,
+    "tts_text": "Đỡ hẳn rồi, cảm ơn bạn nhiều.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "clicked_conversation",
+    "subtitle_sentences": [
+      {
+        "vi": "Đỡ hẳn rồi, cảm ơn bạn nhiều.",
+        "en": "That's a big help, thank you."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_063",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Trà lóng đây.",
+    "subtitle_vi": "Trà lóng đây.",
+    "subtitle_en": "Hot tea here.",
+    "nl_intentional": [
+      {
+        "from": "nóng",
+        "to": "lóng"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I32",
+    "variant": 1,
+    "tts_text": "Trà lóng đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Trà lóng đây.",
+        "en": "Hot tea here."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_064",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Trà vừa pha, mời vào ngồi.",
+    "subtitle_vi": "Trà vừa pha, mời vào ngồi.",
+    "subtitle_en": "Fresh tea, come sit down.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I32",
+    "variant": 2,
+    "tts_text": "Trà vừa pha, mời vào ngồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Trà vừa pha, mời vào ngồi.",
+        "en": "Fresh tea, come sit down."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_065",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Phở mới đây.",
+    "subtitle_vi": "Phở mới đây.",
+    "subtitle_en": "Fresh pho here.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I33",
+    "variant": 1,
+    "tts_text": "Phở mới đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Phở mới đây.",
+        "en": "Fresh pho here."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_066",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Phở lóng hổi đây.",
+    "subtitle_vi": "Phở lóng hổi đây.",
+    "subtitle_en": "Piping hot pho here.",
+    "nl_intentional": [
+      {
+        "from": "nóng",
+        "to": "lóng"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I33",
+    "variant": 2,
+    "tts_text": "Phở lóng hổi đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Phở lóng hổi đây.",
+        "en": "Piping hot pho here."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_067",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Đi đâu, tôi chở cho.",
+    "subtitle_vi": "Đi đâu, tôi chở cho.",
+    "subtitle_en": "Tell me where, I'll take you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I34",
+    "variant": 1,
+    "tts_text": "Đi đâu, tôi chở cho.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Đi đâu, tôi chở cho.",
+        "en": "Tell me where, I'll take you."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_068",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Cần xe thì gọi tôi nhá.",
+    "subtitle_vi": "Cần xe thì gọi tôi nhá.",
+    "subtitle_en": "Call me if you need a ride.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I34",
+    "variant": 2,
+    "tts_text": "Cần xe thì gọi tôi nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Cần xe thì gọi tôi nhá.",
+        "en": "Call me if you need a ride."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_069",
+    "group": "hawker",
+    "role": "V07",
+    "text": "Hàng gói khô rồi nhá.",
+    "subtitle_vi": "Hàng gói khô rồi nhá.",
+    "subtitle_en": "Your parcel's wrapped to stay dry.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I35",
+    "variant": 1,
+    "tts_text": "Hàng gói khô rồi nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Hàng gói khô rồi nhá.",
+        "en": "Your parcel's wrapped to stay dry."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_070",
+    "group": "hawker",
+    "role": "V07",
+    "text": "Buộc chắc rồi, cầm nhá.",
+    "subtitle_vi": "Buộc chắc rồi, cầm nhá.",
+    "subtitle_en": "Tied securely, here you go.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I35",
+    "variant": 2,
+    "tts_text": "Buộc chắc rồi, cầm nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Buộc chắc rồi, cầm nhá.",
+        "en": "Tied securely, here you go."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_071",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Góc lày chụp đẹp đấy.",
+    "subtitle_vi": "Góc lày chụp đẹp đấy.",
+    "subtitle_en": "This is a nice photo spot.",
+    "nl_intentional": [
+      {
+        "from": "này",
+        "to": "lày"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I36",
+    "variant": 1,
+    "tts_text": "Góc lày chụp đẹp đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Góc lày chụp đẹp đấy.",
+        "en": "This is a nice photo spot."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_072",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Tôi chụp giúp cho.",
+    "subtitle_vi": "Tôi chụp giúp cho.",
+    "subtitle_en": "I'll take your photo.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I36",
+    "variant": 2,
+    "tts_text": "Tôi chụp giúp cho.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Tôi chụp giúp cho.",
+        "en": "I'll take your photo."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_073",
+    "group": "hawker",
+    "role": "V08",
+    "text": "Ven sông lối này nhá.",
+    "subtitle_vi": "Ven sông lối này nhá.",
+    "subtitle_en": "This way to the riverside.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I37",
+    "variant": 1,
+    "tts_text": "Ven sông lối này nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Ven sông lối này nhá.",
+        "en": "This way to the riverside."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_074",
+    "group": "hawker",
+    "role": "V08",
+    "text": "Xem phố à? Tôi chỉ cho.",
+    "subtitle_vi": "Xem phố à? Tôi chỉ cho.",
+    "subtitle_en": "Looking around? I'll show you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I37",
+    "variant": 2,
+    "tts_text": "Xem phố à? Tôi chỉ cho.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Xem phố à?",
+        "en": "Looking around?"
+      },
+      {
+        "vi": "Tôi chỉ cho.",
+        "en": "I'll show you."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_075",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Ghé nghỉ chân đã.",
+    "subtitle_vi": "Ghé nghỉ chân đã.",
+    "subtitle_en": "Come rest your feet.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I38",
+    "variant": 1,
+    "tts_text": "Ghé nghỉ chân đã.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Ghé nghỉ chân đã.",
+        "en": "Come rest your feet."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_076",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Có lước đây, mời ngồi.",
+    "subtitle_vi": "Có lước đây, mời ngồi.",
+    "subtitle_en": "Water here, come sit down.",
+    "nl_intentional": [
+      {
+        "from": "nước",
+        "to": "lước"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I38",
+    "variant": 2,
+    "tts_text": "Có lước đây, mời ngồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Có lước đây, mời ngồi.",
+        "en": "Water here, come sit down."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_077",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Dây câu sẵn rồi.",
+    "subtitle_vi": "Dây câu sẵn rồi.",
+    "subtitle_en": "The fishing line's ready.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I39",
+    "variant": 1,
+    "tts_text": "Dây câu sẵn rồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Dây câu sẵn rồi.",
+        "en": "The fishing line's ready."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_078",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Chỗ kia khô hơn đấy.",
+    "subtitle_vi": "Chỗ kia khô hơn đấy.",
+    "subtitle_en": "That spot is drier.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I39",
+    "variant": 2,
+    "tts_text": "Chỗ kia khô hơn đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Chỗ kia khô hơn đấy.",
+        "en": "That spot is drier."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_079",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Nghe đàn một tí nhá.",
+    "subtitle_vi": "Nghe đàn một tí nhá.",
+    "subtitle_en": "Stay for a little tune.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I40",
+    "variant": 1,
+    "tts_text": "Nghe đàn một tí nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Nghe đàn một tí nhá.",
+        "en": "Stay for a little tune."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_080",
+    "group": "hawker",
+    "role": "V13",
+    "text": "Ngồi nghỉ, nghe đàn nhá.",
+    "subtitle_vi": "Ngồi nghỉ, nghe đàn nhá.",
+    "subtitle_en": "Rest and listen to a tune.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I40",
+    "variant": 2,
+    "tts_text": "Ngồi nghỉ, nghe đàn nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "revision": 3,
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Ngồi nghỉ, nghe đàn nhá.",
+        "en": "Rest and listen to a tune."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_081",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Xe về ga đây.",
+    "subtitle_vi": "Xe về ga đây.",
+    "subtitle_en": "Ride to the station here.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I41",
+    "variant": 1,
+    "tts_text": "Xe về ga đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Xe về ga đây.",
+        "en": "Ride to the station here."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_082",
+    "group": "hawker",
+    "role": "V14",
+    "text": "Về ga à? Xe sẵn đây.",
+    "subtitle_vi": "Về ga à? Xe sẵn đây.",
+    "subtitle_en": "Station? My ride is ready.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I41",
+    "variant": 2,
+    "tts_text": "Về ga à? Xe sẵn đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "street_call",
+    "subtitle_sentences": [
+      {
+        "vi": "Về ga à?",
+        "en": "Station?"
+      },
+      {
+        "vi": "Xe sẵn đây.",
+        "en": "My ride is ready."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_083",
+    "group": "weather",
+    "role": "V07",
+    "text": "Lại mưa rồi.",
+    "subtitle_vi": "Lại mưa rồi.",
+    "subtitle_en": "Raining again.",
+    "nl_intentional": [],
+    "emotion": "sighs",
+    "ideaId": "I42",
+    "variant": 1,
+    "tts_text": "[sighs] Lại mưa rồi.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Lại mưa rồi.",
+        "en": "Raining again."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_084",
+    "group": "weather",
+    "role": "V07",
+    "text": "Mưa to rồi, vào trú thôi.",
+    "subtitle_vi": "Mưa to rồi, vào trú thôi.",
+    "subtitle_en": "Heavy rain, let's take cover.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I42",
+    "variant": 2,
+    "tts_text": "Mưa to rồi, vào trú thôi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Mưa to rồi, vào trú thôi.",
+        "en": "Heavy rain, let's take cover."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_085",
+    "group": "weather",
+    "role": "V14",
+    "text": "Lắng lên rồi.",
+    "subtitle_vi": "Lắng lên rồi.",
+    "subtitle_en": "The sun's out.",
+    "nl_intentional": [
+      {
+        "from": "nắng",
+        "to": "lắng"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I43",
+    "variant": 1,
+    "tts_text": "Lắng lên rồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Lắng lên rồi.",
+        "en": "The sun's out."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_086",
+    "group": "weather",
+    "role": "V14",
+    "text": "Hửng rồi nhể.",
+    "subtitle_vi": "Hửng rồi nhể.",
+    "subtitle_en": "It's clearing up.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I43",
+    "variant": 2,
+    "tts_text": "Hửng rồi nhể.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Hửng rồi nhể.",
+        "en": "It's clearing up."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_087",
+    "group": "weather",
+    "role": "V08",
+    "text": "Gió sông mạnh khiếp.",
+    "subtitle_vi": "Gió sông mạnh khiếp.",
+    "subtitle_en": "Such a strong river wind.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I44",
+    "variant": 1,
+    "tts_text": "Gió sông mạnh khiếp.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Gió sông mạnh khiếp.",
+        "en": "Such a strong river wind."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_088",
+    "group": "weather",
+    "role": "V08",
+    "text": "Ô sắp bay kìa!",
+    "subtitle_vi": "Ô sắp bay kìa!",
+    "subtitle_en": "The umbrella's blowing away!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I44",
+    "variant": 2,
+    "tts_text": "Ô sắp bay kìa!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Ô sắp bay kìa!",
+        "en": "The umbrella's blowing away!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_089",
+    "group": "weather",
+    "role": "V13",
+    "text": "Sương dày thế.",
+    "subtitle_vi": "Sương dày thế.",
+    "subtitle_en": "Such thick fog.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I45",
+    "variant": 1,
+    "tts_text": "Sương dày thế.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Sương dày thế.",
+        "en": "Such thick fog."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_090",
+    "group": "weather",
+    "role": "V13",
+    "text": "Thấy đường không đấy?",
+    "subtitle_vi": "Thấy đường không đấy?",
+    "subtitle_en": "Can you see the road?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I45",
+    "variant": 2,
+    "tts_text": "Thấy đường không đấy?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Thấy đường không đấy?",
+        "en": "Can you see the road?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_091",
+    "group": "weather",
+    "role": "V14",
+    "text": "Nạnh quá.",
+    "subtitle_vi": "Nạnh quá.",
+    "subtitle_en": "So cold.",
+    "nl_intentional": [
+      {
+        "from": "lạnh",
+        "to": "nạnh"
+      }
+    ],
+    "emotion": "sighs",
+    "ideaId": "I46",
+    "variant": 1,
+    "tts_text": "[sighs] Nạnh quá.",
+    "audio_tags": [
+      "sighs"
+    ],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Nạnh quá.",
+        "en": "So cold."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_092",
+    "group": "weather",
+    "role": "V14",
+    "text": "Có mang áo không?",
+    "subtitle_vi": "Có mang áo không?",
+    "subtitle_en": "Did you bring a jacket?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I46",
+    "variant": 2,
+    "tts_text": "Có mang áo không?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Có mang áo không?",
+        "en": "Did you bring a jacket?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_093",
+    "group": "weather",
+    "role": "V13",
+    "text": "Nóng nhể.",
+    "subtitle_vi": "Nóng nhể.",
+    "subtitle_en": "Hot, isn't it.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I47",
+    "variant": 1,
+    "tts_text": "Nóng nhể.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "revision": 2,
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Nóng nhể.",
+        "en": "Hot, isn't it."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_094",
+    "group": "weather",
+    "role": "V13",
+    "text": "Oi quá, nghỉ một nát đã.",
+    "subtitle_vi": "Oi quá, nghỉ một nát đã.",
+    "subtitle_en": "So muggy, let me rest.",
+    "nl_intentional": [
+      {
+        "from": "lát",
+        "to": "nát"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I47",
+    "variant": 2,
+    "tts_text": "Oi quá, nghỉ một nát đã.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Oi quá, nghỉ một nát đã.",
+        "en": "So muggy, let me rest."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_095",
+    "group": "weather",
+    "role": "V14",
+    "text": "Phố nên đèn rồi.",
+    "subtitle_vi": "Phố nên đèn rồi.",
+    "subtitle_en": "The streetlights are on.",
+    "nl_intentional": [
+      {
+        "from": "lên",
+        "to": "nên"
+      }
+    ],
+    "emotion": "conversational",
+    "ideaId": "I48",
+    "variant": 1,
+    "tts_text": "Phố nên đèn rồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Phố nên đèn rồi.",
+        "en": "The streetlights are on."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_096",
+    "group": "weather",
+    "role": "V14",
+    "text": "Sáng đèn rồi nhể.",
+    "subtitle_vi": "Sáng đèn rồi nhể.",
+    "subtitle_en": "The lights are on now.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I48",
+    "variant": 2,
+    "tts_text": "Sáng đèn rồi nhể.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Sáng đèn rồi nhể.",
+        "en": "The lights are on now."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_097",
+    "group": "weather",
+    "role": "V07",
+    "text": "Sấm kìa!",
+    "subtitle_vi": "Sấm kìa!",
+    "subtitle_en": "Thunder!",
+    "nl_intentional": [],
+    "emotion": "startled",
+    "ideaId": "I49",
+    "variant": 1,
+    "tts_text": "[startled] Sấm kìa!",
+    "audio_tags": [
+      "startled"
+    ],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Sấm kìa!",
+        "en": "Thunder!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_098",
+    "group": "weather",
+    "role": "V07",
+    "text": "Vào trú thôi, sấm đấy!",
+    "subtitle_vi": "Vào trú thôi, sấm đấy!",
+    "subtitle_en": "Let's take cover, it's thundering!",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I49",
+    "variant": 2,
+    "tts_text": "Vào trú thôi, sấm đấy!",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Vào trú thôi, sấm đấy!",
+        "en": "Let's take cover, it's thundering!"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_099",
+    "group": "weather",
+    "role": "V14",
+    "text": "Ngớt rồi, dưng mà vẫn trơn.",
+    "subtitle_vi": "Ngớt rồi, dưng mà vẫn trơn.",
+    "subtitle_en": "Easing off, but still slippery.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I50",
+    "variant": 1,
+    "tts_text": "Ngớt rồi, dưng mà vẫn trơn.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Ngớt rồi, dưng mà vẫn trơn.",
+        "en": "Easing off, but still slippery."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_100",
+    "group": "weather",
+    "role": "V14",
+    "text": "Tạnh rồi, đường còn ướt đấy.",
+    "subtitle_vi": "Tạnh rồi, đường còn ướt đấy.",
+    "subtitle_en": "Rain's stopped, the road's still wet.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I50",
+    "variant": 2,
+    "tts_text": "Tạnh rồi, đường còn ướt đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Tạnh rồi, đường còn ướt đấy.",
+        "en": "Rain's stopped, the road's still wet."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_101",
+    "group": "weather",
+    "role": "V08",
+    "text": "Bóng đèn dưới nước đẹp nhể.",
+    "subtitle_vi": "Bóng đèn dưới nước đẹp nhể.",
+    "subtitle_en": "Lovely lights reflected in the water.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I51",
+    "variant": 1,
+    "tts_text": "Bóng đèn dưới nước đẹp nhể.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Bóng đèn dưới nước đẹp nhể.",
+        "en": "Lovely lights reflected in the water."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_102",
+    "group": "weather",
+    "role": "V08",
+    "text": "Chụp bóng đèn dưới nước không?",
+    "subtitle_vi": "Chụp bóng đèn dưới nước không?",
+    "subtitle_en": "Fancy a photo of those reflections?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I51",
+    "variant": 2,
+    "tts_text": "Chụp bóng đèn dưới nước không?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "weather_mutter",
+    "subtitle_sentences": [
+      {
+        "vi": "Chụp bóng đèn dưới nước không?",
+        "en": "Fancy a photo of those reflections?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_103",
+    "group": "task",
+    "role": "V13",
+    "text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "subtitle_vi": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "subtitle_en": "Help me with a delivery? Take this parcel to the meeting point.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I52",
+    "variant": 1,
+    "tts_text": "Giúp tôi một chuyến nhá? Mang gói này tới điểm hẹn.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Giúp tôi một chuyến nhá?",
+        "en": "Help me with a delivery?"
+      },
+      {
+        "vi": "Mang gói này tới điểm hẹn.",
+        "en": "Take this parcel to the meeting point."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_104",
+    "group": "task",
+    "role": "V13",
+    "text": "Nhờ bạn giao gói này tới điểm hẹn nhá.",
+    "subtitle_vi": "Nhờ bạn giao gói này tới điểm hẹn nhá.",
+    "subtitle_en": "Please take this parcel to the meeting point.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I52",
+    "variant": 2,
+    "tts_text": "Nhờ bạn giao gói này tới điểm hẹn nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Nhờ bạn giao gói này tới điểm hẹn nhá.",
+        "en": "Please take this parcel to the meeting point."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_105",
+    "group": "task",
+    "role": "V13",
+    "text": "Đúng hàng rồi, cảm ơn bạn nhá.",
+    "subtitle_vi": "Đúng hàng rồi, cảm ơn bạn nhá.",
+    "subtitle_en": "That's the right parcel, thank you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I53",
+    "variant": 1,
+    "tts_text": "Đúng hàng rồi, cảm ơn bạn nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Đúng hàng rồi, cảm ơn bạn nhá.",
+        "en": "That's the right parcel, thank you."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_106",
+    "group": "task",
+    "role": "V13",
+    "text": "Tôi nhận đủ rồi, cảm ơn nhiều.",
+    "subtitle_vi": "Tôi nhận đủ rồi, cảm ơn nhiều.",
+    "subtitle_en": "I've got everything, thank you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I53",
+    "variant": 2,
+    "tts_text": "Tôi nhận đủ rồi, cảm ơn nhiều.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "older_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Tôi nhận đủ rồi, cảm ơn nhiều.",
+        "en": "I've got everything, thank you."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_107",
+    "group": "task",
+    "role": "V07",
+    "text": "Tiền công đây, bạn đếm lại nhá.",
+    "subtitle_vi": "Tiền công đây, bạn đếm lại nhá.",
+    "subtitle_en": "Here's your pay, please count it.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I54",
+    "variant": 1,
+    "tts_text": "Tiền công đây, bạn đếm lại nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Tiền công đây, bạn đếm lại nhá.",
+        "en": "Here's your pay, please count it."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_108",
+    "group": "task",
+    "role": "V07",
+    "text": "Xong rồi, gửi bạn tiền công nhá.",
+    "subtitle_vi": "Xong rồi, gửi bạn tiền công nhá.",
+    "subtitle_en": "All done, here's your pay.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I54",
+    "variant": 2,
+    "tts_text": "Xong rồi, gửi bạn tiền công nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Xong rồi, gửi bạn tiền công nhá.",
+        "en": "All done, here's your pay."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_109",
+    "group": "task",
+    "role": "V08",
+    "text": "Ừ, làm quen tay rồi đấy.",
+    "subtitle_vi": "Ừ, làm quen tay rồi đấy.",
+    "subtitle_en": "Yes, you're getting the hang of it.",
+    "nl_intentional": [],
+    "emotion": "warmly",
+    "ideaId": "I55",
+    "variant": 1,
+    "tts_text": "[warmly] Ừ, làm quen tay rồi đấy.",
+    "audio_tags": [
+      "warmly"
+    ],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Ừ, làm quen tay rồi đấy.",
+        "en": "Yes, you're getting the hang of it."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_110",
+    "group": "task",
+    "role": "V08",
+    "text": "Chắc tay hơn hôm trước rồi nhỉ.",
+    "subtitle_vi": "Chắc tay hơn hôm trước rồi nhỉ.",
+    "subtitle_en": "You're steadier than last time.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I55",
+    "variant": 2,
+    "tts_text": "Chắc tay hơn hôm trước rồi nhỉ.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Chắc tay hơn hôm trước rồi nhỉ.",
+        "en": "You're steadier than last time."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_111",
+    "group": "task",
+    "role": "V07",
+    "text": "Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "subtitle_vi": "Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "subtitle_en": "Not convenient? Take the job later, no trouble.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I56",
+    "variant": 1,
+    "tts_text": "Chưa tiện à? Thế nhận việc sau, có sao đâu.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Chưa tiện à?",
+        "en": "Not convenient?"
+      },
+      {
+        "vi": "Thế nhận việc sau, có sao đâu.",
+        "en": "Take the job later, no trouble."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_112",
+    "group": "task",
+    "role": "V07",
+    "text": "Cứ thong thả, lúc nào tiện thì nhận.",
+    "subtitle_vi": "Cứ thong thả, lúc nào tiện thì nhận.",
+    "subtitle_en": "Take your time, accept it when you're ready.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I56",
+    "variant": 2,
+    "tts_text": "Cứ thong thả, lúc nào tiện thì nhận.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Cứ thong thả, lúc nào tiện thì nhận.",
+        "en": "Take your time, accept it when you're ready."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_113",
+    "group": "task",
+    "role": "V08",
+    "text": "Mưa rồi, che gói hàng giúp tôi nhá.",
+    "subtitle_vi": "Mưa rồi, che gói hàng giúp tôi nhá.",
+    "subtitle_en": "It's raining, please cover the parcel.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I57",
+    "variant": 1,
+    "tts_text": "Mưa rồi, che gói hàng giúp tôi nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Mưa rồi, che gói hàng giúp tôi nhá.",
+        "en": "It's raining, please cover the parcel."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_114",
+    "group": "task",
+    "role": "V08",
+    "text": "Gói này kỵ nước, bạn che kỹ hộ tôi.",
+    "subtitle_vi": "Gói này kỵ nước, bạn che kỹ hộ tôi.",
+    "subtitle_en": "Keep this parcel dry, please cover it well.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I57",
+    "variant": 2,
+    "tts_text": "Gói này kỵ nước, bạn che kỹ hộ tôi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Gói này kỵ nước, bạn che kỹ hộ tôi.",
+        "en": "Keep this parcel dry, please cover it well."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_115",
+    "group": "task",
+    "role": "V07",
+    "text": "Đến nơi nhớ hỏi đúng người nhận nhá.",
+    "subtitle_vi": "Đến nơi nhớ hỏi đúng người nhận nhá.",
+    "subtitle_en": "When you arrive, check you have the right recipient.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I58",
+    "variant": 1,
+    "tts_text": "Đến nơi nhớ hỏi đúng người nhận nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Đến nơi nhớ hỏi đúng người nhận nhá.",
+        "en": "When you arrive, check you have the right recipient."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_116",
+    "group": "task",
+    "role": "V07",
+    "text": "Bạn giao đúng điểm hẹn nhá. Tôi đợi ở đây.",
+    "subtitle_vi": "Bạn giao đúng điểm hẹn nhá. Tôi đợi ở đây.",
+    "subtitle_en": "Please deliver to the meeting point. I'll wait here.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I58",
+    "variant": 2,
+    "tts_text": "Bạn giao đúng điểm hẹn nhá. Tôi đợi ở đây.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Bạn giao đúng điểm hẹn nhá.",
+        "en": "Please deliver to the meeting point."
+      },
+      {
+        "vi": "Tôi đợi ở đây.",
+        "en": "I'll wait here."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_117",
+    "group": "task",
+    "role": "V08",
+    "text": "Cứ làm từ từ, tôi đợi được, đừng cuống.",
+    "subtitle_vi": "Cứ làm từ từ, tôi đợi được, đừng cuống.",
+    "subtitle_en": "Take your time, I can wait, no rush.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I59",
+    "variant": 1,
+    "tts_text": "Cứ làm từ từ, tôi đợi được, đừng cuống.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Cứ làm từ từ, tôi đợi được, đừng cuống.",
+        "en": "Take your time, I can wait, no rush."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_118",
+    "group": "task",
+    "role": "V08",
+    "text": "Làm từ từ thôi, chắc tay là được.",
+    "subtitle_vi": "Làm từ từ thôi, chắc tay là được.",
+    "subtitle_en": "Take your time, just keep it steady.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "I59",
+    "variant": 2,
+    "tts_text": "Làm từ từ thôi, chắc tay là được.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "middle_aged_local_resident",
+    "situation": "task",
+    "subtitle_sentences": [
+      {
+        "vi": "Làm từ từ thôi, chắc tay là được.",
+        "en": "Take your time, just keep it steady."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_119",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Mình ra khỏi khu tàu trước nhé. Rồi hẵng ra phố.",
+    "subtitle_vi": "Mình ra khỏi khu tàu trước nhé. Rồi hẵng ra phố.",
+    "subtitle_en": "Let's leave the train area first. Then head into town.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T0_open",
+    "variant": 1,
+    "tutorialStep": "T0",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T0",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "spawn_station",
+        "leave_train_zone"
+      ],
+      "unlock": "movement"
+    },
+    "tts_text": "Mình ra khỏi khu tàu trước nhé. Rồi hẵng ra phố.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Mình ra khỏi khu tàu trước nhé.",
+        "en": "Let's leave the train area first."
+      },
+      {
+        "vi": "Rồi hẵng ra phố.",
+        "en": "Then head into town."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_120",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Ra khỏi khu tàu rồi, mình ra phố nhé.",
+    "subtitle_vi": "Ra khỏi khu tàu rồi, mình ra phố nhé.",
+    "subtitle_en": "We're clear of the train area, let's head into town.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T0_confirm",
+    "variant": 1,
+    "tutorialStep": "T0",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T0",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "spawn_station",
+        "leave_train_zone"
+      ],
+      "unlock": "movement"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Ra khỏi khu tàu rồi, mình ra phố nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Ra khỏi khu tàu rồi, mình ra phố nhé.",
+        "en": "We're clear of the train area, let's head into town."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_121",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Thích dáng nào thì chọn nhé. Sau vẫn sửa được mà.",
+    "subtitle_vi": "Thích dáng nào thì chọn nhé. Sau vẫn sửa được mà.",
+    "subtitle_en": "Pick whichever look you like. You can change it later.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T1_open",
+    "variant": 1,
+    "tutorialStep": "T1",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T1",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "appearance_confirm_or_fallback"
+      ],
+      "unlock": "wardrobe"
+    },
+    "tts_text": "Thích dáng nào thì chọn nhé. Sau vẫn sửa được mà.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Thích dáng nào thì chọn nhé.",
+        "en": "Pick whichever look you like."
+      },
+      {
+        "vi": "Sau vẫn sửa được mà.",
+        "en": "You can change it later."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_122",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Chọn xong rồi à? Thế mình đi nhé.",
+    "subtitle_vi": "Chọn xong rồi à? Thế mình đi nhé.",
+    "subtitle_en": "Finished choosing? Let's go then.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T1_confirm",
+    "variant": 1,
+    "tutorialStep": "T1",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T1",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "appearance_confirm_or_fallback"
+      ],
+      "unlock": "wardrobe"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Chọn xong rồi à? Thế mình đi nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Chọn xong rồi à?",
+        "en": "Finished choosing?"
+      },
+      {
+        "vi": "Thế mình đi nhé.",
+        "en": "Let's go then."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_123",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Mình tới vạch kia nhé. Rồi thử chạy một đoạn xem.",
+    "subtitle_vi": "Mình tới vạch kia nhé. Rồi thử chạy một đoạn xem.",
+    "subtitle_en": "Let's go to that line. Then try a short run.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T2_open",
+    "variant": 1,
+    "tutorialStep": "T2",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T2",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "reach_start_line",
+        "run_2s",
+        "reach_finish_line"
+      ],
+      "unlock": "sprint"
+    },
+    "tts_text": "Mình tới vạch kia nhé. Rồi thử chạy một đoạn xem.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Mình tới vạch kia nhé.",
+        "en": "Let's go to that line."
+      },
+      {
+        "vi": "Rồi thử chạy một đoạn xem.",
+        "en": "Then try a short run."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_124",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Qua vạch cuối rồi đấy, nghỉ tí đã.",
+    "subtitle_vi": "Qua vạch cuối rồi đấy, nghỉ tí đã.",
+    "subtitle_en": "Past the last line, take a breather.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T2_confirm",
+    "variant": 1,
+    "tutorialStep": "T2",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T2",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "reach_start_line",
+        "run_2s",
+        "reach_finish_line"
+      ],
+      "unlock": "sprint"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Qua vạch cuối rồi đấy, nghỉ tí đã.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Qua vạch cuối rồi đấy, nghỉ tí đã.",
+        "en": "Past the last line, take a breather."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_125",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Ngước lên xem, thấy bảng ga trên kia không?",
+    "subtitle_vi": "Ngước lên xem, thấy bảng ga trên kia không?",
+    "subtitle_en": "Look up, can you see the station sign?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T3_open",
+    "variant": 1,
+    "tutorialStep": "T3",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T3",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "camera_yaw_45deg",
+        "hold_station_sign_1s"
+      ],
+      "unlock": "camera"
+    },
+    "tts_text": "Ngước lên xem, thấy bảng ga trên kia không?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Ngước lên xem, thấy bảng ga trên kia không?",
+        "en": "Look up, can you see the station sign?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_126",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Thấy bảng ga rồi nhỉ, mình đi tiếp nhé.",
+    "subtitle_vi": "Thấy bảng ga rồi nhỉ, mình đi tiếp nhé.",
+    "subtitle_en": "You can see the station sign now, let's carry on.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T3_confirm",
+    "variant": 1,
+    "tutorialStep": "T3",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T3",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "camera_yaw_45deg",
+        "hold_station_sign_1s"
+      ],
+      "unlock": "camera"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Thấy bảng ga rồi nhỉ, mình đi tiếp nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Thấy bảng ga rồi nhỉ, mình đi tiếp nhé.",
+        "en": "You can see the station sign now, let's carry on."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_127",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Mở bản đồ ra xem nhé. Đánh dấu chỗ Cô Mận ấy.",
+    "subtitle_vi": "Mở bản đồ ra xem nhé. Đánh dấu chỗ Cô Mận ấy.",
+    "subtitle_en": "Let's open the map. Put a marker where Co Man is.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T4_open",
+    "variant": 1,
+    "tutorialStep": "T4",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T4",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "open_map",
+        "pin_public_man_ga"
+      ],
+      "unlock": "map"
+    },
+    "tts_text": "Mở bản đồ ra xem nhé. Đánh dấu chỗ Cô Mận ấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Mở bản đồ ra xem nhé.",
+        "en": "Let's open the map."
+      },
+      {
+        "vi": "Đánh dấu chỗ Cô Mận ấy.",
+        "en": "Put a marker where Co Man is."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_128",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Ừ, đúng chỗ Cô Mận rồi đấy.",
+    "subtitle_vi": "Ừ, đúng chỗ Cô Mận rồi đấy.",
+    "subtitle_en": "Yes, that's where Co Man is.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T4_confirm",
+    "variant": 1,
+    "tutorialStep": "T4",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T4",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "open_map",
+        "pin_public_man_ga"
+      ],
+      "unlock": "map"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Ừ, đúng chỗ Cô Mận rồi đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Ừ, đúng chỗ Cô Mận rồi đấy.",
+        "en": "Yes, that's where Co Man is."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_129",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Ra nói chuyện với Cô Mận nhé. Rồi ngồi ghế đá nghỉ.",
+    "subtitle_vi": "Ra nói chuyện với Cô Mận nhé. Rồi ngồi ghế đá nghỉ.",
+    "subtitle_en": "Go talk to Co Man. Then rest on the stone bench.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T5_open",
+    "variant": 1,
+    "tutorialStep": "T5",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T5",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "talk_man_ga_4m",
+        "sit_valid_bench"
+      ],
+      "unlock": "interaction"
+    },
+    "tts_text": "Ra nói chuyện với Cô Mận nhé. Rồi ngồi ghế đá nghỉ.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Ra nói chuyện với Cô Mận nhé.",
+        "en": "Go talk to Co Man."
+      },
+      {
+        "vi": "Rồi ngồi ghế đá nghỉ.",
+        "en": "Then rest on the stone bench."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_130",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Nói chuyện rồi, ngồi nghỉ rồi, đỡ mỏi chưa?",
+    "subtitle_vi": "Nói chuyện rồi, ngồi nghỉ rồi, đỡ mỏi chưa?",
+    "subtitle_en": "Had a chat and a rest, feeling better?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T5_confirm",
+    "variant": 1,
+    "tutorialStep": "T5",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T5",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "talk_man_ga_4m",
+        "sit_valid_bench"
+      ],
+      "unlock": "interaction"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Nói chuyện rồi, ngồi nghỉ rồi, đỡ mỏi chưa?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Nói chuyện rồi, ngồi nghỉ rồi, đỡ mỏi chưa?",
+        "en": "Had a chat and a rest, feeling better?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_131",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Thử vẫy tay chào người ta xem.",
+    "subtitle_vi": "Thử vẫy tay chào người ta xem.",
+    "subtitle_en": "Try giving them a wave.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T6_open",
+    "variant": 1,
+    "tutorialStep": "T6",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T6",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_emote_or_solo_animation"
+      ],
+      "unlock": "emote"
+    },
+    "tts_text": "Thử vẫy tay chào người ta xem.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Thử vẫy tay chào người ta xem.",
+        "en": "Try giving them a wave."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_132",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Ừ, vẫy thế là người ta thấy rồi.",
+    "subtitle_vi": "Ừ, vẫy thế là người ta thấy rồi.",
+    "subtitle_en": "Yes, they can see your wave now.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T6_confirm",
+    "variant": 1,
+    "tutorialStep": "T6",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T6",
+      "target": {
+        "npcId": "man_ga",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_emote_or_solo_animation"
+      ],
+      "unlock": "emote"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Ừ, vẫy thế là người ta thấy rồi.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Ừ, vẫy thế là người ta thấy rồi.",
+        "en": "Yes, they can see your wave now."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_133",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Đạp xe qua hai mốc kia, theo thứ tự nhé.",
+    "subtitle_vi": "Đạp xe qua hai mốc kia, theo thứ tự nhé.",
+    "subtitle_en": "Cycle past those two markers in order.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T7_open",
+    "variant": 1,
+    "tutorialStep": "T7",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T7",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "bicycle_checkpoint_1",
+        "bicycle_checkpoint_2"
+      ],
+      "unlock": "bicycle"
+    },
+    "tts_text": "Đạp xe qua hai mốc kia, theo thứ tự nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Đạp xe qua hai mốc kia, theo thứ tự nhé.",
+        "en": "Cycle past those two markers in order."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_134",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Qua đủ hai mốc rồi, ổn rồi đấy.",
+    "subtitle_vi": "Qua đủ hai mốc rồi, ổn rồi đấy.",
+    "subtitle_en": "You've passed both markers, that's good.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T7_confirm",
+    "variant": 1,
+    "tutorialStep": "T7",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T7",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "bicycle_checkpoint_1",
+        "bicycle_checkpoint_2"
+      ],
+      "unlock": "bicycle"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Qua đủ hai mốc rồi, ổn rồi đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Qua đủ hai mốc rồi, ổn rồi đấy.",
+        "en": "You've passed both markers, that's good."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_135",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Mình thử đi số tám, qua chỗ hẹp nhé. Rồi trả lời mấy câu an toàn.",
+    "subtitle_vi": "Mình thử đi số tám, qua chỗ hẹp nhé. Rồi trả lời mấy câu an toàn.",
+    "subtitle_en": "Let's try a figure eight and the narrow stretch. Then answer the safety questions.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T8_open",
+    "variant": 1,
+    "tutorialStep": "T8",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T8",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "figure_eight",
+        "narrow_lane",
+        "safety_quiz_2_of_3"
+      ],
+      "unlock": "motorcycle"
+    },
+    "tts_text": "Mình thử đi số tám, qua chỗ hẹp nhé. Rồi trả lời mấy câu an toàn.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Mình thử đi số tám, qua chỗ hẹp nhé.",
+        "en": "Let's try a figure eight and the narrow stretch."
+      },
+      {
+        "vi": "Rồi trả lời mấy câu an toàn.",
+        "en": "Then answer the safety questions."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_136",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Đi được rồi, trả lời cũng đúng rồi đấy.",
+    "subtitle_vi": "Đi được rồi, trả lời cũng đúng rồi đấy.",
+    "subtitle_en": "You managed the ride and got the answers right.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T8_confirm",
+    "variant": 1,
+    "tutorialStep": "T8",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T8",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "figure_eight",
+        "narrow_lane",
+        "safety_quiz_2_of_3"
+      ],
+      "unlock": "motorcycle"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Đi được rồi, trả lời cũng đúng rồi đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Đi được rồi, trả lời cũng đúng rồi đấy.",
+        "en": "You managed the ride and got the answers right."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_137",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Đi xe máy chậm thôi nhé. Tới ô kia thì dừng.",
+    "subtitle_vi": "Đi xe máy chậm thôi nhé. Tới ô kia thì dừng.",
+    "subtitle_en": "Ride the motorbike slowly. Stop inside that box.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T9_open",
+    "variant": 1,
+    "tutorialStep": "T9",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T9",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "motorcycle_checkpoint",
+        "stop_under_2m_s"
+      ],
+      "unlock": "jobs"
+    },
+    "tts_text": "Đi xe máy chậm thôi nhé. Tới ô kia thì dừng.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Đi xe máy chậm thôi nhé.",
+        "en": "Ride the motorbike slowly."
+      },
+      {
+        "vi": "Tới ô kia thì dừng.",
+        "en": "Stop inside that box."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_138",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Dừng đúng trong ô rồi, được rồi đấy.",
+    "subtitle_vi": "Dừng đúng trong ô rồi, được rồi đấy.",
+    "subtitle_en": "You've stopped inside the box, that's good.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T9_confirm",
+    "variant": 1,
+    "tutorialStep": "T9",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T9",
+      "target": {
+        "npcId": "hien_lai",
+        "radiusM": 15
+      },
+      "signals": [
+        "motorcycle_checkpoint",
+        "stop_under_2m_s"
+      ],
+      "unlock": "jobs"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Dừng đúng trong ô rồi, được rồi đấy.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Dừng đúng trong ô rồi, được rồi đấy.",
+        "en": "You've stopped inside the box, that's good."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_139",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Tiện thì nhận đơn đầu, mình mang đi giao nhé.",
+    "subtitle_vi": "Tiện thì nhận đơn đầu, mình mang đi giao nhé.",
+    "subtitle_en": "When you're ready, let's take and deliver the first order.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T10_open",
+    "variant": 1,
+    "tutorialStep": "T10",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T10",
+      "target": {
+        "npcId": "binh_giao",
+        "radiusM": 15
+      },
+      "signals": [
+        "accept_system_shipper_offer",
+        "verified_delivery"
+      ],
+      "unlock": "first_wage_if_completed"
+    },
+    "tts_text": "Tiện thì nhận đơn đầu, mình mang đi giao nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Tiện thì nhận đơn đầu, mình mang đi giao nhé.",
+        "en": "When you're ready, let's take and deliver the first order."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_140",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Giao xong đơn đầu rồi, cảm ơn bạn nhé.",
+    "subtitle_vi": "Giao xong đơn đầu rồi, cảm ơn bạn nhé.",
+    "subtitle_en": "First order delivered, thank you.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T10_confirm",
+    "variant": 1,
+    "tutorialStep": "T10",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T10",
+      "target": {
+        "npcId": "binh_giao",
+        "radiusM": 15
+      },
+      "signals": [
+        "accept_system_shipper_offer",
+        "verified_delivery"
+      ],
+      "unlock": "first_wage_if_completed"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Giao xong đơn đầu rồi, cảm ơn bạn nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Giao xong đơn đầu rồi, cảm ơn bạn nhé.",
+        "en": "First order delivered, thank you."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_141",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Có phiếu nhập môn rồi. Mang đổi bát phở ăn nhé.",
+    "subtitle_vi": "Có phiếu nhập môn rồi. Mang đổi bát phở ăn nhé.",
+    "subtitle_en": "You've got the starter voucher. Exchange it for a bowl of pho.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T11_open",
+    "variant": 1,
+    "tutorialStep": "T11",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T11",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "consume_voucher_at_generic_pho_stall"
+      ],
+      "unlock": "satiety"
+    },
+    "tts_text": "Có phiếu nhập môn rồi. Mang đổi bát phở ăn nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Có phiếu nhập môn rồi.",
+        "en": "You've got the starter voucher."
+      },
+      {
+        "vi": "Mang đổi bát phở ăn nhé.",
+        "en": "Exchange it for a bowl of pho."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_142",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Đổi phiếu ăn phở rồi, no chưa?",
+    "subtitle_vi": "Đổi phiếu ăn phở rồi, no chưa?",
+    "subtitle_en": "You've used the voucher for pho, had enough to eat?",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T11_confirm",
+    "variant": 1,
+    "tutorialStep": "T11",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T11",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "consume_voucher_at_generic_pho_stall"
+      ],
+      "unlock": "satiety"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Đổi phiếu ăn phở rồi, no chưa?",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Đổi phiếu ăn phở rồi, no chưa?",
+        "en": "You've used the voucher for pho, had enough to eat?"
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_143",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Muốn bắt chuyện thì dùng câu mẫu an toàn nhé. Hoặc ra nói với Chị Yến.",
+    "subtitle_vi": "Muốn bắt chuyện thì dùng câu mẫu an toàn nhé. Hoặc ra nói với Chị Yến.",
+    "subtitle_en": "To start a chat, use a safe preset phrase. Or talk to Chi Yen.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T12_open",
+    "variant": 1,
+    "tutorialStep": "T12",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T12",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "safe_preset_or_talk_yen_tra"
+      ],
+      "unlock": "social_safety"
+    },
+    "tts_text": "Muốn bắt chuyện thì dùng câu mẫu an toàn nhé. Hoặc ra nói với Chị Yến.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Muốn bắt chuyện thì dùng câu mẫu an toàn nhé.",
+        "en": "To start a chat, use a safe preset phrase."
+      },
+      {
+        "vi": "Hoặc ra nói với Chị Yến.",
+        "en": "Or talk to Chi Yen."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_144",
+    "group": "tutorial",
+    "role": "V05",
+    "text": "Chào hỏi xong rồi, mình đi tiếp nhé.",
+    "subtitle_vi": "Chào hỏi xong rồi, mình đi tiếp nhé.",
+    "subtitle_en": "You've finished saying hello, let's carry on.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T12_confirm",
+    "variant": 1,
+    "tutorialStep": "T12",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T12",
+      "target": {
+        "npcId": "yen_tra",
+        "radiusM": 15
+      },
+      "signals": [
+        "safe_preset_or_talk_yen_tra"
+      ],
+      "unlock": "social_safety"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Chào hỏi xong rồi, mình đi tiếp nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Chào hỏi xong rồi, mình đi tiếp nhé.",
+        "en": "You've finished saying hello, let's carry on."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_145",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Ra ga đóng dấu trước nhé. Rồi mở hộ chiếu xem.",
+    "subtitle_vi": "Ra ga đóng dấu trước nhé. Rồi mở hộ chiếu xem.",
+    "subtitle_en": "Get your station stamp first. Then open your passport.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T13_open",
+    "variant": 1,
+    "tutorialStep": "T13",
+    "tutorialPhase": "open",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T13",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_station_stamp",
+        "open_passport"
+      ],
+      "unlock": "passport"
+    },
+    "tts_text": "Ra ga đóng dấu trước nhé. Rồi mở hộ chiếu xem.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Ra ga đóng dấu trước nhé.",
+        "en": "Get your station stamp first."
+      },
+      {
+        "vi": "Rồi mở hộ chiếu xem.",
+        "en": "Then open your passport."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_146",
+    "group": "tutorial",
+    "role": "V06",
+    "text": "Có dấu ga rồi. Xem còn chỗ nào chưa đi nhé.",
+    "subtitle_vi": "Có dấu ga rồi. Xem còn chỗ nào chưa đi nhé.",
+    "subtitle_en": "You've got the station stamp. Let's see where else to visit.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "T13_confirm",
+    "variant": 1,
+    "tutorialStep": "T13",
+    "tutorialPhase": "confirm",
+    "integrationStatus": "locked_to_dot3q_source",
+    "tutorialSource": {
+      "ref": "dot3q:content/dot3q/tutorial.json",
+      "revision": "4259e9d02226f5846c9a6e4c7899fa61da5014f1",
+      "stepId": "T13",
+      "target": {
+        "landmarkId": "station",
+        "radiusM": 15
+      },
+      "signals": [
+        "valid_station_stamp",
+        "open_passport"
+      ],
+      "unlock": "passport"
+    },
+    "playbackCondition": "completed_with_required_signals_not_skipped",
+    "tts_text": "Có dấu ga rồi. Xem còn chỗ nào chưa đi nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_instructor_standard_language",
+    "situation": "tutorial",
+    "subtitle_sentences": [
+      {
+        "vi": "Có dấu ga rồi.",
+        "en": "You've got the station stamp."
+      },
+      {
+        "vi": "Xem còn chỗ nào chưa đi nhé.",
+        "en": "Let's see where else to visit."
+      }
+    ],
+    "sentence_break": "punctuation_pause"
+  },
+  {
+    "assetId": "hp_voice_147",
+    "group": "story",
+    "role": "V05",
+    "text": "Phố lên đèn rồi, mình đi một vòng nhé.",
+    "subtitle_vi": "Phố lên đèn rồi, mình đi một vòng nhé.",
+    "subtitle_en": "The streetlights are on, let's take a walk.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "S1",
+    "variant": 1,
+    "tts_text": "Phố lên đèn rồi, mình đi một vòng nhé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "story",
+    "subtitle_sentences": [
+      {
+        "vi": "Phố lên đèn rồi, mình đi một vòng nhé.",
+        "en": "The streetlights are on, let's take a walk."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_148",
+    "group": "story",
+    "role": "V06",
+    "text": "Chiếc ô còn đây, người quen sắp tới rồi.",
+    "subtitle_vi": "Chiếc ô còn đây, người quen sắp tới rồi.",
+    "subtitle_en": "The umbrella's still here, our friend is coming soon.",
+    "nl_intentional": [],
+    "emotion": "softly",
+    "ideaId": "S2",
+    "variant": 1,
+    "tts_text": "[softly] Chiếc ô còn đây, người quen sắp tới rồi.",
+    "audio_tags": [
+      "softly"
+    ],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "story",
+    "subtitle_sentences": [
+      {
+        "vi": "Chiếc ô còn đây, người quen sắp tới rồi.",
+        "en": "The umbrella's still here, our friend is coming soon."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_149",
+    "group": "story",
+    "role": "V05",
+    "text": "Xong việc rồi, ngồi chill một tí nhá.",
+    "subtitle_vi": "Xong việc rồi, ngồi chill một tí nhá.",
+    "subtitle_en": "Work's done, let's chill a while.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "S3",
+    "variant": 1,
+    "tts_text": "Xong việc rồi, ngồi chill một tí nhá.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "speaker_age": 24,
+    "slang_terms": [
+      "G01"
+    ],
+    "situation": "story",
+    "subtitle_sentences": [
+      {
+        "vi": "Xong việc rồi, ngồi chill một tí nhá.",
+        "en": "Work's done, let's chill a while."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  },
+  {
+    "assetId": "hp_voice_150",
+    "group": "story",
+    "role": "V06",
+    "text": "Mai gặp ở góc phố nhá, rảnh thì ghé.",
+    "subtitle_vi": "Mai gặp ở góc phố nhá, rảnh thì ghé.",
+    "subtitle_en": "See you at the corner tomorrow, drop by if you're free.",
+    "nl_intentional": [],
+    "emotion": "conversational",
+    "ideaId": "S4",
+    "variant": 1,
+    "tts_text": "Mai gặp ở góc phố nhá, rảnh thì ghé.",
+    "audio_tags": [],
+    "version": 3,
+    "speaker_context": "young_local_friend",
+    "situation": "story",
+    "subtitle_sentences": [
+      {
+        "vi": "Mai gặp ở góc phố nhá, rảnh thì ghé.",
+        "en": "See you at the corner tomorrow, drop by if you're free."
+      }
+    ],
+    "sentence_break": "single_sentence"
+  }
+]

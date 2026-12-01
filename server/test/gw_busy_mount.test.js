@@ -102,11 +102,11 @@ test('farming BUSY replies does not buy mount slack on foot: 8 m jumps are still
     let t = clk(), x = OPERA.x;
     for (let i = 0; i < 8; i++) {
       C.c.action(10 + i, ACTION.MOUNT, 5);                           // farm a BUSY reply …
-      assert.deepEqual((await C.c.wait(isAction(10 + i))).args, [10 + i, ACTION_RESULT.BUSY]);
+      assert.deepEqual((await C.c.wait(isAction(10+i))).args, [10 + i, ACTION_RESULT.BUSY]);
       await sleep(20);
       x += 8; t += 1000;
       C.c.state({ clientMs: t, x, z: OPERA.z, state: MODE.WALK });   // … then jump 8 m on foot
-      await sleep(50);
+      await sleep(200); // Stay inside the 5/s ACTION budget; test movement, not silently dropped rate-limited actions.
     }
     await sleep(300);
     assert.ok(C.c.drain(S2C.CORRECT).length >= 1 || sess.v.corrections >= 1, '8 m/s on foot must still be corrected');

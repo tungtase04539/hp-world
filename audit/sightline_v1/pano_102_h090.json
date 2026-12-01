@@ -1,0 +1,28 @@
+{
+ "id": "pano_102_h090",
+ "x": -390.8,
+ "z": -423.2,
+ "near": {
+  "d": 6.8,
+  "name": "fab#1384",
+  "kind": "fab",
+  "b": 1384,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.84,
+  "off": -20,
+  "el": -3,
+  "fpAt": 1384,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.92,
+ "note": "REAL centre band is filled by a shophouse facade, roller shutter and awning at close range.",
+ "usd": 0.000976872
+}

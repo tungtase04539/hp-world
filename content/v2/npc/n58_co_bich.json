@@ -1,0 +1,756 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n58_co_bich",
+  "row": 58,
+  "name": {
+    "vi": "Cô Bích",
+    "en": "Bích"
+  },
+  "zone": "K6",
+  "kept": false,
+  "role": {
+    "vi": "Điều độ cảng, báo tin phố",
+    "en": "Port dispatcher and neighbourhood news giver"
+  },
+  "roleTag": "dieu_do_cang",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Bích rõ ràng, ngăn nắp và thường nhắc người nghe xác nhận lại thông tin. Cô chỉ báo tin đã nhận, không đoán giờ tàu.",
+    "en": "Bích is clear and organised, often asking listeners to confirm information. She passes on received news instead of guessing ship times."
+  },
+  "bio": {
+    "vi": "Cô điều độ tàu và ca làm ở cảng, tối về sinh hoạt với gia đình. Người trong khu thường tìm cô để hỏi tin tàu vào và việc ở bến.",
+    "en": "She coordinates ships and shifts at the port and spends evenings with family. People in the area ask her about incoming ships and dock work."
+  },
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Điểm điều độ cảng",
+          "en": "Port dispatch point"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_ghi",
+      "giftKind": "stationery",
+      "vi": "sổ ghi ca",
+      "en": "shift notebook"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    },
+    {
+      "tag": "quyt",
+      "giftKind": "fruit",
+      "vi": "quýt ngọt",
+      "en": "sweet mandarins"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "giay_thom",
+      "giftKind": "household",
+      "vi": "giấy thơm mùi gắt",
+      "en": "strongly scented paper"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n54_chi_trang",
+      "vi": "Trao đổi thông tin tàu với hoa tiêu.",
+      "en": "Exchanges ship information with the port pilot."
+    },
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Phân ca cùng tổ trưởng bốc xếp.",
+      "en": "Coordinates shifts with the loading leader."
+    },
+    {
+      "npc": "n57_tung",
+      "vi": "Báo thứ tự xe tải ở cảng.",
+      "en": "Notifies the lorry driver of the port queue."
+    },
+    {
+      "npc": "n52_bac_bay",
+      "vi": "Phối hợp thông tin với bảo vệ cổng.",
+      "en": "Coordinates information with the gate guard."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Cô đã bàn giao ca; hỏi điều độ đang trực để biết tin.",
+    "en": "My shift is handed over. Ask the dispatcher on duty for news."
+  },
+  "lines": [
+    {
+      "id": "n58_co_bich.d01",
+      "vi": "Cháu tới đầu ca, cô vừa nhận bảng tàu.",
+      "en": "You are here at shift start. I have just received the ship board.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n58_co_bich.d02",
+      "vi": "Trưa rồi, cô sắp lịch bàn giao cho từng tổ.",
+      "en": "It is noon. I am arranging the handover schedule for each crew.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n58_co_bich.d03",
+      "vi": "Tối nay các tổ cứ xem thông báo mới ở bảng.",
+      "en": "This evening, crews should check the latest notice on the board.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n58_co_bich.d04",
+      "vi": "Chào cháu, cần tin ca nào thì hỏi cô.",
+      "en": "Hello. Ask me if you need news about a shift.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n58_co_bich.d05",
+      "vi": "Cháu ra cổng theo lối đi bộ, xe còn qua lại.",
+      "en": "Use the pedestrian route to the gate; vehicles are still moving.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n58_co_bich.d06",
+      "vi": "Cô bàn giao bảng cho ca sau, gặp cháu hôm khác.",
+      "en": "I am handing the board over to the next shift. See you another day.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n58_co_bich.d07",
+      "vi": "Tin tàu vào cô cập nhật ở điểm điều độ, đừng nghe đoán.",
+      "en": "I update incoming-ship information at dispatch; do not rely on guesses.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n58_co_bich.d08",
+      "vi": "Muốn hỏi việc bốc xếp, tìm Chú Thắng ở tổ.",
+      "en": "For loading work, find Chú Thắng with his crew.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n58_co_bich.d09",
+      "vi": "Xe hàng chờ theo lượt ở khu được chỉ định.",
+      "en": "Cargo vehicles wait their turn in the designated area.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n58_co_bich.d10",
+      "vi": "Có thông báo tàu vào cảng, các tổ xem phân công.",
+      "en": "An incoming ship has been announced. Crews, check your assignments.",
+      "voiceRole": "f_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n58_co_bich.d11",
+      "vi": "Khu cảng mất điện, cô chuyển thông tin theo hướng dẫn an toàn.",
+      "en": "The port has lost power. I will relay information using the safety procedure.",
+      "voiceRole": "f_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n58_co_bich.d12",
+      "vi": "Cô đối chiếu danh sách ca trước khi chuyển cho tổ.",
+      "en": "I check the shift list before sending it to the crew.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n58_co_bich.d13",
+      "vi": "Tàu đổi kế hoạch thì cô xác nhận rồi mới báo.",
+      "en": "If a ship’s plan changes, I confirm it before announcing it.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n58_co_bich.d14",
+      "vi": "Bàn giao phải đủ việc còn chờ và người phụ trách.",
+      "en": "A handover must include pending work and who is responsible.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n58_co_bich.d15",
+      "vi": "Mưa xuống bãi, cô nhắc các tổ kiểm lại lối đi.",
+      "en": "Rain is falling on the yard. I remind crews to check their routes.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n58_co_bich.d16",
+      "vi": "Mưa làm bảng ngoài hiên ướt, cô đưa thông báo vào trong.",
+      "en": "Rain has wet the porch board. I will bring the notices inside.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n58_co_bich.d17",
+      "vi": "Nắng rọi vào bảng, cô xoay cho người đọc đỡ chói.",
+      "en": "Sunlight is hitting the board. I will turn it so people can read without glare.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n58_co_bich.d18",
+      "vi": "Gió mạnh, cô báo bộ phận phụ trách đánh giá điều kiện.",
+      "en": "The wind is strong. I will ask the responsible team to assess conditions.",
+      "voiceRole": "f_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n58_co_bich.d19",
+      "vi": "Cháu vừa xong ca cảng, nhớ xác nhận đã bàn giao.",
+      "en": "You have finished a port shift. Remember to confirm the handover.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n58_co_bich.d20",
+      "vi": "Cháu vừa xong ca bếp, cô chừa ghế để nghỉ một lát.",
+      "en": "You finished a kitchen shift. I will save you a seat to rest.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n58_co_bich.d21",
+      "vi": "Xong chuyến giao rồi, cháu nghỉ ngoài lối xe hàng nhé.",
+      "en": "Finished your delivery? Rest clear of the cargo-vehicle route.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n58_co_bich.d22",
+      "vi": "Một tờ ghi rõ ràng giúp cả tổ đỡ phải hỏi nhiều.",
+      "en": "A clearly written note saves the crew from asking repeatedly.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n58_co_bich.d23",
+      "vi": "Cô để bút cạnh bảng để dễ cập nhật.",
+      "en": "I keep a pen by the board for updates.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n58_co_bich.d24",
+      "vi": "Ở nhà cô thích nghe người thân kể chuyện trong ngày.",
+      "en": "At home I enjoy hearing my family talk about their day.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n58_co_bich.d25",
+      "vi": "Bác Bảy ở cổng cần biết thay đổi để hướng dẫn người đến.",
+      "en": "Bác Bảy at the gate needs to know changes so he can guide arrivals.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n58_co_bich.d26",
+      "vi": "Không ai nên đoán tín hiệu của người đang vận hành.",
+      "en": "Nobody should guess an operator’s signal.",
+      "voiceRole": "f_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n58_co_bich.d27",
+      "vi": "Cô gạch việc đã bàn giao, việc còn chờ để nguyên.",
+      "en": "I mark completed handovers and leave pending items visible.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n58_co_bich.d28",
+      "vi": "Đôi khi tin đúng quan trọng hơn tin đến thật nhanh.",
+      "en": "Sometimes accurate news matters more than being first.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n58_co_bich.d29",
+      "vi": "Người mới cứ hỏi lại, cô thích rõ ràng hơn.",
+      "en": "Newcomers can always ask again. I prefer clarity.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n58_co_bich.d30",
+      "vi": "Sổ ca cất nơi khô, người sau còn cần xem.",
+      "en": "Keep the shift log dry; the next person needs it.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n58_co_bich.r01",
+        "vi": "Cháu lại xem bảng trước ca à? Cô nhớ cháu rồi.",
+        "en": "Checking the board before your shift again? I remember you.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n58_co_bich.r02",
+        "vi": "Cháu hỏi đúng người phụ trách, cô thấy tốt.",
+        "en": "You asked the right person in charge. That is good.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n58_co_bich.r03",
+        "vi": "Gặp cháu ở điểm điều độ, cô nhận ra ngay.",
+        "en": "I recognise you at dispatch now.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n58_co_bich.r04",
+        "vi": "Quen rồi, cô giúp cháu tìm thông tin ca mới.",
+        "en": "Now we know each other, I can help you find the latest shift information.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n58_co_bich.r05",
+        "vi": "Cháu bận tay, cô giữ hộ sổ lúc đội mũ.",
+        "en": "If your hands are full, I can hold the notebook while you put on your hard hat.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n58_co_bich.r06",
+        "vi": "Cần hỏi lịch tổ, cháu nhờ cô xem cùng.",
+        "en": "Ask me if you need help checking the crew schedule.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n58_co_bich.r07",
+        "vi": "Cô coi cháu thân lắm, hết ca hẹn trà ngoài cổng nhé.",
+        "en": "I feel close to you. Let us meet for tea outside the gate after my shift.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n58_co_bich.r08",
+        "vi": "Cháu nhắn cô trước, cô báo lúc đã bàn giao xong.",
+        "en": "Message me first and I will tell you when handover is complete.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n58_co_bich.r09",
+        "vi": "Có chuyện ở ca làm muốn kể, cháu cứ nhắn cô.",
+        "en": "If you want to talk about your shift, send me a message.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n58_co_bich.r10",
+        "vi": "Cô coi cháu như ruột thịt; mở cửa hàng cô phụ giấy tờ.",
+        "en": "You are like family. If you open a shop, I will help with the paperwork.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n58_co_bich.r11",
+        "vi": "Cô tặng bạn tri kỷ cuốn sổ có bìa vải xanh.",
+        "en": "For my closest friend, a blue clothbound notebook.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n58_co_bich.r12",
+        "vi": "Quầy đông, cháu gọi cô sang giúp xếp hàng hóa.",
+        "en": "When the stall is busy, call me to help arrange the stock.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n58_co_bich.g01",
+        "vi": "Sổ ghi ca rất tiện, cô cảm ơn cháu.",
+        "en": "A shift notebook is so useful. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n58_co_bich.g02",
+        "vi": "Quýt ngọt này cô mang về chia với người nhà.",
+        "en": "I will take these sweet mandarins home to share with my family.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n58_co_bich.g03",
+        "vi": "Cô nhận quà nhé, cảm ơn cháu đã nhớ.",
+        "en": "I will accept your gift. Thank you for thinking of me.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n58_co_bich.g04",
+        "vi": "Mùi giấy hơi nồng với cô, nhưng cô rất quý lòng cháu.",
+        "en": "The paper’s scent is a little strong for me, but I appreciate the thought.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2133,
+    "estSec": 142.1,
+    "writtenBy": "G13a3"
+  }
+}

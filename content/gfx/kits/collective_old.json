@@ -1,0 +1,2099 @@
+{
+ "family": "collective_old",
+ "id": 4,
+ "version": 1,
+ "name_vi": "Chung cư cũ / khu tập thể",
+ "maps_from": {
+  "STYLE": [
+   "KTT"
+  ],
+  "RS": [
+   "TEN"
+  ],
+  "overture": "250–1,200 m², width ≥ 10 m, residential street class, built ≤ 1995 when known (XB1 rule)"
+ },
+ "subtypes": {
+  "section": {
+   "w": 0.55,
+   "note": "đơn nguyên: stair bays between flat pairs; balconies on the street face, kitchens/WC on the back"
+  },
+  "gallery": {
+   "w": 0.3,
+   "note": "hành lang: open access gallery along one long face (usually the courtyard face), stairs at the ends"
+  },
+  "panel": {
+   "w": 0.15,
+   "note": "lắp ghép 1980s large precast panels 3.3 m, flat balconies, fewer original openings"
+  }
+ },
+ "dims": {
+  "floors": {
+   "dist": "discrete",
+   "values": {
+    "3": 0.08,
+    "4": 0.37,
+    "5": 0.5,
+    "6": 0.05
+   }
+  },
+  "floorH": {
+   "dist": "discrete",
+   "values": {
+    "3": 0.25,
+    "3.2": 0.5,
+    "3.3": 0.25
+   },
+   "note": "floor-to-floor; slab 0.12"
+  },
+  "plinth": {
+   "dist": "uniform",
+   "min": 0.3,
+   "max": 0.6,
+   "note": "ground floor raised above the courtyard"
+  },
+  "bayW": {
+   "by_subtype": {
+    "section": [
+     3.3,
+     3.6
+    ],
+    "gallery": [
+     3.3,
+     3.6
+    ],
+    "panel": [
+     3.3
+    ]
+   },
+   "note": "facade length / bayW, remainder spread over end bays (end bays 1.2–2.4 m blank)"
+  },
+  "depth": {
+   "range": [
+    8.5,
+    12.5
+   ],
+   "note": "from footprint; < 8.5 m → treat as tube-house terrace (family 1), not this family"
+  },
+  "flatBays": {
+   "section": [
+    2,
+    2,
+    3
+   ],
+   "gallery": [
+    1,
+    2
+   ],
+   "panel": [
+    2
+   ],
+   "note": "bays per flat; a stair bay after every 2 flats (section)"
+  },
+  "roofParapet": {
+   "dist": "uniform",
+   "min": 0.6,
+   "max": 1
+  }
+ },
+ "bay_grammar": {
+  "front": "END · (FLAT×flatBays · [STAIR]) × n · FLAT×flatBays · END    (section)  |  END · FLAT × n · STAIR_END (gallery long face = CORR row)",
+  "vertical": "ground row (G-slot per bay) · upper rows (per-flat-per-floor extension state) · roof edge (parapet + optional tôn shelter)",
+  "sides": "gable ends: blank wall with 1 small window per floor (40 %) + vertical streak decal + optional hanging extension on corner flats",
+  "back": "kitchen/WC windows (small, 0.6 × 0.8, high sill 1.3) + drain stacks + more ad-hoc hanging boxes (intensity × 1.3)",
+  "stacking": "states are chosen per FLAT (all bays of a flat share the state on that floor); P(state == state of the flat below) = 0.35 → vertical columns of cages/extensions appear as in reality"
+ },
+ "states": {
+  "upper": {
+   "ORIG_BALC": {
+    "w": "1.2 - ext",
+    "note": "original open balcony, concrete parapet or original rail"
+   },
+   "ORIG_WIN": {
+    "w": "0.6 - 0.4*ext",
+    "note": "flat wall bay with windows (no balcony on this flat)"
+   },
+   "CAGE": {
+    "w": "0.6 + 0.8*ext",
+    "note": "chuồng cọp: welded steel cage on the balcony or in front of windows, depth 0.4–1.5 m"
+   },
+   "ENCLOSED": {
+    "w": "0.2 + 1.0*ext",
+    "note": "balcony bricked/glazed/tôn-clad into a room"
+   },
+   "HANGING": {
+    "w": "0.05 + 0.9*ext",
+    "note": "cantilevered room on steel brackets, 1.2–2.4 m out (illegal extension)"
+   }
+  },
+  "ground": {
+   "GF_ROOM": {
+    "w": 0.3,
+    "note": "original ground flat: windows + iron gate"
+   },
+   "GF_SHOP": {
+    "w": "0.25 + 0.5*commercial",
+    "note": "room converted to a shop; D3-K shopfront slot on the wall plane"
+   },
+   "GF_EXT": {
+    "w": "0.15 + 0.6*ext*commercial",
+    "note": "single-storey extension into the courtyard/pavement 1.5–4 m, tôn roof; D3-K slot on its front"
+   },
+   "GF_GATE": {
+    "w": 0.1,
+    "note": "steel-bar gate / parking for bikes"
+   }
+  }
+ },
+ "params": {
+  "ext": {
+   "dist": "beta",
+   "a": 2,
+   "b": 2,
+   "note": "extension intensity; +0.15 on commercial streets, −0.2 for panel subtype; clamp 0–1"
+  },
+  "commercial": {
+   "dist": "street",
+   "note": "XB1 street class share: arterial 0.9, local 0.5, alley/courtyard 0.2"
+  },
+  "age": {
+   "dist": "discrete",
+   "values": {
+    "1": 0.15,
+    "2": 0.45,
+    "3": 0.4
+   },
+   "note": "weathering layer 0–3 (aFac bits 4-5); drives streak/damp/rust decal density and paint fade"
+  },
+  "paint": {
+   "dist": "palette",
+   "palette": "f4.paint",
+   "note": "one block colour; 25 % of blocks two-tone (base band ground floor in grey/ochre)"
+  },
+  "flatRepaint": {
+   "dist": "bernoulli",
+   "p": "0.15 + 0.25*ext",
+   "note": "per-flat repaint patch in a different palette colour (owner pride / renovation)"
+  },
+  "cageCell": {
+   "dist": "uniform_int",
+   "min": 0,
+   "max": 3,
+   "per": "flat",
+   "atlas": "f4_trim_cage 2×2"
+  },
+  "cageDepth": {
+   "dist": "discrete",
+   "values": {
+    "1": 0.3,
+    "0.4": 0.2,
+    "0.7": 0.35,
+    "1.5": 0.15
+   },
+   "per": "flat"
+  },
+  "cageRoof": {
+   "dist": "discrete",
+   "values": {
+    "none": 0.3,
+    "ton_flat": 0.45,
+    "ton_slope": 0.25
+   },
+   "per": "flat"
+  },
+  "enclMat": {
+   "dist": "discrete",
+   "values": {
+    "paint2": 0.4,
+    "patchwork": 0.35,
+    "glass_alu": 0.25
+   },
+   "per": "flat"
+  },
+  "hangDepth": {
+   "dist": "uniform",
+   "min": 1.2,
+   "max": 2.4,
+   "per": "flat"
+  },
+  "winCell": {
+   "dist": "uniform_int",
+   "min": 0,
+   "max": 15,
+   "per": "flat",
+   "atlas": "f4_trim_windows 4×4",
+   "note": "one flat keeps the same window cell on all its bays"
+  },
+  "doorCell": {
+   "dist": "uniform_int",
+   "min": 0,
+   "max": 8,
+   "per": "bay",
+   "atlas": "f4_trim_doors 3×3"
+  },
+  "hood": {
+   "dist": "bernoulli",
+   "p": 0.45,
+   "per": "block",
+   "note": "concrete sun hoods over windows"
+  },
+  "parapetType": {
+   "dist": "discrete",
+   "values": {
+    "solid": 0.5,
+    "rail_orig": 0.3,
+    "breeze": 0.2
+   },
+   "per": "block"
+  },
+  "roofShelter": {
+   "dist": "discrete",
+   "values": {
+    "none": 0.35,
+    "partial": 0.4,
+    "full": 0.25
+   },
+   "note": "mái tôn chống nóng on steel posts over the flat roof"
+  },
+  "roofShelterPitch": {
+   "dist": "discrete",
+   "values": {
+    "mono": 0.45,
+    "gable": 0.55
+   }
+  },
+  "roofSheds": {
+   "dist": "poisson",
+   "mean": "0.6 + 1.4*ext",
+   "per": "roof",
+   "note": "small tôn/brick rooms on the roof"
+  },
+  "tanks": {
+   "dist": "poisson",
+   "mean": "0.35 * flats_top",
+   "note": "inox horizontal 70 %, blue vertical 30 %"
+  },
+  "solar": {
+   "dist": "poisson",
+   "mean": "0.12 * flats_top"
+  },
+  "antennas": {
+   "dist": "poisson",
+   "mean": 2.5
+  },
+  "roofLaundry": {
+   "dist": "bernoulli",
+   "p": 0.55
+  },
+  "clutter": {
+   "dist": "per_bay",
+   "note": "XD3 facade clutter ids: ac_unit (P 0.35 per flat-floor, on cage/hanging fronts or brackets), laundry_pole (0.45), plants (0.4), bird_cage (0.08); fallback parts below"
+  },
+  "decals": {
+   "streaks": "age*0.6 per window sill",
+   "damp_base": "age ≥ 2 → full-width base band",
+   "rust_runs": "per cage anchor, P = 0.25*age"
+  }
+ },
+ "palette": {
+  "f4.paint": [
+   {
+    "c": "#D8B66C",
+    "w": 0.22,
+    "n": "faded ochre"
+   },
+   {
+    "c": "#E4D3A6",
+    "w": 0.16,
+    "n": "pale yellow"
+   },
+   {
+    "c": "#CFC9BC",
+    "w": 0.16,
+    "n": "render grey"
+   },
+   {
+    "c": "#B9CDBE",
+    "w": 0.1,
+    "n": "faded mint"
+   },
+   {
+    "c": "#AFC2CB",
+    "w": 0.08,
+    "n": "faded blue"
+   },
+   {
+    "c": "#D9A88E",
+    "w": 0.08,
+    "n": "salmon"
+   },
+   {
+    "c": "#E6DDCB",
+    "w": 0.12,
+    "n": "off-white"
+   },
+   {
+    "c": "#C8B49A",
+    "w": 0.08,
+    "n": "sand"
+   }
+  ],
+  "f4.paint2": [
+   {
+    "c": "#E9E1CF"
+   },
+   {
+    "c": "#F0C98A"
+   },
+   {
+    "c": "#A9C6D9"
+   },
+   {
+    "c": "#C3D7A8"
+   },
+   {
+    "c": "#E8B0A0"
+   },
+   {
+    "c": "#DADADA"
+   }
+  ],
+  "f4.steel": [
+   {
+    "c": "#4E6B5A",
+    "n": "faded green"
+   },
+   {
+    "c": "#6B4A3A",
+    "n": "rust brown"
+   },
+   {
+    "c": "#6E7C86",
+    "n": "grey-blue"
+   },
+   {
+    "c": "#5B4F48",
+    "n": "raw rusty"
+   }
+  ],
+  "f4.ton": [
+   {
+    "c": "#8FA3AE"
+   },
+   {
+    "c": "#A7AFA9"
+   },
+   {
+    "c": "#9C6E4F"
+   },
+   {
+    "c": "#5F7E9C"
+   },
+   {
+    "c": "#B4A992"
+   }
+  ],
+  "note": "albedo sRGB; paints stay inside XD1 wall albedo range (linear 0.25–0.65). Texture tokens multiply: tint = palette / albedo-mean of the neutral texture"
+ },
+ "modules": {
+  "END_WALL": {
+   "W": "1.2..2.4",
+   "parts": [],
+   "note": "plain wall quad only (assembler), optional vertical drain pipe c([0.3,H/2,0.08],[0.05,0.05,H])",
+   "tris": 2
+  },
+  "ORIG_WIN": {
+   "vars": {
+    "ww": 1.2,
+    "wh": 1.4,
+    "sill": 0.9
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill+wh/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      "ww",
+      "wh"
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2-0.03",
+      "sill+wh/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      "wh",
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww+0.03",
+      "sill+wh/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      "wh",
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill+wh+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "ww+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill-0.03",
+      0.03
+     ],
+     "s": [
+      "ww+0.2",
+      0.06,
+      0.18
+     ],
+     "m": "f4.trim.frame"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-ww/2+ww/2",
+      "sill+wh+0.12",
+      "0.3/2"
+     ],
+     "s": [
+      "ww+0.4",
+      0.08,
+      0.3
+     ],
+     "m": "f4.trim.frame",
+     "if": "hood"
+    }
+   ],
+   "tris": 62
+  },
+  "ORIG_BALC": {
+   "vars": {
+    "D": 1.1
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.06,
+      "D/2"
+     ],
+     "s": [
+      "W-0.2",
+      0.12,
+      "D"
+     ],
+     "m": "f4.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.5,
+      "D-0.05"
+     ],
+     "s": [
+      "W-0.2",
+      0.88,
+      0.1
+     ],
+     "m": "f4.wall",
+     "if": "parapet_solid"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      0.55,
+      "D-0.05"
+     ],
+     "s": [
+      "W-0.2",
+      0.9
+     ],
+     "m": "f4.trim.cage",
+     "cell": 0,
+     "if": "parapet_rail"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      1,
+      "D-0.05"
+     ],
+     "s": [
+      "W-0.2",
+      0.04,
+      0.06
+     ],
+     "m": "f4.steel",
+     "if": "parapet_rail"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      0.5,
+      "D/2"
+     ],
+     "s": [
+      0.1,
+      0.88,
+      "D"
+     ],
+     "m": "f4.wall",
+     "if": "parapet_solid",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-0.1",
+      0.5,
+      "D/2"
+     ],
+     "s": [
+      0.1,
+      0.88,
+      "D"
+     ],
+     "m": "f4.wall",
+     "if": "parapet_solid",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0.45+0.9/2",
+      "0+2.2/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      0.9,
+      2.2
+     ],
+     "m": "f4.trim.doors",
+     "cell": "$doorCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.45-0.03",
+      "0+2.2/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.2,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.45+0.9+0.03",
+      "0+2.2/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.2,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.45+0.9/2",
+      "0+2.2+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "0.9+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W-1.65+1.2/2",
+      "0.9+1.4/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      1.2,
+      1.4
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65-0.03",
+      "0.9+1.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65+1.2+0.03",
+      "0.9+1.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65+1.2/2",
+      "0.9+1.4+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "1.2+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65+1.2/2",
+      "0.9-0.03",
+      0.03
+     ],
+     "s": [
+      "1.2+0.2",
+      0.06,
+      0.18
+     ],
+     "m": "f4.trim.frame"
+    }
+   ],
+   "tris": 140
+  },
+  "CAGE": {
+   "vars": {
+    "D": "$cageDepth",
+    "ch": "H-0.25"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.04,
+      "D/2"
+     ],
+     "s": [
+      "W-0.1",
+      0.08,
+      "D"
+     ],
+     "m": "f4.steel"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "ch/2+0.08",
+      "D"
+     ],
+     "s": [
+      "W-0.1",
+      "ch"
+     ],
+     "m": "f4.trim.cage",
+     "cell": "$cageCell"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.05,
+      "ch/2+0.08",
+      "D/2"
+     ],
+     "s": [
+      "D",
+      "ch"
+     ],
+     "m": "f4.trim.cage",
+     "cell": "$cageCell",
+     "ry": -90,
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W-0.05",
+      "ch/2+0.08",
+      "D/2"
+     ],
+     "s": [
+      "D",
+      "ch"
+     ],
+     "m": "f4.trim.cage",
+     "cell": "$cageCell",
+     "ry": 90,
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      "ch/2+0.08",
+      "D"
+     ],
+     "s": [
+      0.04,
+      "ch",
+      0.04
+     ],
+     "m": "f4.steel",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-0.05",
+      "ch/2+0.08",
+      "D"
+     ],
+     "s": [
+      0.04,
+      "ch",
+      0.04
+     ],
+     "m": "f4.steel",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H-0.1",
+      "D/2+0.05"
+     ],
+     "s": [
+      "W",
+      "D+0.2"
+     ],
+     "m": "f4.ton",
+     "rx": -80,
+     "if": "cage_ton_slope"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H-0.15",
+      "D/2"
+     ],
+     "s": [
+      "W",
+      "D"
+     ],
+     "m": "f4.ton",
+     "rx": -90,
+     "if": "cage_ton_flat"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0.45+0.9/2",
+      "0+2.2/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      0.9,
+      2.2
+     ],
+     "m": "f4.trim.doors",
+     "cell": "$doorCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.45-0.03",
+      "0+2.2/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.2,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.45+0.9+0.03",
+      "0+2.2/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.2,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.45+0.9/2",
+      "0+2.2+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "0.9+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W-1.65+1.2/2",
+      "0.9+1.4/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      1.2,
+      1.4
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65-0.03",
+      "0.9+1.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65+1.2+0.03",
+      "0.9+1.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65+1.2/2",
+      "0.9+1.4+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "1.2+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.65+1.2/2",
+      "0.9-0.03",
+      0.03
+     ],
+     "s": [
+      "1.2+0.2",
+      0.06,
+      0.18
+     ],
+     "m": "f4.trim.frame"
+    }
+   ],
+   "tris": 150,
+   "note": "T1/T0: sides dropped, front grille only (alpha-test, no blend). Cage alpha uses alphaToCoverage on MSAA profiles, alphaTest 0.5 elsewhere."
+  },
+  "ENCLOSED": {
+   "vars": {
+    "D": 1.1
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H/2",
+      "D/2"
+     ],
+     "s": [
+      "W-0.1",
+      "H-0.02",
+      "D"
+     ],
+     "m": "$enclMat"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      1.6,
+      "D+0.01"
+     ],
+     "s": [
+      1.6,
+      1.2
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell",
+     "if": "encl_not_glass"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H+0.02",
+      "D/2+0.1"
+     ],
+     "s": [
+      "W+0.1",
+      0.06,
+      "D+0.3"
+     ],
+     "m": "f4.ton",
+     "tier": "MOBILE"
+    }
+   ],
+   "tris": 40
+  },
+  "HANGING": {
+   "vars": {
+    "D": "$hangDepth",
+    "y0": 0.25
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H/2+y0/2",
+      "D/2"
+     ],
+     "s": [
+      "W-0.2",
+      "H-y0",
+      "D"
+     ],
+     "m": "$enclMat"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      1.7,
+      "D+0.01"
+     ],
+     "s": [
+      1.4,
+      1.1
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell",
+     "if": "encl_not_glass"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      "y0-0.3",
+      "D/2"
+     ],
+     "s": [
+      0.06,
+      0.06,
+      "D*1.15"
+     ],
+     "m": "f4.steel",
+     "rx": 35
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-0.25",
+      "y0-0.3",
+      "D/2"
+     ],
+     "s": [
+      0.06,
+      0.06,
+      "D*1.15"
+     ],
+     "m": "f4.steel",
+     "rx": 35
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "y0",
+      "D/2"
+     ],
+     "s": [
+      "W-0.2",
+      0.08,
+      "D"
+     ],
+     "m": "f4.steel"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H+0.05",
+      "D/2+0.1"
+     ],
+     "s": [
+      "W",
+      "D+0.3"
+     ],
+     "m": "f4.ton",
+     "rx": -80
+    }
+   ],
+   "tris": 60,
+   "note": "bracket count 2 (W ≤ 3.6) or 3; T1: brackets dropped"
+  },
+  "STAIR": {
+   "vars": {
+    "sw": "W-0.6"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H/2+H*0.25",
+      0
+     ],
+     "s": [
+      "sw",
+      "H-0.9"
+     ],
+     "m": "f4.breeze",
+     "if": "stair_breeze"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "H*0.5",
+      0.08
+     ],
+     "s": [
+      "W-0.4",
+      0.12,
+      0.25
+     ],
+     "m": "f4.concrete"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "H/2+H*0.25",
+      -0.6
+     ],
+     "s": [
+      "sw",
+      "H-0.9"
+     ],
+     "m": "f4.dark",
+     "tier": "LITE"
+    }
+   ],
+   "ground": [
+    {
+     "t": "p",
+     "p": [
+      "W/2-0.7+1.4/2",
+      "0+2.4/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      1.4,
+      2.4
+     ],
+     "m": "f4.trim.doors",
+     "cell": 0
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-0.7-0.03",
+      "0+2.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-0.7+1.4+0.03",
+      "0+2.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-0.7+1.4/2",
+      "0+2.4+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "1.4+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    }
+   ],
+   "tris": 30
+  },
+  "CORR": {
+   "vars": {
+    "D": 1.5
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.06,
+      "D/2"
+     ],
+     "s": [
+      "W",
+      0.12,
+      "D"
+     ],
+     "m": "f4.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      0.55,
+      "D-0.05"
+     ],
+     "s": [
+      "W",
+      0.95,
+      0.1
+     ],
+     "m": "f4.wall",
+     "if": "parapet_solid"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      0.55,
+      "D-0.05"
+     ],
+     "s": [
+      "W",
+      0.95
+     ],
+     "m": "f4.breeze",
+     "if": "parapet_breeze"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      0.55,
+      "D-0.05"
+     ],
+     "s": [
+      "W",
+      0.95
+     ],
+     "m": "f4.trim.cage",
+     "cell": 0,
+     "if": "parapet_rail"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.12,
+      "H/2",
+      "D-0.12"
+     ],
+     "s": [
+      0.22,
+      "H",
+      0.22
+     ],
+     "m": "f4.concrete"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0.4+0.9/2",
+      "0+2.2/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      0.9,
+      2.2
+     ],
+     "m": "f4.trim.doors",
+     "cell": "$doorCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.4-0.03",
+      "0+2.2/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.2,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.4+0.9+0.03",
+      "0+2.2/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.2,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.4+0.9/2",
+      "0+2.2+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "0.9+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W-1.5+1/2",
+      "1.1+1/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      1,
+      1
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.5-0.03",
+      "1.1+1/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.5+1+0.03",
+      "1.1+1/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.5+1/2",
+      "1.1+1+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "1+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.5+1/2",
+      "1.1-0.03",
+      0.03
+     ],
+     "s": [
+      "1+0.2",
+      0.06,
+      0.18
+     ],
+     "m": "f4.trim.frame"
+    }
+   ],
+   "tris": 120,
+   "note": "gallery row: later enclosures happen per flat by replacing the corridor segment parapet with CAGE front (P = 0.4*ext)"
+  },
+  "GF_ROOM": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0.4+1/2",
+      "0+2.3/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      1,
+      2.3
+     ],
+     "m": "f4.trim.doors",
+     "cell": "$doorCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.4-0.03",
+      "0+2.3/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.3,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.4+1+0.03",
+      "0+2.3/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      2.3,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0.4+1/2",
+      "0+2.3+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "1+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W-1.6+1.2/2",
+      "0.9+1.4/2",
+      "-0.15+0.01"
+     ],
+     "s": [
+      1.2,
+      1.4
+     ],
+     "m": "f4.trim.windows",
+     "cell": "$winCell"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.6-0.03",
+      "0.9+1.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.6+1.2+0.03",
+      "0.9+1.4/2",
+      "-0.15/2"
+     ],
+     "s": [
+      0.06,
+      1.4,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.6+1.2/2",
+      "0.9+1.4+0.03",
+      "-0.15/2"
+     ],
+     "s": [
+      "1.2+0.12",
+      0.06,
+      0.15
+     ],
+     "m": "f4.trim.frame",
+     "tier": "MOBILE"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W-1.6+1.2/2",
+      "0.9-0.03",
+      0.03
+     ],
+     "s": [
+      "1.2+0.2",
+      0.06,
+      0.18
+     ],
+     "m": "f4.trim.frame"
+    }
+   ],
+   "tris": 90
+  },
+  "GF_SHOP": {
+   "slot": "D3K.shopfront",
+   "slot_box": {
+    "u": "0..W",
+    "y": "0..3.0",
+    "note": "wall-plane slot; shutter/awning/sign anchors per D3-K; bay height clamps to floorH − 0.2"
+   },
+   "tris": "slot"
+  },
+  "GF_EXT": {
+   "vars": {
+    "D": "1.5..4.0",
+    "eh": 3
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "W/2",
+      "eh/2",
+      "D/2"
+     ],
+     "s": [
+      "W",
+      "eh",
+      "D"
+     ],
+     "m": "$gfExtMat"
+    },
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      "eh+0.25",
+      "D/2"
+     ],
+     "s": [
+      "W+0.2",
+      "D+0.4"
+     ],
+     "m": "f4.ton",
+     "rx": -84
+    }
+   ],
+   "slot": "D3K.shopfront on the front face (z = D), sign band on the tôn edge",
+   "tris": 24
+  },
+  "GF_GATE": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "W/2",
+      1.2,
+      0.02
+     ],
+     "s": [
+      "W-0.4",
+      2.4
+     ],
+     "m": "f4.trim.cage",
+     "cell": 2
+    }
+   ],
+   "tris": 4
+  }
+ },
+ "roof": {
+  "PARAPET": {
+   "parts_per_m": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      "$parapetH/2",
+      -0.06
+     ],
+     "s": [
+      1,
+      "$parapetH",
+      0.12
+     ],
+     "m": "f4.wall"
+    }
+   ],
+   "note": "run along roof edge; coping b 0.2 × 0.05 on top (FULL)"
+  },
+  "TON_SHELTER": {
+   "posts": "steel 0.08 box every 3.3 m",
+   "h": "2.2..2.8",
+   "cover": {
+    "partial": "30–70 % of roof, aligned to stair cores",
+    "full": "90 %"
+   },
+   "pitch": "8–12°",
+   "mat": "f4.ton",
+   "overhang": 0.3,
+   "tris": "≈ 12 per post + 4 per roof plane"
+  },
+  "SHED": {
+   "size": [
+    [
+     2.2,
+     3.5
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2.3,
+     2.5
+    ]
+   ],
+   "mat": [
+    "f4.ton",
+    "f4.wall2"
+   ],
+   "door": "f4.trim.doors cell 1|2"
+  },
+  "TANK_INOX": {
+   "c": [
+    0.5,
+    0.5,
+    1.6
+   ],
+   "rot": "rz 90 on a 0.5 m steel stand",
+   "m": "f4.inox",
+   "tris": 60
+  },
+  "TANK_BLUE": {
+   "c": [
+    0.55,
+    0.55,
+    1.2
+   ],
+   "m": "f4.plastic_blue",
+   "tris": 40
+  },
+  "SOLAR": {
+   "card": "f4_trim_roof_clutter cell 2",
+   "size": [
+    1.8,
+    1.4
+   ],
+   "tris": 2,
+   "note": "FULL: tubes as 1 box + tank c"
+  },
+  "ANTENNA": {
+   "c": [
+    0.02,
+    0.025,
+    "3..6"
+   ],
+   "m": "f4.steel",
+   "cross": "b 1.2 × 0.02 × 0.02 at top",
+   "tris": 30
+  },
+  "LAUNDRY": {
+   "card": "f4_trim_roof_clutter cell 5",
+   "size": [
+    3,
+    1.2
+   ],
+   "tris": 2,
+   "wind": "vertex sway 3 cm, phase by hash"
+  }
+ },
+ "clutter_fallback": {
+  "ac_unit": {
+   "t": "b",
+   "p": [
+    0,
+    0.3,
+    0.15
+   ],
+   "s": [
+    0.8,
+    0.55,
+    0.28
+   ],
+   "m": "f4.ac"
+  },
+  "laundry_pole": {
+   "t": "c",
+   "p": [
+    0,
+    0,
+    0
+   ],
+   "s": [
+    0.015,
+    0.015,
+    2.4
+   ],
+   "m": "f4.steel",
+   "rz": 90
+  },
+  "plant_box": {
+   "t": "b",
+   "p": [
+    0,
+    0.15,
+    0.1
+   ],
+   "s": [
+    0.6,
+    0.3,
+    0.2
+   ],
+   "m": "f4.pot"
+  }
+ },
+ "night": {
+  "unit": "per flat per floor (all window cells of a flat share one light state)",
+  "occupancy": {
+   "18-19": 0.55,
+   "19-22": 0.82,
+   "22-23": 0.55,
+   "23-24": 0.3,
+   "0-5": 0.06,
+   "5-6": 0.35,
+   "6-7": 0.5,
+   "7-17": 0.05
+  },
+  "colour": {
+   "tube_cool_6000K": 0.42,
+   "bulb_warm_2700K": 0.33,
+   "tv_blue_flicker": 0.13,
+   "altar_red": 0.04,
+   "curtain_warm": 0.08
+  },
+  "atlas": "f4_night_windows 4×4 (cells 0–15 classified in index.json); day: f4_day_windows",
+  "stair": "stair bays: one bare bulb per landing 18:00–23:00 (P 0.6), else dark",
+  "shops": "GF_SHOP / GF_EXT follow D3/D8 shop hours"
+ },
+ "lod": {
+  "lod0_tris_cap": 30000,
+  "lod0_per_bay_floor": [
+   40,
+   160
+  ],
+  "lod1": "card per face: albedo + height (reveals, cage depth) + glass/emissive mask; cage depth faked by parallax-lite",
+  "lod2": "box + parapet line + roof colour + night window mask per flat",
+  "tiers": {
+   "FULL": "all parts",
+   "MOBILE": "no cage sides, no jambs (reveal in texture), brackets kept",
+   "LITE": "front planes only; cages = alpha planes; roof clutter = cards; extensions as boxes; no decals beyond streaks"
+  }
+ },
+ "signature": [
+  "subtype",
+  "floors",
+  "bayW",
+  "paint",
+  "parapetType",
+  "hood",
+  "roofShelter",
+  "age",
+  "flatStates(hash of per-flat state grid)",
+  "ext:q0.2"
+ ],
+ "neighbour_rule": "XB1: within 60 m along the same street, signatures must differ AND the Hamming distance over the first 8 fields must be ≥ 3; else re-roll (max 8 tries, then accept the best and log)",
+ "materials": {
+  "f4.wall": {
+   "class": "wall_paint",
+   "tex": "f4_wall_render_neutral",
+   "alt": [
+    "f4_wall_paint_ochre",
+    "f4_wall_paint_mint",
+    "f4_wall_paint_pink",
+    "f4_wall_render_spalled_brick"
+   ],
+   "tile": [
+    4,
+    4
+   ],
+   "tint": "$paint",
+   "rough": 0.88,
+   "metal": 0,
+   "normal": {
+    "from": "height",
+    "radius_px": 6,
+    "strength": 0.6
+   },
+   "note": "alt textures chosen per block by paint: ochre/yellow → f4_wall_paint_ochre (no tint), mint/blue → mint, salmon → pink, others → neutral + tint; spalled = per-flat patch layer at age 3"
+  },
+  "f4.wall2": {
+   "class": "wall_paint",
+   "tex": "f4_wall_render_neutral",
+   "tile": [
+    4,
+    4
+   ],
+   "tint": "$paint2",
+   "rough": 0.85
+  },
+  "f4.panel": {
+   "class": "concrete",
+   "tex": "f4_wall_precast_panel",
+   "tile": [
+    6.6,
+    5.8
+   ],
+   "rough": 0.9,
+   "normal": {
+    "from": "height",
+    "radius_px": 4,
+    "strength": 0.8
+   },
+   "note": "panel subtype; joints must align to floor lines: v offset = plinth"
+  },
+  "f4.concrete": {
+   "class": "concrete",
+   "tex": "f4_wall_render_neutral",
+   "tile": [
+    4,
+    4
+   ],
+   "tint": "#BDB8AE",
+   "rough": 0.92
+  },
+  "f4.breeze": {
+   "class": "cutout",
+   "tex": "f4_breeze_block",
+   "tile": [
+    1.6,
+    1.6
+   ],
+   "alpha": "luma < 0.12 → discard (bake to alpha channel in X0e)",
+   "rough": 0.9
+  },
+  "f4.patchwork": {
+   "class": "metal_sheet",
+   "tex": "f4_extension_patchwork",
+   "tile": [
+    3,
+    3
+   ],
+   "rough": 0.6,
+   "metal": 0.25,
+   "normal": {
+    "from": "height",
+    "radius_px": 8,
+    "strength": 0.8
+   }
+  },
+  "f4.glass_alu": {
+   "class": "glass",
+   "tint": "#5D6E73",
+   "rough": 0.15,
+   "note": "enclosure glazing with alu frame: use f5.trim.apt cell 0 as front image"
+  },
+  "f4.trim.windows": {
+   "class": "trim",
+   "tex": "f4_trim_windows",
+   "grid": [
+    4,
+    4
+   ],
+   "rough": 0.7,
+   "emissive_night": "f4_night_windows (same grid; light state per flat)",
+   "day_inside": "f4_day_windows"
+  },
+  "f4.trim.doors": {
+   "class": "trim",
+   "tex": "f4_trim_doors",
+   "grid": [
+    3,
+    3
+   ],
+   "rough": 0.7,
+   "crop": "each cell includes some surrounding wall; UV inset 6 % to the opening"
+  },
+  "f4.trim.cage": {
+   "class": "cutout",
+   "tex": "f4_trim_cage",
+   "grid": [
+    2,
+    2
+   ],
+   "alpha": "png alpha",
+   "tint": "$steel",
+   "rough": 0.55,
+   "metal": 0.6
+  },
+  "f4.trim.frame": {
+   "class": "concrete",
+   "tint": "#CFC9BC",
+   "rough": 0.9,
+   "note": "jambs/sills/hoods: flat colour, takes the block paint × 1.05"
+  },
+  "f4.steel": {
+   "class": "metal",
+   "tint": "$steel",
+   "rough": 0.55,
+   "metal": 0.7
+  },
+  "f4.ton": {
+   "class": "metal_sheet",
+   "tex": "f6_tole_corrugated_rusty",
+   "alt": [
+    "f6_roof_galv"
+   ],
+   "tile": [
+    3,
+    3
+   ],
+   "tint": "$ton",
+   "rough": 0.55,
+   "metal": 0.4
+  },
+  "f4.roof": {
+   "class": "roof_flat",
+   "tex": "f4_roof_flat",
+   "tile": [
+    6,
+    6
+   ],
+   "rough": 0.92
+  },
+  "f4.ground": {
+   "class": "ground",
+   "tex": "f4_ground_courtyard",
+   "tile": [
+    6,
+    6
+   ],
+   "rough": 0.9
+  },
+  "f4.dark": {
+   "class": "flat",
+   "tint": "#2A2420",
+   "rough": 1
+  },
+  "f4.inox": {
+   "class": "metal",
+   "tint": "#C9CED1",
+   "rough": 0.3,
+   "metal": 1
+  },
+  "f4.plastic_blue": {
+   "class": "plastic",
+   "tint": "#2F6FB0",
+   "rough": 0.45
+  },
+  "f4.ac": {
+   "class": "plastic",
+   "tint": "#E4E2DC",
+   "rough": 0.5
+  },
+  "f4.pot": {
+   "class": "plastic",
+   "tint": "#B87453",
+   "rough": 0.8
+  },
+  "f4.roof_clutter": {
+   "class": "cutout",
+   "tex": "f4_trim_roof_clutter",
+   "grid": [
+    3,
+    3
+   ],
+   "alpha": "png alpha",
+   "note": "far cards (LOD1 bake + T1)"
+  },
+  "f4.decal.streaks": {
+   "class": "decal",
+   "tex": "f4_decal_streaks",
+   "size": [
+    1.4,
+    2.5
+   ],
+   "blend": "multiply"
+  },
+  "f4.decal.damp": {
+   "class": "decal",
+   "tex": "f4_decal_damp_base",
+   "size": [
+    4,
+    1.2
+   ],
+   "blend": "multiply"
+  },
+  "f4.decal.rust": {
+   "class": "decal",
+   "tex": "f4_decal_rust_runs",
+   "size": [
+    1.2,
+    1.5
+   ],
+   "blend": "multiply"
+  }
+ }
+}

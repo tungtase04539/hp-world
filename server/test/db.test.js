@@ -16,7 +16,9 @@ async function fresh() {
   const db = await createDb(cfg);
   if (url) {
     // clean slate on the shared test database
-    await db.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+    const target = new URL(url);
+    assert.ok(['127.0.0.1', 'localhost'].includes(target.hostname) && target.pathname === '/hp_test', 'reset only disposable local hp_test');
+    await db.exec('DROP SCHEMA IF EXISTS game CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   }
   return db;
 }
@@ -79,6 +81,7 @@ test(`[${label}] query / one / tx / types`, async () => {
     const r = await db.query(`UPDATE invites SET note = 'x' WHERE id = $1`, [inv.id]);
     assert.equal(r.rowCount, 1);
     assert.equal(await db.one(`SELECT 1 AS x WHERE false`), null);
+    assert.equal((await db.one("SELECT DATE '2026-10-25' AS day")).day, '2026-10-25', 'calendar date must survive JSON in VN timezone');
     assert.ok((await db.ping()) >= 0);
     // playtime upsert pattern
     for (let i = 0; i < 2; i++) {

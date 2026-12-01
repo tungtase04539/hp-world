@@ -1,0 +1,53 @@
+{
+  "apiVersion": 1,
+  "package": "A",
+  "imports": [
+    "js/shared/talent/branches-a.js",
+    "server/src/game/talent/effects-a.js"
+  ],
+  "hooks": [
+    {
+      "service": "jobs3",
+      "event": "pack",
+      "handler": "createEffectsA.action",
+      "transactional": true
+    },
+    {
+      "service": "quan",
+      "event": "hold_order",
+      "handler": "createEffectsA.action",
+      "transactional": true
+    },
+    {
+      "service": "vehicles",
+      "event": "pickup",
+      "handler": "createEffectsA.action",
+      "transactional": true
+    },
+    {
+      "service": "quan",
+      "event": "cook",
+      "handler": "createEffectsA.action",
+      "transactional": true
+    },
+    {
+      "service": "quest3",
+      "event": "retry",
+      "handler": "createEffectsA.action",
+      "transactional": true
+    }
+  ],
+  "catalogFiles": [
+    "js/shared/talent/branches-a.js"
+  ],
+  "i18nFiles": [
+    "js/shared/talent/branches-a.js"
+  ],
+  "pagesFiles": [
+    "js/shared/talent/branches-a.js"
+  ],
+  "dockerFiles": [
+    "js/shared/talent/branches-a.js",
+    "server/src/game/talent/effects-a.js"
+  ]
+}

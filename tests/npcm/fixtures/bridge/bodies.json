@@ -1,0 +1,630 @@
+{
+  "schema": "npcm-bodies/1",
+  "phase": 1,
+  "bodies": [
+    {
+      "id": "guide",
+      "canonicalId": "npc.n01_linh",
+      "row": 1,
+      "named": true,
+      "sex": "F",
+      "age": 24,
+      "band": "Y",
+      "zone": "K1",
+      "heightM": 1.6,
+      "clipClass": "f_y",
+      "concept": {
+        "option": 1,
+        "regenerated": false
+      },
+      "rigSha256": "be66f40900e7e5fa2b4b0558b02b76574135a87bc101575e2e4cb70f4225c153",
+      "status": "ready",
+      "files": {
+        "l1": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "l0": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_lite": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_t2": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_t3": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "tile128": {
+          "path": "fixture/tile",
+          "bytes": 10,
+          "sha256": "2288899fa75df26e688ec91f7e791e944a938a9514219bd6512ffb1a89029adc",
+          "textures": [
+            {
+              "w": 1,
+              "h": 1,
+              "gpuBytes": 4
+            }
+          ]
+        },
+        "tile256": {
+          "path": "fixture/tile",
+          "bytes": 10,
+          "sha256": "2288899fa75df26e688ec91f7e791e944a938a9514219bd6512ffb1a89029adc",
+          "textures": [
+            {
+              "w": 1,
+              "h": 1,
+              "gpuBytes": 4
+            }
+          ]
+        }
+      },
+      "crown": 1.5800001621246338,
+      "sockets": [
+        [
+          "S_HEAD_TOP",
+          "Head",
+          [
+            -2.6595425605773926,
+            24.35650062561035,
+            -0.7744400501251221
+          ],
+          true
+        ],
+        [
+          "S_FACE",
+          "headfront",
+          [
+            0.12807384133338928,
+            6.3570990562438965,
+            8.235486030578613
+          ],
+          true
+        ],
+        [
+          "S_NECK",
+          "neck",
+          [
+            0.047040656208992004,
+            3.6650795936584473,
+            5.951798439025879
+          ],
+          false
+        ],
+        [
+          "S_CHEST",
+          "Spine02",
+          [
+            0.07740052044391632,
+            5.298754692077637,
+            13.780508995056152
+          ],
+          false
+        ],
+        [
+          "S_BACK",
+          "Spine02",
+          [
+            -0.14383384585380554,
+            4.158536911010742,
+            -11.062970161437988
+          ],
+          true
+        ],
+        [
+          "S_SH_R",
+          "RightShoulder",
+          [
+            1.1967957019805908,
+            -5.691893577575684,
+            4.846158504486084
+          ],
+          false
+        ],
+        [
+          "S_SH_L",
+          "LeftShoulder",
+          [
+            0.1493399441242218,
+            -7.896275043487549,
+            6.581513404846191
+          ],
+          true
+        ],
+        [
+          "S_RH",
+          "RightHand",
+          [
+            0.5159591436386108,
+            10.245360374450684,
+            1.4876368045806885
+          ],
+          true
+        ],
+        [
+          "S_LH",
+          "LeftHand",
+          [
+            1.4129443168640137,
+            11.673870086669922,
+            -0.3300018310546875
+          ],
+          true
+        ],
+        [
+          "S_HIP_L",
+          "Hips",
+          [
+            -17.427440643310547,
+            -0.2426658570766449,
+            2.1003103256225586
+          ],
+          false
+        ],
+        [
+          "S_HIP_R",
+          "Hips",
+          [
+            17.4650936126709,
+            0.09619345515966415,
+            1.7740389108657837
+          ],
+          false
+        ],
+        [
+          "S_FOREARM_L",
+          "LeftForeArm",
+          [
+            0.16918045282363892,
+            -4.8989481925964355,
+            5.700736999511719
+          ],
+          true
+        ]
+      ],
+      "restWorld": null,
+      "tint": {
+        "bottom": "#0f0e0b",
+        "skin": "#0f0906",
+        "top": "#f9ebd8"
+      }
+    },
+    {
+      "id": "thao_hoa",
+      "canonicalId": "npc.n02_chi_thao",
+      "row": 2,
+      "named": true,
+      "sex": "F",
+      "age": 24,
+      "band": "Y",
+      "zone": "K1",
+      "heightM": 1.6,
+      "clipClass": "f_y",
+      "concept": {
+        "option": 2,
+        "regenerated": true
+      },
+      "rigSha256": "08419ef042fa1067bd20a0a43faaacded499b40e5e33177c93d48ee220d36b1e",
+      "status": "ready",
+      "files": {
+        "l1": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "l0": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_lite": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_t2": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_t3": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "tile128": {
+          "path": "fixture/tile",
+          "bytes": 10,
+          "sha256": "2288899fa75df26e688ec91f7e791e944a938a9514219bd6512ffb1a89029adc",
+          "textures": [
+            {
+              "w": 1,
+              "h": 1,
+              "gpuBytes": 4
+            }
+          ]
+        },
+        "tile256": {
+          "path": "fixture/tile",
+          "bytes": 10,
+          "sha256": "2288899fa75df26e688ec91f7e791e944a938a9514219bd6512ffb1a89029adc",
+          "textures": [
+            {
+              "w": 1,
+              "h": 1,
+              "gpuBytes": 4
+            }
+          ]
+        }
+      },
+      "crown": 1.5800001621246338,
+      "sockets": [
+        [
+          "S_HEAD_TOP",
+          "Head",
+          [
+            -2.6595425605773926,
+            24.35650062561035,
+            -0.7744400501251221
+          ],
+          true
+        ],
+        [
+          "S_FACE",
+          "headfront",
+          [
+            0.12807384133338928,
+            6.3570990562438965,
+            8.235486030578613
+          ],
+          true
+        ],
+        [
+          "S_NECK",
+          "neck",
+          [
+            0.047040656208992004,
+            3.6650795936584473,
+            5.951798439025879
+          ],
+          false
+        ],
+        [
+          "S_CHEST",
+          "Spine02",
+          [
+            0.07740052044391632,
+            5.298754692077637,
+            13.780508995056152
+          ],
+          false
+        ],
+        [
+          "S_BACK",
+          "Spine02",
+          [
+            -0.14383384585380554,
+            4.158536911010742,
+            -11.062970161437988
+          ],
+          true
+        ],
+        [
+          "S_SH_R",
+          "RightShoulder",
+          [
+            1.1967957019805908,
+            -5.691893577575684,
+            4.846158504486084
+          ],
+          false
+        ],
+        [
+          "S_SH_L",
+          "LeftShoulder",
+          [
+            0.1493399441242218,
+            -7.896275043487549,
+            6.581513404846191
+          ],
+          true
+        ],
+        [
+          "S_RH",
+          "RightHand",
+          [
+            0.5159591436386108,
+            10.245360374450684,
+            1.4876368045806885
+          ],
+          true
+        ],
+        [
+          "S_LH",
+          "LeftHand",
+          [
+            1.4129443168640137,
+            11.673870086669922,
+            -0.3300018310546875
+          ],
+          true
+        ],
+        [
+          "S_HIP_L",
+          "Hips",
+          [
+            -17.427440643310547,
+            -0.2426658570766449,
+            2.1003103256225586
+          ],
+          false
+        ],
+        [
+          "S_HIP_R",
+          "Hips",
+          [
+            17.4650936126709,
+            0.09619345515966415,
+            1.7740389108657837
+          ],
+          false
+        ],
+        [
+          "S_FOREARM_L",
+          "LeftForeArm",
+          [
+            0.16918045282363892,
+            -4.8989481925964355,
+            5.700736999511719
+          ],
+          true
+        ]
+      ],
+      "restWorld": null,
+      "tint": {
+        "bottom": "#0f0e0b",
+        "skin": "#0f0906",
+        "top": "#f9ebd8"
+      }
+    },
+    {
+      "id": "coba",
+      "canonicalId": "npc.n05_co_ba",
+      "row": 5,
+      "named": true,
+      "sex": "F",
+      "age": 24,
+      "band": "Y",
+      "zone": "K1",
+      "heightM": 1.6,
+      "clipClass": "f_y",
+      "concept": {
+        "option": 1,
+        "regenerated": false
+      },
+      "rigSha256": "c613e7269d5cf118a1f5f985f5d96dfe3ca6de5fdeca84780690ab575279a60e",
+      "status": "ready",
+      "files": {
+        "l1": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "l0": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_lite": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_t2": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "hero_t3": {
+          "bytes": 23824,
+          "path": "tests/npcm/fixtures/export/trial_f/l1.glb",
+          "sha256": "0351bad80bbd745e41b1f9e5fffb115046a65dece0a3040009705c943600a999",
+          "textures": [],
+          "tris": 1370
+        },
+        "tile128": {
+          "path": "fixture/tile",
+          "bytes": 10,
+          "sha256": "2288899fa75df26e688ec91f7e791e944a938a9514219bd6512ffb1a89029adc",
+          "textures": [
+            {
+              "w": 1,
+              "h": 1,
+              "gpuBytes": 4
+            }
+          ]
+        },
+        "tile256": {
+          "path": "fixture/tile",
+          "bytes": 10,
+          "sha256": "2288899fa75df26e688ec91f7e791e944a938a9514219bd6512ffb1a89029adc",
+          "textures": [
+            {
+              "w": 1,
+              "h": 1,
+              "gpuBytes": 4
+            }
+          ]
+        }
+      },
+      "crown": 1.5800001621246338,
+      "sockets": [
+        [
+          "S_HEAD_TOP",
+          "Head",
+          [
+            -2.6595425605773926,
+            24.35650062561035,
+            -0.7744400501251221
+          ],
+          true
+        ],
+        [
+          "S_FACE",
+          "headfront",
+          [
+            0.12807384133338928,
+            6.3570990562438965,
+            8.235486030578613
+          ],
+          true
+        ],
+        [
+          "S_NECK",
+          "neck",
+          [
+            0.047040656208992004,
+            3.6650795936584473,
+            5.951798439025879
+          ],
+          false
+        ],
+        [
+          "S_CHEST",
+          "Spine02",
+          [
+            0.07740052044391632,
+            5.298754692077637,
+            13.780508995056152
+          ],
+          false
+        ],
+        [
+          "S_BACK",
+          "Spine02",
+          [
+            -0.14383384585380554,
+            4.158536911010742,
+            -11.062970161437988
+          ],
+          true
+        ],
+        [
+          "S_SH_R",
+          "RightShoulder",
+          [
+            1.1967957019805908,
+            -5.691893577575684,
+            4.846158504486084
+          ],
+          false
+        ],
+        [
+          "S_SH_L",
+          "LeftShoulder",
+          [
+            0.1493399441242218,
+            -7.896275043487549,
+            6.581513404846191
+          ],
+          true
+        ],
+        [
+          "S_RH",
+          "RightHand",
+          [
+            0.5159591436386108,
+            10.245360374450684,
+            1.4876368045806885
+          ],
+          true
+        ],
+        [
+          "S_LH",
+          "LeftHand",
+          [
+            1.4129443168640137,
+            11.673870086669922,
+            -0.3300018310546875
+          ],
+          true
+        ],
+        [
+          "S_HIP_L",
+          "Hips",
+          [
+            -17.427440643310547,
+            -0.2426658570766449,
+            2.1003103256225586
+          ],
+          false
+        ],
+        [
+          "S_HIP_R",
+          "Hips",
+          [
+            17.4650936126709,
+            0.09619345515966415,
+            1.7740389108657837
+          ],
+          false
+        ],
+        [
+          "S_FOREARM_L",
+          "LeftForeArm",
+          [
+            0.16918045282363892,
+            -4.8989481925964355,
+            5.700736999511719
+          ],
+          true
+        ]
+      ],
+      "restWorld": null,
+      "tint": {
+        "bottom": "#0f0e0b",
+        "skin": "#0f0906",
+        "top": "#f9ebd8"
+      }
+    }
+  ]
+}

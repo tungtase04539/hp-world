@@ -1,0 +1,57 @@
+{
+  "base": "81bb43fbaf84b498f7646b2e59f1a08603571348",
+  "cafe256": {
+    "bytes": 1611224,
+    "sha256": "e54fa5b6c44bcabbf376b8e600167bbb30da0beaf23c78a68392bcc5dd13c907"
+  },
+  "profiles": {
+    "T3": {
+      "bytes": 72706,
+      "sha256": "6168108599cf1797cfb2a445e615e709e91cc0db704d345c28bfed71aa47d43d"
+    },
+    "T2": {
+      "bytes": 72706,
+      "sha256": "8855c0598c857f26b85ad72d16db0efca386c7570f1d88a8a0e2892d9f156e57"
+    },
+    "T2M": {
+      "bytes": 72729,
+      "sha256": "451df46bd7ae2cd6207b60b649fabdf3c0d41ca13f3cf2fa2448bccb3fda390f"
+    },
+    "T1": {
+      "bytes": 72732,
+      "sha256": "7379734fd7f3a3241efeb4716dfb3e245ff0d4d32579c6ae3103a45779dcc582"
+    },
+    "T0": {
+      "bytes": 62408,
+      "sha256": "c46f2f70d24356f61c1e5149c03f3beb50f8183da940d4ade775c24e385e21a1"
+    }
+  },
+  "callbackTape": {
+    "calls": 44816,
+    "sha256": "1b1d01b85147620efe40a349709c7d4544c17c6291c64fb3da162fa5a54768e3"
+  },
+  "staticPlan": {
+    "bytes": 67178,
+    "sha256": "91f156108c23e66aecad0da32182014deda479bc1f39670351dabae544dc8865"
+  },
+  "cells": {
+    "bytes": 266116,
+    "sha256": "3e2a4b19da3bba20407a596fb6d00acd18a3048a4092135d755784a25f86a72b"
+  },
+  "stateOnly": {
+    "bytes": 101991,
+    "sha256": "d385b4f9c9eb148d32ed0bb46a56d872c0cc900346354fd087ca597189ca3082"
+  },
+  "legacyOnly": {
+    "bytes": 56416,
+    "sha256": "d7a36ea511b675ad0bcc6ece84671cbf81671149141da80ce9da323b8521f064"
+  },
+  "legacyState": {
+    "bytes": 72706,
+    "sha256": "6168108599cf1797cfb2a445e615e709e91cc0db704d345c28bfed71aa47d43d"
+  },
+  "finalizer": {
+    "bytes": 427830,
+    "sha256": "d5883fd71fa71ad77c1dcfbdf61f51f23207eba44f57ea93fc4c5834e63eb9ef"
+  }
+}

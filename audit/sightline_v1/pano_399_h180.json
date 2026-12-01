@@ -1,0 +1,28 @@
+{
+ "id": "pano_399_h180",
+ "x": 251.7,
+ "z": 63.9,
+ "near": {
+  "d": 5.35,
+  "name": "#Plane:8a3a2a:4",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.92,
+  "off": -20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.9,
+ "note": "Shop facade with glass doors and FPT signage fills centre; trees and car foreground ignored. Building roughly 7 m away.",
+ "usd": 0.002181972
+}

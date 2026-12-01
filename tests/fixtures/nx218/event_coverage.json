@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "consumers": [
+    { "event": "weather.lightning", "file": "js/audio_files.js", "regex": "^\\s*const thunder = event === 'weather\\.lightning';$" },
+    { "event": "port.horn", "file": "js/audio.js", "regex": "^\\s*if .*name === 'port\\.horn'.*playHornEvent\\(name, position\\)" },
+    { "event": "port.horn", "file": "js/audio.js", "regex": "^\\s*const kind = name === 'port\\.horn' \\? 'ship' : name\\.split" }
+  ],
+  "dynamic": [
+    { "event": "vehicle.cyclo:moving", "file": "js/audio_files.js", "regex": "if \\(!this\\.interior && env\\.vehicleType === 'cyclo' && env\\.engine > \\.08\\) this\\.wantedLoops\\.add\\('sfx-cyclo'\\);" },
+    { "event": "vehicle.wet:moving", "file": "js/audio_files.js", "regex": "if \\(!this\\.interior && env\\.wetness > \\.5 && env\\.engine > \\.08\\) this\\.wantedLoops\\.add\\('sfx-wet-tires'\\);" },
+    { "event": "weather.rain:tin", "file": "js/audio_files.js", "regex": "if \\(!this\\.interior && env\\.precipitation > \\.15 && env\\.roofMaterial === 'tin'\\) this\\.wantedLoops\\.add\\('sfx-rain-tin'\\);" },
+    { "event": "weather.rain:umbrella", "file": "js/audio_files.js", "regex": "if \\(!this\\.interior && env\\.precipitation > \\.15 && env\\.umbrella\\) this\\.wantedLoops\\.add\\('sfx-rain-umbrella'\\);" }
+  ],
+  "allowlist": [
+    { "event": "vehicle.horn:bicycle", "reason": "Player bicycle bell has no gameplay event producer; the district bell uses an ambience ID.", "owner": "future" },
+    { "event": "vehicle.horn:bus", "reason": "Traffic currently emits car or motorcycle horn events; a bus producer is pending.", "owner": "future" },
+    { "event": "ui.quest.open", "reason": "Quest panel opening has no catalog audio hook yet.", "owner": "future" },
+    { "event": "ui.quest.close", "reason": "Quest panel closing has no catalog audio hook yet.", "owner": "future" },
+    { "event": "ui.quest.page", "reason": "Quest page changes have no catalog audio hook yet.", "owner": "future" },
+    { "event": "job.delivery.pickup", "reason": "Delivery pickup does not emit this catalog event yet.", "owner": "future" },
+    { "event": "job.delivery.knock", "reason": "Delivery arrival does not emit a knock event yet.", "owner": "future" },
+    { "event": "district.dog", "reason": "No dog ambience actor or event source is currently authored.", "owner": "content" },
+    { "event": "shop.fan", "reason": "No fan source placement or event source is currently authored.", "owner": "content" },
+    { "event": "shop.enter", "reason": "Shop entry has no catalog bell event hook yet.", "owner": "future" },
+    { "event": "shop.open", "reason": "Shop opening has no catalog shutter event hook yet.", "owner": "future" },
+    { "event": "ui.map.open", "reason": "Map opening has no catalog audio hook yet.", "owner": "future" },
+    { "event": "port.horn", "reason": "The audio router accepts this event, but no gameplay source emits it; the distant horn uses an ambience ID.", "owner": "future" }
+  ]
+}

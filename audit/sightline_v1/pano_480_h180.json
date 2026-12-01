@@ -1,0 +1,28 @@
+{
+ "id": "pano_480_h180",
+ "x": -11.7,
+ "z": 780.3,
+ "near": {
+  "d": 4.35,
+  "name": "fab#32035",
+  "kind": "fab",
+  "b": 32035,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.97,
+  "off": -6,
+  "el": -3,
+  "fpAt": 32035,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4,
+ "confidence": 0.9,
+ "note": "Shop-house facade with roll-up shutters and glass doors fills centre band a few metres away.",
+ "usd": 0.0008772719999999999
+}

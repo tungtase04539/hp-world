@@ -1,0 +1,28 @@
+{
+ "id": "pano_192_h270",
+ "x": 347,
+ "z": 881.3,
+ "near": {
+  "d": 5.49,
+  "name": "fab#7679",
+  "kind": "fab",
+  "b": 7679,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.91,
+  "off": 0,
+  "el": -3,
+  "fpAt": 7679,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Centre has a large tree, but behind it shopfront facades/closed grilles fill the band about 6 m away.",
+ "usd": 0.0022659719999999998
+}

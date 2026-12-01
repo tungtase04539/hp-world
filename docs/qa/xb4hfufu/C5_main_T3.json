@@ -1,0 +1,400 @@
+{
+  "file": "C5_main_T3.png",
+  "scene": "C5",
+  "condition": "main",
+  "pin": "as filed",
+  "camera": "walk",
+  "state": {
+    "applied": {
+      "sceneId": "C5",
+      "condKey": "main",
+      "camKey": "walk",
+      "condition": {
+        "hour": "20:30",
+        "weather": "showers",
+        "date": "2026-10-04",
+        "label": "Mưa rào đêm, đường ướt"
+      },
+      "camera": {
+        "eye": [
+          133,
+          3.6,
+          -452.3
+        ],
+        "target": [
+          232.9573603041505,
+          3.6,
+          -455.2199522301289
+        ],
+        "fov": 62,
+        "aspect": 1.7777777777777777
+      },
+      "resetSigns": true,
+      "prepare": {
+        "ms": 0,
+        "ticks": 0,
+        "ready": false,
+        "reason": "no virtual clock"
+      }
+    },
+    "dayNight": {
+      "t": 0.8541666666666665
+    },
+    "weather": {
+      "state": "showers",
+      "wetness": 0.85,
+      "renderedWetness": 0.85
+    },
+    "trees": {
+      "month": 10,
+      "day": 4,
+      "doy": 277,
+      "share": [
+        0.02,
+        0.02
+      ]
+    },
+    "camera": {
+      "eye": [
+        133,
+        3.6,
+        -452.3
+      ],
+      "matrix": [
+        0.029199522301289083,
+        0,
+        0.9995736030415051,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.9995736030415051,
+        0,
+        0.029199522301289083,
+        0,
+        133,
+        3.6,
+        -452.3,
+        1
+      ],
+      "projection": [
+        0.9361572088221665,
+        0,
+        0,
+        0,
+        0,
+        1.664279482350518,
+        0,
+        0,
+        0,
+        0,
+        -1.0000125000781255,
+        -1,
+        0,
+        0,
+        -0.20000125000781255,
+        0
+      ],
+      "fov": 62
+    },
+    "tier": 3,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "profile": {
+      "id": "T3",
+      "source": "qaProfile",
+      "reason": "permitted diagnostic override"
+    },
+    "paused": false,
+    "hiddenDynamics": [
+      "Group",
+      "Mesh",
+      "traffic_signal_poles",
+      "traffic_signal_lamps",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "Sprite",
+      "npc4_local",
+      "npc4_impostor",
+      "npc4_riders_far",
+      "npc4_prop_cup",
+      "traffic_bike_scooter",
+      "traffic_bike_underbone",
+      "traffic_bike_bigscooter",
+      "traffic_bike_skin_scooter",
+      "traffic_bike_skin_underbone",
+      "traffic_bike_skin_bigscooter",
+      "traffic_car_sedan",
+      "traffic_car_hatch",
+      "traffic_car_suv",
+      "traffic_car_mpv",
+      "traffic_car_van",
+      "traffic_car_truck",
+      "traffic_walk_ped",
+      "traffic_bike_far",
+      "traffic_bike_skin_far",
+      "traffic_car_far",
+      "traffic_shadow",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group",
+      "Group"
+    ],
+    "clock": {
+      "held": false,
+      "ms": 1793934060000
+    },
+    "queues": {
+      "landmarks": 0,
+      "assets": false,
+      "shopSigns": 0,
+      "cityx": false,
+      "cityxTransitions": 0,
+      "horizon": 0,
+      "cityxError": null,
+      "horizonState": "ready",
+      "landmarkError": null
+    }
+  },
+  "settled": {
+    "frames": 11,
+    "ms": 90000,
+    "settled": false,
+    "calls": 1,
+    "triangles": 1,
+    "samples": [
+      [
+        2,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        3,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        4,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        5,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        6,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        7,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        8,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        9,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        10,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ],
+      [
+        11,
+        1,
+        1,
+        1175,
+        271,
+        false,
+        0
+      ]
+    ],
+    "queues": {
+      "landmarks": 0,
+      "assets": false,
+      "shopSigns": 59,
+      "cityx": false,
+      "cityxTransitions": 0,
+      "horizon": 0,
+      "cityxError": null,
+      "horizonState": "ready",
+      "landmarkError": null
+    },
+    "signFade": {
+      "elapsedMs": 0,
+      "ready": false,
+      "drawn": 405
+    },
+    "phases": [
+      "stream",
+      "signFade",
+      "renderStable"
+    ]
+  },
+  "date": {
+    "month": 10,
+    "day": 4,
+    "doy": 277,
+    "share": [
+      0.02,
+      0.02
+    ]
+  },
+  "sha256": "f29594e31788d52df131922293b3a5ede72649cff9628d13a16381193594460b",
+  "dimensions": [
+    640,
+    360
+  ],
+  "renderer": {
+    "tier": 3,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "viewport": [
+      1280,
+      720
+    ],
+    "msaa": 0,
+    "antialias": false,
+    "profile": {
+      "id": "T3",
+      "source": "qaProfile",
+      "reason": "permitted diagnostic override"
+    }
+  },
+  "sourceProtocol": {
+    "seed": 314159,
+    "freezeDt": false,
+    "exhaustive": true,
+    "width": 1280,
+    "height": 720,
+    "clockMs": 1793934000000,
+    "baseOverlay": false
+  },
+  "toolSha256": "845428abacd464519fc20ab2539d8bbacf8204359040beda528df2c29dad06d1",
+  "captureEvidence": "final_t3/on_T3/summary.json",
+  "accepted": false
+}

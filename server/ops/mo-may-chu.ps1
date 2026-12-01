@@ -5,19 +5,33 @@
 #   ... -KhongTunnel   chỉ chạy trên máy này (không ai ở ngoài vào được)
 #   ... -KhongSaoLuu   không bật dịch vụ sao lưu hằng đêm
 #   ... -KhongMoTrang  không tự mở trang quản trị
-#   ... -TestMode      (dành cho lập trình viên) chạy bản thử với HPMP_PROJECT/HPMP_GAME_PORT/HPMP_ADMIN_PORT riêng,
+#   ... -PagesUrl <địa chỉ>  so phiên bản với trang chơi này thay cho danh sách "sites" trong tools/pages_manifest.json
+#   ... -TestMode     (dành cho lập trình viên) chạy bản thử với HPMP_PROJECT/HPMP_GAME_PORT/HPMP_ADMIN_PORT riêng,
 #                      KHÔNG ghi tệp đánh dấu, KHÔNG mở trình duyệt
 # Không cần quyền quản trị. Không mở cổng nào ra Internet: mọi cổng chỉ ở 127.0.0.1; người chơi vào qua Cloudflare Tunnel.
 param(
+  [string]$OpsConfig = '',
   [switch]$TamThoi,
   [switch]$KhongTunnel,
   [switch]$KhongSaoLuu,
   [switch]$KhongMoTrang,
   [switch]$KhongBuild,
-  [switch]$TestMode
+  [switch]$TestMode,
+  [string]$PagesUrl
 )
 . "$PSScriptRoot\chung.ps1"
+if ($PagesUrl) { $env:HPMP_PAGES_URL = $PagesUrl }
 $s = Get-HpSettings -TestMode:$TestMode
+if ($OpsConfig) { $KhongSaoLuu = $true } # D3 watchdog owns encrypted backups.
+if (-not $s.Test -and (Test-Path -LiteralPath 'C:/Users/Admin/.cloudflare/turnstile.json')) {
+  try {
+    $turn = Get-Content -LiteralPath 'C:/Users/Admin/.cloudflare/turnstile.json' -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+    $secret = $turn.secret; if (-not $secret) { $secret = $turn.secretKey }; if (-not $secret) { $secret = $turn.secret_key }
+    $siteKey = $turn.siteKey; if (-not $siteKey) { $siteKey = $turn.site_key }; if (-not $siteKey) { $siteKey = $turn.sitekey }
+    if (-not ($secret -is [string]) -or -not $secret -or -not ($siteKey -is [string]) -or -not $siteKey) { throw 'Invalid fields' }
+    $env:TURNSTILE_SECRET = $secret; $env:TURNSTILE_SITE_KEY = $siteKey
+  } catch { Write-Loi 'Invalid Turnstile file configuration (contents suppressed).'; Exit-Ops 1 }
+}
 $t0 = Get-Date
 Write-Host ''
 Write-Host '=== MỞ MÁY CHỦ GAME HẢI PHÒNG 3D ===' -ForegroundColor White
@@ -30,8 +44,16 @@ Write-Tot 'Docker đang chạy.'
 Write-Buoc '2/6 Khoá bí mật (server\.env)'
 if (-not (Initialize-EnvFile)) { Exit-Ops 1 }
 $envv = Read-DotEnv
+if (-not $s.Test -and ($envv['DEMO_PUBLIC'] -eq 'true' -or $env:DEMO_PUBLIC -eq 'true') -and -not $OpsConfig) {
+  Write-Loi 'Public demo requires -OpsConfig for encrypted backups; legacy plaintext backup is refused.'
+  Exit-Ops 1
+}
+if ($OpsConfig -and -not (Test-Path -LiteralPath $OpsConfig -PathType Leaf)) {
+  Write-Loi 'OpsConfig file is missing; refusing to start without backup configuration.'
+  Exit-Ops 1
+}
 Write-Tot 'Có đủ khoá bí mật.'
-# mã bản dựng đóng vào ảnh máy chủ (/healthz "build") để so với mã trên máy và trang chơi trên GitHub Pages
+# mã bản dựng đóng vào ảnh máy chủ (/healthz "build") để so với mã trên máy và các trang chơi (Cloudflare Pages / GitHub Pages)
 $repo = Get-RepoBuild
 if ($repo) { $env:HPMP_BUILD = $repo.Short }
 New-Item -ItemType Directory -Force -Path $script:BackupDir | Out-Null
@@ -67,7 +89,7 @@ if ($code -ne 0) { Write-Loi 'docker compose báo lỗi (xem dòng phía trên).
 $h = Wait-Health $s.GameUrl 150
 if (-not $h) { Write-Loi ('Máy chủ game không trả lời ở ' + $s.GameUrl + '/healthz sau 150 giây.'); Write-Dong ('Xem nhật ký:  docker compose -p ' + $s.Project + ' logs game --tail 50'); Exit-Ops 1 }
 Write-Tot ("Game chạy: kiểu kết nối {0}, cơ sở dữ liệu {1}, đang chơi {2} người." -f $h.transport, $h.db, $h.ccu)
-# đúng bản chưa? (máy chủ đang chạy được GIỮ NGUYÊN nên có thể là bản cũ; trang chơi trên GitHub Pages đưa lên riêng)
+# đúng bản chưa? (máy chủ đang chạy được GIỮ NGUYÊN nên có thể là bản cũ; trang chơi đưa lên riêng — tools/deploy_pages.mjs)
 $verWarn = Test-BuildVersions $s $h $repo
 
 Write-Buoc '4/6 Giữ máy không ngủ'

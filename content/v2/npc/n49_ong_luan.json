@@ -1,0 +1,765 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n49_ong_luan",
+  "row": 49,
+  "name": {
+    "vi": "Ông Luận",
+    "en": "Luận"
+  },
+  "zone": "K5",
+  "kept": false,
+  "role": {
+    "vi": "Thợ khóa và sửa xe đạp",
+    "en": "Locksmith and bicycle repairer"
+  },
+  "roleTag": "tho_khoa_xe_dap",
+  "jobLink": "sua_xe",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ông Luận chậm rãi, tỉ mỉ và thích để khách quan sát lúc sửa đồ. Ông nói ít nhưng luôn hỏi rõ chủ nhân trước khi động vào ổ khóa.",
+    "en": "Luận is patient and meticulous, inviting customers to watch repairs. He speaks little but checks ownership before touching a lock."
+  },
+  "bio": {
+    "vi": "Ông sửa khóa và xe đạp gần ga, cuối ngày về với gia đình. Trong những món ông cất giữ có một chiếc chìa khóa cổ gợi chuyện chưa kể.",
+    "en": "He repairs locks and bicycles near the station and returns to his family at day’s end. An old key among his things hints at a story untold."
+  },
+  "hours": "07–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Góc sửa khóa và xe đạp",
+          "en": "Lock and bicycle repair corner"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 19,
+      "to": 21,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "co_nho",
+      "giftKind": "tool",
+      "vi": "bàn chải nhỏ",
+      "en": "small brush"
+    },
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "trà mạn",
+      "en": "loose-leaf tea"
+    },
+    {
+      "tag": "khan_lau",
+      "giftKind": "household",
+      "vi": "khăn lau vải",
+      "en": "cloth rag"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_deo",
+      "giftKind": "sweet",
+      "vi": "kẹo dẻo quá ngọt",
+      "en": "very sweet chewy sweets"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n41_co_man",
+      "vi": "Hay sửa đồ nhỏ giúp cô ở quầy ga.",
+      "en": "Helps repair small items from her station stall."
+    },
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Quen chú xe ôm thường đón khách gần đó.",
+      "en": "Knows the motorbike driver who picks up passengers nearby."
+    },
+    {
+      "npc": "n50_xuan",
+      "vi": "Nhận ra người khách thường đi tàu.",
+      "en": "Recognises the frequent rail traveller."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Ông đã về, sáng mai lại sửa đồ.",
+    "en": "Closed for the day. Repairs resume tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n49_ong_luan.d01",
+      "vi": "Chào cháu, ông vừa bày đồ nghề ra đấy.",
+      "en": "Hello. I have just laid out my tools.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n49_ong_luan.d02",
+      "vi": "Nắng giữa trưa rồi, cháu ngồi dưới mái với ông.",
+      "en": "It is bright at noon. Sit under the awning with me.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n49_ong_luan.d03",
+      "vi": "Chiều nay cháu cần xem khóa hay bánh xe?",
+      "en": "This afternoon, do you need a lock or a wheel checked?",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n49_ong_luan.d04",
+      "vi": "Lại đây cháu, để ông nghe xe kêu chỗ nào.",
+      "en": "Come over; let me hear where the bicycle is making noise.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n49_ong_luan.d05",
+      "vi": "Cháu dắt xe cẩn thận, đường phía ga còn đông.",
+      "en": "Wheel your bike carefully; the road by the station is still busy.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n49_ong_luan.d06",
+      "vi": "Ông cất đồ nghề rồi về, hẹn cháu mai.",
+      "en": "I am putting my tools away and going home. See you tomorrow.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n49_ong_luan.d07",
+      "vi": "Trước ga đông người kéo túi, cháu dắt xe chậm thôi.",
+      "en": "People pull luggage near the station; walk your bike slowly there.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n49_ong_luan.d08",
+      "vi": "Phố Lương Khánh Thiện có đoạn đông lúc tan tầm.",
+      "en": "Parts of Lương Khánh Thiện get busy after work.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n49_ong_luan.d09",
+      "vi": "Muốn hỏi tin chuyến khách gần ga, cháu gặp Cô Mận.",
+      "en": "For news about travellers near the station, ask Cô Mận.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n49_ong_luan.d10",
+      "vi": "Xe chết máy ngoài kia, cháu tránh đứng giữa luồng xe.",
+      "en": "A vehicle has stalled outside. Stay out of the traffic lane.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "xe_chet_may"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n49_ong_luan.d11",
+      "vi": "Mưa rào tới, ông đưa hộp dụng cụ vào sâu dưới mái.",
+      "en": "A shower is coming. I will move my toolbox further under cover.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n49_ong_luan.d12",
+      "vi": "Ông xem răng chìa trước, không vội mài.",
+      "en": "I examine the key’s teeth before filing anything.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n49_ong_luan.d13",
+      "vi": "Bánh xe lệch thì ông dựng xe chắc rồi mới chỉnh.",
+      "en": "If a wheel is out of line, I secure the bicycle before adjusting it.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n49_ong_luan.d14",
+      "vi": "Ổ khóa của ai thì người ấy xác nhận trước đã.",
+      "en": "The owner needs to confirm the lock is theirs first.",
+      "voiceRole": "m_elder",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n49_ong_luan.d15",
+      "vi": "Mưa ngấm dụng cụ, ông lau khô trước khi cất.",
+      "en": "Rain wets the tools, so I dry them before putting them away.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n49_ong_luan.d16",
+      "vi": "Áo cháu ướt rồi, đứng vào mái hiên một lát.",
+      "en": "Your clothes are wet. Stand under the awning for a while.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n49_ong_luan.d17",
+      "vi": "Nắng rọi bàn sửa, ông dịch ghế tránh chói mắt.",
+      "en": "Sun is shining on the repair bench. I will move the stool out of the glare.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n49_ong_luan.d18",
+      "vi": "Gió thổi mấy mảnh giấy, ông kẹp dưới hộp ốc.",
+      "en": "The wind is blowing the papers about. I will tuck them under the screw box.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n49_ong_luan.d19",
+      "vi": "Vừa làm ở cảng về, cháu rửa và lau khô tay trước khi cầm chìa.",
+      "en": "Back from port work? Wash and dry your hands before handling the key.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n49_ong_luan.d20",
+      "vi": "Cháu xong việc bếp, kiếm bữa ăn rồi hãy ghé sửa.",
+      "en": "After kitchen work, have a meal before coming for repairs.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n49_ong_luan.d21",
+      "vi": "Giao hàng xong, nếu xe kêu lạ cháu dừng cho ông xem.",
+      "en": "After deliveries, stop and let me check if your bike sounds odd.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n49_ong_luan.d22",
+      "vi": "Ốc nhỏ ông để riêng, tìm lại mới dễ.",
+      "en": "I keep small screws separate so they are easy to find.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n49_ong_luan.d23",
+      "vi": "Một chiếc khóa dùng lâu cần được giữ sạch.",
+      "en": "A well-used lock needs to be kept clean.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n49_ong_luan.d24",
+      "vi": "Khách đợi sửa xe có thể ngồi chiếc ghế kia.",
+      "en": "Customers waiting for repairs can take that stool.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n49_ong_luan.d25",
+      "vi": "Ông thích nghe tiếng bánh xe chạy êm sau khi chỉnh.",
+      "en": "I like the sound of a wheel running smoothly after adjustment.",
+      "voiceRole": "m_elder",
+      "emotion": "proud",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n49_ong_luan.d26",
+      "vi": "Mấy việc lặt vặt cứ làm từng món cho chắc.",
+      "en": "I handle little repairs one at a time to get them right.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n49_ong_luan.d27",
+      "vi": "Về nhà ông thường ăn cơm cùng gia đình.",
+      "en": "I usually eat with my family when I get home.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n49_ong_luan.d28",
+      "vi": "Bàn sửa cũ rồi nhưng ông giữ nó sạch sẽ.",
+      "en": "The repair bench is old, but I keep it clean.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n49_ong_luan.d29",
+      "vi": "Không phải chìa nào trông giống cũng mở cùng ổ.",
+      "en": "Keys that look alike do not necessarily fit the same lock.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n49_ong_luan.d30",
+      "vi": "Hôm nay ông tìm được chỗ cất hộp ốc nhỏ.",
+      "en": "Today I found a good place to keep the little screw box.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n49_ong_luan.r01",
+        "vi": "Cháu ghé góc sửa mấy bận, ông nhận ra cả dáng đi.",
+        "en": "You have visited the repair corner a few times; I recognise you now.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n49_ong_luan.r02",
+        "vi": "Lần tới ghé, cháu cứ ngồi cạnh bàn sửa.",
+        "en": "Next time you visit, sit by the repair bench.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n49_ong_luan.r03",
+        "vi": "Cháu để ý nghe tiếng bánh xe, tốt lắm.",
+        "en": "You paid attention to the wheel’s sound. Good work.",
+        "voiceRole": "m_elder",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n49_ong_luan.r04",
+        "vi": "Quen nhau rồi, ông bớt chút tiền công sửa cho cháu.",
+        "en": "Now we know each other, I can reduce the repair charge a little.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n49_ong_luan.r05",
+        "vi": "Cần giữ chiếc xe trong lúc buộc túi, cứ nhờ ông.",
+        "en": "Ask me to steady your bicycle while you tie on a bag.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n49_ong_luan.r06",
+        "vi": "Ông giúp cháu xem lại chiếc khóa nhỏ này.",
+        "en": "I will help you take another look at this small lock.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n49_ong_luan.r07",
+        "vi": "Ông coi cháu như bạn thân rồi, hết giờ sửa mình uống trà.",
+        "en": "I think of you as a close friend. Let us have tea after repairs.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n49_ong_luan.r08",
+        "vi": "Ông có chiếc chìa khóa cổ, hôm nào cháu ghé nghe chuyện nhé.",
+        "en": "I have an old key. Come hear its story one day.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n49_ong_luan.r09",
+        "vi": "Cháu nhắn trước nếu muốn gặp ông lúc quầy vắng.",
+        "en": "Message me first if you want to meet when the repair corner is quiet.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n49_ong_luan.r10",
+        "vi": "Ông coi cháu như người nhà; cần xếp đồ quầy cứ gọi ông.",
+        "en": "You are like family. Call me if you need the stall arranged.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n49_ong_luan.r11",
+        "vi": "Ông tặng bạn tri kỷ chiếc móc chìa bằng gỗ nhỏ.",
+        "en": "For my closest friend, a small wooden key ring.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n49_ong_luan.r12",
+        "vi": "Cần kiểm chốt cửa quầy, cháu cứ gọi ông giúp.",
+        "en": "If the shop door latch needs checking, call me for help.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n49_ong_luan.g01",
+        "vi": "Bàn chải nhỏ vừa tay, ông cảm ơn cháu.",
+        "en": "This little brush fits my hand. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n49_ong_luan.g02",
+        "vi": "Trà mạn này ông pha lúc cất đồ nghề, quý quá.",
+        "en": "I will brew this tea after putting away my tools. How thoughtful.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n49_ong_luan.g03",
+        "vi": "Cháu có lòng thế, ông xin nhận món quà.",
+        "en": "That is kind of you. I will gladly accept the gift.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n49_ong_luan.g04",
+        "vi": "Ông ít ăn ngọt, nhưng cảm ơn cháu đã nhớ đến ông.",
+        "en": "I do not eat many sweets, but thank you for thinking of me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2098,
+    "estSec": 139.7,
+    "writtenBy": "G13a3"
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "buildings": {
+    "accepted": 12621,
+    "familyBases": {
+      "ds_coast_guesthouse": "tube_new",
+      "ds_coast_hotel_block": "highrise_new subtype hotel (floors clamp 5–15) or collective_old (1980s–90s block)",
+      "ds_seafood_hall": "f12_roadside temporary + XD3 quan sets"
+    },
+    "histogram": {
+      "ds_s1_fringe": {
+        "f10_suburban": 183,
+        "f11_estate": 245,
+        "f12_roadside": 183,
+        "tube_90s": 245,
+        "tube_new": 367
+      },
+      "ds_s2_fields": {
+        "f10_suburban": 1306,
+        "f12_roadside": 475,
+        "tube_90s": 356,
+        "tube_new": 237
+      },
+      "ds_s3_industrial": {
+        "civic": 27,
+        "f10_suburban": 41,
+        "f12_roadside": 41,
+        "port_warehouse": 162
+      },
+      "ds_s4_resort": {
+        "f10_suburban": 95,
+        "f11_estate": 189,
+        "f12_roadside": 47,
+        "fr_villa": 47,
+        "tube_new": 94
+      },
+      "ds_s5_town": {
+        "civic": 130,
+        "f10_suburban": 162,
+        "f12_roadside": 129,
+        "market": 65,
+        "temple": 81,
+        "tube_90s": 486,
+        "tube_new": 405,
+        "tube_old": 162
+      },
+      "ds_s6_seaside": {
+        "ds_coast_guesthouse": 457,
+        "ds_coast_hotel_block": 152,
+        "ds_seafood_hall": 152,
+        "f12_roadside": 107,
+        "fr_villa": 122,
+        "tube_90s": 229,
+        "tube_new": 305
+      },
+      "town_core": {
+        "civic": 411,
+        "f10_suburban": 411,
+        "f12_roadside": 308,
+        "market": 206,
+        "temple": 205,
+        "tube_90s": 1541,
+        "tube_new": 1284,
+        "tube_old": 771
+      }
+    },
+    "rejected": {
+      "carriageway": 1498,
+      "invalid": 2,
+      "outsideCell": 30026,
+      "radius": 2842,
+      "water": 21,
+      "width": 81
+    }
+  },
+  "cells": [
+    {
+      "bytes": 313,
+      "cost": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "file": "cells/30,30.json.gz",
+      "key": "30,30",
+      "seam": false,
+      "sha256": "02c771d2f4cf3e259a11953d443bf7312c846669a8e56b5c31060dddc0c6dc48",
+      "size": 450,
+      "tier": {
+        "T0": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T1": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T2": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T2M": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T3": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        }
+      },
+      "x": 13500,
+      "z": 13500
+    },
+    {
+      "bytes": 314,
+      "cost": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "file": "cells/31,30.json.gz",
+      "key": "31,30",
+      "seam": false,
+      "sha256": "a88bacd00ce55c55cbfbb030d1cfc59a25136dce8d149f2a72ac55bf84271812",
+      "size": 450,
+      "tier": {
+        "T0": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T1": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T2": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T2M": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T3": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        }
+      },
+      "x": 13950,
+      "z": 13500
+    },
+    {
+      "bytes": 313,
+      "cost": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "file": "cells/32,30.json.gz",
+      "key": "32,30",
+      "seam": false,
+      "sha256": "431127e614c407efa8316491c24eedfaf9d73f610421fd3460229f22ee89d6ef",
+      "size": 450,
+      "tier": {
+        "T0": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T1": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T2": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T2M": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        },
+        "T3": {
+          "triangles": 5,
+          "calls": 3,
+          "bytes": 360
+        }
+      },
+      "x": 14400,
+      "z": 13500
+    }
+  ],
+  "corridor": {
+    "samples": [
+      {
+        "s": 0,
+        "median": [
+          13501,
+          13501
+        ]
+      },
+      {
+        "s": 50,
+        "median": [
+          13551,
+          13501
+        ]
+      }
+    ]
+  },
+  "corridorStart": [
+    13501,
+    13501
+  ],
+  "cut": [
+    4780,
+    8792
+  ],
+  "inputs": [
+    {
+      "path": "buildings.csv",
+      "sha256": "507d2d354a1142624ae279fe6d5ddf4c638e6df08aea5bd097ba705aef100899"
+    },
+    {
+      "path": "D9/corridor.json",
+      "sha256": "d364d713255ff15a34f30f424605c54e01cab625b3b5c9061664be200ec87a5f"
+    },
+    {
+      "path": "D9/cross_sections.json",
+      "sha256": "023e5434155e97a8b1ec991c7e99c7817f45f8700418d4b2243d5d3ee0086550"
+    },
+    {
+      "path": "D9/kits_coastal.json",
+      "sha256": "09d67321b472af6d6e828e818e991bb090e5d826999c70b981d6e007552b7a78"
+    },
+    {
+      "path": "js/mapdata.js",
+      "sha256": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0"
+    },
+    {
+      "path": "js/terrain.js",
+      "sha256": "407b30bcb8e10db07556e126d966dcad260d7108292ace617e830c2dacfc5cc1"
+    },
+    {
+      "path": "lib/three.module.js",
+      "sha256": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea"
+    },
+    {
+      "path": "osm.json.gz",
+      "sha256": "6c2612b136f4ff90ceb9527f754bc012700640d6b3b3d32f800054369c145761"
+    },
+    {
+      "path": "osm/doson_hw.json",
+      "sha256": "7bb12bc8f4bb5596416182ab5b0464025aeb9b431342fd1accdbb6ae1584bbc9",
+      "timestamp_osm_base": "2026-11-13T04:01:05Z"
+    },
+    {
+      "path": "osm/osm_coast.json",
+      "sha256": "05969055868ac5e8ef63cba27cba93ee89b65d31f34b49454e457491511e2fe4",
+      "timestamp_osm_base": "2026-07-15T16:14:57Z"
+    },
+    {
+      "path": "osm/osm_roads_region.json",
+      "sha256": "7b7c48a858ace80d65faf6433402b50bddd8965e545555af02f82e3155ce8eff",
+      "timestamp_osm_base": "2026-07-15T16:18:58Z"
+    },
+    {
+      "path": "SOURCE.json",
+      "sha256": "d0070f03d8f999d6b9cb754f4f2c3c33daa10162d3125d0f12877af4704747e6"
+    },
+    {
+      "path": "tools/bgeom.mjs",
+      "sha256": "2542711e275d38890f345385d5bf66c4055f7223ca205424acd1ccfcf6e47429"
+    },
+    {
+      "path": "tools/cityx_node_loader.mjs",
+      "sha256": "82e4eb0fad8e07c722ba4fd7f7f27451fbffdc01d5af7c5f7bc45f365a22d37f"
+    },
+    {
+      "path": "tools/data/doson_osm.mjs",
+      "sha256": "a0289294e9e77ab9a41cd386740a12d9491af75115d4d761d45e78f9ea9b3a83"
+    },
+    {
+      "path": "tools/data/ring/sectors.json",
+      "sha256": "51797e4bac2b9b70ade5734266132fa9123eed85346a05c0507891e7174ed768"
+    },
+    {
+      "path": "tools/gen_doson.mjs",
+      "sha256": "3847227207c787eb84462411131de8a6e8a02df75b074fa53294eeb0efbd6097"
+    }
+  ],
+  "rCut": 10000,
+  "schema": "hp.doson/1",
+  "seam": {
+    "cells": [],
+    "cut": [
+      4780,
+      8792
+    ],
+    "owner": "M1d",
+    "pendingStubM": 7.635047697523987,
+    "rCut": 10000
+  },
+  "tile": 450
+}

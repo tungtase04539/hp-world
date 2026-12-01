@@ -1,0 +1,28 @@
+{
+ "id": "pano_345_h090",
+ "x": 334.4,
+ "z": 709.3,
+ "near": {
+  "d": 5.81,
+  "name": "fab#31240",
+  "kind": "fab",
+  "b": 31240,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.9,
+  "off": -10,
+  "el": -3,
+  "fpAt": 31240,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "alley",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Bank facade with wide open passage at ~5 m; centre sightline continues toward daylight, facade flanks do not block.",
+ "usd": 0.005888772
+}

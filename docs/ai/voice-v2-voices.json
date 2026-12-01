@@ -1,0 +1,50 @@
+{
+  "V05": {
+    "id": "9KM1cGGyC93zv9n4CkYl",
+    "name": "Khải Lotis",
+    "age": "young",
+    "gender": "male",
+    "accent": "northern",
+    "stability": 0
+  },
+  "V06": {
+    "id": "aHC3XZOMg3HZuXVYK6hy",
+    "name": "Yuna",
+    "age": "young",
+    "gender": "female",
+    "accent": "northern",
+    "stability": 0.5
+  },
+  "V07": {
+    "id": "WVkYyTxxVgMOsw1IIVL0",
+    "name": "Hiếu Trần",
+    "age": "middle_aged",
+    "gender": "male",
+    "accent": "northern",
+    "stability": 0
+  },
+  "V08": {
+    "id": "szlbmCOTZzG1seZ82nZs",
+    "name": "Mai Hoàng",
+    "age": "middle_aged",
+    "gender": "female",
+    "accent": "standard; northern unverified",
+    "stability": 0.5
+  },
+  "V13": {
+    "id": "LvmvHEBEmMJBJw9UuhwO",
+    "name": "Eldrin",
+    "age": "old",
+    "gender": "male",
+    "accent": "multilingual character; northern unverified",
+    "stability": 0.5
+  },
+  "V14": {
+    "id": "xE6NbKmUvY3BhBzNAYsV",
+    "name": "Chieko",
+    "age": "old",
+    "gender": "female",
+    "accent": "multilingual character; northern unverified",
+    "stability": 0.5
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_513_h135",
+ "x": 473.6,
+ "z": -709.5,
+ "near": {
+  "d": 6.85,
+  "name": "fab#12503",
+  "kind": "fab",
+  "b": 12503,
+  "flags": "MS|PANO|EDIT",
+  "y": 1.84,
+  "off": -20,
+  "el": -3,
+  "fpAt": 12503,
+  "fpAtFlags": "MS|PANO|EDIT"
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6.8,
+ "confidence": 0.82,
+ "note": "Shopfront facade and sidewalk fill left/centre band; street continues to right background.",
+ "usd": 0.0038415719999999997
+}

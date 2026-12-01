@@ -7,11 +7,17 @@
 //
 // TIER  0 = GPU phần mềm / rất yếu        1 = điện thoại hoặc máy yếu  (LITE)
 //       2 = iGPU hiện đại / desktop thường  3 = GPU rời mạnh
-// Ép tay: ?quality=full|lite|auto trên URL (ưu tiên nhất) hoặc nút chọn ở màn chờ (localStorage hp3d.quality).
+// Ép tay: menu đồ hoạ hoặc ?quality=full|lite|auto cũ.
+import { loadGraphicsSettings, saveGraphicsSettings } from './graphics_settings.js';
+import { installTexCap, iosTexCap } from './tex_cap.js';
 
 export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 export const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));   // iPad iOS13+ giả dạng macOS
+// iPhone/iPad (mọi trình duyệt trên iOS đều là WebKit). Không phải "máy yếu": WebKit giới hạn cứng bộ nhớ
+// WebGL/GPU mỗi tab — vượt là iOS giết tab, Safari tải lại trang về màn chào (29/10 iPhone 15 Pro Max ở TIER 2).
+export const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 
 // Chuỗi GPU đọc từ một canvas TẠM. KHÔNG bao giờ gọi getContext trên canvas game để "kiểm tra":
 // canvas chỉ có 1 context, tạo sớm là WebGLRenderer tạo sau nhận lại context cũ và MẤT HẾT attribute
@@ -42,31 +48,62 @@ export const QUALITY_PREF = (() => {
   } catch (e) { }
   return 'auto';
 })();
+export const GRAPHICS = loadGraphicsSettings();
 export function setQualityPref(v) {
   try {
     if (v === 'auto') localStorage.removeItem('hp3d.quality');
     else localStorage.setItem('hp3d.quality', v);
   } catch (e) { }
+  GRAPHICS.quality = v === 'full' ? 'high' : v === 'lite' ? 'low' : 'auto';
+  saveGraphicsSettings(GRAPHICS);
 }
 
 // GPU phần mềm (headless/máy ảo/driver hỏng) → TIER 0
 const RE_SOFT = /SwiftShader|llvmpipe|Software|Basic Render|Microsoft Basic|Mesa OffScreen/i;
+// Trình duyệt đang vẽ WebGL bằng CPU (tăng tốc phần cứng tắt/không dùng được) — màn tiêu đề cảnh báo + hướng dẫn bật lại.
+// Đo 21/10/2026: máy i5-12400F + RTX 5060 (quán net), Chrome 155 "WebGL: Software only" (SwANGLE) → fps rất thấp kể cả Nhẹ.
+export const SOFTWARE_GL = RE_SOFT.test(GPU_NAME);
 // GPU rời mạnh → TIER 3 (Radeon RX/Pro/VII là card rời; "Radeon(TM) 890M Graphics" là iGPU → KHÔNG khớp)
-const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple (M\d|GPU)|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
+// Safari exposes the generic "Apple GPU" instead of Chrome's "Apple M…"/Metal.
+// The iOS safety default below takes priority over this GPU classification.
+const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple (?:M\d|GPU)|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
 // GPU di động/iGPU cũ thật sự yếu → TIER 1
 const RE_WEAK = /Mali-[T4-7]\d*|Mali-G[1-5]\d\b|Adreno(\(TM\))? [1-5]\d\d\b|PowerVR|Intel\(R\) HD Graphics [2-5]\d{3}|\bGMA\b/i;
+const RE_MODERN_MOBILE = /Adreno.*[6-9]\d\d|Mali-G(?:6\d|7\d|8\d)|Immortalis|Apple GPU/i;
 
 export const TIER = (() => {
+  // Local QA only: measure every tier on each physical adapter without spoofing
+  // the renderer string. Normal quality selection remains the product API.
+  const qa = new URLSearchParams(location.search);
+  if (qa.get('qa') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const tier = qa.get('qaTier');
+    if (/^[0123]$/.test(tier || '')) return +tier;
+  }
+  const urlQuality = new URLSearchParams(location.search).get('quality');
+  if (urlQuality === 'full') return 3;
+  if (urlQuality === 'lite') return 1;
+  // iOS (hotfix phone-D 18/11): WebKit kills the tab at T2 memory; a saved Vừa/Cao or "full" preference must not
+  // lift the tier above LITE. Only an explicit ?quality=full (above) overrides.
+  if (IS_IOS) return GRAPHICS.quality === 'low' || QUALITY_PREF === 'lite' || !RE_SOFT.test(GPU_NAME) ? 1 : 0;
+  if (GRAPHICS.quality === 'high') return 3;
+  if (GRAPHICS.quality === 'medium') return 2;
+  if (GRAPHICS.quality === 'low') return 1;
   if (QUALITY_PREF === 'full') return 3;
   if (QUALITY_PREF === 'lite') return 1;
   if (RE_SOFT.test(GPU_NAME)) return 0;
-  if (IS_MOBILE) return 1;                       // điện thoại: giữ LITE vì nhiệt/pin, kể cả GPU tốt
   if (RE_WEAK.test(GPU_NAME)) return 1;
-  if (CORES <= 4 || MEM <= 4) return 1;
+  // Chủ dự án 04/11: Android Adreno/Mali/Immortalis hoặc GPU chưa rõ mặc định Nhẹ; lựa chọn rõ ràng ở trên vẫn thắng.
+  if (/Android/i.test(navigator.userAgent) && (/Adreno|Mali|Immortalis/i.test(GPU_NAME)
+    || (!RE_WEAK.test(GPU_NAME) && !RE_DGPU.test(GPU_NAME) && !RE_MODERN_MOBILE.test(GPU_NAME)))) return 1;
   if (RE_DGPU.test(GPU_NAME)) return 3;
-  return 2;                                      // iGPU hiện đại (Radeon 8x0M, Iris Xe...) hoặc không rõ
+  if (RE_MODERN_MOBILE.test(GPU_NAME)) return 2;
+  if (CORES <= 4 || MEM <= 4) return 1;
+  return 2;                                      // GPU chưa rõ: mức vừa, không suy ra yếu từ cảm ứng/mobile
 })();
 export const LITE = TIER <= 1;
+// iOS TIER 1 only: globalThis.__hpTexCap downscales large procedural atlases/horizon before upload (js/tex_cap.js,
+// hotfix phone-D). Android/PC: no global, the call sites keep their old path.
+installTexCap(iosTexCap({ ios: IS_IOS, tier: TIER }));
 
 // NÚM CHẤT LƯỢNG ÁNH SÁNG (Đợt 3 WP5) — NGUỒN DUY NHẤT, chỉ theo TIER (không bao giờ theo cảm ứng).
 //  post: chuỗi hậu kỳ (scene RT MSAA + AO + bloom + tone/grade) — TIER ≥ 2; TIER ≤ 1 vẽ thẳng ra màn hình nhưng

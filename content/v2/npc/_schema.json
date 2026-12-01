@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hp.v2.interim.npc/1",
+  "title": "Phố Cảng v2 — NPC profile (interim format, G13a; a later G0 converter maps it to the G0 NPC contract)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "row", "name", "zone", "kept", "role", "roleTag", "gender", "ageBand", "voiceRole", "accent", "personality", "bio", "hours", "schedule", "likes", "dislikes", "knows", "offHoursSign", "lines", "relLines", "giftLines", "meta"],
+  "properties": {
+    "format": { "const": "hp.v2.interim.npc/1" },
+    "id": { "type": "string", "pattern": "^n[0-9]{2}_[a-z0-9_]+$" },
+    "row": { "type": "integer", "minimum": 1, "maximum": 80 },
+    "name": { "$ref": "#/$defs/text", "description": "Display name. vi = as in GDD §9.5 (with honorific), en = given name (diacritics kept) plus honorific gloss if useful" },
+    "zone": { "enum": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"] },
+    "kept": { "type": "boolean", "description": "true = NPC already in the game ('giữ' in GDD §9.5)" },
+    "role": { "$ref": "#/$defs/text" },
+    "roleTag": { "type": "string", "pattern": "^[a-z0-9_]{2,32}$" },
+    "jobLink": { "type": "string", "pattern": "^[a-z0-9_]{2,32}$", "description": "optional: interim job id this NPC guides or works in (see spec job id list)" },
+    "gender": { "enum": ["f", "m"] },
+    "ageBand": { "enum": ["teen", "young", "adult", "middle", "elder"] },
+    "voiceRole": { "$ref": "#/$defs/voiceRole" },
+    "accent": { "enum": ["hp", "neutral"] },
+    "personality": { "$ref": "#/$defs/longText" },
+    "bio": { "$ref": "#/$defs/longText" },
+    "legacyHint": { "type": "string", "maxLength": 200, "description": "optional, kept NPCs only: where the current game defines this NPC (file:symbol), read-only hint for G12" },
+    "hours": { "type": "string", "minLength": 3, "maxLength": 24, "description": "verbatim 'Giờ' cell of GDD §9.5" },
+    "schedule": { "type": "array", "minItems": 3, "maxItems": 14, "items": { "$ref": "#/$defs/block" } },
+    "likes": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/pref" } },
+    "dislikes": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/pref" } },
+    "knows": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/know" } },
+    "offHoursSign": { "$ref": "#/$defs/shortText", "description": "board text shown outside work hours, not voiced, e.g. 'Mai mở lúc 6 giờ'" },
+    "lines": { "type": "array", "minItems": 28, "maxItems": 36, "items": { "$ref": "#/$defs/line" } },
+    "relLines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["biet_mat", "quen", "than", "tri_ky"],
+      "properties": {
+        "biet_mat": { "type": "array", "minItems": 3, "maxItems": 6, "items": { "$ref": "#/$defs/line" } },
+        "quen": { "type": "array", "minItems": 3, "maxItems": 6, "items": { "$ref": "#/$defs/line" } },
+        "than": { "type": "array", "minItems": 3, "maxItems": 6, "items": { "$ref": "#/$defs/line" } },
+        "tri_ky": { "type": "array", "minItems": 3, "maxItems": 6, "items": { "$ref": "#/$defs/line" } }
+      }
+    },
+    "giftLines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["liked", "neutral", "disliked"],
+      "properties": {
+        "liked": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "$ref": "#/$defs/line" } },
+        "neutral": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/line" } },
+        "disliked": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/line" } }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lineCount", "viChars", "estSec", "writtenBy"],
+      "properties": {
+        "lineCount": { "type": "integer", "minimum": 1 },
+        "viChars": { "type": "integer", "minimum": 1 },
+        "estSec": { "type": "number", "minimum": 1 },
+        "writtenBy": { "type": "string", "pattern": "^G13a[1-4]$" }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object", "additionalProperties": false, "required": ["vi", "en"],
+      "properties": { "vi": { "type": "string", "minLength": 1, "maxLength": 80 }, "en": { "type": "string", "minLength": 1, "maxLength": 80 } }
+    },
+    "shortText": {
+      "type": "object", "additionalProperties": false, "required": ["vi", "en"],
+      "properties": { "vi": { "type": "string", "minLength": 2, "maxLength": 120 }, "en": { "type": "string", "minLength": 2, "maxLength": 140 } }
+    },
+    "longText": {
+      "type": "object", "additionalProperties": false, "required": ["vi", "en"],
+      "properties": { "vi": { "type": "string", "minLength": 40, "maxLength": 600 }, "en": { "type": "string", "minLength": 40, "maxLength": 700 } }
+    },
+    "voiceRole": { "enum": ["f_teen", "f_young", "f_adult", "f_middle", "f_elder", "m_teen", "m_young", "m_adult", "m_middle", "m_elder"] },
+    "block": {
+      "type": "object", "additionalProperties": false, "required": ["from", "to", "activity", "place"],
+      "properties": {
+        "from": { "type": "integer", "minimum": 0, "maximum": 23 },
+        "to": { "type": "integer", "minimum": 1, "maximum": 24 },
+        "activity": { "enum": ["home", "sleep", "commute", "work", "meal", "leisure", "exercise", "errand"] },
+        "place": { "$ref": "#/$defs/place" },
+        "rain": { "enum": ["same", "shelter", "indoors", "home"] },
+        "note": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "place": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "zone", "label"],
+      "properties": {
+        "kind": { "enum": ["home", "work", "street", "market", "eatery", "cafe", "landmark", "park", "river", "port", "station", "school", "hospital", "transit"] },
+        "zone": { "enum": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"] },
+        "near": { "type": "string", "maxLength": 60, "description": "real landmark/street name of that zone (GDD §9.5 zone list), kept verbatim" },
+        "label": { "$ref": "#/$defs/text" }
+      }
+    },
+    "pref": {
+      "type": "object", "additionalProperties": false, "required": ["tag", "giftKind", "vi", "en"],
+      "properties": {
+        "tag": { "type": "string", "pattern": "^[a-z0-9_]{2,32}$" },
+        "giftKind": { "enum": ["food", "drink", "tea", "coffee", "sweet", "fruit", "flower", "plant", "book", "tool", "craft", "fish", "photo", "music", "clothing", "toy", "stationery", "household"] },
+        "vi": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "en": { "type": "string", "minLength": 2, "maxLength": 60 }
+      }
+    },
+    "know": {
+      "type": "object", "additionalProperties": false, "required": ["npc", "vi", "en"],
+      "properties": {
+        "npc": { "type": "string", "pattern": "^n[0-9]{2}_[a-z0-9_]+$" },
+        "vi": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "en": { "type": "string", "minLength": 2, "maxLength": 80 }
+      }
+    },
+    "line": {
+      "type": "object", "additionalProperties": false, "required": ["id", "vi", "en", "voiceRole", "emotion", "ctx", "nl_intentional", "estSec"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^n[0-9]{2}_[a-z0-9_]+\\.(d|r|g)[0-9]{2}$" },
+        "vi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "en": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "voiceRole": { "$ref": "#/$defs/voiceRole" },
+        "emotion": { "enum": ["neutral", "warm", "cheerful", "tired", "worried", "proud", "teasing", "sad", "surprised", "firm", "calm"] },
+        "ctx": { "$ref": "#/$defs/ctx" },
+        "nl_intentional": { "type": "array", "maxItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 20 } },
+        "estSec": { "type": "number", "minimum": 1, "maximum": 12 }
+      }
+    },
+    "ctx": {
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["greet", "smalltalk", "work", "weather", "after_job", "event", "tip", "bye", "rel", "gift"] },
+        "period": { "enum": ["sang_som", "sang", "trua", "chieu", "toi", "dem"] },
+        "weather": { "enum": ["nang", "nong", "mua", "lanh", "gio", "suong_mu"] },
+        "after": { "type": "string", "pattern": "^[a-z0-9_]{2,32}$" },
+        "event": { "enum": ["mua_rao", "tau_vao", "xe_chet_may", "khach_lac", "dam_cuoi", "cho_phien", "ca_ve_ben", "ket_xe", "mat_dien", "le_den_dinh", "chim_song_long", "dem_nhac"] },
+        "place": { "enum": ["work", "street", "home"] },
+        "rel": { "enum": ["la", "biet_mat", "quen", "than", "tri_ky"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_115_h045",
+ "x": -1089,
+ "z": -79.7,
+ "near": {
+  "d": 6.19,
+  "name": "fab#19317",
+  "kind": "fab",
+  "b": 19317,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.88,
+  "off": 20,
+  "el": -3,
+  "fpAt": 19317,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.86,
+ "note": "Weathered building wall with door fills centre band a few metres ahead; alley opens left, no open land in centre.",
+ "usd": 0.001842972
+}

@@ -1,0 +1,724 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n07_bac_toan",
+  "owner": "n07_bac_toan",
+  "zone": "K1",
+  "title": {
+    "vi": "Chỗ hẹn đầu tiên",
+    "en": "The First Meeting Place"
+  },
+  "premise": {
+    "vi": "Bác Toàn muốn tìm lại góc hẹn cũ gần Nhà hát, dù phố xung quanh đã đổi khác.",
+    "en": "Toàn wants to find an old meeting spot near Nhà hát lớn, although the streets around it have changed."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n07_bac_toan",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n07_bac_toan.s1",
+      "title": {
+        "vi": "Mép vé gấp tư",
+        "en": "A Folded Ticket"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n07_bac_toan",
+        "n02_chi_thao"
+      ],
+      "playMin": 2.5,
+      "talkMin": 0.9,
+      "estMin": 3.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l01",
+            "vi": "Cháu nhìn xem, bác vừa tìm được hai cuống vé cũ.",
+            "en": "Look, I just found two old ticket stubs.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l02",
+            "vi": "Hồi ấy bác hẹn vợ bác ở gần Nhà hát lớn.",
+            "en": "I met my wife near Nhà hát lớn back then.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l03",
+            "vi": "Hai người đứng đợi tận hai góc khác nhau.",
+            "en": "We waited on completely different corners.",
+            "voiceRole": "m_elder",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l04",
+            "vi": "Chị Thảo vừa nghe bác kể lại đấy.",
+            "en": "Thảo has just heard me tell the story.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l05",
+            "vi": "Bác còn nhớ chỗ bán hoa ở hướng nào không?",
+            "en": "Do you remember which way the flower sellers were?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l06",
+            "vi": "Bác nhớ mùi hoa, còn lối rẽ thì hơi lẫn.",
+            "en": "I remember the scent of flowers, but the turn is hazy.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "cong_trinh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l07",
+            "vi": "Trang Sổ cho bác nhìn rõ mặt trước Nhà hát.",
+            "en": "That journal page gives me a clear view of the front.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l08",
+            "vi": "Không phải tìm đúng từng viên gạch đâu bác.",
+            "en": "We do not have to find every brick exactly as it was.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l09",
+            "vi": "Ừ, bác chỉ muốn biết mình đã đứng nhìn về đâu.",
+            "en": "True. I just want to remember which way I was looking.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l10",
+            "vi": "Hồi đợi lâu, bác cứ ngó sang phía hàng hoa.",
+            "en": "While I waited, I kept looking toward the flower stalls.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l11",
+            "vi": "Thế thì cháu đi cùng bác sang gần Quán hoa nhé.",
+            "en": "Would you walk with me toward Quán hoa?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s1.l12",
+            "vi": "Để hai tấm vé trong túi áo đã, kẻo bay mất.",
+            "en": "Let me put the tickets in my pocket first, before they blow away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n07_bac_toan.s2",
+      "title": {
+        "vi": "Nhìn về phía hàng hoa",
+        "en": "Facing the Flower Stalls"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n07_bac_toan",
+        "n02_chi_thao"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.8,
+      "estMin": 4.3,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l01",
+            "vi": "Đứng chỗ này thấy cả lối sang Nhà hát lớn.",
+            "en": "From here we can see the way over to Nhà hát lớn.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l02",
+            "vi": "Ngày đó bác cứ nhìn dòng người qua lại.",
+            "en": "I kept watching the people walking past that day.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l03",
+            "vi": "Bác có nhận ra vợ bác ngay không?",
+            "en": "Did you recognise your wife straight away?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l04",
+            "vi": "Không, bà ấy phải gọi bác một tiếng.",
+            "en": "No, she had to call out to me first.",
+            "voiceRole": "m_elder",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l05",
+            "vi": "Bác quay lại mà suýt làm rơi vé.",
+            "en": "I turned around and nearly dropped the tickets.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l06",
+            "vi": "Cháu chụp hướng nhìn từ đây cho bác giữ nhé.",
+            "en": "Would you photograph the view from here for me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K1",
+            "near": "Quán hoa"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối nhìn từ Quán hoa về Nhà hát lớn",
+              "en": "The view from Quán hoa toward Nhà hát lớn"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l07",
+            "vi": "Trong ảnh có cả khoảng đường bác vừa đi qua.",
+            "en": "The photo includes the stretch we just walked.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l08",
+            "vi": "Đúng rồi, từ đây nhìn sang là nhận ra nhau.",
+            "en": "Yes, from here we could see each other.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l09",
+            "vi": "Lối đi bây giờ rộng rãi hơn chỗ bác nhớ.",
+            "en": "The walkway feels more open than I remembered.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l10",
+            "vi": "Nhưng chỗ hẹn thì mình vẫn chỉ được cho nhau.",
+            "en": "But we can still point the meeting place out to each other.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n02_chi_thao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l11",
+            "vi": "Để bác mang ảnh về hỏi xem bà ấy còn nhớ không.",
+            "en": "I will take the photo home and ask if she remembers.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s2.l12",
+            "vi": "Cảm ơn cháu đã đi chậm cùng bác.",
+            "en": "Thank you for walking at my pace.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n07_bac_toan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n07_bac_toan.s3",
+      "title": {
+        "vi": "Một lối hẹn dễ tìm",
+        "en": "An Easier Place to Meet"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n07_bac_toan"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l01",
+            "vi": "Bác hỏi rồi, bà ấy vẫn nhớ cái hôm đứng đợi lệch góc.",
+            "en": "I asked her. She still remembers waiting on the wrong corner.",
+            "voiceRole": "m_elder",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l02",
+            "vi": "Bà ấy còn nhớ bác cầm vé chặt đến nhăn cả giấy.",
+            "en": "She even remembers how tightly I held the tickets.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l03",
+            "vi": "Bác tính chỉ khách hẹn nhau ở chỗ dễ nhận hơn.",
+            "en": "I thought I would suggest an easier meeting spot to visitors.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l04",
+            "vi": "Cháu thử dẫn một lượt quanh Nhà hát lớn được không?",
+            "en": "Could you lead a short guiding shift around Nhà hát lớn?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l05",
+            "vi": "Mình đi trên vỉa hè, chừa đường cho mọi người.",
+            "en": "We will stay on the pavement and leave room for others.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l06",
+            "vi": "Bác đứng đây nghe xem lời chỉ đường có rõ không.",
+            "en": "I will stay here and listen to whether the directions are clear.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "huong_dan_vien",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l07",
+            "vi": "Chỉ mốc như thế dễ tìm hơn bảo đứng gần gần.",
+            "en": "Naming a landmark is easier than saying somewhere nearby.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l08",
+            "vi": "Từ nay bác cũng sẽ chỉ khách hẹn ở đó.",
+            "en": "I will suggest that spot to people from now on.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l09",
+            "vi": "Bà ấy đồng ý để bác gửi cháu một cuống vé này.",
+            "en": "My wife agreed that I could give you one of these stubs.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l10",
+            "vi": "Cuống kia bác giữ cùng tấm ảnh cháu chụp.",
+            "en": "I will keep the other with the photograph you took.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n07_bac_toan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n07_bac_toan.s3.l11",
+            "vi": "Nhờ cháu, chuyện chờ nhầm góc lại thành chuyện vui.",
+            "en": "Thanks to you, waiting on the wrong corner is a happy story again.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n07_bac_toan"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n07_bac_toan",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r26_ve_xem_hat_cu"
+      }
+    ]
+  },
+  "estMin": 14.5,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1497,
+    "estSec": 99.8,
+    "writtenBy": "G13c"
+  }
+}

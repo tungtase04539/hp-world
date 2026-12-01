@@ -1,0 +1,28 @@
+{
+ "id": "pano_114_h000",
+ "x": -1042.9,
+ "z": -82.1,
+ "near": {
+  "d": 5.9,
+  "name": "fab#2992",
+  "kind": "fab",
+  "b": 2992,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.89,
+  "off": -16,
+  "el": -3,
+  "fpAt": 2992,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "narrow_alley",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Green shade-net wall and blue-doored house front fill the centre band within ~5 m.",
+ "usd": 0.0008916719999999999
+}

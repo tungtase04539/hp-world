@@ -1,0 +1,28 @@
+{
+ "id": "pano_408_h000",
+ "x": 1008.9,
+ "z": -444,
+ "near": {
+  "d": 7.84,
+  "name": "fab#15382",
+  "kind": "fab",
+  "b": 15382,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.79,
+  "off": 2,
+  "el": -3,
+  "fpAt": 15382,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 10,
+ "confidence": 0.6,
+ "note": "Row of shophouse fronts across a two-lane street, tree trunk and gate in centre; nearest facade ~10 m.",
+ "usd": 0.001548972
+}

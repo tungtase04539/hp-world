@@ -1,0 +1,23 @@
+{
+    "reason":  "I1e module retained handles after completed cases on Windows; external 120s module deadline",
+    "pid":  17856,
+    "parent":  15212,
+    "created":  "2026-11-10T05:42:18.3380640Z",
+    "at":  "2026-11-10T05:48:18.2093418Z",
+    "ownedBy":  24836,
+    "lineage":  [
+                    17856,
+                    15212,
+                    56480,
+                    43204,
+                    22136,
+                    24836,
+                    17056,
+                    52088,
+                    23500,
+                    38588,
+                    2780,
+                    31216,
+                    35348
+                ]
+}

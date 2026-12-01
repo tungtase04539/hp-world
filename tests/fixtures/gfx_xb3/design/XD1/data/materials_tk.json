@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "guards": {
+    "nonMetalAlbedoLinLum": [
+      0.02,
+      0.8
+    ],
+    "wallAlbedoLinLum": [
+      0.1,
+      0.75
+    ],
+    "metalF0LinLum": [
+      0.5,
+      0.95
+    ],
+    "neverPureWhite": "#F5F5F5 max",
+    "neverPureBlack": "#0E0E0E min"
+  },
+  "materials": [
+    {
+      "id": "wall.plaster_paint",
+      "class": "wall",
+      "albedo_srgb": {
+        "dark": "#8C8478",
+        "typ": "#D9CDB4",
+        "light": "#EFE8DA"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2343,
+        "typ": 0.6171,
+        "light": 0.8113
+      },
+      "roughness": [
+        0.78,
+        0.92
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.72,
+        "rough": 0.55,
+        "puddle": false,
+        "porous": 0.7
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "wall.mould_trim",
+      "class": "wall",
+      "albedo_srgb": {
+        "dark": "#BDB6A6",
+        "typ": "#E4DED0",
+        "light": "#F1EDE4"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.4703,
+        "typ": 0.7329,
+        "light": 0.8487
+      },
+      "roughness": [
+        0.7,
+        0.88
+      ],
+      "metalness": 0,
+      "normalStrength": 0.5,
+      "wet": {
+        "dark": 0.75,
+        "rough": 0.5,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+    {
+      "id": "wall.ceramic_tile",
+      "class": "wall",
+      "albedo_srgb": {
+        "dark": "#7F8C8D",
+        "typ": "#C9C2B8",
+        "light": "#E8E2D8"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2519,
+        "typ": 0.5446,
+        "light": 0.7651
+      },
+      "roughness": [
+        0.18,
+        0.35
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.92,
+        "rough": 0.06,
+        "puddle": false,
+        "porous": 0.05
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "ground.asphalt_new",
+      "class": "ground",
+      "albedo_srgb": {
+        "dark": "#1E1F21",
+        "typ": "#2B2C2E",
+        "light": "#3A3B3D"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0137,
+        "typ": 0.0251,
+        "light": 0.0436
+      },
+      "roughness": [
+        0.8,
+        0.92
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.12,
+        "puddle": true,
+        "porous": 0.4
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 4
+    },
+    {
+      "id": "fabric.canvas_awning",
+      "class": "fabric",
+      "albedo_srgb": {
+        "dark": "#3A5A7A",
+        "typ": "#8FA6B5",
+        "light": "#D8CDB3"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0961,
+        "typ": 0.3645,
+        "light": 0.6152
+      },
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.7,
+        "rough": 0.6,
+        "puddle": false,
+        "porous": 0.8
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    }
+  ]
+}

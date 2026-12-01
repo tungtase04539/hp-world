@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "checks": [
+    "two online clients: open, buy ingredients, cook, purchase, eat",
+    "solo: open, cook, pack, reload persists"
+  ],
+  "errors": []
+}

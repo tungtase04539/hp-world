@@ -1,0 +1,28 @@
+{
+ "id": "pano_492_h135",
+ "x": -764.5,
+ "z": 80.2,
+ "near": {
+  "d": 5.25,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.12,
+  "off": 20,
+  "el": 10,
+  "fpAt": 3960,
+  "fpAtFlags": "MS|PANO"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.3,
+ "confidence": 0.92,
+ "note": "Shop fronts and signs directly across the street fill the centre band within about 5 m.",
+ "usd": 0.0012267719999999999
+}

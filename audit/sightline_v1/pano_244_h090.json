@@ -1,0 +1,28 @@
+{
+ "id": "pano_244_h090",
+ "x": -525.2,
+ "z": 594.9,
+ "near": {
+  "d": 4.97,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.94,
+  "off": 2,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.81,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.82,
+ "note": "Green kindergarten fence, gate and pillars at ~5 m fill the centre, with shophouse facade behind.",
+ "usd": 0.0013974719999999996
+}

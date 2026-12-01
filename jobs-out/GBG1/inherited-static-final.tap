@@ -1,0 +1,1090 @@
+TAP version 13
+# Subtest: all shipped VI/EN keys and text are complete and intact
+ok 1 - all shipped VI/EN keys and text are complete and intact
+  ---
+  duration_ms: 12046.5097
+  type: 'test'
+  ...
+# Subtest: checker detects missing, empty, damaged text and mismatched slots
+ok 2 - checker detects missing, empty, damaged text and mismatched slots
+  ---
+  duration_ms: 0.3009
+  type: 'test'
+  ...
+# Subtest: scanner resolves paired local catalogues lexically and rejects mutations
+ok 3 - scanner resolves paired local catalogues lexically and rejects mutations
+  ---
+  duration_ms: 44.3648
+  type: 'test'
+  ...
+# Subtest: birth year gate is conservative when birthday is unknown; sends existing protocol bands
+ok 4 - birth year gate is conservative when birthday is unknown; sends existing protocol bands
+  ---
+  duration_ms: 1.5875
+  type: 'test'
+  ...
+# Subtest: separate analytics consent defaults off and can be withdrawn
+ok 5 - separate analytics consent defaults off and can be withdrawn
+  ---
+  duration_ms: 0.6227
+  type: 'test'
+  ...
+# Subtest: brand and legal/demo distribution contract
+ok 6 - brand and legal/demo distribution contract
+  ---
+  duration_ms: 7.5308
+  type: 'test'
+  ...
+# Subtest: new demo and legal text passes the shipped-content guard after release stripping
+not ok 7 - new demo and legal text passes the shipped-content guard after release stripping
+  ---
+  duration_ms: 11.1439
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\d5_brand.test.mjs:46:1'
+  failureType: 'testCodeFailure'
+  error: 'js/demo.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+    releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/d5_brand.test.mjs:50:41)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: E10 census rules detect external inputs without mistaking URLs for host paths
+ok 8 - E10 census rules detect external inputs without mistaking URLs for host paths
+  ---
+  duration_ms: 0.9138
+  type: 'test'
+  ...
+# Subtest: E10 census allow entries still name a flagged in-scope file
+ok 9 - E10 census allow entries still name a flagged in-scope file
+  ---
+  duration_ms: 1.0123
+  type: 'test'
+  ...
+# Subtest: E10 every pinned Git, host or box input declares its environment contract
+not ok 10 - E10 every pinned Git, host or box input declares its environment contract
+  ---
+  duration_ms: 22.0494
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\e10_hermetic_census.test.mjs:79:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Ungated external inputs:
+    tests/npc5/nk1b.test.mjs: host path
+    + actual - expected
+    
+    + [
+    +   'tests/npc5/nk1b.test.mjs: host path'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'tests/npc5/nk1b.test.mjs: host path'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/e10_hermetic_census.test.mjs:83:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: E3b polish pin: hotel follows its area centroid, independent of RB index
+ok 11 - E3b polish pin: hotel follows its area centroid, independent of RB index
+  ---
+  duration_ms: 2.6679
+  type: 'test'
+  ...
+# Subtest: E3b polish pin: corner15 follows its area centroid, independent of RB index
+ok 12 - E3b polish pin: corner15 follows its area centroid, independent of RB index
+  ---
+  duration_ms: 2.3163
+  type: 'test'
+  ...
+# Subtest: E3b polish pin: OSM 737465374 hotel carry still targets the hotel body
+ok 13 - E3b polish pin: OSM 737465374 hotel carry still targets the hotel body
+  ---
+  duration_ms: 1.9813
+  type: 'test'
+  ...
+# Subtest: E3b polish pin: temporary pots stay within r16 of the pano_231 camera
+ok 14 - E3b polish pin: temporary pots stay within r16 of the pano_231 camera
+  ---
+  duration_ms: 0.3096
+  type: 'test'
+  ...
+# Subtest: E3b polish lights: fixed r110 disk, stable sign probability and unchanged masks (cityx=false)
+ok 15 - E3b polish lights: fixed r110 disk, stable sign probability and unchanged masks (cityx=false)
+  ---
+  duration_ms: 7.9036
+  type: 'test'
+  ...
+# Subtest: E3b polish lights: fixed r110 disk, stable sign probability and unchanged masks (cityx=true)
+ok 16 - E3b polish lights: fixed r110 disk, stable sign probability and unchanged masks (cityx=true)
+  ---
+  duration_ms: 30.4895
+  type: 'test'
+  ...
+# Subtest: E3c1 approved historical REQUIRES are provenance; current scoped invariants pass
+ok 17 - E3c1 approved historical REQUIRES are provenance; current scoped invariants pass
+  ---
+  duration_ms: 20.3145
+  type: 'test'
+  ...
+# Subtest: E3c1 Provides plus shapesContain checks actual APIs and source
+ok 18 - E3c1 Provides plus shapesContain checks actual APIs and source
+  ---
+  duration_ms: 27.7293
+  type: 'test'
+  ...
+# Subtest: NX13 Provides source matches and version value; injected readSource behavior
+ok 19 - NX13 Provides source matches and version value; injected readSource behavior
+  ---
+  duration_ms: 11.7808
+  type: 'test'
+  ...
+# Subtest: E3c1 current API source mutations fail their Provides rows
+ok 20 - E3c1 current API source mutations fail their Provides rows
+  ---
+  duration_ms: 6.7043
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects kind exclusion
+ok 21 - E3c1 scoped contract rejects kind exclusion
+  ---
+  duration_ms: 1.5909
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects padding
+ok 22 - E3c1 scoped contract rejects padding
+  ---
+  duration_ms: 1.5376
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects threshold
+ok 23 - E3c1 scoped contract rejects threshold
+  ---
+  duration_ms: 1.4988
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects attribution
+ok 24 - E3c1 scoped contract rejects attribution
+  ---
+  duration_ms: 1.4362
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects fail-closed Map
+ok 25 - E3c1 scoped contract rejects fail-closed Map
+  ---
+  duration_ms: 1.45
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects ordering
+ok 26 - E3c1 scoped contract rejects ordering
+  ---
+  duration_ms: 1.5419
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped contract rejects shop reason
+ok 27 - E3c1 scoped contract rejects shop reason
+  ---
+  duration_ms: 1.483
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source direct flush after data plus delete passes
+ok 28 - E3c1 SYNTHETIC queued-source direct flush after data plus delete passes
+  ---
+  duration_ms: 0.918
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects omit flush
+ok 29 - E3c1 SYNTHETIC queued-source rejects omit flush
+  ---
+  duration_ms: 0.6293
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects omit delete
+ok 30 - E3c1 SYNTHETIC queued-source rejects omit delete
+  ---
+  duration_ms: 0.5056
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects flush before data
+ok 31 - E3c1 SYNTHETIC queued-source rejects flush before data
+  ---
+  duration_ms: 0.5404
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects observer
+ok 32 - E3c1 SYNTHETIC queued-source rejects observer
+  ---
+  duration_ms: 0.5074
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects timer
+ok 33 - E3c1 SYNTHETIC queued-source rejects timer
+  ---
+  duration_ms: 0.4576
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects property observer
+ok 34 - E3c1 SYNTHETIC queued-source rejects property observer
+  ---
+  duration_ms: 0.4562
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects frame hook
+ok 35 - E3c1 SYNTHETIC queued-source rejects frame hook
+  ---
+  duration_ms: 0.4759
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects conditional cap creation
+ok 36 - E3c1 SYNTHETIC queued-source rejects conditional cap creation
+  ---
+  duration_ms: 0.4847
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects collider radius
+ok 37 - E3c1 SYNTHETIC queued-source rejects collider radius
+  ---
+  duration_ms: 0.4665
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects collider loop
+ok 38 - E3c1 SYNTHETIC queued-source rejects collider loop
+  ---
+  duration_ms: 0.4954
+  type: 'test'
+  ...
+# Subtest: E3c1 SYNTHETIC queued-source rejects missing live-footprint filter
+ok 39 - E3c1 SYNTHETIC queued-source rejects missing live-footprint filter
+  ---
+  duration_ms: 0.4965
+  type: 'test'
+  ...
+# Subtest: E3c1 actual no-queue branch rejects newly injected incomplete queue
+ok 40 - E3c1 actual no-queue branch rejects newly injected incomplete queue
+  ---
+  duration_ms: 7.7155
+  type: 'test'
+  ...
+# Subtest: E3c1 scoped world contract allows unrelated owners to change
+ok 41 - E3c1 scoped world contract allows unrelated owners to change
+  ---
+  duration_ms: 2.1128
+  type: 'test'
+  ...
+# Subtest: E3c1 existing aFac.w wall floor bit 7 is free across all RB
+ok 42 - E3c1 existing aFac.w wall floor bit 7 is free across all RB
+  ---
+  duration_ms: 6.0055
+  type: 'test'
+  ...
+# Subtest: E3c1 hospital look only 903/905; general CIVIC rule would hit unrelated rows
+ok 43 - E3c1 hospital look only 903/905; general CIVIC rule would hit unrelated rows
+  ---
+  duration_ms: 8.2515
+  type: 'test'
+  ...
+# Subtest: E3c1 actual seed8/hash/cell formula upper windows lit share .30-.40
+ok 44 - E3c1 actual seed8/hash/cell formula upper windows lit share .30-.40
+  ---
+  duration_ms: 61.9508
+  type: 'test'
+  ...
+# Subtest: E3c1 authored owner order, unique RB values to 1e-3, 904 unpinned
+ok 45 - E3c1 authored owner order, unique RB values to 1e-3, 904 unpinned
+  ---
+  duration_ms: 132.6167
+  type: 'test'
+  ...
+# Subtest: E3c1 deep freeze and no three/DOM/import side effects
+ok 46 - E3c1 deep freeze and no three/DOM/import side effects
+  ---
+  duration_ms: 3.2807
+  type: 'test'
+  ...
+# Subtest: E3c1 missing OR ambiguous disables all pins, frozen failure, one session warning
+ok 47 - E3c1 missing OR ambiguous disables all pins, frozen failure, one session warning
+  ---
+  duration_ms: 61.2004
+  type: 'test'
+  ...
+# [ownerpins] mismatch [ '1019670905' ]
+# Subtest: E3c1 explicit shapes sampler equals registry union, rotation/boundary/empty
+ok 48 - E3c1 explicit shapes sampler equals registry union, rotation/boundary/empty
+  ---
+  duration_ms: 4.5308
+  type: 'test'
+  ...
+# Subtest: E3c1 solid stand-in fixture overlap; padding-only decision A
+ok 49 - E3c1 solid stand-in fixture overlap; padding-only decision A
+  ---
+  duration_ms: 69.117
+  type: 'test'
+  ...
+# Subtest: E3c1 sink step placement/exclusions/padding/report; shops reason list unchanged
+ok 50 - E3c1 sink step placement/exclusions/padding/report; shops reason list unchanged
+  ---
+  duration_ms: 23.2443
+  type: 'test'
+  ...
+# Subtest: E3c1 executes the actual sink step with matching/missing/ambiguous pins and excluded kinds
+ok 51 - E3c1 executes the actual sink step with matching/missing/ambiguous pins and excluded kinds
+  ---
+  duration_ms: 131.6794
+  type: 'test'
+  ...
+# Subtest: E3c1 PINNED mutation rejects lose civic
+ok 52 - E3c1 PINNED mutation rejects lose civic
+  ---
+  duration_ms: 6.2841
+  type: 'test'
+  ...
+# Subtest: E3c1 PINNED mutation rejects lose tower
+ok 53 - E3c1 PINNED mutation rejects lose tower
+  ---
+  duration_ms: 4.7834
+  type: 'test'
+  ...
+# Subtest: E3c1 PINNED mutation rejects remove kind exclusions
+ok 54 - E3c1 PINNED mutation rejects remove kind exclusions
+  ---
+  duration_ms: 3.6163
+  type: 'test'
+  ...
+# Subtest: E3c1 PINNED mutation rejects padding hx
+ok 55 - E3c1 PINNED mutation rejects padding hx
+  ---
+  duration_ms: 2.1953
+  type: 'test'
+  ...
+# Subtest: E3c1 PINNED mutation rejects padding hz
+ok 56 - E3c1 PINNED mutation rejects padding hz
+  ---
+  duration_ms: 2.1326
+  type: 'test'
+  ...
+# Subtest: E3c1 PINNED mutation rejects threshold
+ok 57 - E3c1 PINNED mutation rejects threshold
+  ---
+  duration_ms: 119.3319
+  type: 'test'
+  ...
+# Subtest: E3c1 shop-removal regression rejects a changed reason
+ok 58 - E3c1 shop-removal regression rejects a changed reason
+  ---
+  duration_ms: 0.8673
+  type: 'test'
+  ...
+# Subtest: E3c1 exact strip empty/enclosure/corner/tangent/overlap/concave
+ok 59 - E3c1 exact strip empty/enclosure/corner/tangent/overlap/concave
+  ---
+  duration_ms: 1.6228
+  type: 'test'
+  ...
+# Subtest: E3c1 slivers, reversed polygon and rotated runtime-local strips
+ok 60 - E3c1 slivers, reversed polygon and rotated runtime-local strips
+  ---
+  duration_ms: 0.8936
+  type: 'test'
+  ...
+# Subtest: E3c1 gate gap coverage remains passing
+ok 61 - E3c1 gate gap coverage remains passing
+  ---
+  duration_ms: 1.5311
+  type: 'test'
+  ...
+# Subtest: E3c1 unconditional creation / approved regression-only wall run / collider loop
+ok 62 - E3c1 unconditional creation / approved regression-only wall run / collider loop
+  ---
+  duration_ms: 17.4731
+  type: 'test'
+  ...
+# Subtest: E3c1 gate regression rejects a lost opening
+ok 63 - E3c1 gate regression rejects a lost opening
+  ---
+  duration_ms: 1.335
+  type: 'test'
+  ...
+# Subtest: E3c1 strip regression rejects a lost retained span
+ok 64 - E3c1 strip regression rejects a lost retained span
+  ---
+  duration_ms: 0.5985
+  type: 'test'
+  ...
+# Subtest: E3c1 wall regression rejects changed retained cap
+ok 65 - E3c1 wall regression rejects changed retained cap
+  ---
+  duration_ms: 14.2467
+  type: 'test'
+  ...
+# Subtest: E3c1 wall regression rejects changed collider radius
+ok 66 - E3c1 wall regression rejects changed collider radius
+  ---
+  duration_ms: 14.4599
+  type: 'test'
+  ...
+# Subtest: E3c1 wall regression rejects changed collider loop
+ok 67 - E3c1 wall regression rejects changed collider loop
+  ---
+  duration_ms: 15.2157
+  type: 'test'
+  ...
+# Subtest: X0a target revision
+ok 68 - X0a target revision
+  ---
+  duration_ms: 40.3378
+  type: 'test'
+  ...
+# Subtest: X0a all static shader targets exist
+not ok 69 - X0a all static shader targets exist
+  ---
+  duration_ms: 2837.1496
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\gfx_patch_audit.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     expression: "'vec3 luClass(float c,'",
+    +     file: 'js\\gfx\\surfaces\\ground.js',
+    +     hint: 'vec3 result = c0 * 0.886227;',
+    +     kind: 'literal',
+    +     line: 12,
+    +     name: 'mat.onBeforeCompile',
+    +     offset: 822,
+    +     operation: 'replace',
+    +     receiver: "sh.fragmentShader.replace('#include <common>',`#include <common>\\n${SURFACE_GLSL}\\n${mapping}\\n`)",
+    +     regex: null,
+    +     status: 'missing',
+    +     target: 'vec3 luClass(float c,'
+    +   },
+    +   {
+    +     expression: '/#ifndef RN_LITE\\s*if \\(rnPuddle \\* uWeatherRain > 0\\.001\\) \\{[\\s\\S]*?\\n  \\}\\s*#endif/',
+    +     file: 'js\\gfx\\surfaces\\road.js',
+    +     hint: '#endif',
+    +     kind: 'literal',
+    +     line: 38,
+    +     name: 'mat.onBeforeCompile',
+    +     offset: 2914,
+    +     operation: 'replace',
+    +     receiver: 'sh.fragmentShader',
+    +     regex: {
+    +       flags: '',
+    +       pattern: '#ifndef RN_LITE\\s*if \\(rnPuddle \\* uWeatherRain > 0\\.001\\) \\{[\\s\\S]*?\\n  \\}\\s*#endif'
+    +     },
+    +     status: 'missing',
+    +     target: null
+    +   },
+    +   {
+    +     expression: "'vec3 wetEnv = textureCube(uWeatherEnv, envDir).rgb;'",
+    +     file: 'js\\gfx\\surfaces\\road.js',
+    +     hint: 'vec3 rgb = XYZ_TO_REC709 * xyz;',
+    +     kind: 'literal',
+    +     line: 52,
+    +     name: 'mat.onBeforeCompile',
+    +     offset: 4253,
+    +     operation: 'replace',
+    +     receiver: 'sh.fragmentShader\n' +
+    +       "    .replace('mix(0.06, 0.45, rnPuddle)',`mix(mix(0.06, 0.45, rnPuddle),${wet.skyReflection},xbAsphaltPool)`)",
+    +     regex: null,
+    +     status: 'missing',
+    +     target: 'vec3 wetEnv = textureCube(uWeatherEnv, envDir).rgb;'
+    +   },
+    +   {
+    +     expression: "'uWind * 0.22'",
+    +     file: 'js\\gfx\\veg\\tree_season.js',
+    +     hint: '#ifdef USE_ALPHAHASH',
+    +     kind: 'literal',
+    +     line: 84,
+    +     name: 'patchTreeMaterial',
+    +     offset: 6367,
+    +     operation: 'replace',
+    +     receiver: "sh.vertexShader.replace('vec3 transformed = hpPos;',`vec3 transformed = hpPos;${init}\n" +
+    +       '      vVegLeaf=1.0;vVegDepth=0.3;`)',
+    +     regex: null,
+    +     status: 'missing',
+    +     target: 'uWind * 0.22'
+    +   },
+    +   {
+    +     expression: '/uTime \\* ([0-9.]+)/g',
+    +     file: 'js\\gfx\\veg\\tree_season.js',
+    +     hint: '#ifdef USE_ALPHAHASH',
+    +     kind: 'literal',
+    +     line: 108,
+    +     name: 'patchTreeMaterial',
+    +     offset: 8187,
+    +     operation: 'replace',
+    +     receiver: 'sh.vertexShader',
+    +     regex: {
+    +       flags: 'g',
+    +       pattern: 'uTime \\* ([0-9.]+)'
+    +     },
+    +     status: 'missing',
+    +     target: null
+    +   },
+    +   {
+    +     expression: '/#include <lights_fragment_end>\\s*if \\( vHpLeaf > 0\\.5 \\) \\{[\\s\\S]*?reflectedLight\\.indirectDiffuse \\+= hpTr \\* BRDF_Lambert\\( diffuseColor\\.rgb \\);\\s*\\}/',
+    +     file: 'js\\gfx\\veg\\tree_season.js',
+    +     hint: 'reflectedLight.indirectDiffuse *= diffuseColor.rgb;',
+    +     kind: 'literal',
+    +     line: 120,
+    +     name: 'patchTreeMaterial',
+    +     offset: 9173,
+    +     operation: 'replace',
+    +     receiver: 'sh.fragmentShader',
+    +     regex: {
+    +       flags: '',
+    +       pattern: '#include <lights_fragment_end>\\s*if \\( vHpLeaf > 0\\.5 \\) \\{[\\s\\S]*?reflectedLight\\.indirectDiffuse \\+= hpTr \\* BRDF_Lambert\\( diffuseColor\\.rgb \\);\\s*\\}'
+    +     },
+    +     status: 'missing',
+    +     target: null
+    +   },
+    +   {
+    +     expression: "'; #include'",
+    +     file: 'js\\jobs4\\food\\stages.js',
+    +     hint: '#include <lightprobes_pars_fragment>',
+    +     kind: 'literal',
+    +     line: 76,
+    +     name: 'buildRieuSurface',
+    +     offset: 5098,
+    +     operation: 'replace',
+    +     receiver: "'uniform sampler2D surfaceA; uniform sampler2D surfaceB; uniform float blend; varying vec2 foodUv; void main(){ gl_FragColor=mix(texture2D(surfaceA,foodUv),texture2D(surfaceB,foodU",
+    +     regex: null,
+    +     status: 'missing',
+    +     target: '; #include'
+    +   },
+    +   {
+    +     expression: "'vRainLight=uLightColor+vec3(.24,.19,.12)*lamp*uNight;'",
+    +     file: 'js\\weatherfx.js',
+    +     hint: 'vec3(    0, 1,    0 ),',
+    +     kind: 'literal',
+    +     line: 76,
+    +     name: 'createWeather',
+    +     offset: 5699,
+    +     operation: 'replace',
+    +     receiver: 'mat.vertexShader',
+    +     regex: null,
+    +     status: 'missing',
+    +     target: 'vRainLight=uLightColor+vec3(.24,.19,.12)*lamp*uNight;'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      file: 'js\\gfx\\surfaces\\ground.js'
+      line: 12
+      name: 'mat.onBeforeCompile'
+      kind: 'literal'
+      target: 'vec3 luClass(float c,'
+      regex: ~
+      expression: "'vec3 luClass(float c,'"
+      receiver: "sh.fragmentShader.replace('#include <common>',`#include <common>\\n${SURFACE_GLSL}\\n${mapping}\\n`)"
+      offset: 822
+      operation: 'replace'
+      status: 'missing'
+      hint: 'vec3 result = c0 * 0.886227;'
+    1:
+      file: 'js\\gfx\\surfaces\\road.js'
+      line: 38
+      name: 'mat.onBeforeCompile'
+      kind: 'literal'
+      target: ~
+      regex:
+        pattern: '#ifndef RN_LITE\\s*if \\(rnPuddle \\* uWeatherRain > 0\\.001\\) \\{[\\s\\S]*?\\n  \\}\\s*#endif'
+        flags: ''
+      expression: '/#ifndef RN_LITE\\s*if \\(rnPuddle \\* uWeatherRain > 0\\.001\\) \\{[\\s\\S]*?\\n  \\}\\s*#endif/'
+      receiver: 'sh.fragmentShader'
+      offset: 2914
+      operation: 'replace'
+      status: 'missing'
+      hint: '#endif'
+    2:
+      file: 'js\\gfx\\surfaces\\road.js'
+      line: 52
+      name: 'mat.onBeforeCompile'
+      kind: 'literal'
+      target: 'vec3 wetEnv = textureCube(uWeatherEnv, envDir).rgb;'
+      regex: ~
+      expression: "'vec3 wetEnv = textureCube(uWeatherEnv, envDir).rgb;'"
+      receiver: |-
+        sh.fragmentShader
+            .replace('mix(0.06, 0.45, rnPuddle)',`mix(mix(0.06, 0.45, rnPuddle),${wet.skyReflection},xbAsphaltPool)`)
+      offset: 4253
+      operation: 'replace'
+      status: 'missing'
+      hint: 'vec3 rgb = XYZ_TO_REC709 * xyz;'
+    3:
+      file: 'js\\gfx\\veg\\tree_season.js'
+      line: 84
+      name: 'patchTreeMaterial'
+      kind: 'literal'
+      target: 'uWind * 0.22'
+      regex: ~
+      expression: "'uWind * 0.22'"
+      receiver: |-
+        sh.vertexShader.replace('vec3 transformed = hpPos;',`vec3 transformed = hpPos;${init}
+              vVegLeaf=1.0;vVegDepth=0.3;`)
+      offset: 6367
+      operation: 'replace'
+      status: 'missing'
+      hint: '#ifdef USE_ALPHAHASH'
+    4:
+      file: 'js\\gfx\\veg\\tree_season.js'
+      line: 108
+      name: 'patchTreeMaterial'
+      kind: 'literal'
+      target: ~
+      regex:
+        pattern: 'uTime \\* ([0-9.]+)'
+        flags: 'g'
+      expression: '/uTime \\* ([0-9.]+)/g'
+      receiver: 'sh.vertexShader'
+      offset: 8187
+      operation: 'replace'
+      status: 'missing'
+      hint: '#ifdef USE_ALPHAHASH'
+    5:
+      file: 'js\\gfx\\veg\\tree_season.js'
+      line: 120
+      name: 'patchTreeMaterial'
+      kind: 'literal'
+      target: ~
+      regex:
+        pattern: '#include <lights_fragment_end>\\s*if \\( vHpLeaf > 0\\.5 \\) \\{[\\s\\S]*?reflectedLight\\.indirectDiffuse \\+= hpTr \\* BRDF_Lambert\\( diffuseColor\\.rgb \\);\\s*\\}'
+        flags: ''
+      expression: '/#include <lights_fragment_end>\\s*if \\( vHpLeaf > 0\\.5 \\) \\{[\\s\\S]*?reflectedLight\\.indirectDiffuse \\+= hpTr \\* BRDF_Lambert\\( diffuseColor\\.rgb \\);\\s*\\}/'
+      receiver: 'sh.fragmentShader'
+      offset: 9173
+      operation: 'replace'
+      status: 'missing'
+      hint: 'reflectedLight.indirectDiffuse *= diffuseColor.rgb;'
+    6:
+      file: 'js\\jobs4\\food\\stages.js'
+      line: 76
+      name: 'buildRieuSurface'
+      kind: 'literal'
+      target: '; #include'
+      regex: ~
+      expression: "'; #include'"
+      receiver: "'uniform sampler2D surfaceA; uniform sampler2D surfaceB; uniform float blend; varying vec2 foodUv; void main(){ gl_FragColor=mix(texture2D(surfaceA,foodUv),texture2D(surfaceB,foodU"
+      offset: 5098
+      operation: 'replace'
+      status: 'missing'
+      hint: '#include <lightprobes_pars_fragment>'
+    7:
+      file: 'js\\weatherfx.js'
+      line: 76
+      name: 'createWeather'
+      kind: 'literal'
+      target: 'vRainLight=uLightColor+vec3(.24,.19,.12)*lamp*uNight;'
+      regex: ~
+      expression: "'vRainLight=uLightColor+vec3(.24,.19,.12)*lamp*uNight;'"
+      receiver: 'mat.vertexShader'
+      offset: 5699
+      operation: 'replace'
+      status: 'missing'
+      hint: 'vec3(    0, 1,    0 ),'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_patch_audit.test.mjs:12:138)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: X0a WebGL2 only, deferred owner text is explicit
+not ok 70 - X0a WebGL2 only, deferred owner text is explicit
+  ---
+  duration_ms: 999.5157
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\gfx_patch_audit.test.mjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     file: 'js\\device.js',
+    +     line: 28,
+    +     offset: 1924,
+    +     text: "c.getContext('webgl', { powerPreference: 'high-performance' })"
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      file: 'js\\device.js'
+      text: "c.getContext('webgl', { powerPreference: 'high-performance' })"
+      line: 28
+      offset: 1924
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_patch_audit.test.mjs:18:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: X0a KTX2 transitive imports and basis license are shipped
+ok 71 - X0a KTX2 transitive imports and basis license are shipped
+  ---
+  duration_ms: 193.889
+  type: 'test'
+  ...
+# Subtest: X0a applied manifest agrees with current tree
+not ok 72 - X0a applied manifest agrees with current tree
+  ---
+  duration_ms: 18.9111
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\gfx_patch_audit.test.mjs:26:1'
+  failureType: 'testCodeFailure'
+  error: 'X0a-064 after absent'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_patch_audit.test.mjs:26:182)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: X0a extractor literal, regex, self and dynamic fixtures
+ok 73 - X0a extractor literal, regex, self and dynamic fixtures
+  ---
+  duration_ms: 4.3413
+  type: 'test'
+  ...
+# Subtest: X0a exact anchors: clean, missing and ambiguous; conflict is atomic
+ok 74 - X0a exact anchors: clean, missing and ambiguous; conflict is atomic
+  ---
+  duration_ms: 12.1286
+  type: 'test'
+  ...
+# Subtest: X0a idle worker direct Three URL also resolves the split core
+ok 75 - X0a idle worker direct Three URL also resolves the split core
+  ---
+  duration_ms: 58.1242
+  type: 'test'
+  ...
+# Subtest: X0a extractor tracks aliases, replaceAll, split/join and global assignments
+ok 76 - X0a extractor tracks aliases, replaceAll, split/join and global assignments
+  ---
+  duration_ms: 0.6894
+  type: 'test'
+  ...
+# Subtest: X0a WebGL1 scan excludes comments and ordinary shader/asset strings
+ok 77 - X0a WebGL1 scan excludes comments and ordinary shader/asset strings
+  ---
+  duration_ms: 0.2844
+  type: 'test'
+  ...
+# Subtest: X0a runtime audit restores live material userData and captured shader arrays
+ok 78 - X0a runtime audit restores live material userData and captured shader arrays
+  ---
+  duration_ms: 6.6086
+  type: 'test'
+  ...
+# Subtest: X0a unsupported browser explains WebGL2 and probes only a temporary canvas
+ok 79 - X0a unsupported browser explains WebGL2 and probes only a temporary canvas
+  ---
+  duration_ms: 5.3786
+  type: 'test'
+  ...
+# Subtest: G3c current port integration boundary: default graph, flag, inert imports and contracts
+not ok 80 - G3c current port integration boundary: default graph, flag, inert imports and contracts
+  ---
+  duration_ms: 2743.0905
+  type: 'test'
+  location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\v2\\g3c_isolation.test.mjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    NX21_PROBE: G3c: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    defaultLoadSync (node:internal/modules/esm/load:142:3)
+    #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+    #loadSync (node:internal/modules/esm/loader:796:49)
+    ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+    #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+    afterResolve (node:internal/modules/esm/loader:603:52)
+    ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+    node:internal/modules/esm/loader:628:32 {
+    check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+    assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+    assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+    TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:14:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: G3c historical delivered G3a bytes audit is explicit opt-in
+ok 81 - G3c historical delivered G3a bytes audit is explicit opt-in
+  ---
+  duration_ms: 0.3226
+  type: 'test'
+  ...
+# NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+# Subtest: capture inspection imports real namespaces, records zero velocity, and leaves state/horizon untouched
+ok 82 - capture inspection imports real namespaces, records zero velocity, and leaves state/horizon untouched
+  ---
+  duration_ms: 6.625
+  type: 'test'
+  ...
+# Subtest: r160 fixture: absent surfaceY export degrades with its module path
+ok 83 - r160 fixture: absent surfaceY export degrades with its module path
+  ---
+  duration_ms: 1.9541
+  type: 'test'
+  ...
+# Subtest: r160 fixture: rejected dynamic import for surfaceY preserves the cause
+ok 84 - r160 fixture: rejected dynamic import for surfaceY preserves the cause
+  ---
+  duration_ms: 1.6096
+  type: 'test'
+  ...
+# Subtest: r160 fixture: absent groundHeightNoDeck export degrades with its module path
+ok 85 - r160 fixture: absent groundHeightNoDeck export degrades with its module path
+  ---
+  duration_ms: 0.9793
+  type: 'test'
+  ...
+# Subtest: r160 fixture: rejected dynamic import for groundHeightNoDeck preserves the cause
+ok 86 - r160 fixture: rejected dynamic import for groundHeightNoDeck preserves the cause
+  ---
+  duration_ms: 0.6817
+  type: 'test'
+  ...
+# Subtest: r160 fixture: absent updateHorizon export degrades with its module path
+ok 87 - r160 fixture: absent updateHorizon export degrades with its module path
+  ---
+  duration_ms: 1.2768
+  type: 'test'
+  ...
+# Subtest: r160 fixture: rejected dynamic import for updateHorizon preserves the cause
+ok 88 - r160 fixture: rejected dynamic import for updateHorizon preserves the cause
+  ---
+  duration_ms: 0.7514
+  type: 'test'
+  ...
+# Subtest: r160 fixture: all five absent capabilities are readable and serialize as unknown
+ok 89 - r160 fixture: all five absent capabilities are readable and serialize as unknown
+  ---
+  duration_ms: 0.8066
+  type: 'test'
+  ...
+# Subtest: r160 fixture: a missing horizon module reports import failure instead of crashing capture
+ok 90 - r160 fixture: a missing horizon module reports import failure instead of crashing capture
+  ---
+  duration_ms: 3.5456
+  type: 'test'
+  ...
+# Subtest: a real zero fog density is available and is not replaced by a fallback
+ok 91 - a real zero fog density is available and is not replaced by a fallback
+  ---
+  duration_ms: 1.377
+  type: 'test'
+  ...
+# Subtest: r160 fixture: absent hp.dayNight.clearAirFogDensity is named without a TypeError
+ok 92 - r160 fixture: absent hp.dayNight.clearAirFogDensity is named without a TypeError
+  ---
+  duration_ms: 1.5362
+  type: 'test'
+  ...
+# Subtest: capture treats clearAirFogDensity=undefined as unknown instead of substituting zero
+ok 93 - capture treats clearAirFogDensity=undefined as unknown instead of substituting zero
+  ---
+  duration_ms: 1.08
+  type: 'test'
+  ...
+# Subtest: capture treats clearAirFogDensity=null as unknown instead of substituting zero
+ok 94 - capture treats clearAirFogDensity=null as unknown instead of substituting zero
+  ---
+  duration_ms: 0.7809
+  type: 'test'
+  ...
+# Subtest: capture treats clearAirFogDensity=NaN as unknown instead of substituting zero
+ok 95 - capture treats clearAirFogDensity=NaN as unknown instead of substituting zero
+  ---
+  duration_ms: 0.7637
+  type: 'test'
+  ...
+# Subtest: capture treats clearAirFogDensity=Infinity as unknown instead of substituting zero
+ok 96 - capture treats clearAirFogDensity=Infinity as unknown instead of substituting zero
+  ---
+  duration_ms: 0.491
+  type: 'test'
+  ...
+# Subtest: capture treats clearAirFogDensity=0 as unknown instead of substituting zero
+ok 97 - capture treats clearAirFogDensity=0 as unknown instead of substituting zero
+  ---
+  duration_ms: 0.6003
+  type: 'test'
+  ...
+# Subtest: r160 fixture: absent hp.pState.vy is named without a TypeError
+ok 98 - r160 fixture: absent hp.pState.vy is named without a TypeError
+  ---
+  duration_ms: 0.3357
+  type: 'test'
+  ...
+# Subtest: capture treats vy=undefined as unknown instead of substituting zero
+ok 99 - capture treats vy=undefined as unknown instead of substituting zero
+  ---
+  duration_ms: 0.5022
+  type: 'test'
+  ...
+# Subtest: capture treats vy=null as unknown instead of substituting zero
+ok 100 - capture treats vy=null as unknown instead of substituting zero
+  ---
+  duration_ms: 0.3077
+  type: 'test'
+  ...
+# Subtest: capture treats vy=NaN as unknown instead of substituting zero
+ok 101 - capture treats vy=NaN as unknown instead of substituting zero
+  ---
+  duration_ms: 0.946
+  type: 'test'
+  ...
+# Subtest: capture treats vy=Infinity as unknown instead of substituting zero
+ok 102 - capture treats vy=Infinity as unknown instead of substituting zero
+  ---
+  duration_ms: 0.7447
+  type: 'test'
+  ...
+# Subtest: capture treats vy=0 as unknown instead of substituting zero
+ok 103 - capture treats vy=0 as unknown instead of substituting zero
+  ---
+  duration_ms: 0.6478
+  type: 'test'
+  ...
+# Subtest: a throwing numeric getter and a failing height query have readable causes
+ok 104 - a throwing numeric getter and a failing height query have readable causes
+  ---
+  duration_ms: 1.7694
+  type: 'test'
+  ...
+# Subtest: projection equality includes exactly 1e-6 and excludes a larger difference
+ok 105 - projection equality includes exactly 1e-6 and excludes a larger difference
+  ---
+  duration_ms: 0.4466
+  type: 'test'
+  ...
+# Subtest: the real comparator rejects projection mismatch while camera and other conditions match
+ok 106 - the real comparator rejects projection mismatch while camera and other conditions match
+  ---
+  duration_ms: 0.5096
+  type: 'test'
+  ...
+# Subtest: projection cannot pass with undefined metadata
+ok 107 - projection cannot pass with undefined metadata
+  ---
+  duration_ms: 0.2228
+  type: 'test'
+  ...
+# Subtest: projection cannot pass with null metadata
+ok 108 - projection cannot pass with null metadata
+  ---
+  duration_ms: 0.1201
+  type: 'test'
+  ...
+# Subtest: projection cannot pass with  metadata
+ok 109 - projection cannot pass with  metadata
+  ---
+  duration_ms: 0.0581
+  type: 'test'
+  ...
+# Subtest: projection cannot pass with NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN metadata
+ok 110 - projection cannot pass with NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN metadata
+  ---
+  duration_ms: 0.0578
+  type: 'test'
+  ...
+# Subtest: projection cannot pass with Infinity,Infinity,Infinity,Infinity metadata
+ok 111 - projection cannot pass with Infinity,Infinity,Infinity,Infinity metadata
+  ---
+  duration_ms: 0.0413
+  type: 'test'
+  ...
+# Subtest: projection cannot pass with 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 metadata
+ok 112 - projection cannot pass with 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 metadata
+  ---
+  duration_ms: 0.0443
+  type: 'test'
+  ...
+# Subtest: a degraded r160 capture cannot pass the comparator even with matching projection
+ok 113 - a degraded r160 capture cannot pass the comparator even with matching projection
+  ---
+  duration_ms: 2.3113
+  type: 'test'
+  ...
+# Subtest: new capture protocol requires support metadata; old snapshots cannot prove projection match
+ok 114 - new capture protocol requires support metadata; old snapshots cannot prove projection match
+  ---
+  duration_ms: 0.1829
+  type: 'test'
+  ...
+1..114
+# tests 114
+# suites 0
+# pass 108
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24142.2219

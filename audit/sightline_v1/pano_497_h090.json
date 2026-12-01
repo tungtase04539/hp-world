@@ -1,0 +1,28 @@
+{
+ "id": "pano_497_h090",
+ "x": -317.9,
+ "z": -85.5,
+ "near": {
+  "d": 6.55,
+  "name": "fab#3325",
+  "kind": "fab",
+  "b": 3325,
+  "flags": "MS|PANO|LOT|EDIT",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3325,
+  "fpAtFlags": "MS|PANO|LOT|EDIT"
+ },
+ "f8h": 0.476,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 6,
+ "confidence": 0.82,
+ "note": "Shopfront with roller shutters and signboards fills centre band about 5-7 m ahead; road recedes to the left.",
+ "usd": 0.001201272
+}

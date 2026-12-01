@@ -1,0 +1,28 @@
+{
+ "id": "pano_079_h090",
+ "x": -199.2,
+ "z": -764.9,
+ "near": {
+  "d": 6.08,
+  "name": "fab#11905",
+  "kind": "fab",
+  "b": 11905,
+  "flags": "SYNTH|LOT",
+  "y": 1.88,
+  "off": -12,
+  "el": -3,
+  "fpAt": 11905,
+  "fpAtFlags": "SYNTH|LOT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "open_street",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Centre band shows the lane continuing between buildings; no facade blocks within ~10 m.",
+ "usd": 0.0035621999999999997
+}

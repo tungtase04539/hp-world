@@ -1,0 +1,1315 @@
+{
+ "_source": "XD4 2026-11-05",
+ "package": "XD4",
+ "author": "Claude Design",
+ "date": "2026-11-05",
+ "consumer": "XB6 (js/gfx/veg/*), XB3 (material classes), X0e (texproc/KTX2), XB5 (park dressing placement), X0c (C7 golden scene)",
+ "note": "13 species = trees.js SP order. dims kept from SPX. Material tokens extend XD1 veg.* (see SPEC §3).",
+ "species": [
+  {
+   "id": "xacu",
+   "sp": 0,
+   "vi": "xà cừ",
+   "sci": "Khaya senegalensis",
+   "role": "dominant boulevard shade tree (194/551 pano mentions)",
+   "habit": "evergreen, brief leaf change Feb-Mar",
+   "trunk": {
+    "dbh": [
+     0.45,
+     0.95
+    ],
+    "taper": 0.55,
+    "buttress": 0.12,
+    "lean": [
+     0,
+     4
+    ],
+    "clearTrunkTo": "crownBase",
+    "barkTex": "xd4_bark_xacu",
+    "barkToken": "veg.bark.xacu"
+   },
+   "branching": {
+    "scaffold": [
+     3,
+     5
+    ],
+    "angleFromVertical": [
+     30,
+     50
+    ],
+    "order": 3,
+    "upsweep": 0.35,
+    "crownShape": "tall dome / oval, height:width 1.1-1.4",
+    "density": 0.92
+   },
+   "cards": {
+    "atlas": [
+     "leaf_xacu"
+    ],
+    "cardSize": [
+     0.9,
+     1.4
+    ],
+    "nearCards": [
+     90,
+     160
+    ],
+    "midCards": [
+     24,
+     40
+    ],
+    "orient": "outward-facing dome normals"
+   },
+   "wash": {
+    "prob": 0.85,
+    "height": [
+     1.0,
+     1.4
+    ]
+   },
+   "wind": {
+    "amp": 0.25,
+    "freq": 0.35,
+    "flutter": 0.5
+   },
+   "leafRough": 0.5,
+   "translucency": 0.28,
+   "placement": [
+    "street_p",
+    "street_s",
+    "park",
+    "median"
+   ],
+   "dims": {
+    "height": [
+     12,
+     21
+    ],
+    "crownBase": [
+     5.0,
+     7.5
+    ],
+    "crownRadius": [
+     3.8,
+     6.8
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "bang",
+   "sp": 1,
+   "vi": "bàng",
+   "sci": "Terminalia catappa",
+   "role": "tiered street tree; signature red winter colour (owner X8)",
+   "habit": "deciduous: red Dec-Jan, bare ~10-25 Feb, flush Mar",
+   "trunk": {
+    "dbh": [
+     0.3,
+     0.7
+    ],
+    "taper": 0.6,
+    "buttress": 0.05,
+    "lean": [
+     0,
+     5
+    ],
+    "barkTex": "xd4_bark_bang",
+    "barkToken": "veg.bark.bang"
+   },
+   "branching": {
+    "scaffold": "pseudo-whorls: 3-5 tiers, 3-5 near-horizontal limbs per tier",
+    "tierSpacing": [
+     1.2,
+     1.8
+    ],
+    "angleFromVertical": [
+     75,
+     88
+    ],
+    "tipUpturn": 0.25,
+    "order": 3,
+    "crownShape": "pagoda tiers, flat layers with sky gaps between tiers",
+    "density": 0.8
+   },
+   "cards": {
+    "atlas": [
+     "leaf_bang_green",
+     "leaf_bang_turn",
+     "leaf_bang_red",
+     "leaf_bang_flush",
+     "twig_bare"
+    ],
+    "cardSize": [
+     0.8,
+     1.2
+    ],
+    "nearCards": [
+     70,
+     120
+    ],
+    "midCards": [
+     20,
+     32
+    ],
+    "orient": "mostly horizontal (normals within 25 deg of +Y) along tier limbs — reads as layered plates"
+   },
+   "wash": {
+    "prob": 0.8,
+    "height": [
+     1.0,
+     1.3
+    ]
+   },
+   "wind": {
+    "amp": 0.3,
+    "freq": 0.4,
+    "flutter": 0.35
+   },
+   "leafRough": 0.48,
+   "translucency": 0.3,
+   "redTranslucency": 0.45,
+   "placement": [
+    "street_p",
+    "street_s",
+    "street_t",
+    "park",
+    "school_yard"
+   ],
+   "dims": {
+    "height": [
+     9,
+     13.5
+    ],
+    "crownBase": [
+     3.8,
+     5.0
+    ],
+    "crownRadius": [
+     3.4,
+     5.4
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "phuong",
+   "sp": 2,
+   "vi": "phượng vĩ",
+   "sci": "Delonix regia",
+   "role": "city symbol ('thành phố hoa phượng đỏ'); red canopy mid-May to early Jul",
+   "habit": "semi-deciduous late winter, bloom on real calendar, long pods in winter",
+   "trunk": {
+    "dbh": [
+     0.3,
+     0.75
+    ],
+    "taper": 0.5,
+    "buttress": 0.18,
+    "lean": [
+     0,
+     6
+    ],
+    "forkHeight": "crownBase - 0.5",
+    "barkTex": "xd4_bark_phuong",
+    "barkToken": "veg.bark.phuong"
+   },
+   "branching": {
+    "scaffold": [
+     3,
+     6
+    ],
+    "angleFromVertical": [
+     45,
+     70
+    ],
+    "order": 3,
+    "crownShape": "wide flat umbrella, width:height of crown 2-2.6, flat top",
+    "density": 0.7
+   },
+   "cards": {
+    "atlas": [
+     "leaf_phuong",
+     "flower_phuong",
+     "pods_phuong",
+     "twig_bare"
+    ],
+    "cardSize": [
+     0.9,
+     1.5
+    ],
+    "nearCards": [
+     80,
+     140
+    ],
+    "midCards": [
+     24,
+     36
+    ],
+    "flowerCards": "up to 60 % of crown cards swapped to flower cells by bloom rank",
+    "orient": "umbrella: normals 20-60 deg from +Y, top layer densest"
+   },
+   "wash": {
+    "prob": 0.85,
+    "height": [
+     1.0,
+     1.4
+    ]
+   },
+   "wind": {
+    "amp": 0.4,
+    "freq": 0.45,
+    "flutter": 0.8
+   },
+   "leafRough": 0.7,
+   "translucency": 0.55,
+   "flowerTranslucency": 0.5,
+   "hero": "Meshy GLB stays only within HERO_R in bloom season (trees.js HERO_SEASON 0.45) until the procedural kit passes; colour of GLB must match flower token",
+   "placement": [
+    "street_p",
+    "street_s",
+    "park",
+    "school_yard",
+    "lakeside"
+   ],
+   "dims": {
+    "height": [
+     8,
+     12
+    ],
+    "crownBase": [
+     4.2,
+     5.6
+    ],
+    "crownRadius": [
+     3.6,
+     5.8
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "sau",
+   "sp": 3,
+   "vi": "sấu",
+   "sci": "Dracontomelon duperreanum",
+   "role": "tall dense street tree, darker crown than xà cừ",
+   "habit": "evergreen with spring leaf change (old leaves yellow-orange Feb, flush Mar)",
+   "trunk": {
+    "dbh": [
+     0.4,
+     0.85
+    ],
+    "taper": 0.55,
+    "buttress": 0.15,
+    "lean": [
+     0,
+     4
+    ],
+    "barkTex": "xd4_bark_sau",
+    "barkToken": "veg.bark.sau"
+   },
+   "branching": {
+    "scaffold": [
+     3,
+     5
+    ],
+    "angleFromVertical": [
+     25,
+     45
+    ],
+    "order": 3,
+    "crownShape": "tall oval, dense, darker",
+    "density": 0.95
+   },
+   "cards": {
+    "atlas": [
+     "leaf_sau",
+     "leaf_sau_flush"
+    ],
+    "cardSize": [
+     0.9,
+     1.3
+    ],
+    "nearCards": [
+     90,
+     150
+    ],
+    "midCards": [
+     24,
+     40
+    ],
+    "orient": "dome"
+   },
+   "wash": {
+    "prob": 0.8,
+    "height": [
+     1.0,
+     1.4
+    ]
+   },
+   "wind": {
+    "amp": 0.22,
+    "freq": 0.33,
+    "flutter": 0.45
+   },
+   "leafRough": 0.45,
+   "translucency": 0.25,
+   "placement": [
+    "street_p",
+    "street_s",
+    "park"
+   ],
+   "dims": {
+    "height": [
+     12,
+     19
+    ],
+    "crownBase": [
+     5.0,
+     7.0
+    ],
+    "crownRadius": [
+     3.4,
+     5.4
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "banglang",
+   "sp": 4,
+   "vi": "bằng lăng",
+   "sci": "Lagerstroemia speciosa",
+   "role": "purple summer accent beside phượng",
+   "habit": "partly deciduous Jan-Feb (orange-red leaves), purple bloom late May-Jul",
+   "trunk": {
+    "dbh": [
+     0.2,
+     0.45
+    ],
+    "taper": 0.6,
+    "buttress": 0,
+    "lean": [
+     0,
+     8
+    ],
+    "multiStemProb": 0.15,
+    "barkTex": "xd4_bark_banglang",
+    "barkToken": "veg.bark.banglang"
+   },
+   "branching": {
+    "scaffold": [
+     3,
+     5
+    ],
+    "angleFromVertical": [
+     25,
+     45
+    ],
+    "order": 3,
+    "crownShape": "rounded vase",
+    "density": 0.8
+   },
+   "cards": {
+    "atlas": [
+     "leaf_banglang",
+     "flower_banglang",
+     "leaf_banglang_winter"
+    ],
+    "cardSize": [
+     0.7,
+     1.1
+    ],
+    "nearCards": [
+     60,
+     100
+    ],
+    "midCards": [
+     18,
+     28
+    ],
+    "flowerCards": "up to 45 % swapped, flower panicles point UP (+Y bias)",
+    "orient": "dome"
+   },
+   "wash": {
+    "prob": 0.6,
+    "height": [
+     0.8,
+     1.2
+    ]
+   },
+   "wind": {
+    "amp": 0.32,
+    "freq": 0.5,
+    "flutter": 0.5
+   },
+   "leafRough": 0.65,
+   "translucency": 0.35,
+   "placement": [
+    "street_s",
+    "street_t",
+    "park",
+    "median"
+   ],
+   "dims": {
+    "height": [
+     7,
+     10.5
+    ],
+    "crownBase": [
+     3.2,
+     4.2
+    ],
+    "crownRadius": [
+     2.4,
+     3.6
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "cau",
+   "sp": 5,
+   "vi": "cau vua",
+   "sci": "Roystonea regia",
+   "role": "formal avenue / park palm rows (only where pano says 'hàng cau')",
+   "habit": "evergreen",
+   "trunk": {
+    "dbh": [
+     0.35,
+     0.55
+    ],
+    "taper": "spindle: widest at 0.45 h (+15 %)",
+    "crownshaft": {
+     "length": [
+      1.4,
+      2.0
+     ],
+     "token": "veg.palm_crownshaft #5E7F3A"
+    },
+    "barkTex": "xd4_bark_cau",
+    "barkToken": "veg.bark.cau"
+   },
+   "branching": {
+    "fronds": [
+     14,
+     20
+    ],
+    "frondLength": [
+     3.0,
+     4.2
+    ],
+    "droop": [
+     0.2,
+     0.6
+    ],
+    "crownShape": "shuttlecock"
+   },
+   "cards": {
+    "atlas": [
+     "frond_cau"
+    ],
+    "frondAsRibbon": "each frond = 2 crossed curved ribbon strips of 6-8 segments (LOD0), 1 strip LOD1",
+    "midCards": [
+     6,
+     8
+    ]
+   },
+   "wash": {
+    "prob": 0.2,
+    "height": [
+     0.6,
+     1.0
+    ]
+   },
+   "wind": {
+    "amp": 0.18,
+    "freq": 0.25,
+    "flutter": 1.0,
+    "frondWave": true
+   },
+   "leafRough": 0.4,
+   "translucency": 0.45,
+   "placement": [
+    "avenue_formal",
+    "park",
+    "civic_yard"
+   ],
+   "dims": {
+    "height": [
+     10,
+     16
+    ],
+    "crownBase": [
+     0,
+     0
+    ],
+    "crownRadius": [
+     0,
+     0
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "catcut",
+   "sp": 6,
+   "vi": "cây cắt cụt (sau bão)",
+   "sci": "pollarded street tree (host species xà cừ/bàng/sấu)",
+   "role": "post-typhoon (Yagi 9/2024) topped trees, very common on 10/2024 panos",
+   "habit": "follows host species phenology; regrowth grows with real time",
+   "trunk": {
+    "dbh": [
+     0.35,
+     0.8
+    ],
+    "taper": 0.45,
+    "stubs": [
+     2,
+     5
+    ],
+    "stubLength": [
+     0.6,
+     2.2
+    ],
+    "stubEndTex": "xd4_cut_stub",
+    "barkTex": "host",
+    "barkToken": "veg.bark.<host>"
+   },
+   "branching": {
+    "shootClusterPerStub": [
+     1,
+     3
+    ],
+    "shootLength": [
+     0.5,
+     1.8
+    ],
+    "crownShape": "lumpy knobs around stubs",
+    "density": "0.35 + 0.65 * regrowth"
+   },
+   "cards": {
+    "atlas": [
+     "leaf_shoot"
+    ],
+    "cardSize": [
+     0.6,
+     1.0
+    ],
+    "nearCards": [
+     24,
+     60
+    ],
+    "midCards": [
+     8,
+     16
+    ]
+   },
+   "regrowth": {
+    "formula": "clamp(0.30 + 0.18 * yearsSince('2024-09-07'), 0.30, 0.85)",
+    "at_2026_11": 0.69,
+    "note": "real calendar; shoots lengthen/thicken, crown radius lerps SPX range lo->hi with regrowth"
+   },
+   "hostDist": {
+    "xacu": 0.45,
+    "bang": 0.25,
+    "sau": 0.2,
+    "phuong": 0.1
+   },
+   "wash": {
+    "prob": 0.85,
+    "height": [
+     1.0,
+     1.4
+    ]
+   },
+   "wind": {
+    "amp": 0.12,
+    "freq": 0.5,
+    "flutter": 0.6
+   },
+   "leafRough": 0.6,
+   "translucency": 0.35,
+   "placement": [
+    "street_p",
+    "street_s",
+    "median"
+   ],
+   "dims": {
+    "height": [
+     6,
+     9.5
+    ],
+    "crownBase": [
+     3.6,
+     5.2
+    ],
+    "crownRadius": [
+     1.6,
+     2.8
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "da",
+   "sp": 7,
+   "vi": "đa / si",
+   "sci": "Ficus benghalensis / Ficus benjamina",
+   "role": "old giant at temples, lake edges, park corners",
+   "habit": "evergreen; si brief flush Mar",
+   "trunk": {
+    "dbh": [
+     0.9,
+     2.2
+    ],
+    "taper": 0.4,
+    "buttress": 0.45,
+    "fusedRoots": [
+     4,
+     10
+    ],
+    "aerialRoots": [
+     6,
+     30
+    ],
+    "aerialRootTex": "leaf_da (root strands lower half)",
+    "barkTex": "xd4_bark_da",
+    "barkToken": "veg.bark.da"
+   },
+   "branching": {
+    "scaffold": [
+     4,
+     7
+    ],
+    "angleFromVertical": [
+     50,
+     75
+    ],
+    "order": 3,
+    "crownShape": "very wide dome, width:height 1.4-1.8",
+    "density": 0.97
+   },
+   "cards": {
+    "atlas": [
+     "leaf_da"
+    ],
+    "cardSize": [
+     1.0,
+     1.6
+    ],
+    "nearCards": [
+     140,
+     220
+    ],
+    "midCards": [
+     32,
+     48
+    ],
+    "orient": "dome"
+   },
+   "wash": {
+    "prob": 0.15,
+    "height": [
+     0.8,
+     1.2
+    ]
+   },
+   "wind": {
+    "amp": 0.15,
+    "freq": 0.28,
+    "flutter": 0.35
+   },
+   "leafRough": 0.42,
+   "translucency": 0.2,
+   "placement": [
+    "temple_yard",
+    "lakeside",
+    "park_corner"
+   ],
+   "dims": {
+    "height": [
+     13,
+     18
+    ],
+    "crownBase": [
+     4.0,
+     5.5
+    ],
+    "crownRadius": [
+     7.0,
+     10.0
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "non",
+   "sp": 8,
+   "vi": "cây non chống cọc",
+   "sci": "young planted sapling (mixed species)",
+   "role": "new plantings on renewed pavements/plazas",
+   "habit": "phenology of youngOf species",
+   "trunk": {
+    "dbh": [
+     0.08,
+     0.16
+    ],
+    "taper": 0.7,
+    "stakes": {
+     "count": 3,
+     "len": 2.4,
+     "dia": 0.06,
+     "tieHeight": [
+      1.4,
+      1.7
+     ],
+     "token": "wood.stake #8A6A48"
+    },
+    "barkTex": "xd4_bark_young",
+    "barkToken": "veg.bark.young"
+   },
+   "branching": {
+    "scaffold": [
+     3,
+     5
+    ],
+    "angleFromVertical": [
+     25,
+     40
+    ],
+    "order": 2,
+    "crownShape": "small open oval",
+    "density": 0.55
+   },
+   "cards": {
+    "atlas": [
+     "leaf_young"
+    ],
+    "cardSize": [
+     0.5,
+     0.8
+    ],
+    "nearCards": [
+     20,
+     40
+    ],
+    "midCards": [
+     6,
+     10
+    ]
+   },
+   "youngOf": {
+    "bang": 0.3,
+    "phuong": 0.2,
+    "sau": 0.2,
+    "banglang": 0.15,
+    "xacu": 0.15
+   },
+   "wash": {
+    "prob": 0.3,
+    "height": [
+     0.6,
+     0.9
+    ]
+   },
+   "wind": {
+    "amp": 0.45,
+    "freq": 0.7,
+    "flutter": 0.7
+   },
+   "leafRough": 0.6,
+   "translucency": 0.45,
+   "placement": [
+    "plaza",
+    "new_pavement",
+    "park"
+   ],
+   "dims": {
+    "height": [
+     4.0,
+     6.5
+    ],
+    "crownBase": [
+     2.2,
+     3.0
+    ],
+    "crownRadius": [
+     1.1,
+     1.9
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "topi",
+   "sp": 9,
+   "vi": "cây cảnh cắt tỉa / cây thế",
+   "sci": "clipped Ficus microcarpa / Murraya paniculata",
+   "role": "traffic islands, civic yards, park entrances",
+   "habit": "evergreen, clipped",
+   "trunk": {
+    "dbh": [
+     0.12,
+     0.3
+    ],
+    "twist": [
+     10,
+     35
+    ],
+    "barkTex": "xd4_bark_da",
+    "barkToken": "veg.bark.da"
+   },
+   "branching": {
+    "pads": [
+     1,
+     5
+    ],
+    "padRadius": [
+     0.35,
+     0.8
+    ],
+    "padShape": "flattened ellipsoid (sy 0.55) — 'cloud pads'",
+    "ballProb": 0.4
+   },
+   "cards": {
+    "surfaceTex": "xd4_hedge_surface",
+    "note": "pads are low-poly ellipsoids (LOD0 42 tris, LOD1 18) with the clipped-hedge tile + normal; NO alpha cards"
+   },
+   "wash": {
+    "prob": 0.0
+   },
+   "wind": {
+    "amp": 0.02,
+    "freq": 0.3,
+    "flutter": 0.1
+   },
+   "leafRough": 0.55,
+   "translucency": 0.1,
+   "placement": [
+    "traffic_island",
+    "civic_yard",
+    "park_entrance"
+   ],
+   "dims": {
+    "height": [
+     1.7,
+     3.4
+    ],
+    "crownBase": [
+     0.5,
+     0.9
+    ],
+    "crownRadius": [
+     0.6,
+     1.25
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "me",
+   "sp": 10,
+   "vi": "me tây / muồng",
+   "sci": "Samanea saman",
+   "role": "rare giant umbrella tree (hero pano_001 area, big parks)",
+   "habit": "semi-deciduous Feb-Mar, pink flowers Apr-Jun; leaflets fold at night",
+   "trunk": {
+    "dbh": [
+     0.9,
+     1.6
+    ],
+    "taper": 0.45,
+    "buttress": 0.2,
+    "lowFork": [
+     2.5,
+     4.0
+    ],
+    "barkTex": "xd4_bark_me",
+    "barkToken": "veg.bark.me"
+   },
+   "branching": {
+    "scaffold": [
+     3,
+     5
+    ],
+    "angleFromVertical": [
+     55,
+     80
+    ],
+    "order": 3,
+    "crownShape": "huge flat umbrella, width:height 2-2.4",
+    "density": 0.75
+   },
+   "cards": {
+    "atlas": [
+     "leaf_me",
+     "flower_me",
+     "twig_bare"
+    ],
+    "cardSize": [
+     1.0,
+     1.6
+    ],
+    "nearCards": [
+     120,
+     200
+    ],
+    "midCards": [
+     28,
+     44
+    ],
+    "orient": "umbrella"
+   },
+   "nightFold": {
+    "alphaMul": 0.8,
+    "from": "18:30",
+    "to": "06:00",
+    "tiers": [
+     "T3",
+     "T2"
+    ],
+    "note": "rain tree leaflets close at night: crown thins ~20 %"
+   },
+   "wash": {
+    "prob": 0.3,
+    "height": [
+     1.0,
+     1.3
+    ]
+   },
+   "wind": {
+    "amp": 0.2,
+    "freq": 0.3,
+    "flutter": 0.6
+   },
+   "leafRough": 0.65,
+   "translucency": 0.45,
+   "placement": [
+    "park",
+    "lakeside"
+   ],
+   "dims": {
+    "height": [
+     14,
+     19
+    ],
+    "crownBase": [
+     4.0,
+     5.5
+    ],
+    "crownRadius": [
+     8.0,
+     11.0
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "lop",
+   "sp": 11,
+   "vi": "cây cắt trụi 'bộ xương'",
+   "sci": "heavily pollarded skeleton (host xà cừ / sấu)",
+   "role": "central garden strip after Yagi (pano_001/152/400)",
+   "habit": "host phenology; slow regrowth",
+   "trunk": {
+    "dbh": [
+     0.4,
+     0.8
+    ],
+    "limbs": [
+     3,
+     6
+    ],
+    "limbLength": [
+     1.5,
+     3.5
+    ],
+    "limbAngleFromVertical": [
+     20,
+     45
+    ],
+    "stubEndTex": "xd4_cut_stub",
+    "barkTex": "host",
+    "barkToken": "veg.bark.<host>"
+   },
+   "branching": {
+    "shootsPerLimb": [
+     3,
+     8
+    ],
+    "shootLength": [
+     0.3,
+     1.2
+    ],
+    "crownShape": "skeleton with fuzz of shoots",
+    "density": "0.15 + 0.6 * regrowth"
+   },
+   "cards": {
+    "atlas": [
+     "leaf_shoot"
+    ],
+    "cardSize": [
+     0.4,
+     0.8
+    ],
+    "nearCards": [
+     20,
+     50
+    ],
+    "midCards": [
+     6,
+     12
+    ]
+   },
+   "regrowth": {
+    "formula": "clamp(0.15 + 0.12 * yearsSince('2024-09-07'), 0.15, 0.7)",
+    "at_2026_11": 0.41
+   },
+   "hostDist": {
+    "xacu": 0.6,
+    "sau": 0.4
+   },
+   "wash": {
+    "prob": 0.8,
+    "height": [
+     1.0,
+     1.4
+    ]
+   },
+   "wind": {
+    "amp": 0.08,
+    "freq": 0.6,
+    "flutter": 0.7
+   },
+   "leafRough": 0.6,
+   "translucency": 0.35,
+   "placement": [
+    "park",
+    "median"
+   ],
+   "dims": {
+    "height": [
+     7.5,
+     11
+    ],
+    "crownBase": [
+     3.4,
+     4.6
+    ],
+    "crownRadius": [
+     3.0,
+     4.6
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  },
+  {
+   "id": "co",
+   "sp": 12,
+   "vi": "cọ quạt",
+   "sci": "Livistona chinensis",
+   "role": "park, campus and villa garden accent",
+   "habit": "evergreen",
+   "trunk": {
+    "dbh": [
+     0.22,
+     0.32
+    ],
+    "taper": 0.15,
+    "lean": [
+     0,
+     6
+    ],
+    "barkTex": "xd4_bark_co",
+    "barkToken": "veg.bark.co"
+   },
+   "branching": {
+    "fans": [
+     16,
+     28
+    ],
+    "petiole": [
+     1.2,
+     1.8
+    ],
+    "fanDia": [
+     1.0,
+     1.4
+    ],
+    "crownShape": "round ball of fans, lower fans drooping/brown (10 %)"
+   },
+   "cards": {
+    "atlas": [
+     "fan_co"
+    ],
+    "fanAsCard": "each fan = 1 card on petiole tip, tilted 20-70 deg; LOD1 = 6 crossed cards",
+    "midCards": [
+     6,
+     8
+    ]
+   },
+   "wash": {
+    "prob": 0.1
+   },
+   "wind": {
+    "amp": 0.15,
+    "freq": 0.4,
+    "flutter": 0.9
+   },
+   "leafRough": 0.4,
+   "translucency": 0.4,
+   "placement": [
+    "park",
+    "villa_garden",
+    "campus"
+   ],
+   "dims": {
+    "height": [
+     4.5,
+     8.5
+    ],
+    "crownBase": [
+     0,
+     0
+    ],
+    "crownRadius": [
+     0,
+     0
+    ],
+    "dist": "u^1.25 (trees.js plant(): s = hash^1.25, so most trees are below mid-range)",
+    "source": "trees.js SPX (pano-calibrated, unchanged)"
+   }
+  }
+ ],
+ "lod": {
+  "levels": {
+   "LOD0": "trunk+scaffold tubes (6-8 sides, 3-4 rings per segment) + alpha-tested leaf cards with crown-dome normals + crown-depth AO in vertex alpha; casts dappled shadow (customDepthMaterial alpha test 0.5)",
+   "LOD1": "trunk 5 sides, branches order <=2, 25 % of cards at 2x size (same atlas), no wind flutter, shadow only on T3",
+   "IMP": "octahedral-lite impostor: 8 side views + 1 top view per kit per season state (green / bloom / red / bare) baked at load into impostor atlas (existing IMP_S 256/128 cells); dither cross-fade IMP_FADE 16/10 m"
+  },
+  "radius_m": {
+   "T3": {
+    "LOD0": 120,
+    "LOD1": 220,
+    "IMP": 1000
+   },
+   "T2": {
+    "LOD0": 90,
+    "LOD1": 180,
+    "IMP": 800
+   },
+   "T2M": {
+    "LOD0": 45,
+    "LOD1": 110,
+    "IMP": 520
+   },
+   "T1": {
+    "LOD0": 30,
+    "LOD1": 90,
+    "IMP": 520
+   },
+   "T0": {
+    "LOD0": 0,
+    "LOD1": 60,
+    "IMP": 300
+   }
+  },
+  "cardMul": {
+   "T3": 1.0,
+   "T2": 0.85,
+   "T2M": 0.7,
+   "T1": 0.6,
+   "T0": 0.4
+  },
+  "atlasPx": {
+   "T3": [
+    2048,
+    1024
+   ],
+   "T2": [
+    2048,
+    1024
+   ],
+   "T2M": [
+    1024,
+    512
+   ],
+   "T1": [
+    1024,
+    512
+   ],
+   "T0": [
+    512,
+    256
+   ]
+  },
+  "barkPx": {
+   "T3": 1024,
+   "T2": 512,
+   "T2M": 512,
+   "T1": 256,
+   "T0": 128,
+   "note": "one 2D array (12 layers) shared by all trunks"
+  },
+  "translucency": {
+   "T3": "full (view-dependent, shadow-aware)",
+   "T2": "full",
+   "T2M": "cheap: no shadow lookup, sun-only",
+   "T1": "wrap lighting only (no view term)",
+   "T0": "off"
+  },
+  "shadows": {
+   "T3": "LOD0+LOD1 cast",
+   "T2": "LOD0 cast",
+   "T2M": "LOD0 within 40 m cast (1 cascade)",
+   "T1": "none (blob AO decal under crown)",
+   "T0": "none"
+  },
+  "callBudget": {
+   "note": "veg share = 10 % of §3 calls (T2M <= 26 incl. shadow, T1 <= 18); T3/T2 informative",
+   "T3": {
+    "main": 14,
+    "shadow": 6
+   },
+   "T2": {
+    "main": 12,
+    "shadow": 4
+   },
+   "T2M": {
+    "main": 10,
+    "shadow": 3
+   },
+   "T1": {
+    "main": 8,
+    "shadow": 0
+   },
+   "T0": {
+    "main": 4,
+    "shadow": 0
+   },
+   "how": "ONE InstancedMesh per geometry class, not per species: (1) trunks/branches (all species, bark array layer per instance), (2) broadleaf cards LOD0 (all species, atlas cell set per instance via aKind), (3) LOD1 cards, (4) palms (cau+co ribbons), (5) topi pads, (6) impostors, (7) grass cards (T3/T2), (8) shrubs, (9) litter decals, (10) tree-pit surrounds/grates; flowers/seasons are UV/atlas swaps on the SAME instances (no extra calls)"
+  },
+  "triBudget": {
+   "LOD0_tree_avg": 2600,
+   "LOD0_tree_max": 6000,
+   "LOD1_tree": 700,
+   "IMP": 2,
+   "T2M_veg_total": "<= 180k",
+   "T1_veg_total": "<= 100k"
+  }
+ }
+}

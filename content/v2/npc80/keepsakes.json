@@ -1,0 +1,1047 @@
+{
+  "format": "hp.v2.npc80.keepsakes/1",
+  "owner": "NX193",
+  "source": "content/v2/npc",
+  "rows": [
+    {
+      "npcId": "n01_linh",
+      "kind": "furniture",
+      "itemId": "home_chair",
+      "caption": {
+        "vi": "Linh gửi bạn chiếc ghế bên cửa sổ cho góc đón những người mới đến.",
+        "en": "Here is a window chair for your corner where newcomers can feel welcome."
+      },
+      "basis": {
+        "vi": "bio: góc đón người mới",
+        "en": "bio: welcome corner for newcomers"
+      }
+    },
+    {
+      "npcId": "n02_chi_thao",
+      "kind": "furniture",
+      "itemId": "binh_hoa",
+      "caption": {
+        "vi": "Chị tặng em bình hoa phượng, nhớ những buổi mẹ con chị cùng sửa soạn quầy hoa.",
+        "en": "This vase of phượng blossoms reminds me of arranging the flower stall with my mother."
+      },
+      "basis": {
+        "vi": "bio: gian hoa của mẹ",
+        "en": "bio: mother's flower stall"
+      }
+    },
+    {
+      "npcId": "n03_bac_truc",
+      "kind": "furniture",
+      "itemId": "home_shelf",
+      "caption": {
+        "vi": "Bác gửi cháu chiếc kệ này để những tập truyện có chỗ nằm ngay ngắn.",
+        "en": "Here is a shelf to give your story collections a place of their own."
+      },
+      "basis": {
+        "vi": "role: bán sách cũ",
+        "en": "role: bookseller"
+      }
+    },
+    {
+      "npcId": "n04_chi_mai",
+      "kind": "furniture",
+      "itemId": "dan_ghi_ta",
+      "caption": {
+        "vi": "Chị gửi em cây ghi-ta cho những lúc muốn thử một giai điệu mới.",
+        "en": "Here is a guitar for the moments when you want to try a new tune."
+      },
+      "basis": {
+        "vi": "role: nghệ sĩ đường phố",
+        "en": "role: street musician"
+      }
+    },
+    {
+      "npcId": "n05_co_ba",
+      "kind": "food",
+      "itemId": "bun_ca_cay",
+      "caption": {
+        "vi": "Cô để phần bún cá cay này cho cháu, nhớ nêm theo vị mình thích nhé.",
+        "en": "I saved you a bowl of spicy fish noodles, so season it to your own taste."
+      },
+      "basis": {
+        "vi": "role: nấu bún cá cay",
+        "en": "role: spicy fish noodle cook"
+      }
+    },
+    {
+      "npcId": "n06_anh_phuc",
+      "kind": "furniture",
+      "itemId": "khung_ban_go",
+      "caption": {
+        "vi": "Anh tặng em khung gỗ để đặt một tấm ảnh phố mà em yêu thích.",
+        "en": "This wooden frame can hold a street photograph that means something to you."
+      },
+      "basis": {
+        "vi": "likes.anh_pho: ảnh phố in giấy",
+        "en": "likes.anh_pho: printed street photographs"
+      }
+    },
+    {
+      "npcId": "n07_bac_toan",
+      "kind": "furniture",
+      "itemId": "tranh_hoa_phuong",
+      "caption": {
+        "vi": "Bức phượng này gợi bác nhớ những chiều ngồi trông xe gần Nhà hát.",
+        "en": "These phượng blossoms remind me of afternoons watching vehicles near the Opera House."
+      },
+      "basis": {
+        "vi": "bio: trông xe gần Nhà hát",
+        "en": "bio: bicycle attendant near the Opera House"
+      }
+    },
+    {
+      "npcId": "n08_minh",
+      "kind": "furniture",
+      "itemId": "ban_hoc",
+      "caption": {
+        "vi": "Tớ gửi cậu chiếc bàn học cho những trang ghi chép về thành phố.",
+        "en": "Here is a study desk for your notes about the city."
+      },
+      "basis": {
+        "vi": "bio: sinh viên dẫn tour",
+        "en": "bio: student tour guide"
+      }
+    },
+    {
+      "npcId": "n09_co_nu",
+      "kind": "food",
+      "itemId": "banh_da_cua",
+      "caption": {
+        "vi": "Cô mời cháu bát bánh đa cua, cô vừa xếp rau thơm lên trên đấy.",
+        "en": "I have put fresh herbs on this bowl of crab noodles for you."
+      },
+      "basis": {
+        "vi": "role: bán bánh đa cua",
+        "en": "role: crab noodle cook"
+      }
+    },
+    {
+      "npcId": "n10_bac_tu",
+      "kind": "furniture",
+      "itemId": "chuong_gio",
+      "caption": {
+        "vi": "Bác tặng cháu chuông gió tre, nghe leng keng lại nhớ tiếng chuông xe trên phố.",
+        "en": "This little wind chime reminds me of my cycle bell ringing along the street."
+      },
+      "basis": {
+        "vi": "likes.chuong_xe: chuông xe đạp",
+        "en": "likes.chuong_xe: bicycle bell"
+      }
+    },
+    {
+      "npcId": "n11_bac_nghiem",
+      "kind": "furniture",
+      "itemId": "ke_go_mo",
+      "caption": {
+        "vi": "Bác gửi cháu chiếc kệ nhiều ngăn để những lá thư luôn có chỗ riêng.",
+        "en": "This shelf has a place for each of the letters you want to keep."
+      },
+      "basis": {
+        "vi": "role: nhân viên bưu điện",
+        "en": "role: postal worker"
+      }
+    },
+    {
+      "npcId": "n12_chi_hong",
+      "kind": "food",
+      "itemId": "ca_phe",
+      "caption": {
+        "vi": "Chị pha cho em một ly cà phê phin để nhâm nhi lúc ngồi nghỉ.",
+        "en": "I made you a cup of filter coffee to enjoy while you take a break."
+      },
+      "basis": {
+        "vi": "role: chủ quán cà phê",
+        "en": "role: café owner"
+      }
+    },
+    {
+      "npcId": "n13_anh_quang",
+      "kind": "furniture",
+      "itemId": "home_table",
+      "caption": {
+        "vi": "Anh tặng bạn bàn trà này, để lúc rảnh mình có chỗ ngồi chuyện trò.",
+        "en": "Here is a tea table for us to sit and talk around when we have time."
+      },
+      "basis": {
+        "vi": "bio: khách quen quán cà phê",
+        "en": "bio: regular café visitor"
+      }
+    },
+    {
+      "npcId": "n14_co_dieu",
+      "kind": "furniture",
+      "itemId": "tranh_phong_canh",
+      "caption": {
+        "vi": "Cô gửi em bức tranh sông Cấm để ngắm từng chi tiết của một góc thành phố.",
+        "en": "This painting of the Cấm River offers a city view to explore detail by detail."
+      },
+      "basis": {
+        "vi": "role: hướng dẫn bảo tàng",
+        "en": "role: museum guide"
+      }
+    },
+    {
+      "npcId": "n15_ong_son",
+      "kind": "furniture",
+      "itemId": "dong_ho_treo",
+      "caption": {
+        "vi": "Ông tặng cháu chiếc đồng hồ treo tường, nghe tiếng tích tắc mà nhớ chuyện nghề.",
+        "en": "I am giving you this wall clock, whose ticking brings my craft to mind."
+      },
+      "basis": {
+        "vi": "role: sửa đồng hồ",
+        "en": "role: clock repairer"
+      }
+    },
+    {
+      "npcId": "n16_hieu",
+      "kind": "furniture",
+      "itemId": "may_loc_nuoc",
+      "caption": {
+        "vi": "Tớ gửi cậu bình lọc nước để dành một góc nghỉ sau những chuyến giao hàng.",
+        "en": "Here is a water dispenser for a resting spot after your deliveries."
+      },
+      "basis": {
+        "vi": "likes.binh_nuoc: bình nước",
+        "en": "likes.binh_nuoc: water bottle"
+      }
+    },
+    {
+      "npcId": "n17_chi_lan",
+      "kind": "furniture",
+      "itemId": "cay_treo_ao",
+      "caption": {
+        "vi": "Chị tặng em cây treo áo để những bộ đồ được giữ phẳng phiu sau khi may.",
+        "en": "This coat stand gives your newly sewn clothes a place to hang neatly."
+      },
+      "basis": {
+        "vi": "role: thợ may",
+        "en": "role: tailor"
+      }
+    },
+    {
+      "npcId": "n18_chu_tam",
+      "kind": "food",
+      "itemId": "tra_da",
+      "caption": {
+        "vi": "Chú mời cháu ly trà đá, ngồi nghe chú kể thêm chuyện những ngả đường nhé.",
+        "en": "Have an iced tea with me while I tell you about a few more streets."
+      },
+      "basis": {
+        "vi": "bio: xe ôm và tin phố",
+        "en": "bio: motorcycle driver and neighborhood news"
+      }
+    },
+    {
+      "npcId": "n19_vy",
+      "kind": "furniture",
+      "itemId": "khung_ban_den",
+      "caption": {
+        "vi": "Vy tặng bạn khung ảnh đen cho khoảnh khắc tự nhiên mà bạn muốn giữ.",
+        "en": "This black frame is for a candid moment you would like to keep."
+      },
+      "basis": {
+        "vi": "personality: thích khoảnh khắc tự nhiên",
+        "en": "personality: enjoys candid moments"
+      }
+    },
+    {
+      "npcId": "n20_ba_quynh",
+      "kind": "furniture",
+      "itemId": "home_plant",
+      "caption": {
+        "vi": "Bà tặng cháu chậu cây nhỏ, bà nhớ ô cửa nhìn ra sông ở căn hộ cũ.",
+        "en": "This little plant reminds me of an old apartment with a window overlooking the river."
+      },
+      "basis": {
+        "vi": "bio: căn hộ nhìn ra sông",
+        "en": "bio: apartment overlooking the river"
+      }
+    },
+    {
+      "npcId": "n21_chi_yen",
+      "kind": "furniture",
+      "itemId": "ghe_go_tua_sang",
+      "caption": {
+        "vi": "Chị tặng em chiếc ghế gỗ để dành một chỗ ngồi thong thả như bên hồ.",
+        "en": "Here is a wooden chair for a quiet seat like the ones beside the lake."
+      },
+      "basis": {
+        "vi": "bio: quán trà ven hồ",
+        "en": "bio: lakeside tea stall"
+      }
+    },
+    {
+      "npcId": "n22_chu_loc",
+      "kind": "furniture",
+      "itemId": "be_ca",
+      "caption": {
+        "vi": "Chú gửi cháu bể cá nhỏ, ngắm mặt nước lại nhớ những buổi chuyện trò bên bến.",
+        "en": "This little aquarium brings back our conversations by the water."
+      },
+      "basis": {
+        "vi": "bio: ngư dân sông Tam Bạc",
+        "en": "bio: Tam Bạc river fisher"
+      }
+    },
+    {
+      "npcId": "n23_co_thoa",
+      "kind": "furniture",
+      "itemId": "hoa_giay",
+      "caption": {
+        "vi": "Cô thích gieo hạt giống hoa nên gửi cháu giàn hoa giấy cho góc nhà thêm màu.",
+        "en": "I love growing flowers from seed, so here is a bougainvillea trellis to brighten your home."
+      },
+      "basis": {
+        "vi": "likes.hat_giong: hạt giống hoa",
+        "en": "likes.hat_giong: flower seeds"
+      }
+    },
+    {
+      "npcId": "n24_co_ngan",
+      "kind": "furniture",
+      "itemId": "ke_sat_4",
+      "caption": {
+        "vi": "Cô gửi cháu kệ sắt để xếp từng món gọn như lúc cô dọn sạp hàng khô.",
+        "en": "Here is a steel rack for arranging things as neatly as on my dry goods stall."
+      },
+      "basis": {
+        "vi": "role: bán hàng khô",
+        "en": "role: dry goods seller"
+      }
+    },
+    {
+      "npcId": "n25_bao",
+      "kind": "food",
+      "itemId": "chao_ca",
+      "caption": {
+        "vi": "Bảo mời bạn bát cháo cá sau buổi phụ sạp, vừa ăn vừa kể chuyện câu nhé.",
+        "en": "Have some fish porridge with me after the stall closes and tell me about fishing."
+      },
+      "basis": {
+        "vi": "bio: phụ sạp cá và thích câu",
+        "en": "bio: fish stall helper who enjoys fishing"
+      }
+    },
+    {
+      "npcId": "n26_di_hanh",
+      "kind": "furniture",
+      "itemId": "tu_ngan_keo",
+      "caption": {
+        "vi": "Dì gửi cháu tủ ngăn kéo để giấy tờ có chỗ cất ngăn nắp.",
+        "en": "This chest of drawers can give your papers a tidy place to stay."
+      },
+      "basis": {
+        "vi": "personality: giữ giấy tờ ngăn nắp",
+        "en": "personality: keeps papers in order"
+      }
+    },
+    {
+      "npcId": "n27_chu_dung",
+      "kind": "furniture",
+      "itemId": "ban_lam_viec",
+      "caption": {
+        "vi": "Chú tặng cháu bàn làm việc, chừa một góc gọn cho những dụng cụ nhỏ nhé.",
+        "en": "Here is a work desk with room to keep your small tools in order."
+      },
+      "basis": {
+        "vi": "bio: thích bàn dụng cụ gọn",
+        "en": "bio: likes an orderly tool bench"
+      }
+    },
+    {
+      "npcId": "n28_chi_nga",
+      "kind": "food",
+      "itemId": "banh_mi_que",
+      "caption": {
+        "vi": "Chị để dành cho em chiếc bánh mì que vừa xếp xong trên xe đẩy.",
+        "en": "I saved you a breadstick from the batch I just arranged on my cart."
+      },
+      "basis": {
+        "vi": "role: bán bánh mì que",
+        "en": "role: breadstick seller"
+      }
+    },
+    {
+      "npcId": "n29_ong_mui",
+      "kind": "furniture",
+      "itemId": "ban_tron_go",
+      "caption": {
+        "vi": "Ông gửi cháu bàn gỗ tròn, chừa chỗ cho một ván cờ thong thả.",
+        "en": "This round wooden table has room for a leisurely game of chess."
+      },
+      "basis": {
+        "vi": "role: chơi cờ tướng ven hồ",
+        "en": "role: lakeside xiangqi player"
+      }
+    },
+    {
+      "npcId": "n30_thu",
+      "kind": "furniture",
+      "itemId": "bang_ghim_anh",
+      "caption": {
+        "vi": "Thu tặng bạn bảng ghim ảnh để giữ những bản phác màu chưa muốn cất đi.",
+        "en": "Here is a pinboard for the color sketches you want to keep in sight."
+      },
+      "basis": {
+        "vi": "bio: học vẽ biển trang trí",
+        "en": "bio: learning decorative sign painting"
+      }
+    },
+    {
+      "npcId": "n31_bac_hai",
+      "kind": "furniture",
+      "itemId": "tranh_phong_canh",
+      "caption": {
+        "vi": "Bác gửi cháu bức tranh sông Cấm, nơi bác vẫn nghe bao chuyện đi đò.",
+        "en": "This painting of the Cấm River reminds me of the stories I hear at the ferry."
+      },
+      "basis": {
+        "vi": "bio: lái đò bến Bính",
+        "en": "bio: Bến Bính ferry operator"
+      }
+    },
+    {
+      "npcId": "n32_anh_cuong",
+      "kind": "furniture",
+      "itemId": "tau_mo_hinh",
+      "caption": {
+        "vi": "Anh tặng bạn mô hình tàu hàng, nhìn nó anh nhớ những chuyến tàu kéo cùng phối hợp.",
+        "en": "This cargo ship model reminds me of the vessels we guide together with the tug."
+      },
+      "basis": {
+        "vi": "bio: thuyền trưởng tàu kéo",
+        "en": "bio: tugboat captain"
+      }
+    },
+    {
+      "npcId": "n33_co_hoa",
+      "kind": "furniture",
+      "itemId": "gia_phoi_gap",
+      "caption": {
+        "vi": "Cô gửi cháu giá phơi gấp, nhớ những sợi dây cả nhà vẫn giúp cô phơi.",
+        "en": "This folding rack brings to mind the lines my family helps me dry."
+      },
+      "basis": {
+        "vi": "bio: gia đình giúp phơi dây",
+        "en": "bio: family helps dry the lines"
+      }
+    },
+    {
+      "npcId": "n34_tien",
+      "kind": "furniture",
+      "itemId": "den_ban",
+      "caption": {
+        "vi": "Tớ tặng cậu chiếc đèn bàn, ánh sáng nhỏ làm tớ nhớ những ca lưới đêm.",
+        "en": "This desk lamp reminds me of the lights we bring on night fishing shifts."
+      },
+      "basis": {
+        "vi": "bio: đánh lưới ca đêm",
+        "en": "bio: night net-fishing shifts"
+      }
+    },
+    {
+      "npcId": "n35_ba_lieu",
+      "kind": "food",
+      "itemId": "com_ben",
+      "caption": {
+        "vi": "Bà để phần cơm bến sông này cho cháu, cứ ngồi ăn thong thả nhé.",
+        "en": "I saved you a riverside meal, so take your time and enjoy it."
+      },
+      "basis": {
+        "vi": "role: bán cơm bến",
+        "en": "role: riverside meal seller"
+      }
+    },
+    {
+      "npcId": "n36_chu_phong",
+      "kind": "furniture",
+      "itemId": "hop_kinh_don",
+      "caption": {
+        "vi": "Chú tặng cháu hộp kính để cất một món đồ nghề gợi nhớ ngày đầu học việc.",
+        "en": "This display box can hold a tool that reminds you of your first days learning."
+      },
+      "basis": {
+        "vi": "bio: chiếc búa cũ ở chỗ làm",
+        "en": "bio: old hammer in the workshop"
+      }
+    },
+    {
+      "npcId": "n37_ong_khai",
+      "kind": "furniture",
+      "itemId": "tau_mo_hinh",
+      "caption": {
+        "vi": "Ông gửi cháu mô hình tàu hàng, trông nó ông lại nhớ con tàu cũ của mình.",
+        "en": "This cargo ship model brings back memories of the vessel I once captained."
+      },
+      "basis": {
+        "vi": "bio: thuyền trưởng nhớ tàu cũ",
+        "en": "bio: retired captain remembers his ship"
+      }
+    },
+    {
+      "npcId": "n38_ngoc",
+      "kind": "furniture",
+      "itemId": "khung_treo_m",
+      "caption": {
+        "vi": "Ngọc tặng bạn khung ảnh treo để giữ một khoảng ánh chiều bên sông.",
+        "en": "Here is a wall frame for a photograph of the evening light by the river."
+      },
+      "basis": {
+        "vi": "bio: chụp ảnh ánh chiều sông Cấm",
+        "en": "bio: photographs evening light on the Cấm"
+      }
+    },
+    {
+      "npcId": "n39_chu_tho",
+      "kind": "furniture",
+      "itemId": "ke_sat_4",
+      "caption": {
+        "vi": "Chú gửi cháu kệ sắt, xếp đồ có khoảng trống thì ai đi qua cũng dễ hơn.",
+        "en": "This steel rack leaves room to arrange things while keeping the way clear."
+      },
+      "basis": {
+        "vi": "personality: kiểm tra lối đi trong kho",
+        "en": "personality: checks warehouse walkways"
+      }
+    },
+    {
+      "npcId": "n40_ba_nam",
+      "kind": "furniture",
+      "itemId": "sen_da",
+      "caption": {
+        "vi": "Bà tặng cháu chậu sen đá nhỏ, thử đặt ở góc cháu vẫn thích ngắm nhé.",
+        "en": "Here is a little succulent for a corner you enjoy looking at."
+      },
+      "basis": {
+        "vi": "likes.chau_nho: chậu cây nhỏ",
+        "en": "likes.chau_nho: small plant pots"
+      }
+    },
+    {
+      "npcId": "n41_co_man",
+      "kind": "furniture",
+      "itemId": "ghe_dau_xanh",
+      "caption": {
+        "vi": "Cô gửi cháu ghế đẩu xanh, như chỗ ngồi cho khách nghỉ chân gần quầy ga.",
+        "en": "Here is a blue stool like the seats for travelers resting by the station stall."
+      },
+      "basis": {
+        "vi": "bio: trông quầy gần ga",
+        "en": "bio: station stall keeper"
+      }
+    },
+    {
+      "npcId": "n42_anh_hien",
+      "kind": "furniture",
+      "itemId": "bang_ghim_anh",
+      "caption": {
+        "vi": "Anh tặng em bảng ghim ảnh để giữ hình những góc sân tập đáng nhớ.",
+        "en": "This photo pinboard is for pictures of the corners of the practice yard you remember."
+      },
+      "basis": {
+        "vi": "bio: dạy lái ở sân tập",
+        "en": "bio: driving instructor at a practice yard"
+      }
+    },
+    {
+      "npcId": "n43_chi_binh",
+      "kind": "furniture",
+      "itemId": "den_ban_tre",
+      "caption": {
+        "vi": "Chị gửi em đèn bàn chao tre cho góc xem lại những lộ trình đã ghi.",
+        "en": "Here is a desk lamp for the corner where you look over your route notes."
+      },
+      "basis": {
+        "vi": "role: điều phối giao hàng",
+        "en": "role: delivery coordinator"
+      }
+    },
+    {
+      "npcId": "n44_chu_lam",
+      "kind": "food",
+      "itemId": "tra_da",
+      "caption": {
+        "vi": "Chú mời cháu ly trà đá, rồi mình kể nhau nghe những ngõ quen quanh ga.",
+        "en": "Have an iced tea and tell me about the familiar lanes around the station."
+      },
+      "basis": {
+        "vi": "bio: xe ôm lâu năm quanh ga",
+        "en": "bio: longtime motorcycle driver near the station"
+      }
+    },
+    {
+      "npcId": "n45_anh_dat",
+      "kind": "furniture",
+      "itemId": "den_ngu",
+      "caption": {
+        "vi": "Anh tặng bạn đèn ngủ nhỏ cho góc nghỉ sau một chuyến đi đêm.",
+        "en": "Here is a little bedside light for your resting place after a night journey."
+      },
+      "basis": {
+        "vi": "bio: lái taxi đêm và nghỉ ban ngày",
+        "en": "bio: night taxi driver resting by day"
+      }
+    },
+    {
+      "npcId": "n46_chi_hue",
+      "kind": "furniture",
+      "itemId": "luoi_ho",
+      "caption": {
+        "vi": "Chị gửi em chậu lưỡi hổ, mong nó làm góc phòng trọ thêm gần gũi.",
+        "en": "This snake plant can make a room feel a little more like home."
+      },
+      "basis": {
+        "vi": "bio: quản lý nhà trọ cạnh ga",
+        "en": "bio: lodging manager near the station"
+      }
+    },
+    {
+      "npcId": "n47_kien",
+      "kind": "furniture",
+      "itemId": "dai_cat_xet",
+      "caption": {
+        "vi": "Kiên tặng bạn chiếc đài cát-xét cũ để cùng nhớ những buổi ngồi nghe nhạc.",
+        "en": "This old cassette radio reminds me of the times we sat and listened to music."
+      },
+      "basis": {
+        "vi": "bio: kỷ niệm những buổi nghe nhạc",
+        "en": "bio: memories of listening to music"
+      }
+    },
+    {
+      "npcId": "n48_co_oanh",
+      "kind": "food",
+      "itemId": "ca_phe",
+      "caption": {
+        "vi": "Cô mời cháu ly cà phê phin, cứ chọn chỗ ngồi chờ tàu cho thoải mái.",
+        "en": "Enjoy this filter coffee and choose a comfortable seat while you wait for the train."
+      },
+      "basis": {
+        "vi": "role: bán cà phê phin gần ga",
+        "en": "role: filter coffee seller near the station"
+      }
+    },
+    {
+      "npcId": "n49_ong_luan",
+      "kind": "furniture",
+      "itemId": "hop_kinh_don",
+      "caption": {
+        "vi": "Ông tặng cháu hộp kính nhỏ cho một chiếc chìa khóa có chuyện để kể.",
+        "en": "Here is a small display box for a key with a story of its own."
+      },
+      "basis": {
+        "vi": "bio: giữ chiếc chìa khóa cổ",
+        "en": "bio: keeps an old key"
+      }
+    },
+    {
+      "npcId": "n50_xuan",
+      "kind": "furniture",
+      "itemId": "khung_tre",
+      "caption": {
+        "vi": "Xuân gửi bạn khung tre để giữ tấm vé gợi nhớ một chuyến về nhà.",
+        "en": "This frame can hold a ticket that reminds you of a journey home."
+      },
+      "basis": {
+        "vi": "bio: giữ vé tàu cũ",
+        "en": "bio: keeps an old train ticket"
+      }
+    },
+    {
+      "npcId": "n51_chu_thang",
+      "kind": "food",
+      "itemId": "com_ca",
+      "caption": {
+        "vi": "Chú để phần cơm ca này cho cháu, ăn cùng mọi người sau buổi ở cảng nhé.",
+        "en": "I saved you a port shift meal to share with everyone after our time at the docks."
+      },
+      "basis": {
+        "vi": "role: tổ trưởng bốc xếp cảng",
+        "en": "role: port loading team leader"
+      }
+    },
+    {
+      "npcId": "n52_bac_bay",
+      "kind": "furniture",
+      "itemId": "cau_cang_mo_hinh",
+      "caption": {
+        "vi": "Bác gửi cháu mô hình cần cẩu, nhìn hàng cẩu bên sông bác vẫn nhớ chuyện xưa.",
+        "en": "This crane model brings back the stories I remember when I see the cranes by the river."
+      },
+      "basis": {
+        "vi": "bio: ký ức hàng cẩu cảng",
+        "en": "bio: memories of the port cranes"
+      }
+    },
+    {
+      "npcId": "n53_anh_manh",
+      "kind": "furniture",
+      "itemId": "cau_cang_mo_hinh",
+      "caption": {
+        "vi": "Anh tặng bạn mô hình cần cẩu cảng, món nhỏ gợi nhớ những ca cả tổ phối hợp.",
+        "en": "Here is a port crane model to remember the shifts when our whole team worked together."
+      },
+      "basis": {
+        "vi": "role: lái cẩu container",
+        "en": "role: container crane operator"
+      }
+    },
+    {
+      "npcId": "n54_chi_trang",
+      "kind": "furniture",
+      "itemId": "tranh_phong_canh",
+      "caption": {
+        "vi": "Chị gửi em bức tranh sông Cấm, một góc nước để nhớ những lúc ngắm sông ngoài ca.",
+        "en": "This Cấm River painting recalls the quiet moments I spend watching the water off duty."
+      },
+      "basis": {
+        "vi": "personality: thích ngắm sông ngoài ca",
+        "en": "personality: enjoys watching the river off duty"
+      }
+    },
+    {
+      "npcId": "n55_anh_vinh",
+      "kind": "furniture",
+      "itemId": "tau_mo_hinh",
+      "caption": {
+        "vi": "Anh tặng bạn mô hình tàu hàng để nhớ những ngày học sửa tàu thật cẩn thận.",
+        "en": "This cargo ship model recalls the days I learned to repair vessels with care."
+      },
+      "basis": {
+        "vi": "bio: thợ hàn sửa tàu",
+        "en": "bio: ship repair welder"
+      }
+    },
+    {
+      "npcId": "n56_chi_duyen",
+      "kind": "food",
+      "itemId": "com_ca",
+      "caption": {
+        "vi": "Chị để dành phần cơm ca này, mời em ngồi ăn cùng mọi người trong bếp.",
+        "en": "I saved this shift meal for you to share with everyone in the kitchen."
+      },
+      "basis": {
+        "vi": "role: nấu cơm ca cảng",
+        "en": "role: port shift cook"
+      }
+    },
+    {
+      "npcId": "n57_tung",
+      "kind": "food",
+      "itemId": "xoi",
+      "caption": {
+        "vi": "Tùng mời bạn gói xôi trước chuyến nhận hàng, mình ngồi ăn đã nhé.",
+        "en": "Have some sticky rice with me before the next pickup."
+      },
+      "basis": {
+        "vi": "bio: tài xế nhận hàng ở cảng",
+        "en": "bio: port truck driver collecting cargo"
+      }
+    },
+    {
+      "npcId": "n58_co_bich",
+      "kind": "furniture",
+      "itemId": "lich_treo",
+      "caption": {
+        "vi": "Cô gửi cháu tờ lịch treo để đánh dấu những ca và cuộc hẹn cho rõ ràng.",
+        "en": "This wall calendar can help you mark shifts and appointments clearly."
+      },
+      "basis": {
+        "vi": "role: điều độ tàu và ca",
+        "en": "role: ship and shift coordinator"
+      }
+    },
+    {
+      "npcId": "n59_ong_long",
+      "kind": "furniture",
+      "itemId": "ghe_xep_ngoai",
+      "caption": {
+        "vi": "Ông tặng cháu ghế xếp ngoài trời, nhớ những buổi ngồi chờ cá gần cầu cảng.",
+        "en": "This folding chair reminds me of waiting for fish near the pier."
+      },
+      "basis": {
+        "vi": "bio: câu gần cầu cảng",
+        "en": "bio: fishes near the pier"
+      }
+    },
+    {
+      "npcId": "n60_sang",
+      "kind": "furniture",
+      "itemId": "vong_xep",
+      "caption": {
+        "vi": "Sang gửi bạn chiếc võng xếp cho một góc nghỉ sau ca làm đêm.",
+        "en": "Here is a folding hammock for a place to rest after a night shift."
+      },
+      "basis": {
+        "vi": "bio: công nhân cảng ca đêm",
+        "en": "bio: night shift port worker"
+      }
+    },
+    {
+      "npcId": "n61_co_kim",
+      "kind": "food",
+      "itemId": "nem_cua_be",
+      "caption": {
+        "vi": "Cô mời cháu phần nem cua bể, cô vừa gói và rán một mẻ mới.",
+        "en": "I saved you some crab spring rolls from the batch I just wrapped and fried."
+      },
+      "basis": {
+        "vi": "role: quán nem cua bể gia truyền",
+        "en": "role: family crab spring roll shop"
+      }
+    },
+    {
+      "npcId": "n62_ong_nam_dinh",
+      "kind": "furniture",
+      "itemId": "den_long_do",
+      "caption": {
+        "vi": "Ông tặng cháu đèn lồng đỏ, nhìn ánh đèn ông lại nhớ những ngày lễ ở đình.",
+        "en": "This red lantern brings back memories of festival days at the communal house."
+      },
+      "basis": {
+        "vi": "bio: trông đình và nhớ ngày lễ",
+        "en": "bio: caretaker remembers communal house festivals"
+      }
+    },
+    {
+      "npcId": "n63_ha",
+      "kind": "furniture",
+      "itemId": "gia_treo_dieu",
+      "caption": {
+        "vi": "Hà gửi bạn giá treo diều để chiếc diều có chỗ nghỉ sau khi bay.",
+        "en": "Here is a kite rack to give your kite a place to rest after a flight."
+      },
+      "basis": {
+        "vi": "role: thợ làm diều",
+        "en": "role: kite maker"
+      }
+    },
+    {
+      "npcId": "n64_bac_bang",
+      "kind": "furniture",
+      "itemId": "ke_go_mo",
+      "caption": {
+        "vi": "Bác tặng cháu kệ gỗ nhiều ngăn, xếp món nào ra món ấy như ở quầy tạp hóa.",
+        "en": "This open shelf lets you sort things into their own spaces like at my shop."
+      },
+      "basis": {
+        "vi": "role: chủ tạp hóa đầu ngõ",
+        "en": "role: neighborhood general store keeper"
+      }
+    },
+    {
+      "npcId": "n65_my",
+      "kind": "food",
+      "itemId": "tra_da",
+      "caption": {
+        "vi": "Mỹ mời bạn ly trà đá, nghỉ một lát rồi kể tớ nghe buổi đá cầu của bạn nhé.",
+        "en": "Have an iced tea while we rest and tell me about your shuttlecock game."
+      },
+      "basis": {
+        "vi": "bio: tập đá cầu và chuyền vui",
+        "en": "bio: practices and plays shuttlecock"
+      }
+    },
+    {
+      "npcId": "n66_anh_quoc",
+      "kind": "furniture",
+      "itemId": "ke_sat_4",
+      "caption": {
+        "vi": "Anh gửi em kệ sắt để xếp những món còn chờ kiểm tra cho gọn.",
+        "en": "Here is a steel rack for keeping the things awaiting inspection in order."
+      },
+      "basis": {
+        "vi": "bio: ghi việc xưởng còn dở",
+        "en": "bio: notes unfinished workshop tasks"
+      }
+    },
+    {
+      "npcId": "n67_chi_tra",
+      "kind": "furniture",
+      "itemId": "ban_hoc",
+      "caption": {
+        "vi": "Chị tặng em chiếc bàn học cho những trang ghi chép em muốn đọc lại.",
+        "en": "Here is a study desk for the notes you want to return to later."
+      },
+      "basis": {
+        "vi": "role: cô giáo",
+        "en": "role: teacher"
+      }
+    },
+    {
+      "npcId": "n68_hung",
+      "kind": "furniture",
+      "itemId": "ban_tron_go",
+      "caption": {
+        "vi": "Hùng gửi bạn bàn gỗ tròn để mọi người có chỗ ngồi quanh một ván cờ.",
+        "en": "This round table gives everyone a place to gather around a game of chess."
+      },
+      "basis": {
+        "vi": "bio: xếp bàn ghế câu lạc bộ cờ",
+        "en": "bio: arranges tables for the chess club"
+      }
+    },
+    {
+      "npcId": "n69_ba_sen",
+      "kind": "food",
+      "itemId": "xoi",
+      "caption": {
+        "vi": "Bà để phần xôi sáng này cho cháu, mùi nếp làm bà nhớ phiên chợ sớm.",
+        "en": "I saved you some morning sticky rice, whose aroma reminds me of the early market."
+      },
+      "basis": {
+        "vi": "role: bán xôi sáng",
+        "en": "role: morning sticky rice seller"
+      }
+    },
+    {
+      "npcId": "n70_cu_thinh",
+      "kind": "furniture",
+      "itemId": "ghe_bang_da",
+      "caption": {
+        "vi": "Cụ gửi cháu chiếc ghế đá để sau buổi tập mình ngồi kể nhau nghe chuyện cũ.",
+        "en": "Here is a stone bench where we can sit and share old stories after exercise."
+      },
+      "basis": {
+        "vi": "bio: tập thể dục và kể chuyện khu",
+        "en": "bio: exercises and shares neighborhood stories"
+      }
+    },
+    {
+      "npcId": "n71_chi_phuong",
+      "kind": "food",
+      "itemId": "com_phuong",
+      "caption": {
+        "vi": "Chị mời em một phần cơm bình dân, cứ chọn món em thích ăn nhé.",
+        "en": "Here is an everyday rice plate, with the dishes you like to eat."
+      },
+      "basis": {
+        "vi": "role: chủ quán cơm bình dân",
+        "en": "role: everyday rice shop owner"
+      }
+    },
+    {
+      "npcId": "n72_hoang",
+      "kind": "food",
+      "itemId": "chao_suon",
+      "caption": {
+        "vi": "Mình gửi bạn bát cháo sườn, nhớ lời người nhà vẫn nhắc mình ăn trước ca đêm.",
+        "en": "Here is a bowl of pork rib porridge, like the meal my family reminds me to have before a night shift."
+      },
+      "basis": {
+        "vi": "bio: người nhà nhắc ăn trước ca",
+        "en": "bio: family reminds him to eat before a shift"
+      }
+    },
+    {
+      "npcId": "n73_ong_trung",
+      "kind": "furniture",
+      "itemId": "lich_treo",
+      "caption": {
+        "vi": "Ông tặng cháu lịch treo để ghi những ngày khu mình cùng gặp mặt.",
+        "en": "This wall calendar is for marking the days our neighbors meet."
+      },
+      "basis": {
+        "vi": "likes.lich_de_ban: lịch để bàn",
+        "en": "likes.lich_de_ban: desk calendar"
+      }
+    },
+    {
+      "npcId": "n74_hau",
+      "kind": "furniture",
+      "itemId": "den_soi_dot",
+      "caption": {
+        "vi": "Hậu tặng bạn bóng đèn dây tóc, nhớ lần hàng xóm cùng hỏi han nhau khi mất điện.",
+        "en": "This filament bulb recalls the time neighbors checked on each other during an outage."
+      },
+      "basis": {
+        "vi": "bio: chuyện khu ứng phó mất điện",
+        "en": "bio: neighborhood response to an outage"
+      }
+    },
+    {
+      "npcId": "n75_co_dao",
+      "kind": "furniture",
+      "itemId": "chau_ot",
+      "caption": {
+        "vi": "Cô gửi cháu chậu ớt và rau thơm, nhìn mầm lá lại nhớ những gánh rau sớm.",
+        "en": "This pot of chilies and herbs reminds me of carrying vegetables through the morning streets."
+      },
+      "basis": {
+        "vi": "role: gánh rau sáng",
+        "en": "role: morning vegetable seller"
+      }
+    },
+    {
+      "npcId": "n76_khang",
+      "kind": "furniture",
+      "itemId": "ghe_bang_da",
+      "caption": {
+        "vi": "Khang gửi bạn chiếc ghế đá để mình ngồi nghỉ sau vòng chạy quanh hồ.",
+        "en": "Here is a stone bench where we can rest after a run around the lake."
+      },
+      "basis": {
+        "vi": "bio: chạy vòng hồ",
+        "en": "bio: runs around the lake"
+      }
+    },
+    {
+      "npcId": "n77_chi_loan",
+      "kind": "furniture",
+      "itemId": "guong_dung",
+      "caption": {
+        "vi": "Chị tặng em chiếc gương đứng để ngắm lại bộ đồ mình thấy vừa ý.",
+        "en": "Here is a standing mirror for a good look at an outfit you enjoy wearing."
+      },
+      "basis": {
+        "vi": "role: chủ cửa hàng quần áo",
+        "en": "role: clothing shop owner"
+      }
+    },
+    {
+      "npcId": "n78_tri",
+      "kind": "furniture",
+      "itemId": "khung_treo_s",
+      "caption": {
+        "vi": "Tớ tặng bạn chiếc khung nhỏ để giữ một tấm bản đồ phố thân thuộc.",
+        "en": "This little frame can hold a street map that means something to you."
+      },
+      "basis": {
+        "vi": "likes.ban_do: sách bản đồ phố",
+        "en": "likes.ban_do: street map book"
+      }
+    },
+    {
+      "npcId": "n79_ong_bon",
+      "kind": "furniture",
+      "itemId": "home_plant",
+      "caption": {
+        "vi": "Ông gửi cháu chậu cây nhỏ, đặt ở nơi yên tĩnh như góc chăm chim của ông nhé.",
+        "en": "Here is a small plant for a quiet spot like the one where I tend my birds."
+      },
+      "basis": {
+        "vi": "bio: góc chăm chim gọn gàng",
+        "en": "bio: tidy bird care corner"
+      }
+    },
+    {
+      "npcId": "n80_khoa",
+      "kind": "furniture",
+      "itemId": "home_shelf",
+      "caption": {
+        "vi": "Khoa gửi bạn chiếc kệ sách cho góc học tập ở dãy trọ của mình.",
+        "en": "Here is a bookshelf for your study corner in the lodging house."
+      },
+      "basis": {
+        "vi": "bio: sinh viên ở dãy trọ",
+        "en": "bio: student living in a lodging house"
+      }
+    }
+  ]
+}

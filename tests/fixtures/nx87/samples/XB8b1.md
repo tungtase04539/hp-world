@@ -1,0 +1,5 @@
+9. `cityx_diagnose`, `cityx_validate`, `cityx_inventory` are the ONLY QA modules here. Two independent --gfx2 runs to /work/xb8b1-a and -b, sorted complete inventory SHA equal (including sidecars). Default generator still equals committed legacy semantically. No content/** write/commit. Retain evidence/checkpoints, remove only your large scratch outputs after comparing.
+## Files
+Create only: tools/gfx/cityx_{build,schema}.mjs; tools/qa/gfx/cityx_{validate,inventory,diagnose}.mjs; tests/gfx_xb8b1_*.test.mjs; tests/fixtures/gfx_xb8b1/** (<=256 KiB); docs/gfx/XB8_CITYX_DATA.md; docs/gfx/XB8_E6_HANDOFF.json (first commit); docs/XB8b1_REPORT.md.
+Edit only: tools/gen_cityx.mjs (--gfx2 routing, CITYX_TYPES, region re-export/existing internals); tools/cityx_detail.mjs (ctx.gfx2 branch only); KNOWLEDGE.md append.
+Deny every other path, especially js/**, content/**, all existing tests/pins, XB1/2/3/5 and R0 APIs, E3/E3b generators, assets/ASSETS_SHA, approval and release files. No cityx_base helper or unlisted files.

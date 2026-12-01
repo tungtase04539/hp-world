@@ -1,0 +1,941 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "port_warehouse",
+  "familyNo": 6,
+  "source": {
+    "file": "port_warehouse.json",
+    "sha256": "6bdd0ce0748a31bc512c393bd27c47c71b1acd83b545c5d78a45c8b5eaf894e2"
+  },
+  "generated": true,
+  "rngMode": "seq",
+  "params": {
+    "daytime": {
+      "type": "choice",
+      "values": [
+        true
+      ],
+      "weights": [
+        1
+      ],
+      "ctxOnly": true,
+      "default": true,
+      "sig": false
+    },
+    "industrialLanduse": {
+      "type": "choice",
+      "values": [
+        false
+      ],
+      "weights": [
+        1
+      ],
+      "ctxOnly": true,
+      "default": false,
+      "sig": false
+    },
+    "subtype": {
+      "type": "choice",
+      "values": [
+        "portal_shed",
+        "old_shed",
+        "brick_store",
+        "multi_span",
+        "open_shed",
+        "cold_box"
+      ],
+      "weights": [
+        0.45,
+        0.2,
+        0.12,
+        0.1,
+        0.08,
+        0.05
+      ],
+      "sig": true
+    },
+    "pitch": {
+      "type": "range",
+      "min": 6,
+      "max": 15,
+      "q": 0.01,
+      "sig": false
+    },
+    "overhang": {
+      "type": "range",
+      "min": 0.3,
+      "max": 0.8,
+      "q": 0.01,
+      "sig": false
+    },
+    "dockH": {
+      "type": "choice",
+      "values": [
+        0,
+        1.2
+      ],
+      "weights": [
+        1,
+        1
+      ],
+      "sig": false
+    },
+    "plinth": {
+      "type": "range",
+      "min": 1,
+      "max": 1.5,
+      "q": 0.01,
+      "sig": false
+    },
+    "span": {
+      "type": "switch",
+      "key": "subtype",
+      "cases": {
+        "portal_shed": {
+          "type": "range",
+          "min": 18,
+          "max": 36,
+          "q": 0.01
+        },
+        "old_shed": {
+          "type": "range",
+          "min": 12,
+          "max": 24,
+          "q": 0.01
+        },
+        "brick_store": {
+          "type": "range",
+          "min": 12,
+          "max": 20,
+          "q": 0.01
+        },
+        "multi_span": {
+          "type": "range",
+          "min": 36,
+          "max": 72,
+          "q": 0.01
+        },
+        "open_shed": {
+          "type": "range",
+          "min": 12,
+          "max": 30,
+          "q": 0.01
+        },
+        "cold_box": {
+          "type": "range",
+          "min": 20,
+          "max": 40,
+          "q": 0.01
+        }
+      },
+      "sig": false
+    },
+    "bayL": {
+      "type": "choice",
+      "values": [
+        6,
+        7.5
+      ],
+      "weights": [
+        1,
+        1
+      ],
+      "sig": false
+    },
+    "eave": {
+      "type": "switch",
+      "key": "subtype",
+      "cases": {
+        "portal_shed": {
+          "type": "range",
+          "min": 7,
+          "max": 11,
+          "q": 0.01
+        },
+        "old_shed": {
+          "type": "range",
+          "min": 5,
+          "max": 8,
+          "q": 0.01
+        },
+        "brick_store": {
+          "type": "range",
+          "min": 6,
+          "max": 9,
+          "q": 0.01
+        },
+        "multi_span": {
+          "type": "range",
+          "min": 8,
+          "max": 12,
+          "q": 0.01
+        },
+        "open_shed": {
+          "type": "range",
+          "min": 6,
+          "max": 9,
+          "q": 0.01
+        },
+        "cold_box": {
+          "type": "range",
+          "min": 9,
+          "max": 12,
+          "q": 0.01
+        }
+      },
+      "sig": false
+    },
+    "cladMat": {
+      "type": "switch",
+      "key": "subtype",
+      "cases": {
+        "portal_shed": {
+          "type": "choice",
+          "values": [
+            "f6.trap",
+            "f6.block",
+            "f6.precast"
+          ],
+          "weights": [
+            0.7,
+            0.2,
+            0.1
+          ]
+        },
+        "old_shed": {
+          "type": "choice",
+          "values": [
+            "f6.corr_rust",
+            "f6.trap",
+            "f6.block"
+          ],
+          "weights": [
+            0.6,
+            0.25,
+            0.15
+          ]
+        },
+        "brick_store": {
+          "type": "choice",
+          "values": [
+            "f6.brick"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "multi_span": {
+          "type": "choice",
+          "values": [
+            "f6.trap",
+            "f6.precast",
+            "f6.corr_rust"
+          ],
+          "weights": [
+            0.6,
+            0.25,
+            0.15
+          ]
+        },
+        "open_shed": {
+          "type": "choice",
+          "values": [
+            "none"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "cold_box": {
+          "type": "choice",
+          "values": [
+            "f6.acp_white"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "cladTint": {
+      "type": "choice",
+      "values": [
+        "#A9B7BF",
+        "#7FA3B8",
+        "#C9CCC8",
+        "#DCD3BE",
+        "#8FA88E",
+        "#B98C6E",
+        "#5F7F9F"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.2,
+        0.1,
+        0.1,
+        0.05,
+        0.1
+      ],
+      "sig": true
+    },
+    "roofMat": {
+      "type": "switch",
+      "key": "subtype",
+      "cases": {
+        "portal_shed": {
+          "type": "choice",
+          "values": [
+            "f6.roof_galv",
+            "f6.roof_rust",
+            "f6.roof_paint"
+          ],
+          "weights": [
+            0.6,
+            0.15,
+            0.25
+          ]
+        },
+        "old_shed": {
+          "type": "choice",
+          "values": [
+            "f6.roof_rust",
+            "f6.roof_galv"
+          ],
+          "weights": [
+            0.75,
+            0.25
+          ]
+        },
+        "brick_store": {
+          "type": "choice",
+          "values": [
+            "f6.roof_rust",
+            "f6.roof_paint"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        "multi_span": {
+          "type": "choice",
+          "values": [
+            "f6.roof_galv",
+            "f6.roof_rust",
+            "f6.roof_paint"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "open_shed": {
+          "type": "choice",
+          "values": [
+            "f6.roof_galv",
+            "f6.roof_rust",
+            "f6.roof_paint"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "cold_box": {
+          "type": "choice",
+          "values": [
+            "f6.roof_galv",
+            "f6.roof_rust",
+            "f6.roof_paint"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        }
+      },
+      "sig": true
+    },
+    "roofTint": {
+      "type": "choice",
+      "values": [
+        "#6F8FA8",
+        "#9B5446",
+        "#7D8F7C",
+        "#B8BCBD"
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "sig": false
+    },
+    "roofForm": {
+      "type": "switch",
+      "key": "subtype",
+      "cases": {
+        "portal_shed": {
+          "type": "choice",
+          "values": [
+            "gable",
+            "mono"
+          ],
+          "weights": [
+            0.8,
+            0.2
+          ]
+        },
+        "old_shed": {
+          "type": "choice",
+          "values": [
+            "gable",
+            "mono"
+          ],
+          "weights": [
+            0.8,
+            0.2
+          ]
+        },
+        "brick_store": {
+          "type": "choice",
+          "values": [
+            "monitor",
+            "gable"
+          ],
+          "weights": [
+            0.7,
+            0.3
+          ]
+        },
+        "multi_span": {
+          "type": "choice",
+          "values": [
+            "gable_x2",
+            "gable_x3",
+            "sawtooth"
+          ],
+          "weights": [
+            0.4,
+            0.3,
+            0.3
+          ]
+        },
+        "open_shed": {
+          "type": "choice",
+          "values": [
+            "gable",
+            "mono"
+          ],
+          "weights": [
+            0.8,
+            0.2
+          ]
+        },
+        "cold_box": {
+          "type": "choice",
+          "values": [
+            "gable",
+            "mono"
+          ],
+          "weights": [
+            0.8,
+            0.2
+          ]
+        }
+      },
+      "sig": true
+    },
+    "doorRatio": {
+      "type": "range",
+      "min": 0.2,
+      "max": 0.6,
+      "q": 0.01,
+      "sig": false
+    },
+    "doorType": {
+      "type": "perFloor",
+      "keep": 0,
+      "countKey": "doorCount",
+      "defaultCount": 4,
+      "of": {
+        "type": "choice",
+        "values": [
+          "roller_galv",
+          "roller_paint",
+          "sliding",
+          "hinged"
+        ],
+        "weights": [
+          0.4,
+          0.25,
+          0.25,
+          0.1
+        ]
+      },
+      "sig": false
+    },
+    "doorOpen": {
+      "type": "switch",
+      "key": "daytime",
+      "cases": {
+        "true": {
+          "type": "perFloor",
+          "keep": 0,
+          "countKey": "doorCount",
+          "defaultCount": 4,
+          "of": {
+            "type": "bool",
+            "p": 0.5
+          }
+        },
+        "false": {
+          "type": "perFloor",
+          "keep": 0,
+          "countKey": "doorCount",
+          "defaultCount": 4,
+          "of": {
+            "type": "bool",
+            "p": 0.1
+          }
+        }
+      },
+      "sig": false
+    },
+    "dock": {
+      "type": "bool",
+      "p": 0.35,
+      "sig": true
+    },
+    "skylights": {
+      "type": "choice",
+      "values": [
+        "none",
+        "strips",
+        "ridge_band"
+      ],
+      "weights": [
+        0.3,
+        0.5,
+        0.2
+      ],
+      "sig": true
+    },
+    "vents": {
+      "type": "choice",
+      "values": [
+        "none",
+        "wall_louvre",
+        "turbines",
+        "ridge_vent"
+      ],
+      "weights": [
+        0.2,
+        0.4,
+        0.25,
+        0.15
+      ],
+      "sig": true
+    },
+    "annex": {
+      "type": "bool",
+      "p": 0.35,
+      "sig": true
+    },
+    "age": {
+      "type": "switch",
+      "key": "subtype",
+      "cases": {
+        "portal_shed": {
+          "type": "choice",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "weights": [
+            0.3,
+            0.5,
+            0.2
+          ]
+        },
+        "old_shed": {
+          "type": "choice",
+          "values": [
+            2,
+            3
+          ],
+          "weights": [
+            0.4,
+            0.6
+          ]
+        },
+        "brick_store": {
+          "type": "choice",
+          "values": [
+            2,
+            3
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        "multi_span": {
+          "type": "choice",
+          "values": [
+            1,
+            2
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        "open_shed": {
+          "type": "choice",
+          "values": [
+            1,
+            2
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        "cold_box": {
+          "type": "choice",
+          "values": [
+            1,
+            2
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "sig": true
+    },
+    "yard": {
+      "type": "switch",
+      "key": "industrialLanduse",
+      "cases": {
+        "true": {
+          "type": "bool",
+          "p": 0.9
+        },
+        "false": {
+          "type": "bool",
+          "p": 0.3
+        }
+      },
+      "sig": false
+    },
+    "yardSurface": {
+      "type": "choice",
+      "values": [
+        "f6.yard_concrete",
+        "f6.yard_pavers",
+        "f6.yard_asphalt"
+      ],
+      "weights": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "sig": false
+    },
+    "stackHeight": {
+      "type": "choice",
+      "values": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weights": [
+        0.15,
+        0.35,
+        0.35,
+        0.15
+      ],
+      "sig": false
+    },
+    "containerMix": {
+      "type": "choice",
+      "values": [
+        "40ft",
+        "20ft",
+        "40hc"
+      ],
+      "weights": [
+        0.6,
+        0.3,
+        0.1
+      ],
+      "sig": false
+    },
+    "containerColour": {
+      "type": "choice",
+      "values": [
+        "#A9473A",
+        "#36628A",
+        "#2F6B55",
+        "#C9C8C2",
+        "#7A4C3A",
+        "#D29A3A",
+        "#6E7C83",
+        "#E3E1D8",
+        "#B4603B",
+        "#4E5E6C"
+      ],
+      "weights": [
+        0.18,
+        0.14,
+        0.12,
+        0.12,
+        0.1,
+        0.07,
+        0.1,
+        0.05,
+        0.07,
+        0.05
+      ],
+      "sig": false
+    },
+    "fence": {
+      "type": "choice",
+      "values": [
+        "precast_wall",
+        "mesh_on_posts",
+        "block_wall"
+      ],
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ],
+      "sig": false
+    },
+    "bayCount": {
+      "type": "int",
+      "min": 1,
+      "max": 256,
+      "ctxOnly": true,
+      "default": 8,
+      "sig": false
+    },
+    "doorPattern": {
+      "type": "perFloor",
+      "keep": 0,
+      "countKey": "bayCount",
+      "defaultCount": 8,
+      "of": {
+        "type": "choice",
+        "values": [
+          "W"
+        ],
+        "weights": [
+          1
+        ]
+      },
+      "grid": {
+        "pattern": "doors",
+        "ratioKey": "doorRatio",
+        "adjacentKey": "dock",
+        "openKey": "subtype",
+        "openValue": "open_shed"
+      },
+      "sig": true
+    },
+    "yardRows": {
+      "type": "int",
+      "min": 1,
+      "max": 64,
+      "ctxOnly": true,
+      "default": 4,
+      "sig": false
+    },
+    "yardLayout": {
+      "type": "perFloor",
+      "keep": 0,
+      "countKey": "yardRows",
+      "defaultCount": 4,
+      "when": {
+        "yard": true
+      },
+      "grid": {
+        "pattern": "stacks",
+        "heightSpec": {
+          "type": "choice",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "weights": [
+            0.15,
+            0.35,
+            0.35,
+            0.15
+          ]
+        },
+        "colourSpec": {
+          "type": "choice",
+          "values": [
+            "#A9473A",
+            "#36628A",
+            "#2F6B55",
+            "#C9C8C2",
+            "#7A4C3A",
+            "#D29A3A",
+            "#6E7C83",
+            "#E3E1D8",
+            "#B4603B",
+            "#4E5E6C"
+          ],
+          "weights": [
+            0.18,
+            0.14,
+            0.12,
+            0.12,
+            0.1,
+            0.07,
+            0.1,
+            0.05,
+            0.07,
+            0.05
+          ]
+        },
+        "rustP": 0.12
+      },
+      "of": {
+        "type": "choice",
+        "values": [
+          "40ft",
+          "20ft",
+          "40hc"
+        ],
+        "weights": [
+          0.6,
+          0.3,
+          0.1
+        ]
+      },
+      "sig": true
+    }
+  },
+  "sigKeys": [
+    "subtype",
+    "cladMat",
+    "cladTint",
+    "roofMat",
+    "roofForm",
+    "doorPattern",
+    "dock",
+    "skylights",
+    "vents",
+    "annex",
+    "age",
+    "yardLayout"
+  ],
+  "neighbour": {
+    "keys": [
+      "subtype",
+      "cladMat",
+      "cladTint",
+      "roofMat",
+      "roofForm",
+      "doorPattern",
+      "dock",
+      "skylights"
+    ],
+    "minDistance": 3,
+    "tries": 8,
+    "force": []
+  },
+  "typingHints": {
+    "perElement": "Fields marked per flat/bay/door in source are templates; XB2 draws per element except flatStates/doorPattern/yardLayout grids.",
+    "maps_from": {
+      "STYLE": [
+        "SHED"
+      ],
+      "RS": [],
+      "overture": "≥ 1,200 m², rectangularity ≥ 0.85, or building=warehouse/industrial/shed; port/industrial landuse → yard dressing"
+    }
+  },
+  "unmapped": [],
+  "paramSources": {
+    "subtype": "subtypes",
+    "pitch": "dims.pitch",
+    "overhang": "dims.overhang",
+    "dockH": "dims.dockH",
+    "plinth": "dims.plinth",
+    "span": {
+      "portal_shed": "subtypes.portal_shed.span",
+      "old_shed": "subtypes.old_shed.span",
+      "brick_store": "subtypes.brick_store.span",
+      "multi_span": "subtypes.multi_span.span",
+      "open_shed": "subtypes.open_shed.span",
+      "cold_box": "subtypes.cold_box.span"
+    },
+    "bayL": "dims.bayL",
+    "eave": {
+      "portal_shed": "subtypes.portal_shed.eave",
+      "old_shed": "subtypes.old_shed.eave",
+      "brick_store": "subtypes.brick_store.eave",
+      "multi_span": "subtypes.multi_span.eave",
+      "open_shed": "subtypes.open_shed.eave",
+      "cold_box": "subtypes.cold_box.eave"
+    },
+    "cladMat": "params.cladMat",
+    "cladTint": "params.cladTint",
+    "roofMat": "params.roofMat",
+    "roofTint": "params.roofTint",
+    "roofForm": "params.roofForm",
+    "doorRatio": "params.doorRatio",
+    "doorType": "params.doorType",
+    "doorOpen": "params.doorOpen",
+    "dock": "params.dock",
+    "skylights": "params.skylights",
+    "vents": "params.vents",
+    "annex": "params.annex",
+    "age": "params.age",
+    "yard": "params.yard",
+    "yardSurface": "params.yardSurface",
+    "stackHeight": "params.stackHeight",
+    "containerMix": "params.containerMix",
+    "containerColour": "params.containerColour",
+    "fence": "params.fence",
+    "daytime": "params.doorOpen",
+    "industrialLanduse": "params.yard",
+    "bayCount": "dims.bayL",
+    "doorPattern": "bay_grammar.long_face",
+    "yardRows": "bay_grammar.yard",
+    "yardLayout": "bay_grammar.yard"
+  },
+  "declaredAliases": {
+    "params.subtype": "subtypes"
+  },
+  "signatureSources": {
+    "subtype": "subtype",
+    "cladMat": "cladMat",
+    "cladTint": "cladTint",
+    "roofMat": "roofMat",
+    "roofForm": "roofForm",
+    "doorPattern": "doorPattern(hash)",
+    "dock": "dock",
+    "skylights": "skylights",
+    "vents": "vents",
+    "annex": "annex",
+    "age": "age",
+    "yardLayout": "yardLayout(hash)"
+  }
+}

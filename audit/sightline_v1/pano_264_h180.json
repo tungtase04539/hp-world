@@ -1,0 +1,28 @@
+{
+ "id": "pano_264_h180",
+ "x": -191.4,
+ "z": 388,
+ "near": {
+  "d": 4.01,
+  "name": "fab#26332",
+  "kind": "fab",
+  "b": 26332,
+  "flags": "MS|EDIT",
+  "y": 1.99,
+  "off": -4,
+  "el": -3,
+  "fpAt": 26332,
+  "fpAtFlags": "MS|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "partly",
+ "place": "covered_passage",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 2,
+ "confidence": 0.62,
+ "note": "Real photo is inside a stationery shop; shelves of folders/frames fill the whole centre band about 2 m away.",
+ "usd": 0.001409472
+}

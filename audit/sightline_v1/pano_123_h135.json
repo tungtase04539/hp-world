@@ -1,0 +1,28 @@
+{
+ "id": "pano_123_h135",
+ "x": -716,
+ "z": 133.2,
+ "near": {
+  "d": 5.07,
+  "name": "fab#23002",
+  "kind": "fab",
+  "b": 23002,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.93,
+  "off": 20,
+  "el": -3,
+  "fpAt": 23002,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5,
+ "confidence": 0.9,
+ "note": "Real centre band shows a shophouse facade with awning and closed roller shutter, about 5 m ahead.",
+ "usd": 0.001224972
+}

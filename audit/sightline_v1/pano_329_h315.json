@@ -1,0 +1,28 @@
+{
+ "id": "pano_329_h315",
+ "x": -109.5,
+ "z": -869.8,
+ "near": {
+  "d": 4.61,
+  "name": "bridge_group_deck",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.01,
+  "off": -20,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.714,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.82,
+ "note": "Real view is an elevated curved roadway/viaduct over a river; no close bridge deck or wall in centre; open water/city beyond.",
+ "usd": 0.004240272
+}

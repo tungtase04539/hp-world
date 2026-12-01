@@ -1,0 +1,10 @@
+{
+  "classes": {
+    "wall.plaster": {
+      "metal": 0
+    },
+    "fabric.canvas": {
+      "metal": 0
+    }
+  }
+}

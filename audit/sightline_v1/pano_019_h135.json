@@ -1,0 +1,28 @@
+{
+ "id": "pano_019_h135",
+ "x": 343.5,
+ "z": -808.3,
+ "near": {
+  "d": 6.4,
+  "name": "parcel_walls",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.619,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 11,
+ "confidence": 0.72,
+ "note": "Real centre shows a low metal fence at ~6 m, but eye-level view passes over it to the yellow school facade ~10–12 m away.",
+ "usd": 0.005147472
+}

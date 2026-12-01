@@ -1,0 +1,28 @@
+{
+ "id": "pano_282_h045",
+ "x": 73.6,
+ "z": -897,
+ "near": {
+  "d": 3.66,
+  "name": "hvt_island_topiary",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 2.2,
+  "off": 10,
+  "el": 0,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.429,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "bridge",
+ "lanesInCentre": "street",
+ "realOpenGround": "none",
+ "realNearDistM": 60,
+ "confidence": 0.78,
+ "note": "Open elevated curved road/bridge lane ahead; guardrail, river and port cranes beyond, no near topiary or island.",
+ "usd": 0.0018348719999999998
+}

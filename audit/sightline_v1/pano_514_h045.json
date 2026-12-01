@@ -1,0 +1,28 @@
+{
+ "id": "pano_514_h045",
+ "x": 474.1,
+ "z": -669.1,
+ "near": {
+  "d": 7.18,
+  "name": "fab#636",
+  "kind": "fab",
+  "b": 636,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 1.82,
+  "off": 20,
+  "el": -3,
+  "fpAt": 636,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.286,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.82,
+ "note": "Real centre band shows a shopfront facade and sidewalk close ahead, matching the game's building block.",
+ "usd": 0.0018525719999999998
+}

@@ -1,0 +1,755 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n33_co_hoa",
+  "row": 33,
+  "name": {
+    "vi": "Cô Hoà",
+    "en": "Hoà"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Vá lưới và dạy quăng chài",
+    "en": "Net mender and casting teacher"
+  },
+  "roleTag": "va_luoi",
+  "jobLink": "ngu_dan_song",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Hoà kiên nhẫn, nói nhỏ nhưng nhắc an toàn rất rõ. Cô để người mới tập từng mối lưới và không chê khi họ làm chậm.",
+    "en": "Hoà is patient and soft-spoken, but very clear about safety. She lets beginners practice each knot without criticizing their pace."
+  },
+  "bio": {
+    "vi": "Cô vá lưới gần bến Bính và hướng dẫn quăng chài, kéo lưới trên sông. Người nhà giúp cô phơi dây; cô còn giữ ký ức về công việc vá lưới bên bến.",
+    "en": "Hoà mends nets near bến Bính and teaches river casting and hauling. Family helps dry the lines; she keeps memories of net-mending by the landing."
+  },
+  "hours": "06–16",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 16,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Chỗ vá lưới ven bến",
+          "en": "Net-mending spot by the landing"
+        },
+        "near": "bến Bính"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 17,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "cuon_chi",
+      "giftKind": "craft",
+      "vi": "Cuộn chỉ bền",
+      "en": "Strong thread"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "Trà nhài",
+      "en": "Jasmine tea"
+    },
+    {
+      "tag": "khan_tay",
+      "giftKind": "clothing",
+      "vi": "Khăn tay",
+      "en": "Handkerchief"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "nuoc_thom",
+      "giftKind": "household",
+      "vi": "Nước thơm mùi gắt",
+      "en": "Strongly scented freshener"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n22_chu_loc",
+      "vi": "Trao đổi với Chú Lộc về mối lưới.",
+      "en": "Talks with Chú Lộc about net knots."
+    },
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Biết Bác Hải qua những buổi ở bến.",
+      "en": "Knows Bác Hải from time at the landing."
+    },
+    {
+      "npc": "n34_tien",
+      "vi": "Gặp Tiến khi nhận và trả lưới.",
+      "en": "Meets Tiến when nets are collected and returned."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Cô nghỉ vá lưới; mở lại lúc sáu giờ sáng.",
+    "en": "Net mending closed; open again at six in the morning."
+  },
+  "lines": [
+    {
+      "id": "n33_co_hoa.d01",
+      "vi": "Chào cháu, cô vừa trải lưới lên tấm bạt.",
+      "en": "Hello. I have just spread the net on the mat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n33_co_hoa.d02",
+      "vi": "Sáng nay cháu muốn học gỡ mối lưới không?",
+      "en": "Would you like to learn to untangle a net this morning?",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n33_co_hoa.d03",
+      "vi": "Trưa rồi, cô chuyển ghế vào chỗ râm.",
+      "en": "It is midday. I will move the chair into the shade.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n33_co_hoa.d04",
+      "vi": "Chiều nay cô vá nốt đoạn lưới này.",
+      "en": "This afternoon I am finishing this section of net.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n33_co_hoa.d05",
+      "vi": "Muốn xem vá lưới, cháu đứng phía tấm bạt cho sạch.",
+      "en": "To watch net mending, stand by the clean mat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n33_co_hoa.d06",
+      "vi": "Ở bến đông, đừng đặt giỏ chắn lối mọi người.",
+      "en": "When the landing is busy, keep baskets off the path.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n33_co_hoa.d07",
+      "vi": "Tập với lưới trên bờ trước, chọn chỗ thoáng và an toàn.",
+      "en": "Practice with a net on shore first, in a clear safe area.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n33_co_hoa.d08",
+      "vi": "Cá về bến, cô dọn lưới nhường lối khiêng rổ.",
+      "en": "The catch is ashore. I will move the net to clear the basket route.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n33_co_hoa.d09",
+      "vi": "Mưa rào xuống, cô gom chỉ và tìm chỗ trú.",
+      "en": "A shower is starting. I will gather the thread and find shelter.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n33_co_hoa.d10",
+      "vi": "Mối này buộc vừa tay, lưới mới đều.",
+      "en": "Tie this knot gently so the net stays even.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n33_co_hoa.d11",
+      "vi": "Dây rối thì gỡ chậm, đừng giật mạnh.",
+      "en": "Untangle the line slowly; do not yank it.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n33_co_hoa.d12",
+      "vi": "Xuống thuyền phải mặc áo phao vừa người.",
+      "en": "Wear a properly fitted life jacket when boarding a boat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n33_co_hoa.d13",
+      "vi": "Vá xong cô kiểm lại từng đoạn trước khi gấp.",
+      "en": "After mending, I check each section before folding the net.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n33_co_hoa.d14",
+      "vi": "Mưa làm bạt ướt, cô mang cuộn chỉ vào trong.",
+      "en": "Rain has wet the mat. I will bring the thread inside.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n33_co_hoa.d15",
+      "vi": "Mái hiên khô hơn ngoài bến, cháu ngồi đây nhé.",
+      "en": "It is drier under the awning. Sit here.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n33_co_hoa.d16",
+      "vi": "Gió lùa, cô kẹp mép bạt lại cho khỏi bay.",
+      "en": "The wind is picking up. I will clip down the mat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n33_co_hoa.d17",
+      "vi": "Nắng nhẹ thì cô hong lưới cho thật ráo.",
+      "en": "In gentle sun I dry the net thoroughly.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n33_co_hoa.d18",
+      "vi": "Cháu giao hàng về thì nghỉ chân trước đã.",
+      "en": "Rest your feet after your delivery.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n33_co_hoa.d19",
+      "vi": "Bốc xếp xong, cháu thả lỏng tay rồi hẵng cầm lưới.",
+      "en": "Relax your hands after loading before handling the net.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n33_co_hoa.d20",
+      "vi": "Phụ bếp về nhớ rửa tay trước khi chạm cuộn chỉ.",
+      "en": "Wash your hands after kitchen work before touching the thread.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n33_co_hoa.d21",
+      "vi": "Chú Lộc thường để dây khô rồi mới cất.",
+      "en": "Chú Lộc usually lets the line dry before storing it.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n33_co_hoa.d22",
+      "vi": "Tiến đi ca đêm, cô đưa lưới trước lúc bạn ấy làm.",
+      "en": "Tiến works nights. I return his net before his shift.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n33_co_hoa.d23",
+      "vi": "Chiếc kim vá lưới cô giữ trong hộp gỗ.",
+      "en": "I keep the net needle in a wooden box.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n33_co_hoa.d24",
+      "vi": "Tấm lưới cũ được vá khéo vẫn dùng được lâu.",
+      "en": "A well-mended old net can keep being useful.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n33_co_hoa.d25",
+      "vi": "Bác Hải nhắc khách giữ khoảng cách với mép nước.",
+      "en": "Bác Hải reminds passengers to stay away from the water’s edge.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n33_co_hoa.d26",
+      "vi": "Cô thích những sợi dây phơi khô thơm mùi nắng.",
+      "en": "I like the clean smell of line dried in the sun.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n33_co_hoa.d27",
+      "vi": "Mỗi mối lưới đều cần chừa khoảng vừa phải.",
+      "en": "Each net knot needs a little space around it.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n33_co_hoa.d28",
+      "vi": "Có mối khó thì cháu chỉ cô, mình cùng xem.",
+      "en": "Show me any tricky knot and we will look at it together.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n33_co_hoa.d29",
+      "vi": "Cô gấp lưới đây, cháu về cẩn thận.",
+      "en": "I am folding the net. Take care on your way.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n33_co_hoa.d30",
+      "vi": "Lần sau ra bến, cháu ghé cô nhé.",
+      "en": "Come by when you visit the landing again.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n33_co_hoa.r01",
+        "vi": "Cháu chịu ngồi xem lâu, cô nhớ mặt rồi.",
+        "en": "You stayed to watch for a while. I remember you now.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n33_co_hoa.r02",
+        "vi": "Hôm nay cháu muốn xem mối lưới nào?",
+        "en": "Which knot would you like to see today?",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n33_co_hoa.r03",
+        "vi": "Cô để chỗ bên này, cháu ngồi gần ánh sáng.",
+        "en": "Sit on this side where the light is better.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "quen": [
+      {
+        "id": "n33_co_hoa.r04",
+        "vi": "Quen rồi, cháu cần gỡ dây thì nhờ cô nhé.",
+        "en": "We know each other now. Ask me if you need a line untangled.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n33_co_hoa.r05",
+        "vi": "Để cô trông giỏ, cháu sang rửa tay đi.",
+        "en": "Leave the basket with me and go wash your hands.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n33_co_hoa.r06",
+        "vi": "Mối lưới khó, cháu mang sang cô xem cùng.",
+        "en": "Bring me a tricky knot and we can look at it together.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n33_co_hoa.r07",
+        "vi": "Cô quý những buổi cháu chịu khó ngồi vá cùng.",
+        "en": "I treasure the afternoons you patiently mend nets with me.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n33_co_hoa.r08",
+        "vi": "Rảnh thì hẹn cô uống trà ở trong bến nhé.",
+        "en": "Meet me for tea inside the landing when you are free.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n33_co_hoa.r09",
+        "vi": "Cô có chuyện cũ về lưới muốn kể cháu nghe.",
+        "en": "I have an old story about the nets to share with you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n33_co_hoa.r10",
+        "vi": "Có cháu cạnh bên, cô thấy mối nào cũng dễ gỡ hơn.",
+        "en": "With you beside me, every knot feels easier to undo.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n33_co_hoa.r11",
+        "vi": "Cô dành cháu một đoạn dây buộc giỏ thật bền.",
+        "en": "I have saved you a strong piece of cord for tying a basket.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n33_co_hoa.r12",
+        "vi": "Quán cháu cần buộc lại dây, cô sang giúp.",
+        "en": "If your shop needs cords retied, I will come help.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n33_co_hoa.g01",
+        "vi": "Cuộn chỉ này đúng thứ cô đang thiếu, cảm ơn cháu.",
+        "en": "This is just the thread I needed. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n33_co_hoa.g02",
+        "vi": "Khăn tay mềm quá, cô quý lắm.",
+        "en": "The handkerchief is so soft. I appreciate it.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n33_co_hoa.g03",
+        "vi": "Cảm ơn cháu, cô sẽ cất cẩn thận.",
+        "en": "Thank you. I will put it somewhere safe.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n33_co_hoa.g04",
+        "vi": "Cô cảm ơn, nhưng mùi này cô không quen.",
+        "en": "Thank you, though I am not used to that scent.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1907,
+    "estSec": 126.7,
+    "writtenBy": "G13a2"
+  }
+}

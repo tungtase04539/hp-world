@@ -1,0 +1,41 @@
+# Hải Phòng horizon data
+
+Geographic coordinates, building heights and road geometry in this derived HLOD
+database are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+© OpenStreetMap contributors and Overture Maps Foundation. Buildings use Overture
+release **2026-09-23.0**. See the [Overture attribution and upstream credits](https://docs.overturemaps.org/attribution/)
+and [OpenStreetMap copyright notice](https://www.openstreetmap.org/copyright).
+Regional and downtown road centerlines come from the project's existing OSM
+extracts, processed without changing the coordinate origin or projection.
+
+The machine-readable derived database is the full set of tile URLs listed in
+`manifest.json` alongside this notice. Both full and lite coordinates are included.
+Each `.bin.gz` contains a gzip-compressed little-endian uint32 vertex count N,
+then 3N float32 positions, 3N signed int8 normalized normals, and 3N uint8
+linear-light vertex colors. Triangles are consecutive triples. Positions are in
+metres relative to the tile's northwest coordinate origin `(tileX*1000,
+tileZ*1000)`; +x east, +z south. Heights are measured above the base terrain.
+The optional `core.bin.gz` proxy uses origin (0,0) and the same binary schema.
+The projection origin is 106.68182 E, 20.85750 N; x uses
+111320*cos(20.85750 degrees) metres/degree and z uses -110574 metres/degree.
+The catalog records SHA-256 and byte lengths for every payload.
+
+Land-cover source: **ESA WorldCover 10 m 2021 v200**, Zanaga et al. (2022),
+[doi:10.5281/zenodo.7254221](https://doi.org/10.5281/zenodo.7254221),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
+processed by ESA WorldCover consortium.
+Modifications: cropped and resampled to 20 m / 40 m, original class colors
+replaced by the game's palette, water converted to an alpha mask, and building
+roofs and roads overlaid. No satellite photographs are distributed.
+
+Coverage and fidelity: detailed gameplay geometry inside 1.6 km is independent
+of these proxies. Most missing heights are inferred from building class; roof
+colors are illustrative. WorldCover describes 2021 land cover, so later harbour
+reclamation may differ. The outer terrain skirt only prevents a finite plane
+edge under atmospheric haze; it is outside the geographic source coverage.
+
+Offline reproduction: `tools/horizon_data.py`, `tools/horizon_cover.py`,
+`tools/horizon_build.py`, `tools/horizon_core.py`, `tools/horizon_palette.py`, and
+`tools/horizon_audit.py`. Python dependencies are pinned in
+`tools/horizon_requirements.txt`.

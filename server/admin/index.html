@@ -7,12 +7,13 @@
 <title>Quản trị máy chủ</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/admin/static/admin.css">
+<link rel="stylesheet" href="/admin/static/uikit.css">
 <script type="module" src="/admin/static/admin.js"></script>
 </head>
 <body>
 <div id="login" class="login" hidden>
   <form id="loginForm" class="card login-card" autocomplete="off">
-    <h1>Quản trị máy chủ Hải Phòng 3D</h1>
+    <h1>Quản trị máy chủ Phố Cảng</h1>
     <p class="muted">Dán <b>mã quản trị</b> vào đây. Mã nằm trong tệp <code>server/.env</code>, dòng <code>ADMIN_TOKEN=</code>.
       Trang này chỉ mở được trên chính máy chủ.</p>
     <label for="tokenInput">Mã quản trị</label>
@@ -24,23 +25,43 @@
 
 <div id="app" hidden>
   <header class="top">
-    <div class="brand">Hải Phòng 3D <span class="muted">· quản trị</span></div>
+    <div class="brand">Phố Cảng <span class="muted">· quản trị</span></div>
     <div class="chips" id="chips" aria-live="polite"></div>
     <button id="logoutBtn" class="ghost">Đăng xuất</button>
   </header>
   <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="demo" role="tab">Góp ý demo</button>
     <button data-tab="overview" class="active" role="tab">Tổng quan</button>
     <button data-tab="reports" role="tab">Báo cáo <span class="badge" id="badgeReports"></span></button>
+    <button data-tab="deletions" role="tab">Xoá tài khoản <span class="badge" id="badgeDeletions"></span></button>
     <button data-tab="players" role="tab">Người chơi</button>
+    <button data-tab="anticheat" role="tab">Nghi gian lận</button>
     <button data-tab="invites" role="tab">Mã mời</button>
     <button data-tab="notify" role="tab">Thông báo</button>
+    <button data-tab="platform" role="tab">Vận hành demo</button>
     <button data-tab="filter" role="tab">Bộ lọc chat</button>
     <button data-tab="net" role="tab">Mạng</button>
     <button data-tab="audit" role="tab">Nhật ký</button>
   </nav>
 
   <main>
+    <section id="tab-demo" class="tab"><h2>Góp ý Phố Cảng</h2>
+      <p>Duyệt hằng ngày: góp ý mới → lỗi phổ biến → báo cáo vi phạm → nhập môn bị kẹt. Dữ liệu D2 giữ 30 ngày.</p>
+      <button id="demoRefresh">Làm mới</button><div id="demoSummary"></div><div id="demoDetail"></div>
+    </section>
     <section id="tab-overview" class="tab active">
+      <div class="card" id="opsAlertsCard">
+        <div class="card-head"><h2>Cảnh báo vận hành</h2><button id="alertsOverviewRefresh">Tải lại</button></div>
+        <div id="alertsCounts" class="toolbar" aria-live="polite"></div>
+        <div class="toolbar">
+          <label class="small">Mức <select id="alertsSeverity"><option value="">Tất cả</option><option value="critical">Đỏ · nghiêm trọng</option><option value="warning">Vàng · cần xem</option><option value="info">Xanh · thông tin</option></select></label>
+          <label class="small">Trạng thái <select id="alertsStatus"><option value="">Tất cả</option><option value="open">Chưa xem</option><option value="acknowledged">Đã xem</option><option value="resolved">Đã xử lý</option></select></label>
+          <label class="small">Ngày (giờ Việt Nam) <input id="alertsDay" type="date"></label>
+        </div>
+        <p class="muted small alerts-scroll-hint">Vuốt ngang bảng để xem đủ nội dung và nút xử lý.</p>
+        <div id="alertsOverview" class="scroll-x"><p class="muted">Đang tải…</p></div>
+        <button id="alertsNext" hidden>Xem trang cũ hơn</button>
+      </div>
       <div class="overview">
         <div class="card map-card">
           <div class="card-head"><h2>Bản đồ người chơi</h2><span class="muted small" id="mapInfo">Lăn chuột để phóng to, kéo để di chuyển</span></div>
@@ -53,6 +74,31 @@
           <div class="legend small"><span class="lg flag">đánh dấu</span><span class="lg block">bị chặn</span><span class="lg mask">đã che</span><span class="lg shadow">khoá ẩn</span><span class="lg system">hệ thống</span></div>
         </div>
       </div>
+      <div class="card">
+        <div class="card-head"><h2>Xã hội Đợt 1</h2><button id="socialRefresh">Tải lại</button></div>
+        <div id="opsBox" class="card"></div>
+        <div id="socialBox"><p class="muted">Đang tải…</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Kênh</h2><button id="channelsRefresh">Tải lại</button></div>
+        <div id="channelsBox"><p class="muted">Đang tải…</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Thời gian vào game</h2>
+          <label class="small">Số ngày <input id="bootDays" type="number" min="1" max="180" value="14"></label>
+          <button id="bootRefresh">Tải lại</button></div>
+        <div id="bootBox"><p class="muted">Đang tải…</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Nhập môn theo ngày</h2>
+          <label class="small">Đến ngày <input id="quest3Day" type="date"></label>
+          <label class="small">Số ngày <input id="quest3Days" type="number" min="1" max="31" value="7"></label>
+          <button id="quest3Refresh">Tải lại</button></div>
+        <p class="muted small">Ngày theo giờ Việt Nam. Chọn ngày để xem từng bước. Kẹt = chưa xong và không chuyển bước trong 24 giờ.
+          Thời lượng 20–30 phút dùng giờ máy chủ, gồm thời gian mất kết nối, chỉ tính hành trình không bỏ qua.</p>
+        <div id="quest3History" aria-live="polite"><p class="muted">Đang tải…</p></div>
+        <div id="quest3Steps"></div>
+      </div>
     </section>
 
     <section id="tab-reports" class="tab">
@@ -62,6 +108,16 @@
         <span class="muted small">Mỗi báo cáo kèm 20 dòng chat xung quanh do máy chủ tự lưu. Một quyết định đóng mọi báo cáo đang chờ về cùng người.</span>
       </div>
       <div id="reportList" class="list"></div>
+    </section>
+
+    <section id="tab-deletions" class="tab">
+      <div class="card">
+        <div class="card-head"><h2>Yêu cầu xoá tài khoản đang chờ</h2><button id="deletionsRefresh">Tải lại</button></div>
+        <p class="muted small">Người chơi gửi yêu cầu bằng nút trong game (màn hình đầu hoặc bảng Người chơi quanh đây). Bấm
+          “Xoá dữ liệu tài khoản” để xoá thật — <b>không hoàn tác được</b>. Yêu cầu chờ quá 48 giờ được tô đỏ.</p>
+        <div id="deletionPending"></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Đã xử lý</h2><span class="muted small">50 yêu cầu gần nhất</span></div><div id="deletionDone"></div></div>
     </section>
 
     <section id="tab-players" class="tab">
@@ -74,6 +130,14 @@
         <div id="playerList" class="list"></div>
         <div id="playerDetail" class="card detail"><p class="muted">Chọn một người chơi để xem chi tiết.</p></div>
       </div>
+    </section>
+
+    <section id="tab-anticheat" class="tab">
+      <div class="card"><div class="card-head"><h2>Nghi gian lận</h2><button id="anticheatRefresh">Tải lại</button></div>
+        <p class="muted small">Điểm chỉ là gợi ý. Người trực xem đường đi, hành động và vi phạm rồi quyết định xử lý.</p>
+        <div id="anticheatList" class="list"><p class="muted">Đang tải…</p></div>
+      </div>
+      <div id="anticheatDetail" class="card"><p class="muted">Chọn một tài khoản.</p></div>
     </section>
 
     <section id="tab-invites" class="tab">
@@ -105,7 +169,47 @@
         <button type="submit">Báo cho người chơi</button>
         <p class="muted small">Chỉ gửi lời báo. Việc tắt / bật máy chủ làm bằng script "tat-may-chu" / "mo-may-chu".</p>
       </form>
-      <div class="card"><h2>Cảnh báo về điện thoại (Telegram)</h2><div id="alertsBox"></div></div>
+      <div class="card"><h2>Gõ chữ tự do</h2><div id="switchBox"></div></div>
+    </section>
+
+    <section id="tab-platform" class="tab pc-kit">
+      <article class="pc-panel"><h2>Thư và quà trong game</h2>
+        <p>Soạn bản nháp, xem lại số người nhận rồi bấm duyệt gửi. Mỗi thư chỉ nhận quà một lần.</p>
+        <form id="platformMail" class="form-grid">
+          <label class="pc-field">Tiêu đề VI <input class="pc-input" name="subjectVi" required maxlength="120"></label>
+          <label class="pc-field">Title EN <input class="pc-input" name="subjectEn" required maxlength="120"></label>
+          <label class="pc-field">Nội dung VI <textarea class="pc-input" name="bodyVi" required maxlength="4000"></textarea></label>
+          <label class="pc-field">Body EN <textarea class="pc-input" name="bodyEn" required maxlength="4000"></textarea></label>
+          <label class="pc-field">Người nhận <select class="pc-input" name="audience"><option value="all">Tất cả</option><option value="accounts">Từng người (UUID)</option><option value="party">Nhóm (UUID)</option></select></label>
+          <label class="pc-field">Danh sách UUID, cách nhau dấu phẩy <input class="pc-input" name="ids"></label>
+          <label class="pc-field">Quà <select class="pc-input" name="kind"><option value="money">Tiền</option><option value="decor">Trang trí</option><option value="title">Danh hiệu</option></select></label>
+          <label class="pc-field">Số tiền hoặc mã vật phẩm <input class="pc-input" name="value" required></label>
+          <label class="pc-field">Hết hạn <input class="pc-input" name="expiresAt" type="datetime-local" required></label>
+          <button class="pc-btn primary" type="submit">Lưu bản nháp</button>
+        </form><p id="platformMailDraft" role="status"></p><button id="platformMailApprove" class="pc-btn primary" disabled>Duyệt và gửi</button>
+        <div id="platformMailDrafts" class="pc-list"></div>
+      </article>
+      <article class="pc-panel"><h2>Cấu hình nóng</h2><p>JSON gồm prices, rates, flags, event. Quay lui tạo revision mới.</p>
+        <textarea id="platformConfig" class="pc-input" rows="7" spellcheck="false"></textarea>
+        <button id="platformConfigSave" class="pc-btn primary">Lưu cấu hình</button><div id="platformConfigHistory" class="pc-list"></div>
+      </article>
+      <article class="pc-panel"><h2>Có gì mới · Hỏi đáp · Lỗi đã biết · Bảng thông báo</h2>
+        <form id="platformContent" class="form-grid">
+          <label class="pc-field">Loại <select class="pc-input" name="kind"><option value="whats_new">Có gì mới</option><option value="faq">Hỏi đáp</option><option value="known_issue">Lỗi đã biết</option><option value="announcement">Thông báo</option></select></label>
+          <label class="pc-field">Mã <input class="pc-input" name="id" required pattern="[a-z][a-z0-9_.-]*"></label>
+          <label class="pc-field">VI <textarea class="pc-input" name="vi" required></textarea></label>
+          <label class="pc-field">EN <textarea class="pc-input" name="en" required></textarea></label>
+          <label class="pc-switch"><input name="active" type="checkbox" checked>Hiển thị</label>
+          <button class="pc-btn primary">Lưu nội dung</button>
+        </form>
+      </article>
+      <article class="pc-panel"><h2>Thông báo đẩy</h2><form id="platformPush" class="form-grid">
+        <label class="pc-field">Loại <select class="pc-input" name="kind"><option value="event">Sự kiện</option><option value="guild_race">Giải hội</option><option value="gift">Quà</option></select></label>
+        <label class="pc-field">Tiêu đề <input class="pc-input" name="title" required maxlength="100"></label>
+        <label class="pc-field">Nội dung <textarea class="pc-input" name="body" required maxlength="300"></textarea></label>
+        <button class="pc-btn primary">Gửi tới người đã đồng ý</button>
+      </form></article>
+      <article class="pc-panel"><h2>Cờ nghi vấn thi đấu</h2><div id="platformRaceFlags" class="pc-list"></div></article>
     </section>
 
     <section id="tab-filter" class="tab">

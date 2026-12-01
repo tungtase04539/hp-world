@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "riverSpecies": "number >= 0",
+    "rareCount": "number >= 0",
+    "waterKinds": "array",
+    "rows": "array",
+    "seaRows": "array",
+    "seaGated": "object"
+  },
+  "rowOwners": {
+    "legacyRows": "G0",
+    "slots": "G0",
+    "newDetails": "G6",
+    "texts": "G13d"
+  },
+  "riverSpecies": 16,
+  "rareCount": 4,
+  "waterKinds": [
+    "river",
+    "song_cam",
+    "song_tam_bac",
+    "ho",
+    "cua_song"
+  ],
+  "rows": [
+    {
+      "id": "fish_ca_doi",
+      "slot": 1,
+      "name": {
+        "vi": "Cá đối",
+        "en": "Mullet"
+      },
+      "legacy": "fish_ca_doi",
+      "rare": false,
+      "water": "cua_song",
+      "soId": "so.ca.ca01",
+      "price": 1800,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G0"
+    },
+    {
+      "id": "fish_ca_ro_phi",
+      "slot": 2,
+      "name": {
+        "vi": "Cá rô phi",
+        "en": "Tilapia"
+      },
+      "legacy": "fish_ca_ro_phi",
+      "rare": false,
+      "water": "ho",
+      "soId": "so.ca.ca02",
+      "price": 1400,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G0"
+    },
+    {
+      "id": "fish_ca_chep",
+      "slot": 3,
+      "name": {
+        "vi": "Cá chép",
+        "en": "Common carp"
+      },
+      "legacy": "fish_ca_chep",
+      "rare": false,
+      "water": "song_tam_bac",
+      "soId": "so.ca.ca03",
+      "price": 2200,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G0"
+    },
+    {
+      "id": "fish_ca_bong",
+      "slot": 4,
+      "name": {
+        "vi": "Cá bống",
+        "en": "Goby"
+      },
+      "legacy": "fish_ca_bong",
+      "rare": false,
+      "water": "cua_song",
+      "soId": "so.ca.ca04",
+      "price": 1600,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G0"
+    },
+    {
+      "id": "river_05",
+      "slot": 5,
+      "name": {
+        "vi": "Cá rô đồng",
+        "en": "Climbing perch"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "soId": "so.ca.ca05",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_06",
+      "slot": 6,
+      "name": {
+        "vi": "Cá trắm cỏ",
+        "en": "Grass carp"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_tam_bac",
+      "soId": "so.ca.ca06",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_07",
+      "slot": 7,
+      "name": {
+        "vi": "Cá mè trắng",
+        "en": "Silver carp"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "song_cam",
+      "soId": "so.ca.ca07",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_08",
+      "slot": 8,
+      "name": {
+        "vi": "Cá mè hoa",
+        "en": "Bighead carp"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_cam",
+      "soId": "so.ca.ca08",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_09",
+      "slot": 9,
+      "name": {
+        "vi": "Cá trôi",
+        "en": "Mud carp"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "song_tam_bac",
+      "soId": "so.ca.ca09",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_10",
+      "slot": 10,
+      "name": {
+        "vi": "Cá trê phi",
+        "en": "African sharptooth catfish"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "soId": "so.ca.ca10",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_11",
+      "slot": 11,
+      "name": {
+        "vi": "Cá quả",
+        "en": "Snakehead"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_tam_bac",
+      "soId": "so.ca.ca11",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_12",
+      "slot": 12,
+      "name": {
+        "vi": "Cá diếc",
+        "en": "Crucian carp"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "soId": "so.ca.ca12",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_13",
+      "slot": 13,
+      "name": {
+        "vi": "Cá chim trắng nước ngọt",
+        "en": "Freshwater pacu"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "song_cam",
+      "soId": "so.ca.ca13",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_14",
+      "slot": 14,
+      "name": {
+        "vi": "Cá mương",
+        "en": "Sharpbelly"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "soId": "so.ca.ca14",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_15",
+      "slot": 15,
+      "name": {
+        "vi": "Cá chạch đồng",
+        "en": "Pond loach"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_tam_bac",
+      "soId": "so.ca.ca15",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    },
+    {
+      "id": "river_16",
+      "slot": 16,
+      "name": {
+        "vi": "Cá sặc rằn",
+        "en": "Snakeskin gourami"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "soId": "so.ca.ca16",
+      "price": null,
+      "weightRangeKg": null,
+      "catchRules": null,
+      "owner": "G6"
+    }
+  ],
+  "seaRows": [],
+  "seaGated": {
+    "vi": "Cá biển chỉ thêm khi vùng Đồ Sơn mở, theo Q9.",
+    "en": "Add sea species only when Đồ Sơn opens, under Q9."
+  }
+}

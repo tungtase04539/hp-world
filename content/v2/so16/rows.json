@@ -1,0 +1,1876 @@
+{
+  "format": "so16.rows/1",
+  "rows": [
+    {
+      "id": "so.landmarks.lm_binhbridge",
+      "page": "landmarks",
+      "title": {
+        "vi": "Cầu Bính",
+        "en": "Cầu Bính"
+      },
+      "progressKey": "so.landmarks.lm_binhbridge",
+      "countsTowardProgress": true,
+      "landmarkId": "binhbridge",
+      "waiting": false,
+      "zone": "K4",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_doson",
+      "page": "landmarks",
+      "title": {
+        "vi": "Bãi biển Đồ Sơn",
+        "en": "Bãi biển Đồ Sơn"
+      },
+      "progressKey": "so.landmarks.lm_doson",
+      "countsTowardProgress": true,
+      "landmarkId": "doson",
+      "waiting": true,
+      "zone": null,
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_hondau",
+      "page": "landmarks",
+      "title": {
+        "vi": "Hải đăng Hòn Dấu",
+        "en": "Hải đăng Hòn Dấu"
+      },
+      "progressKey": "so.landmarks.lm_hondau",
+      "countsTowardProgress": true,
+      "landmarkId": "hondau",
+      "waiting": true,
+      "zone": null,
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_catba",
+      "page": "landmarks",
+      "title": {
+        "vi": "Cát Bà & Vịnh Lan Hạ",
+        "en": "Cát Bà & Vịnh Lan Hạ"
+      },
+      "progressKey": "so.landmarks.lm_catba",
+      "countsTowardProgress": true,
+      "landmarkId": "catba",
+      "waiting": true,
+      "zone": null,
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_thptnq",
+      "page": "landmarks",
+      "title": {
+        "vi": "Trường THPT Ngô Quyền",
+        "en": "Trường THPT Ngô Quyền"
+      },
+      "progressKey": "so.landmarks.lm_thptnq",
+      "countsTowardProgress": true,
+      "landmarkId": "thptnq",
+      "waiting": false,
+      "zone": "K1",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_thcsnq",
+      "page": "landmarks",
+      "title": {
+        "vi": "Trường THCS Ngô Quyền",
+        "en": "Trường THCS Ngô Quyền"
+      },
+      "progressKey": "so.landmarks.lm_thcsnq",
+      "countsTowardProgress": true,
+      "landmarkId": "thcsnq",
+      "waiting": false,
+      "zone": "K1",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_thcstp",
+      "page": "landmarks",
+      "title": {
+        "vi": "Trường THCS Trần Phú",
+        "en": "Trường THCS Trần Phú"
+      },
+      "progressKey": "so.landmarks.lm_thcstp",
+      "countsTowardProgress": true,
+      "landmarkId": "thcstp",
+      "waiting": false,
+      "zone": "K3",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_dentamky",
+      "page": "landmarks",
+      "title": {
+        "vi": "Đền Tam Kỳ",
+        "en": "Đền Tam Kỳ"
+      },
+      "progressKey": "so.landmarks.lm_dentamky",
+      "countsTowardProgress": true,
+      "landmarkId": "dentamky",
+      "waiting": false,
+      "zone": "K3",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_nhnn",
+      "page": "landmarks",
+      "title": {
+        "vi": "Ngân hàng Nhà nước",
+        "en": "Ngân hàng Nhà nước"
+      },
+      "progressKey": "so.landmarks.lm_nhnn",
+      "countsTowardProgress": true,
+      "landmarkId": "nhnn",
+      "waiting": false,
+      "zone": "K2",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_ubnd",
+      "page": "landmarks",
+      "title": {
+        "vi": "UBND thành phố Hải Phòng",
+        "en": "UBND thành phố Hải Phòng"
+      },
+      "progressKey": "so.landmarks.lm_ubnd",
+      "countsTowardProgress": true,
+      "landmarkId": "ubnd",
+      "waiting": false,
+      "zone": "K2",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_rap78",
+      "page": "landmarks",
+      "title": {
+        "vi": "Rạp Tháng Tám",
+        "en": "Rạp Tháng Tám"
+      },
+      "progressKey": "so.landmarks.lm_rap78",
+      "countsTowardProgress": true,
+      "landmarkId": "rap78",
+      "waiting": false,
+      "zone": "K1",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_nhaken",
+      "page": "landmarks",
+      "title": {
+        "vi": "Nhà Kèn",
+        "en": "Nhà Kèn"
+      },
+      "progressKey": "so.landmarks.lm_nhaken",
+      "countsTowardProgress": true,
+      "landmarkId": "nhaken",
+      "waiting": false,
+      "zone": "K5",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    },
+    {
+      "id": "so.landmarks.lm_bvviettiep",
+      "page": "landmarks",
+      "title": {
+        "vi": "Bệnh viện Hữu nghị Việt Tiệp",
+        "en": "Bệnh viện Hữu nghị Việt Tiệp"
+      },
+      "progressKey": "so.landmarks.lm_bvviettiep",
+      "countsTowardProgress": true,
+      "landmarkId": "bvviettiep",
+      "waiting": false,
+      "zone": "K8",
+      "owner": "G16a",
+      "unlockKind": "proximity"
+    }
+  ],
+  "places": {
+    "so.landmarks.passport_station": {
+      "id": "so.landmarks.passport_station",
+      "kind": "landmark",
+      "ref": "station",
+      "x": 635,
+      "y": 7.75,
+      "z": 172,
+      "subjectRadiusM": 7.75,
+      "visitRadiusM": 18,
+      "zone": "K5",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=station] (discovery point; D6 site station)",
+        "y": "estimated: ground/water base 0 + D6.sites.station.dims.h / 2 (lm:ga)",
+        "subjectRadiusM": "estimated: D6.sites.station.dims.h / 2 (lm:ga); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_opera": {
+      "id": "so.landmarks.passport_opera",
+      "kind": "landmark",
+      "ref": "opera",
+      "x": 40,
+      "y": 10.85,
+      "z": 54,
+      "subjectRadiusM": 10.85,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=opera] (discovery point; D6 site opera)",
+        "y": "estimated: ground/water base 0 + D6.sites.opera.dims.h / 2 (lm:nhahat)",
+        "subjectRadiusM": "estimated: D6.sites.opera.dims.h / 2 (lm:nhahat); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_quanhoa": {
+      "id": "so.landmarks.passport_quanhoa",
+      "kind": "landmark",
+      "ref": "quanhoa",
+      "x": -22,
+      "y": 2.2,
+      "z": 134,
+      "subjectRadiusM": 2.2,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=quanhoa] (discovery point; D6 site quanhoa)",
+        "y": "estimated: ground/water base 0 + D6.sites.quanhoa.dims.h / 2 (lm:quanhoa)",
+        "subjectRadiusM": "estimated: D6.sites.quanhoa.dims.h / 2 (lm:quanhoa); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_lechan": {
+      "id": "so.landmarks.passport_lechan",
+      "kind": "landmark",
+      "ref": "lechan",
+      "x": -214,
+      "y": 5.275,
+      "z": 186,
+      "subjectRadiusM": 5.275,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=lechan] (discovery point; D6 site lechan)",
+        "y": "estimated: ground/water base 0 + D6.sites.lechan.dims.h / 2 (lm:lechan)",
+        "subjectRadiusM": "estimated: D6.sites.lechan.dims.h / 2 (lm:lechan); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_lake": {
+      "id": "so.landmarks.passport_lake",
+      "kind": "landmark",
+      "ref": "lake",
+      "x": -1022,
+      "y": 5,
+      "z": 372,
+      "subjectRadiusM": 5,
+      "visitRadiusM": 18,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=lake] (discovery point; D6 site lake)",
+        "y": "estimated: ground/water base 0 + D6.sites.lake.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.lake.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_market": {
+      "id": "so.landmarks.passport_market",
+      "kind": "landmark",
+      "ref": "market",
+      "x": -1056,
+      "y": 7.3,
+      "z": 210,
+      "subjectRadiusM": 7.3,
+      "visitRadiusM": 18,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=market] (discovery point; D6 site market)",
+        "y": "estimated: ground/water base 0 + D6.sites.market.dims.h / 2 (est (game look per D3))",
+        "subjectRadiusM": "estimated: D6.sites.market.dims.h / 2 (est (game look per D3)); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_cathedral": {
+      "id": "so.landmarks.passport_cathedral",
+      "kind": "landmark",
+      "ref": "cathedral",
+      "x": -122.406,
+      "y": 14.85,
+      "z": -324,
+      "subjectRadiusM": 14.85,
+      "visitRadiusM": 18,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=cathedral] (discovery point; D6 site cathedral)",
+        "y": "estimated: ground/water base 0 + D6.sites.cathedral.dims.h / 2 (lm:nhatho)",
+        "subjectRadiusM": "estimated: D6.sites.cathedral.dims.h / 2 (lm:nhatho); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_postoffice": {
+      "id": "so.landmarks.passport_postoffice",
+      "kind": "landmark",
+      "ref": "postoffice",
+      "x": -12.576,
+      "y": 9.3,
+      "z": -696.536,
+      "subjectRadiusM": 9.3,
+      "visitRadiusM": 18,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=postoffice] (discovery point; D6 site postoffice)",
+        "y": "estimated: ground/water base 0 + D6.sites.postoffice.dims.h / 2 (lm:buudien)",
+        "subjectRadiusM": "estimated: D6.sites.postoffice.dims.h / 2 (lm:buudien); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_museum": {
+      "id": "so.landmarks.passport_museum",
+      "kind": "landmark",
+      "ref": "museum",
+      "x": 90.67,
+      "y": 11.15,
+      "z": -470,
+      "subjectRadiusM": 11.15,
+      "visitRadiusM": 18,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=museum] (discovery point; D6 site museum)",
+        "y": "estimated: ground/water base 0 + D6.sites.museum.dims.h / 2 (lm:baotang)",
+        "subjectRadiusM": "estimated: D6.sites.museum.dims.h / 2 (lm:baotang); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_bridge": {
+      "id": "so.landmarks.passport_bridge",
+      "kind": "landmark",
+      "ref": "bridge",
+      "x": -36,
+      "y": 27,
+      "z": -915,
+      "subjectRadiusM": 27,
+      "visitRadiusM": 18,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=bridge] (discovery point; D6 site bridge)",
+        "y": "estimated: ground/water base 0 + D6.sites.bridge.dims.h / 2 (est (main steel arch 200 m, lm sign text))",
+        "subjectRadiusM": "estimated: D6.sites.bridge.dims.h / 2 (est (main steel arch 200 m, lm sign text)); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_port": {
+      "id": "so.landmarks.passport_port",
+      "kind": "landmark",
+      "ref": "port",
+      "x": 823,
+      "y": 19,
+      "z": -920,
+      "subjectRadiusM": 19,
+      "visitRadiusM": 18,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=port] (discovery point; D6 site port)",
+        "y": "estimated: ground/water base 0 + D6.sites.port.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.port.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_dennghe": {
+      "id": "so.landmarks.passport_dennghe",
+      "kind": "landmark",
+      "ref": "dennghe",
+      "x": -149.354,
+      "y": 4.8,
+      "z": 292.132,
+      "subjectRadiusM": 4.8,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dennghe] (discovery point; D6 site dennghe)",
+        "y": "estimated: ground/water base 0 + D6.sites.dennghe.dims.h / 2 (lm:dennghe)",
+        "subjectRadiusM": "estimated: D6.sites.dennghe.dims.h / 2 (lm:dennghe); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_dinhhk": {
+      "id": "so.landmarks.passport_dinhhk",
+      "kind": "landmark",
+      "ref": "dinhhk",
+      "x": 273,
+      "y": 5.6,
+      "z": 1264,
+      "subjectRadiusM": 5.6,
+      "visitRadiusM": 18,
+      "zone": "K7",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dinhhk] (discovery point; D6 site dinhhk)",
+        "y": "estimated: ground/water base 0 + D6.sites.dinhhk.dims.h / 2 (lm:dinhhk)",
+        "subjectRadiusM": "estimated: D6.sites.dinhhk.dims.h / 2 (lm:dinhhk); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.passport_chuahang": {
+      "id": "so.landmarks.passport_chuahang",
+      "kind": "landmark",
+      "ref": "chuahang",
+      "x": -621,
+      "y": 6.2,
+      "z": 1104,
+      "subjectRadiusM": 6.2,
+      "visitRadiusM": 18,
+      "zone": "K7",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=chuahang] (discovery point; D6 site chuahang)",
+        "y": "estimated: ground/water base 0 + D6.sites.chuahang.dims.h / 2 (lm:chuahang)",
+        "subjectRadiusM": "estimated: D6.sites.chuahang.dims.h / 2 (lm:chuahang); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.tour_opera": {
+      "id": "so.landmarks.tour_opera",
+      "kind": "landmark",
+      "ref": "opera",
+      "x": 40,
+      "y": 10.85,
+      "z": 54,
+      "subjectRadiusM": 10.85,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=opera] (discovery point; D6 site opera)",
+        "y": "estimated: ground/water base 0 + D6.sites.opera.dims.h / 2 (lm:nhahat)",
+        "subjectRadiusM": "estimated: D6.sites.opera.dims.h / 2 (lm:nhahat); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.tour_quanhoa": {
+      "id": "so.landmarks.tour_quanhoa",
+      "kind": "landmark",
+      "ref": "quanhoa",
+      "x": -22,
+      "y": 2.2,
+      "z": 134,
+      "subjectRadiusM": 2.2,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=quanhoa] (discovery point; D6 site quanhoa)",
+        "y": "estimated: ground/water base 0 + D6.sites.quanhoa.dims.h / 2 (lm:quanhoa)",
+        "subjectRadiusM": "estimated: D6.sites.quanhoa.dims.h / 2 (lm:quanhoa); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.tour_lechan": {
+      "id": "so.landmarks.tour_lechan",
+      "kind": "landmark",
+      "ref": "lechan",
+      "x": -214,
+      "y": 5.275,
+      "z": 186,
+      "subjectRadiusM": 5.275,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=lechan] (discovery point; D6 site lechan)",
+        "y": "estimated: ground/water base 0 + D6.sites.lechan.dims.h / 2 (lm:lechan)",
+        "subjectRadiusM": "estimated: D6.sites.lechan.dims.h / 2 (lm:lechan); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.tour_tambac": {
+      "id": "so.landmarks.tour_tambac",
+      "kind": "landmark",
+      "ref": "lake",
+      "x": -1022,
+      "y": 5,
+      "z": 372,
+      "subjectRadiusM": 5,
+      "visitRadiusM": 18,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=lake] (discovery point; D6 site lake)",
+        "y": "estimated: ground/water base 0 + D6.sites.lake.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.lake.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.tour_chosat": {
+      "id": "so.landmarks.tour_chosat",
+      "kind": "landmark",
+      "ref": "market",
+      "x": -1056,
+      "y": 7.3,
+      "z": 210,
+      "subjectRadiusM": 7.3,
+      "visitRadiusM": 18,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=market] (discovery point; D6 site market)",
+        "y": "estimated: ground/water base 0 + D6.sites.market.dims.h / 2 (est (game look per D3))",
+        "subjectRadiusM": "estimated: D6.sites.market.dims.h / 2 (est (game look per D3)); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.tour_port": {
+      "id": "so.landmarks.tour_port",
+      "kind": "landmark",
+      "ref": "port",
+      "x": 823,
+      "y": 19,
+      "z": -920,
+      "subjectRadiusM": 19,
+      "visitRadiusM": 18,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=port] (discovery point; D6 site port)",
+        "y": "estimated: ground/water base 0 + D6.sites.port.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.port.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.cong_trinh.ct01": {
+      "id": "so.cong_trinh.ct01",
+      "kind": "cong_trinh",
+      "ref": "opera",
+      "x": 40,
+      "y": 10.85,
+      "z": 54,
+      "subjectRadiusM": 10.85,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=opera] (discovery point; D6 site opera)",
+        "y": "estimated: ground/water base 0 + D6.sites.opera.dims.h / 2 (lm:nhahat)",
+        "subjectRadiusM": "estimated: D6.sites.opera.dims.h / 2 (lm:nhahat); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct02": {
+      "id": "so.cong_trinh.ct02",
+      "kind": "cong_trinh",
+      "ref": "quanhoa",
+      "x": -22,
+      "y": 2.2,
+      "z": 134,
+      "subjectRadiusM": 2.2,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=quanhoa] (discovery point; D6 site quanhoa)",
+        "y": "estimated: ground/water base 0 + D6.sites.quanhoa.dims.h / 2 (lm:quanhoa)",
+        "subjectRadiusM": "estimated: D6.sites.quanhoa.dims.h / 2 (lm:quanhoa); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct03": {
+      "id": "so.cong_trinh.ct03",
+      "kind": "cong_trinh",
+      "ref": "lechan_monument",
+      "x": -214,
+      "y": 5.275,
+      "z": 186,
+      "subjectRadiusM": 5.275,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=lechan] (discovery point; D6 site lechan_monument)",
+        "y": "estimated: ground/water base 0 + D6.sites.lechan_monument.dims.h / 2 (lm:lechan)",
+        "subjectRadiusM": "estimated: D6.sites.lechan_monument.dims.h / 2 (lm:lechan); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct04": {
+      "id": "so.cong_trinh.ct04",
+      "kind": "cong_trinh",
+      "ref": "dennghe",
+      "x": -149.354,
+      "y": 4.8,
+      "z": 292.132,
+      "subjectRadiusM": 4.8,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dennghe] (discovery point; D6 site dennghe)",
+        "y": "estimated: ground/water base 0 + D6.sites.dennghe.dims.h / 2 (lm:dennghe)",
+        "subjectRadiusM": "estimated: D6.sites.dennghe.dims.h / 2 (lm:dennghe); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct05": {
+      "id": "so.cong_trinh.ct05",
+      "kind": "cong_trinh",
+      "ref": "rap78",
+      "x": 36,
+      "y": 10.7,
+      "z": -38.16,
+      "subjectRadiusM": 10.7,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=rap78] (discovery point; D6 site rap78)",
+        "y": "estimated: ground/water base 0 + D6.sites.rap78.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.rap78.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct06": {
+      "id": "so.cong_trinh.ct06",
+      "kind": "cong_trinh",
+      "ref": "thptnq",
+      "x": -179.464,
+      "y": 8.65,
+      "z": 246.75,
+      "subjectRadiusM": 8.65,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=thptnq] (discovery point; D6 site thptnq)",
+        "y": "estimated: ground/water base 0 + D6.sites.thptnq.dims.h / 2 (est (lm:thptnq gate))",
+        "subjectRadiusM": "estimated: D6.sites.thptnq.dims.h / 2 (est (lm:thptnq gate)); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct07": {
+      "id": "so.cong_trinh.ct07",
+      "kind": "cong_trinh",
+      "ref": "opera_square",
+      "x": 40,
+      "y": 10.85,
+      "z": 54,
+      "subjectRadiusM": 10.85,
+      "visitRadiusM": 25,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=opera] (discovery point; D6 site opera_square)",
+        "y": "estimated: ground/water base 0 + D6.sites.opera_square.dims.h / 2 (lm:nhahat + est)",
+        "subjectRadiusM": "estimated: D6.sites.opera_square.dims.h / 2 (lm:nhahat + est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct08": {
+      "id": "so.cong_trinh.ct08",
+      "kind": "cong_trinh",
+      "ref": "cathedral",
+      "x": -122.406,
+      "y": 14.85,
+      "z": -324,
+      "subjectRadiusM": 14.85,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=cathedral] (discovery point; D6 site cathedral)",
+        "y": "estimated: ground/water base 0 + D6.sites.cathedral.dims.h / 2 (lm:nhatho)",
+        "subjectRadiusM": "estimated: D6.sites.cathedral.dims.h / 2 (lm:nhatho); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct09": {
+      "id": "so.cong_trinh.ct09",
+      "kind": "cong_trinh",
+      "ref": "museum",
+      "x": 90.67,
+      "y": 11.15,
+      "z": -470,
+      "subjectRadiusM": 11.15,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=museum] (discovery point; D6 site museum)",
+        "y": "estimated: ground/water base 0 + D6.sites.museum.dims.h / 2 (lm:baotang)",
+        "subjectRadiusM": "estimated: D6.sites.museum.dims.h / 2 (lm:baotang); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct10": {
+      "id": "so.cong_trinh.ct10",
+      "kind": "cong_trinh",
+      "ref": "nhnn",
+      "x": -276.22,
+      "y": 9.5,
+      "z": -619.57,
+      "subjectRadiusM": 9.5,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=nhnn] (discovery point; D6 site nhnn)",
+        "y": "estimated: ground/water base 0 + D6.sites.nhnn.dims.h / 2 (lm:nhnn)",
+        "subjectRadiusM": "estimated: D6.sites.nhnn.dims.h / 2 (lm:nhnn); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct11": {
+      "id": "so.cong_trinh.ct11",
+      "kind": "cong_trinh",
+      "ref": "postoffice",
+      "x": -12.576,
+      "y": 9.3,
+      "z": -696.536,
+      "subjectRadiusM": 9.3,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=postoffice] (discovery point; D6 site postoffice)",
+        "y": "estimated: ground/water base 0 + D6.sites.postoffice.dims.h / 2 (lm:buudien)",
+        "subjectRadiusM": "estimated: D6.sites.postoffice.dims.h / 2 (lm:buudien); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct12": {
+      "id": "so.cong_trinh.ct12",
+      "kind": "cong_trinh",
+      "ref": "ubnd",
+      "x": 169.554,
+      "y": 9.5,
+      "z": -798.456,
+      "subjectRadiusM": 9.5,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=ubnd] (discovery point; D6 site ubnd)",
+        "y": "estimated: ground/water base 0 + D6.sites.ubnd.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.ubnd.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct13": {
+      "id": "so.cong_trinh.ct13",
+      "kind": "cong_trinh",
+      "ref": "bridge",
+      "x": -36,
+      "y": 27,
+      "z": -915,
+      "subjectRadiusM": 27,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=bridge] (discovery point; D6 site bridge)",
+        "y": "estimated: ground/water base 0 + D6.sites.bridge.dims.h / 2 (est (main steel arch 200 m, lm sign text))",
+        "subjectRadiusM": "estimated: D6.sites.bridge.dims.h / 2 (est (main steel arch 200 m, lm sign text)); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct14": {
+      "id": "so.cong_trinh.ct14",
+      "kind": "cong_trinh",
+      "ref": "postoffice_gate",
+      "x": -12.576,
+      "y": 9.3,
+      "z": -696.536,
+      "subjectRadiusM": 9.3,
+      "visitRadiusM": 25,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=postoffice] (discovery point; D6 site postoffice_gate)",
+        "y": "estimated: ground/water base 0 + D6.sites.postoffice_gate.dims.h / 2 (lm:buudien)",
+        "subjectRadiusM": "estimated: D6.sites.postoffice_gate.dims.h / 2 (lm:buudien); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct15": {
+      "id": "so.cong_trinh.ct15",
+      "kind": "cong_trinh",
+      "ref": "market",
+      "x": -1056,
+      "y": 7.3,
+      "z": 210,
+      "subjectRadiusM": 7.3,
+      "visitRadiusM": 25,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=market] (discovery point; D6 site market)",
+        "y": "estimated: ground/water base 0 + D6.sites.market.dims.h / 2 (est (game look per D3))",
+        "subjectRadiusM": "estimated: D6.sites.market.dims.h / 2 (est (game look per D3)); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct16": {
+      "id": "so.cong_trinh.ct16",
+      "kind": "cong_trinh",
+      "ref": "lake_embankment",
+      "x": -1022,
+      "y": 5,
+      "z": 372,
+      "subjectRadiusM": 5,
+      "visitRadiusM": 25,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=lake] (discovery point; D6 site lake_embankment)",
+        "y": "estimated: ground/water base 0 + D6.sites.lake_embankment.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.lake_embankment.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct17": {
+      "id": "so.cong_trinh.ct17",
+      "kind": "cong_trinh",
+      "ref": "tambac_river",
+      "x": -425,
+      "y": 6.5,
+      "z": -53,
+      "subjectRadiusM": 6.5,
+      "visitRadiusM": 25,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=236736628].pts[13]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.tambac_river.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.tambac_river.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct18": {
+      "id": "so.cong_trinh.ct18",
+      "kind": "cong_trinh",
+      "ref": "dentamky",
+      "x": -1269,
+      "y": 4.95,
+      "z": 307.802,
+      "subjectRadiusM": 4.95,
+      "visitRadiusM": 25,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dentamky] (discovery point; D6 site dentamky)",
+        "y": "estimated: ground/water base 0 + D6.sites.dentamky.dims.h / 2 (lm:dentamky)",
+        "subjectRadiusM": "estimated: D6.sites.dentamky.dims.h / 2 (lm:dentamky); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct19": {
+      "id": "so.cong_trinh.ct19",
+      "kind": "cong_trinh",
+      "ref": "thcstp",
+      "x": -715.15,
+      "y": 6.2,
+      "z": 314.05,
+      "subjectRadiusM": 6.2,
+      "visitRadiusM": 25,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=thcstp] (discovery point; D6 site thcstp)",
+        "y": "estimated: ground/water base 0 + D6.sites.thcstp.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.thcstp.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct20": {
+      "id": "so.cong_trinh.ct20",
+      "kind": "cong_trinh",
+      "ref": "tambac_bridge",
+      "x": -1524,
+      "y": 4.75,
+      "z": 480,
+      "subjectRadiusM": 4.75,
+      "visitRadiusM": 25,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=240456236].pts[2]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.tambac_bridge.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.tambac_bridge.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct21": {
+      "id": "so.cong_trinh.ct21",
+      "kind": "cong_trinh",
+      "ref": "benbinh",
+      "x": -205.8,
+      "y": 6.5,
+      "z": -768.2,
+      "subjectRadiusM": 6.5,
+      "visitRadiusM": 25,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=174121682].pts[3]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.benbinh.dims.h / 2 (est (verify with owner photos))",
+        "subjectRadiusM": "estimated: D6.sites.benbinh.dims.h / 2 (est (verify with owner photos)); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct22": {
+      "id": "so.cong_trinh.ct22",
+      "kind": "cong_trinh",
+      "ref": "binhbridge",
+      "x": -1779.5695903570445,
+      "y": 39,
+      "z": -1383.64300406114,
+      "subjectRadiusM": 39,
+      "visitRadiusM": 25,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=binhbridge] (discovery point; D6 site binhbridge)",
+        "y": "estimated: ground/water base 0 + D6.sites.binhbridge.dims.h / 2 (est (≈1.3 km cable-stayed, lm sign text))",
+        "subjectRadiusM": "estimated: D6.sites.binhbridge.dims.h / 2 (est (≈1.3 km cable-stayed, lm sign text)); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct23": {
+      "id": "so.cong_trinh.ct23",
+      "kind": "cong_trinh",
+      "ref": "benbinh_ferry",
+      "x": -167,
+      "y": 2.75,
+      "z": -559,
+      "subjectRadiusM": 2.75,
+      "visitRadiusM": 25,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=174632239].pts[0]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.benbinh_ferry.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.benbinh_ferry.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct24": {
+      "id": "so.cong_trinh.ct24",
+      "kind": "cong_trinh",
+      "ref": "cam_river",
+      "x": -167,
+      "y": 13,
+      "z": -559,
+      "subjectRadiusM": 13,
+      "visitRadiusM": 25,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=174632239].pts[0]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.cam_river.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.cam_river.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct25": {
+      "id": "so.cong_trinh.ct25",
+      "kind": "cong_trinh",
+      "ref": "station",
+      "x": 635,
+      "y": 7.75,
+      "z": 172,
+      "subjectRadiusM": 7.75,
+      "visitRadiusM": 25,
+      "zone": "K5",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=station] (discovery point; D6 site station)",
+        "y": "estimated: ground/water base 0 + D6.sites.station.dims.h / 2 (lm:ga)",
+        "subjectRadiusM": "estimated: D6.sites.station.dims.h / 2 (lm:ga); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct26": {
+      "id": "so.cong_trinh.ct26",
+      "kind": "cong_trinh",
+      "ref": "lkt_row",
+      "x": 936.6,
+      "y": 9.05,
+      "z": -282.1,
+      "subjectRadiusM": 9.05,
+      "visitRadiusM": 25,
+      "zone": "K5",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=174123362].pts[4]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.lkt_row.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.lkt_row.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct27": {
+      "id": "so.cong_trinh.ct27",
+      "kind": "cong_trinh",
+      "ref": "nhaken",
+      "x": 483.834,
+      "y": 5.2,
+      "z": -142.15,
+      "subjectRadiusM": 5.2,
+      "visitRadiusM": 25,
+      "zone": "K5",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=nhaken] (discovery point; D6 site nhaken)",
+        "y": "estimated: ground/water base 0 + D6.sites.nhaken.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.nhaken.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct28": {
+      "id": "so.cong_trinh.ct28",
+      "kind": "cong_trinh",
+      "ref": "station_gate",
+      "x": 635,
+      "y": 9.75,
+      "z": 172,
+      "subjectRadiusM": 9.75,
+      "visitRadiusM": 25,
+      "zone": "K5",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=station] (discovery point; D6 site station_gate)",
+        "y": "estimated: ground/water base 0 + D6.sites.station_gate.dims.h / 2 (lm:ga)",
+        "subjectRadiusM": "estimated: D6.sites.station_gate.dims.h / 2 (lm:ga); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct29": {
+      "id": "so.cong_trinh.ct29",
+      "kind": "cong_trinh",
+      "ref": "port",
+      "x": 823,
+      "y": 19,
+      "z": -920,
+      "subjectRadiusM": 19,
+      "visitRadiusM": 25,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=port] (discovery point; D6 site port)",
+        "y": "estimated: ground/water base 0 + D6.sites.port.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.port.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct30": {
+      "id": "so.cong_trinh.ct30",
+      "kind": "cong_trinh",
+      "ref": "port_quay",
+      "x": 823,
+      "y": 16,
+      "z": -920,
+      "subjectRadiusM": 16,
+      "visitRadiusM": 25,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=port] (discovery point; D6 site port_quay)",
+        "y": "estimated: ground/water base 0 + D6.sites.port_quay.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.port_quay.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct31": {
+      "id": "so.cong_trinh.ct31",
+      "kind": "cong_trinh",
+      "ref": "port_yard",
+      "x": 823,
+      "y": 10.5,
+      "z": -920,
+      "subjectRadiusM": 10.5,
+      "visitRadiusM": 25,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=port] (discovery point; D6 site port_yard)",
+        "y": "estimated: ground/water base 0 + D6.sites.port_yard.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.port_yard.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct32": {
+      "id": "so.cong_trinh.ct32",
+      "kind": "cong_trinh",
+      "ref": "port_gate",
+      "x": 823,
+      "y": 3.6,
+      "z": -920,
+      "subjectRadiusM": 3.6,
+      "visitRadiusM": 25,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=port] (discovery point; D6 site port_gate)",
+        "y": "estimated: ground/water base 0 + D6.sites.port_gate.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.port_gate.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct33": {
+      "id": "so.cong_trinh.ct33",
+      "kind": "cong_trinh",
+      "ref": "dinhhk",
+      "x": 273,
+      "y": 5.6,
+      "z": 1264,
+      "subjectRadiusM": 5.6,
+      "visitRadiusM": 25,
+      "zone": "K7",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dinhhk] (discovery point; D6 site dinhhk)",
+        "y": "estimated: ground/water base 0 + D6.sites.dinhhk.dims.h / 2 (lm:dinhhk)",
+        "subjectRadiusM": "estimated: D6.sites.dinhhk.dims.h / 2 (lm:dinhhk); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct34": {
+      "id": "so.cong_trinh.ct34",
+      "kind": "cong_trinh",
+      "ref": "chuahang_hall",
+      "x": -621,
+      "y": 4.95,
+      "z": 1104,
+      "subjectRadiusM": 4.95,
+      "visitRadiusM": 25,
+      "zone": "K7",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=chuahang] (discovery point; D6 site chuahang_hall)",
+        "y": "estimated: ground/water base 0 + D6.sites.chuahang_hall.dims.h / 2 (lm:chuahang)",
+        "subjectRadiusM": "estimated: D6.sites.chuahang_hall.dims.h / 2 (lm:chuahang); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct35": {
+      "id": "so.cong_trinh.ct35",
+      "kind": "cong_trinh",
+      "ref": "dinhhk_gate",
+      "x": 273,
+      "y": 4.3,
+      "z": 1264,
+      "subjectRadiusM": 4.3,
+      "visitRadiusM": 25,
+      "zone": "K7",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dinhhk] (discovery point; D6 site dinhhk_gate)",
+        "y": "estimated: ground/water base 0 + D6.sites.dinhhk_gate.dims.h / 2 (est (lm:dinhhk notes: nghi môn outside footprint))",
+        "subjectRadiusM": "estimated: D6.sites.dinhhk_gate.dims.h / 2 (est (lm:dinhhk notes: nghi môn outside footprint)); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct36": {
+      "id": "so.cong_trinh.ct36",
+      "kind": "cong_trinh",
+      "ref": "chuahang",
+      "x": -621,
+      "y": 6.2,
+      "z": 1104,
+      "subjectRadiusM": 6.2,
+      "visitRadiusM": 25,
+      "zone": "K7",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=chuahang] (discovery point; D6 site chuahang)",
+        "y": "estimated: ground/water base 0 + D6.sites.chuahang.dims.h / 2 (lm:chuahang)",
+        "subjectRadiusM": "estimated: D6.sites.chuahang.dims.h / 2 (lm:chuahang); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct37": {
+      "id": "so.cong_trinh.ct37",
+      "kind": "cong_trinh",
+      "ref": "bvviettiep",
+      "x": -993,
+      "y": 15.25,
+      "z": 551.3,
+      "subjectRadiusM": 15.25,
+      "visitRadiusM": 25,
+      "zone": "K8",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=bvviettiep] (discovery point; D6 site bvviettiep)",
+        "y": "estimated: ground/water base 0 + D6.sites.bvviettiep.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.bvviettiep.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct38": {
+      "id": "so.cong_trinh.ct38",
+      "kind": "cong_trinh",
+      "ref": "bv_gate",
+      "x": -993,
+      "y": 2.65,
+      "z": 551.3,
+      "subjectRadiusM": 2.65,
+      "visitRadiusM": 25,
+      "zone": "K8",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=bvviettiep] (discovery point; D6 site bv_gate)",
+        "y": "estimated: ground/water base 0 + D6.sites.bv_gate.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.bv_gate.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct39": {
+      "id": "so.cong_trinh.ct39",
+      "kind": "cong_trinh",
+      "ref": "nhathuong_row",
+      "x": -978.2,
+      "y": 10.8,
+      "z": 552.6,
+      "subjectRadiusM": 10.8,
+      "visitRadiusM": 25,
+      "zone": "K8",
+      "waiting": false,
+      "src": {
+        "center": "js/mapdata.js:ROADS_DT[id=174415363].pts[3]; estimate of site frontage",
+        "y": "estimated: ground/water base 0 + D6.sites.nhathuong_row.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.nhathuong_row.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.cong_trinh.ct40": {
+      "id": "so.cong_trinh.ct40",
+      "kind": "cong_trinh",
+      "ref": "bv_blocks",
+      "x": -993,
+      "y": 5.6,
+      "z": 551.3,
+      "subjectRadiusM": 5.6,
+      "visitRadiusM": 25,
+      "zone": "K8",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=bvviettiep] (discovery point; D6 site bv_blocks)",
+        "y": "estimated: ground/water base 0 + D6.sites.bv_blocks.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.bv_blocks.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "APPROACH_G16 §5.5: building radius25m (proposal)"
+      }
+    },
+    "so.landmarks.lm_binhbridge": {
+      "id": "so.landmarks.lm_binhbridge",
+      "kind": "landmark",
+      "ref": "binhbridge",
+      "x": -1779.5695903570445,
+      "y": 39,
+      "z": -1383.64300406114,
+      "subjectRadiusM": 39,
+      "visitRadiusM": 18,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=binhbridge] (discovery point; D6 site binhbridge)",
+        "y": "estimated: ground/water base 0 + D6.sites.binhbridge.dims.h / 2 (est (≈1.3 km cable-stayed, lm sign text))",
+        "subjectRadiusM": "estimated: D6.sites.binhbridge.dims.h / 2 (est (≈1.3 km cable-stayed, lm sign text)); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_doson": {
+      "id": "so.landmarks.lm_doson",
+      "kind": "landmark",
+      "ref": "doson",
+      "x": 11550,
+      "y": 17,
+      "z": 16759,
+      "subjectRadiusM": 17,
+      "visitRadiusM": 18,
+      "zone": null,
+      "waiting": true,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=doson] (discovery point; D6 site doson)",
+        "y": "estimated: ground/water base 0 + D6.sites.doson.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.doson.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_hondau": {
+      "id": "so.landmarks.lm_hondau",
+      "kind": "landmark",
+      "ref": "hondau",
+      "x": 14021,
+      "y": 17.55,
+      "z": 21106,
+      "subjectRadiusM": 17.55,
+      "visitRadiusM": 18,
+      "zone": null,
+      "waiting": true,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=hondau] (discovery point; D6 site hondau)",
+        "y": "estimated: ground/water base 0 + D6.sites.hondau.dims.h / 2 (est + D9 look sheet (OSM tower top 22.7 m, base 7.7 m))",
+        "subjectRadiusM": "estimated: D6.sites.hondau.dims.h / 2 (est + D9 look sheet (OSM tower top 22.7 m, base 7.7 m)); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_catba": {
+      "id": "so.landmarks.lm_catba",
+      "kind": "landmark",
+      "ref": "catba",
+      "x": 38033,
+      "y": 27.5,
+      "z": 14918,
+      "subjectRadiusM": 27.5,
+      "visitRadiusM": 18,
+      "zone": null,
+      "waiting": true,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=catba] (discovery point; D6 site catba)",
+        "y": "estimated: ground/water base 0 + D6.sites.catba.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.catba.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_thptnq": {
+      "id": "so.landmarks.lm_thptnq",
+      "kind": "landmark",
+      "ref": "thptnq",
+      "x": -179.464,
+      "y": 8.65,
+      "z": 246.75,
+      "subjectRadiusM": 8.65,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=thptnq] (discovery point; D6 site thptnq)",
+        "y": "estimated: ground/water base 0 + D6.sites.thptnq.dims.h / 2 (est (lm:thptnq gate))",
+        "subjectRadiusM": "estimated: D6.sites.thptnq.dims.h / 2 (est (lm:thptnq gate)); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_thcsnq": {
+      "id": "so.landmarks.lm_thcsnq",
+      "kind": "landmark",
+      "ref": "thcsnq",
+      "x": -355.774,
+      "y": 7.6,
+      "z": 238.21800000000002,
+      "subjectRadiusM": 7.6,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=thcsnq] (discovery point; D6 site thcsnq)",
+        "y": "estimated: ground/water base 0 + D6.sites.thcsnq.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.thcsnq.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_thcstp": {
+      "id": "so.landmarks.lm_thcstp",
+      "kind": "landmark",
+      "ref": "thcstp",
+      "x": -715.15,
+      "y": 6.2,
+      "z": 314.05,
+      "subjectRadiusM": 6.2,
+      "visitRadiusM": 18,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=thcstp] (discovery point; D6 site thcstp)",
+        "y": "estimated: ground/water base 0 + D6.sites.thcstp.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.thcstp.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_dentamky": {
+      "id": "so.landmarks.lm_dentamky",
+      "kind": "landmark",
+      "ref": "dentamky",
+      "x": -1269,
+      "y": 4.95,
+      "z": 307.802,
+      "subjectRadiusM": 4.95,
+      "visitRadiusM": 18,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=dentamky] (discovery point; D6 site dentamky)",
+        "y": "estimated: ground/water base 0 + D6.sites.dentamky.dims.h / 2 (lm:dentamky)",
+        "subjectRadiusM": "estimated: D6.sites.dentamky.dims.h / 2 (lm:dentamky); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_nhnn": {
+      "id": "so.landmarks.lm_nhnn",
+      "kind": "landmark",
+      "ref": "nhnn",
+      "x": -276.22,
+      "y": 9.5,
+      "z": -619.57,
+      "subjectRadiusM": 9.5,
+      "visitRadiusM": 18,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=nhnn] (discovery point; D6 site nhnn)",
+        "y": "estimated: ground/water base 0 + D6.sites.nhnn.dims.h / 2 (lm:nhnn)",
+        "subjectRadiusM": "estimated: D6.sites.nhnn.dims.h / 2 (lm:nhnn); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_ubnd": {
+      "id": "so.landmarks.lm_ubnd",
+      "kind": "landmark",
+      "ref": "ubnd",
+      "x": 169.554,
+      "y": 9.5,
+      "z": -798.456,
+      "subjectRadiusM": 9.5,
+      "visitRadiusM": 18,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=ubnd] (discovery point; D6 site ubnd)",
+        "y": "estimated: ground/water base 0 + D6.sites.ubnd.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.ubnd.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_rap78": {
+      "id": "so.landmarks.lm_rap78",
+      "kind": "landmark",
+      "ref": "rap78",
+      "x": 36,
+      "y": 10.7,
+      "z": -38.16,
+      "subjectRadiusM": 10.7,
+      "visitRadiusM": 18,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=rap78] (discovery point; D6 site rap78)",
+        "y": "estimated: ground/water base 0 + D6.sites.rap78.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.rap78.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_nhaken": {
+      "id": "so.landmarks.lm_nhaken",
+      "kind": "landmark",
+      "ref": "nhaken",
+      "x": 483.834,
+      "y": 5.2,
+      "z": -142.15,
+      "subjectRadiusM": 5.2,
+      "visitRadiusM": 18,
+      "zone": "K5",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=nhaken] (discovery point; D6 site nhaken)",
+        "y": "estimated: ground/water base 0 + D6.sites.nhaken.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.nhaken.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.landmarks.lm_bvviettiep": {
+      "id": "so.landmarks.lm_bvviettiep",
+      "kind": "landmark",
+      "ref": "bvviettiep",
+      "x": -993,
+      "y": 15.25,
+      "z": 551.3,
+      "subjectRadiusM": 15.25,
+      "visitRadiusM": 18,
+      "zone": "K8",
+      "waiting": false,
+      "src": {
+        "center": "js/landmarks.js:LANDMARKS[id=bvviettiep] (discovery point; D6 site bvviettiep)",
+        "y": "estimated: ground/water base 0 + D6.sites.bvviettiep.dims.h / 2 (est)",
+        "subjectRadiusM": "estimated: D6.sites.bvviettiep.dims.h / 2 (est); vertical silhouette",
+        "visitRadiusM": "js/main.js:landmark discovery radius 18m"
+      }
+    },
+    "so.photos.checkin_opera": {
+      "id": "so.photos.checkin_opera",
+      "kind": "checkin",
+      "ref": "opera",
+      "x": 40,
+      "y": 10.85,
+      "z": 45,
+      "subjectRadiusM": 10.85,
+      "visitRadiusM": 12,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=opera]",
+        "y": "estimated: D6 site opera height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site opera height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_opera": {
+      "id": "so.photos.spot_opera",
+      "kind": "checkin",
+      "ref": "opera",
+      "x": 40,
+      "y": 10.85,
+      "z": 45,
+      "subjectRadiusM": 10.85,
+      "visitRadiusM": 12,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=opera]",
+        "y": "estimated: D6 site opera height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site opera height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_phuong": {
+      "id": "so.photos.checkin_phuong",
+      "kind": "checkin",
+      "ref": "phuong",
+      "x": 50,
+      "y": 3,
+      "z": 130,
+      "subjectRadiusM": 3,
+      "visitRadiusM": 12,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=phuong]",
+        "y": "estimated: garden canopy aim3m",
+        "subjectRadiusM": "estimated: garden canopy radius3m",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_phuong": {
+      "id": "so.photos.spot_phuong",
+      "kind": "checkin",
+      "ref": "phuong",
+      "x": 50,
+      "y": 3,
+      "z": 130,
+      "subjectRadiusM": 3,
+      "visitRadiusM": 12,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=phuong]",
+        "y": "estimated: garden canopy aim3m",
+        "subjectRadiusM": "estimated: garden canopy radius3m",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_hvt": {
+      "id": "so.photos.checkin_hvt",
+      "kind": "checkin",
+      "ref": "hvt",
+      "x": -36,
+      "y": 27,
+      "z": -915,
+      "subjectRadiusM": 27,
+      "visitRadiusM": 12,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=hvt]",
+        "y": "estimated: D6 site bridge height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site bridge height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_hvt": {
+      "id": "so.photos.spot_hvt",
+      "kind": "checkin",
+      "ref": "hvt",
+      "x": -36,
+      "y": 27,
+      "z": -915,
+      "subjectRadiusM": 27,
+      "visitRadiusM": 12,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=hvt]",
+        "y": "estimated: D6 site bridge height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site bridge height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_tam_bac_night": {
+      "id": "so.photos.checkin_tam_bac_night",
+      "kind": "checkin",
+      "ref": "tam_bac_night",
+      "x": -450,
+      "y": 5,
+      "z": -52,
+      "subjectRadiusM": 5,
+      "visitRadiusM": 12,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=tam_bac_night]",
+        "y": "estimated: D6 site lake height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site lake height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_tam_bac_night": {
+      "id": "so.photos.spot_tam_bac_night",
+      "kind": "checkin",
+      "ref": "tam_bac_night",
+      "x": -450,
+      "y": 5,
+      "z": -52,
+      "subjectRadiusM": 5,
+      "visitRadiusM": 12,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=tam_bac_night]",
+        "y": "estimated: D6 site lake height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site lake height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_river_port": {
+      "id": "so.photos.checkin_river_port",
+      "kind": "checkin",
+      "ref": "river_port",
+      "x": 300,
+      "y": 19,
+      "z": -1320,
+      "subjectRadiusM": 19,
+      "visitRadiusM": 12,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=river_port]",
+        "y": "estimated: D6 site port height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site port height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_river_port": {
+      "id": "so.photos.spot_river_port",
+      "kind": "checkin",
+      "ref": "river_port",
+      "x": 300,
+      "y": 19,
+      "z": -1320,
+      "subjectRadiusM": 19,
+      "visitRadiusM": 12,
+      "zone": "K6",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=river_port]",
+        "y": "estimated: D6 site port height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site port height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_lechan": {
+      "id": "so.photos.checkin_lechan",
+      "kind": "checkin",
+      "ref": "lechan",
+      "x": -214,
+      "y": 5.275,
+      "z": 186,
+      "subjectRadiusM": 5.275,
+      "visitRadiusM": 12,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=lechan]",
+        "y": "estimated: D6 site lechan height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site lechan height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_lechan": {
+      "id": "so.photos.spot_lechan",
+      "kind": "checkin",
+      "ref": "lechan",
+      "x": -214,
+      "y": 5.275,
+      "z": 186,
+      "subjectRadiusM": 5.275,
+      "visitRadiusM": 12,
+      "zone": "K1",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=lechan]",
+        "y": "estimated: D6 site lechan height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site lechan height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_market": {
+      "id": "so.photos.checkin_market",
+      "kind": "checkin",
+      "ref": "market",
+      "x": -1056,
+      "y": 7.3,
+      "z": 210,
+      "subjectRadiusM": 7.3,
+      "visitRadiusM": 12,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=market]",
+        "y": "estimated: D6 site market height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site market height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_market": {
+      "id": "so.photos.spot_market",
+      "kind": "checkin",
+      "ref": "market",
+      "x": -1056,
+      "y": 7.3,
+      "z": 210,
+      "subjectRadiusM": 7.3,
+      "visitRadiusM": 12,
+      "zone": "K3",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=market]",
+        "y": "estimated: D6 site market height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site market height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_postoffice": {
+      "id": "so.photos.checkin_postoffice",
+      "kind": "checkin",
+      "ref": "postoffice",
+      "x": -10,
+      "y": 9.3,
+      "z": -680,
+      "subjectRadiusM": 9.3,
+      "visitRadiusM": 12,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=postoffice]",
+        "y": "estimated: D6 site postoffice height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site postoffice height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_postoffice": {
+      "id": "so.photos.spot_postoffice",
+      "kind": "checkin",
+      "ref": "postoffice",
+      "x": -10,
+      "y": 9.3,
+      "z": -680,
+      "subjectRadiusM": 9.3,
+      "visitRadiusM": 12,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=postoffice]",
+        "y": "estimated: D6 site postoffice height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site postoffice height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_museum": {
+      "id": "so.photos.checkin_museum",
+      "kind": "checkin",
+      "ref": "museum",
+      "x": 90,
+      "y": 11.15,
+      "z": -450,
+      "subjectRadiusM": 11.15,
+      "visitRadiusM": 12,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=museum]",
+        "y": "estimated: D6 site museum height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site museum height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_museum": {
+      "id": "so.photos.spot_museum",
+      "kind": "checkin",
+      "ref": "museum",
+      "x": 90,
+      "y": 11.15,
+      "z": -450,
+      "subjectRadiusM": 11.15,
+      "visitRadiusM": 12,
+      "zone": "K2",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=museum]",
+        "y": "estimated: D6 site museum height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site museum height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.checkin_binh_bridge": {
+      "id": "so.photos.checkin_binh_bridge",
+      "kind": "checkin",
+      "ref": "binh_bridge",
+      "x": -1300,
+      "y": 39,
+      "z": -1200,
+      "subjectRadiusM": 39,
+      "visitRadiusM": 12,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=binh_bridge]",
+        "y": "estimated: D6 site binhbridge height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site binhbridge height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    },
+    "so.photos.spot_binh_bridge": {
+      "id": "so.photos.spot_binh_bridge",
+      "kind": "checkin",
+      "ref": "binh_bridge",
+      "x": -1300,
+      "y": 39,
+      "z": -1200,
+      "subjectRadiusM": 39,
+      "visitRadiusM": 12,
+      "zone": "K4",
+      "waiting": false,
+      "src": {
+        "center": "js/shared/life2.js:CHECKINS[id=binh_bridge]",
+        "y": "estimated: D6 site binhbridge height / 2, base0",
+        "subjectRadiusM": "estimated: D6 site binhbridge height / 2",
+        "visitRadiusM": "server/src/game/life2.js:checkin radius12m"
+      }
+    }
+  }
+}

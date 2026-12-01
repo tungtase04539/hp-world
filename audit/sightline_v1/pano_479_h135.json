@@ -1,0 +1,28 @@
+{
+ "id": "pano_479_h135",
+ "x": -48.7,
+ "z": 785.1,
+ "near": {
+  "d": 5.22,
+  "name": "fab#7319",
+  "kind": "fab",
+  "b": 7319,
+  "flags": "MS|LOT|EDIT",
+  "y": 1.93,
+  "off": 20,
+  "el": -3,
+  "fpAt": 7319,
+  "fpAtFlags": "MS|LOT|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 5.2,
+ "confidence": 0.9,
+ "note": "Real shows a shophouse facade with louvered gate and potted plants directly ahead, about 5 m across the lane.",
+ "usd": 0.001478772
+}

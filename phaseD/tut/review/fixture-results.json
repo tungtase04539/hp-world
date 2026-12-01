@@ -1,0 +1,224 @@
+[
+  {
+    "step": "linh",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "walk",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "camera",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "run",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "hud-left",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "hud-right",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "hud-top",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "hud-map",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "hud-bottom",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "phone",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "contacts",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "call-linh",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "notebook",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "wallet",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "settings",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "guide",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "map",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "search",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "destination",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "follow",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "reroute",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "bicycle",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "motorbike",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "moto-call",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "boat",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "job-accept",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "job-pay",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "shop",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "try-on",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "wheel",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "free-spin",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "garage",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "food",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "leisure",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "cafe-seat",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "cafe-drink",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "check-in",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "clock",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "landmark",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "passport",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "club",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "step": "feedback",
+    "fixture": true,
+    "pass": true
+  },
+  {
+    "case": "closed phone -> launcher -> exact app icon",
+    "pass": true
+  },
+  {
+    "case": "touch device shows touch hint, not desktop shortcut",
+    "pass": true
+  },
+  {
+    "case": "fold/unfold/replaced node/clear",
+    "pass": true
+  }
+]

@@ -1,0 +1,28 @@
+{
+ "id": "pano_096_h090",
+ "x": -825,
+ "z": -274.3,
+ "near": {
+  "d": 6.55,
+  "name": "fab#16726",
+  "kind": "fab",
+  "b": 16726,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 3.35,
+  "off": -2,
+  "el": 10,
+  "fpAt": 16726,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 0.857,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 6.5,
+ "confidence": 0.9,
+ "note": "Real centre band is dominated by a striped shop awning and facade close to camera, matching a near building blocker.",
+ "usd": 0.0010077719999999999
+}

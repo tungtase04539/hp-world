@@ -1,0 +1,28 @@
+{
+ "id": "pano_022_h000",
+ "x": 461.4,
+ "z": 20.8,
+ "near": {
+  "d": 7.1,
+  "name": "#Group>#Box:5f8fb4:24",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 1.83,
+  "off": 0,
+  "el": -3,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.952,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 9,
+ "confidence": 0.8,
+ "note": "White glass office building fills centre band ~9 m ahead, with hedge and parked cars; street open left.",
+ "usd": 0.005932271999999999
+}

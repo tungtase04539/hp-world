@@ -1,0 +1,1631 @@
+{
+  "exports": [
+    "CollectionTileModel",
+    "D1_GLYPHS",
+    "DailyCapStripModel",
+    "DayRingModel",
+    "EmptyStateModel",
+    "ErrorChipModel",
+    "EventToastModel",
+    "KIT_COMPONENTS",
+    "KIT_COPY",
+    "LockedNoteModel",
+    "MiniGameFrameModel",
+    "OfferCardModel",
+    "PayBreakdownModel",
+    "PriceBandModel",
+    "ProgressRingModel",
+    "QualityBadgeModel",
+    "QualityMeterModel",
+    "QueueCardModel",
+    "RankBadgeModel",
+    "RelationMeterModel",
+    "RouteStripModel",
+    "RunningTaskCardModel",
+    "ServicePromptModel",
+    "ShiftTimerModel",
+    "SkeletonRowsModel",
+    "SoloOnlyCardModel",
+    "TillWidgetModel",
+    "VehicleCardModel",
+    "WeekStripModel",
+    "createV2Kit",
+    "fmtDecimal",
+    "fmtGameClock",
+    "fmtMoney",
+    "fmtPct",
+    "fmtRange",
+    "fmtRealLeft",
+    "fmtSignedMoney",
+    "fmtTimer",
+    "gameClockAt",
+    "modifierChips",
+    "qualityBand",
+    "rankInfo"
+  ],
+  "descriptors": [
+    {
+      "name": "RankBadge",
+      "d1": "§18",
+      "states": [
+        "default",
+        "small"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "OfferCard",
+      "d1": "§1.2",
+      "states": [
+        "default",
+        "best",
+        "locked",
+        "full",
+        "expired"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "RunningTaskCard",
+      "d1": "§1.3",
+      "states": [
+        "running",
+        "urgent"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "QualityBadge",
+      "d1": "§1.4.2",
+      "states": [
+        "scoring",
+        "final",
+        "rank-up"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "PayBreakdown",
+      "d1": "§1.4.4",
+      "states": [
+        "default",
+        "decay",
+        "cap"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "DailyCapStrip",
+      "d1": "§1.1",
+      "states": [
+        "normal",
+        "near",
+        "full",
+        "u18",
+        "out-of-time"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "TillWidget",
+      "d1": "§2.1",
+      "states": [
+        "empty",
+        "filling",
+        "full",
+        "collecting",
+        "error"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "PriceBand",
+      "d1": "§2.2",
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "RelationMeter",
+      "d1": "§12.1–12.2",
+      "states": [
+        "la",
+        "biet_mat",
+        "quen",
+        "than",
+        "tri_ky",
+        "flash",
+        "compact"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "QueueCard",
+      "d1": "§3.3",
+      "states": [
+        "waiting",
+        "offered",
+        "expired"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "VehicleCard",
+      "d1": "§4.1",
+      "states": [
+        "self",
+        "npc",
+        "idle",
+        "rented",
+        "broken",
+        "empty"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "ServicePrompt",
+      "d1": "§13",
+      "states": [
+        "ready",
+        "blocked",
+        "busy"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "EventToast",
+      "d1": "§14",
+      "states": [
+        "info",
+        "queued"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "RouteStrip",
+      "d1": "§15.2",
+      "states": [
+        "waiting",
+        "riding",
+        "alighting"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "CollectionTile",
+      "d1": "§6.2",
+      "states": [
+        "open",
+        "unseen",
+        "pending",
+        "region-locked"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "WeekStrip",
+      "d1": "§10.1",
+      "states": [
+        "today",
+        "past",
+        "future"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "EmptyState",
+      "d1": "§0.2",
+      "states": [
+        "empty"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "LockedNote",
+      "d1": "§0.2",
+      "states": [
+        "locked"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "SoloOnlyCard",
+      "d1": "§0.2",
+      "states": [
+        "solo"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "SkeletonRows",
+      "d1": "§0.2",
+      "states": [
+        "loading",
+        "delayed"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "ErrorChip",
+      "d1": "§0.2",
+      "states": [
+        "error"
+      ],
+      "provisional": false
+    },
+    {
+      "name": "ShiftTimer",
+      "d1": null,
+      "states": [
+        "running",
+        "urgent"
+      ],
+      "provisional": true
+    },
+    {
+      "name": "QualityMeter",
+      "d1": null,
+      "states": [
+        "default"
+      ],
+      "provisional": true
+    },
+    {
+      "name": "MiniGameFrame",
+      "d1": null,
+      "states": [
+        "running"
+      ],
+      "provisional": true
+    },
+    {
+      "name": "ProgressRing",
+      "d1": null,
+      "states": [
+        "normal",
+        "low"
+      ],
+      "provisional": true
+    },
+    {
+      "name": "DayRing",
+      "d1": null,
+      "states": [
+        "default"
+      ],
+      "provisional": true
+    }
+  ],
+  "career": [
+    {
+      "lang": "vi",
+      "rank": null,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": null,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 0,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Học việc",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Học việc",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Học việc",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 0,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Học việc",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Học việc",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Học việc",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 1,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Thợ",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Thợ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Thợ",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 1,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Thợ",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Thợ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Thợ",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 2,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Thợ cả",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Thợ cả",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Thợ cả",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 2,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Thợ cả",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Thợ cả",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Thợ cả",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 3,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Chủ",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Chủ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Chủ",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 3,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Chủ",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Chủ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Chủ",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 4,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 4,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 214,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": 214,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "hoc_viec",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Học việc",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Học việc",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Học việc",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "hoc_viec",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Học việc",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Học việc",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Học việc",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "tho",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Thợ",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Thợ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Thợ",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "tho",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Thợ",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Thợ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Thợ",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "tho_ca",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Thợ cả",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Thợ cả",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Thợ cả",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "tho_ca",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Thợ cả",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Thợ cả",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Thợ cả",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "chu",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Chủ",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Chủ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Chủ",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "vi",
+      "rank": "chu",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Chủ",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Chủ",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Chủ",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": null,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": null,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 0,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Apprentice",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Apprentice",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Apprentice",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 0,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Apprentice",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Apprentice",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Apprentice",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 1,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Worker",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Worker",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Worker",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 1,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Worker",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Worker",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Worker",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 2,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Foreperson",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Foreperson",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Foreperson",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 2,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Foreperson",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Foreperson",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Foreperson",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 3,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Owner",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Owner",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Owner",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 3,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Owner",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Owner",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Owner",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 4,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 4,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 214,
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": 214,
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "—",
+        "tone": "quiet",
+        "glyph": null,
+        "title": "—",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": null,
+          "index": -1,
+          "label": "—",
+          "glyph": null,
+          "chevrons": 0
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "hoc_viec",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Apprentice",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Apprentice",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Apprentice",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "hoc_viec",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Apprentice",
+        "tone": "quiet",
+        "glyph": "d1-rank-hoc-viec",
+        "title": "Apprentice",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "hoc_viec",
+          "index": 0,
+          "label": "Apprentice",
+          "glyph": "d1-rank-hoc-viec",
+          "chevrons": 1
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "tho",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Worker",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Worker",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Worker",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "tho",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Worker",
+        "tone": "teal",
+        "glyph": "d1-rank-tho",
+        "title": "Worker",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho",
+          "index": 1,
+          "label": "Worker",
+          "glyph": "d1-rank-tho",
+          "chevrons": 2
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "tho_ca",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Foreperson",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Foreperson",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Foreperson",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "tho_ca",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Foreperson",
+        "tone": "sun",
+        "glyph": "d1-rank-tho-ca",
+        "title": "Foreperson",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "tho_ca",
+          "index": 2,
+          "label": "Foreperson",
+          "glyph": "d1-rank-tho-ca",
+          "chevrons": 3
+        },
+        "small": true
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "chu",
+      "state": "default",
+      "model": {
+        "name": "RankBadge",
+        "state": "default",
+        "provisional": false,
+        "stateWord": "Owner",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Owner",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Owner",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": false
+      }
+    },
+    {
+      "lang": "en",
+      "rank": "chu",
+      "state": "small",
+      "model": {
+        "name": "RankBadge",
+        "state": "small",
+        "provisional": false,
+        "stateWord": "Owner",
+        "tone": "accent",
+        "glyph": "d1-rank-chu",
+        "title": "Owner",
+        "lines": [],
+        "facts": [],
+        "rows": [],
+        "chips": [],
+        "buttons": [],
+        "aria": {},
+        "bar": null,
+        "rank": {
+          "id": "chu",
+          "index": 3,
+          "label": "Owner",
+          "glyph": "d1-rank-chu",
+          "chevrons": 4
+        },
+        "small": true
+      }
+    }
+  ],
+  "money": [
+    {
+      "lang": "vi",
+      "value": 0,
+      "result": "0 đ"
+    },
+    {
+      "lang": "vi",
+      "value": 1,
+      "result": "1 đ"
+    },
+    {
+      "lang": "vi",
+      "value": -1000,
+      "result": "−1.000 đ"
+    },
+    {
+      "lang": "vi",
+      "value": 150000,
+      "result": "150.000 đ"
+    },
+    {
+      "lang": "vi",
+      "value": 9007199254740991,
+      "result": "9.007.199.254.740.991 đ"
+    },
+    {
+      "lang": "en",
+      "value": 0,
+      "result": "0 đ"
+    },
+    {
+      "lang": "en",
+      "value": 1,
+      "result": "1 đ"
+    },
+    {
+      "lang": "en",
+      "value": -1000,
+      "result": "−1.000 đ"
+    },
+    {
+      "lang": "en",
+      "value": 150000,
+      "result": "150.000 đ"
+    },
+    {
+      "lang": "en",
+      "value": 9007199254740991,
+      "result": "9.007.199.254.740.991 đ"
+    }
+  ]
+}

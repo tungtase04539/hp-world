@@ -1,0 +1,779 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n54_chi_trang",
+  "row": 54,
+  "name": {
+    "vi": "Chị Trang",
+    "en": "Trang"
+  },
+  "zone": "K6",
+  "kept": false,
+  "role": {
+    "vi": "Hoa tiêu cảng",
+    "en": "Port pilot"
+  },
+  "roleTag": "hoa_tieu",
+  "jobLink": "hoa_tieu",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Trang tập trung, nói rõ từng thông tin và không ngại đề nghị xác nhận lại. Ngoài ca, chị thích ngắm sông cùng người quen.",
+    "en": "Trang concentrates, communicates clearly, and readily asks for confirmation. Off shift, she enjoys watching the river with people she knows."
+  },
+  "bio": {
+    "vi": "Chị làm hoa tiêu theo ca ở cảng, sống gần gia đình. Những lần phối hợp đưa tàu khiến chị giữ nhiều chuyện sông nước để kể khi thân.",
+    "en": "She works shifts as a port pilot and lives near her family. Guiding ships with a team has left her with river stories to share with friends."
+  },
+  "hours": "theo ca",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 14,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Điểm hoa tiêu cảng",
+          "en": "Port pilot station"
+        }
+      },
+      "rain": "shelter",
+      "note": "Giờ hoa tiêu thay đổi theo ca tàu; đây là một ca đại diện."
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 16,
+      "to": 21,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_phac_thao",
+      "giftKind": "stationery",
+      "vi": "sổ phác thảo",
+      "en": "sketchbook"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    },
+    {
+      "tag": "anh_song",
+      "giftKind": "photo",
+      "vi": "ảnh dòng sông",
+      "en": "river photograph"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tui_thom",
+      "giftKind": "household",
+      "vi": "túi thơm mùi gắt",
+      "en": "strongly scented pouch"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n32_anh_cuong",
+      "vi": "Phối hợp với thuyền trưởng tàu kéo.",
+      "en": "Coordinates with the tugboat captain."
+    },
+    {
+      "npc": "n58_co_bich",
+      "vi": "Nhận thông tin tàu từ điều độ cảng.",
+      "en": "Receives ship information from port dispatch."
+    },
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Biết tổ trưởng bốc xếp phối hợp khi tàu cập.",
+      "en": "Knows the loading leader who coordinates when a ship berths."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chị đang nghỉ; lịch hoa tiêu đổi theo ca tàu.",
+    "en": "I am off shift; pilot schedules vary with ship movements."
+  },
+  "lines": [
+    {
+      "id": "n54_chi_trang.d01",
+      "vi": "Chào em, ca sớm chị đang kiểm lại thông tin tàu.",
+      "en": "Hello. I am checking ship information for the early shift.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n54_chi_trang.d02",
+      "vi": "Em đến vừa lúc chị trao đổi với điều độ.",
+      "en": "You arrived while I am coordinating with dispatch.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n54_chi_trang.d03",
+      "vi": "Gần trưa rồi, chị chuẩn bị bàn giao phần việc.",
+      "en": "Nearly noon. I am preparing to hand over my work.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n54_chi_trang.d04",
+      "vi": "Cứ đứng ở lối dành cho khách rồi mình nói chuyện.",
+      "en": "Let us talk from the designated visitor area.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n54_chi_trang.d05",
+      "vi": "Em đi cẩn thận, khu cảng vẫn còn xe hàng.",
+      "en": "Take care; cargo vehicles are still moving through the port.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n54_chi_trang.d06",
+      "vi": "Chị kết thúc ca này, hẹn gặp em lúc khác.",
+      "en": "My shift is ending. See you another time.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n54_chi_trang.d07",
+      "vi": "Muốn biết tàu vào, em hỏi Cô Bích ở điều độ.",
+      "en": "For incoming-ship information, ask Cô Bích in dispatch.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n54_chi_trang.d08",
+      "vi": "Trước cổng cảng có xe lớn, chờ ở lối đi bộ.",
+      "en": "Large vehicles use the port gate. Wait on the pedestrian route.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n54_chi_trang.d09",
+      "vi": "Cần hỏi việc phối hợp khi tàu cập, em tìm Chú Thắng ở tổ.",
+      "en": "For arrival coordination, find Chú Thắng with the loading crew.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n54_chi_trang.d10",
+      "vi": "Có tàu vào, chị đợi xác nhận từ điều độ trước.",
+      "en": "A ship is arriving. I will wait for confirmation from dispatch.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n54_chi_trang.d11",
+      "vi": "Mưa rào bất ngờ, tổ đánh giá lại tầm nhìn.",
+      "en": "A sudden shower. The team will reassess visibility.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n54_chi_trang.d12",
+      "vi": "Hoa tiêu phải trao đổi rõ ràng với người chỉ huy tàu.",
+      "en": "A pilot must communicate clearly with the person commanding the ship.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n54_chi_trang.d13",
+      "vi": "Thông tin chưa thống nhất thì chị hỏi lại ngay.",
+      "en": "If information does not match, I ask for clarification immediately.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n54_chi_trang.d14",
+      "vi": "Chị đối chiếu kế hoạch cùng các bộ phận liên quan.",
+      "en": "I check the plan with the other teams involved.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n54_chi_trang.d15",
+      "vi": "Mưa dày che bờ sông, chị báo tổ chờ đánh giá.",
+      "en": "Heavy rain obscures the riverbank. I tell the team to wait for an assessment.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n54_chi_trang.d16",
+      "vi": "Áo mưa ướt, chị treo ở chỗ quy định trước khi vào phòng.",
+      "en": "My raincoat is wet. I hang it in the designated spot before entering.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n54_chi_trang.d17",
+      "vi": "Nắng lên, mặt nước sáng đến nheo mắt.",
+      "en": "The sun is out and the water is bright enough to make me squint.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n54_chi_trang.d18",
+      "vi": "Gió đổi mạnh, chị báo lại cho đội phối hợp.",
+      "en": "The wind has strengthened. I will let the coordinating team know.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n54_chi_trang.d19",
+      "vi": "Em vừa hoàn tất ca cảng, nhớ trả đồ đúng chỗ.",
+      "en": "Finished a port shift? Remember to return your gear to its place.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n54_chi_trang.d20",
+      "vi": "Vừa xong ca bếp à? Em nghỉ trước khi nhận thêm việc.",
+      "en": "Finished a kitchen shift? Rest before taking on more work.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n54_chi_trang.d21",
+      "vi": "Chuyến xe vừa về à? Em nghỉ trước khi cầm lái tiếp.",
+      "en": "Back from a drive? Rest before getting behind the wheel again.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n54_chi_trang.d22",
+      "vi": "Chị thích nhìn dòng nước từ chỗ được phép đứng.",
+      "en": "I like watching the water from a permitted viewing area.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n54_chi_trang.d23",
+      "vi": "Mỗi ca tàu đều cần nhiều người cùng lắng nghe.",
+      "en": "Every ship movement needs many people listening to one another.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n54_chi_trang.d24",
+      "vi": "Ở nhà chị thường uống trà cùng người thân.",
+      "en": "At home I often drink tea with family.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n54_chi_trang.d25",
+      "vi": "Tấm bản đồ nhỏ giúp chị ghi lại điều cần trao đổi.",
+      "en": "A small map helps me note things to discuss with the team.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n54_chi_trang.d26",
+      "vi": "Chị quý sự bình tĩnh của đồng đội khi công việc gấp.",
+      "en": "I value a colleague’s calm when work gets busy.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n54_chi_trang.d27",
+      "vi": "Anh Cường quen phối hợp tàu kéo, làm việc rất rõ ràng.",
+      "en": "Anh Cường knows tugboat coordination and communicates clearly.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n54_chi_trang.d28",
+      "vi": "Có khoảng nghỉ, chị thích ngồi nhìn mây phía sông.",
+      "en": "On a break I like to sit and watch the clouds over the river.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n54_chi_trang.d29",
+      "vi": "Bàn giao đủ thông tin thì người sau đỡ phải đoán.",
+      "en": "A complete handover keeps the next person from having to guess.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n54_chi_trang.d30",
+      "vi": "Đôi khi một câu hỏi lại giúp cả tổ hiểu nhau hơn.",
+      "en": "Sometimes asking again helps the whole team understand each other.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n54_chi_trang.r01",
+        "vi": "Em hay hỏi đúng lối đứng, chị nhận ra từ đằng xa.",
+        "en": "You always ask where to stand. I recognise you from a distance now.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n54_chi_trang.r02",
+        "vi": "Thấy em đợi điều độ xác nhận, chị rất yên tâm.",
+        "en": "I am reassured to see you wait for dispatch confirmation.",
+        "voiceRole": "f_adult",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n54_chi_trang.r03",
+        "vi": "Em đã quen nhịp trao đổi trong cảng rồi nhỉ.",
+        "en": "You are getting used to how the port teams communicate.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n54_chi_trang.r04",
+        "vi": "Quen rồi, chị giúp em tìm đúng người cần hỏi.",
+        "en": "Now we know each other, I can help you find the right person to ask.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n54_chi_trang.r05",
+        "vi": "Cần giữ sổ trong lúc đội mũ, nhờ chị nhé.",
+        "en": "Ask me to hold your notebook while you put on your hard hat.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n54_chi_trang.r06",
+        "vi": "Chị giúp em xem lại thông tin ở bảng điều độ.",
+        "en": "I can help you review the information on the dispatch board.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "than": [
+      {
+        "id": "n54_chi_trang.r07",
+        "vi": "Chị tin em hơn trước nhiều; hết ca ngắm sông cùng nhé.",
+        "en": "I have come to trust you. Let us meet by the river after the shift.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n54_chi_trang.r08",
+        "vi": "Chị muốn kể em nghe một chuyện về những ca dẫn tàu.",
+        "en": "I would like to tell you a story about guiding ships.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n54_chi_trang.r09",
+        "vi": "Em nhắn trước, chị sẽ báo lúc mình rảnh.",
+        "en": "Message me first and I will tell you when I am free.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n54_chi_trang.r10",
+        "vi": "Em như tri kỷ của chị; mở quầy chị phụ đón khách.",
+        "en": "You are a dear friend. If you open a stall, I will help greet customers.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n54_chi_trang.r11",
+        "vi": "Chị tặng em bức ảnh sông nhỏ chị giữ rất lâu.",
+        "en": "I would like you to have a small river photograph I have kept for a long time.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n54_chi_trang.r12",
+        "vi": "Cửa hàng cần sắp giấy tờ, chị có thể phụ.",
+        "en": "If the shop needs its papers organised, I can help.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n54_chi_trang.g01",
+        "vi": "Ảnh dòng sông đẹp quá, cảm ơn em đã chọn.",
+        "en": "What a lovely river photograph. Thank you for choosing it.",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n54_chi_trang.g02",
+        "vi": "Sổ này vừa để phác mấy nét bờ sông, chị thích lắm.",
+        "en": "This sketchbook is just right for drawing the riverbank. I love it.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n54_chi_trang.g03",
+        "vi": "Chị nhận quà nhé, em chu đáo thật.",
+        "en": "I will accept your gift. That is thoughtful of you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n54_chi_trang.g04",
+        "vi": "Mùi này hơi mạnh với chị, cảm ơn em đã nhớ tới chị.",
+        "en": "That scent is a little strong for me, but thank you for thinking of me.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2141,
+    "estSec": 142.8,
+    "writtenBy": "G13a3"
+  }
+}

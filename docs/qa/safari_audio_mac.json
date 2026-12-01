@@ -1,0 +1,2681 @@
+{
+  "schema": "safari-audio/1",
+  "date": "2026-11-12",
+  "label": "macOS Safari 27.2 on Apple M5 Ultra, not iOS",
+  "sourceSha": "f0f47516e1ff2abe7b1259c07a04af97edda6f7e",
+  "catalogStorageSha": "c3e24bd19b5f79b30cd3c4ba2dbe13dafdd778ea",
+  "machine": "Apple M5 Ultra arm64",
+  "platform": "macOS",
+  "repeats": 3,
+  "expectedAssets": [
+    {
+      "path": "assets_lite/audio/voice/hp_voice_001.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_002.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_003.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_004.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_005.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_006.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_007.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_008.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_009.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_010.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_011.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_012.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_013.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_014.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_015.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_016.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_017.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_018.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_019.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_020.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_021.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_022.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_023.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_024.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_025.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_026.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_027.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_028.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_029.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_030.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_031.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_032.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_033.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_034.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_035.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_036.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_037.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_038.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_039.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_040.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_041.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_042.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_043.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_044.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_045.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_046.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_047.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_048.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_049.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_050.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_051.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_052.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_053.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_054.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_055.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_056.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_057.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_058.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_059.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_060.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_061.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_062.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_063.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_064.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_065.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_066.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_067.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_068.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_069.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_070.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_071.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_072.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_073.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_074.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_075.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_076.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_077.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_078.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_079.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_080.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_081.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_082.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_083.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_084.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_085.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_086.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_087.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_088.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_089.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_090.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_091.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_092.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_093.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_094.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_095.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_096.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_097.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_098.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_099.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_100.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_101.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_102.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_103.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_104.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_105.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_106.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_107.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_108.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_109.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_110.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_111.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_112.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_113.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_114.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_115.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_116.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_117.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_118.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_119.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_120.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_121.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_122.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_123.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_124.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_125.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_126.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_127.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_128.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_129.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_130.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_131.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_132.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_133.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_134.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_135.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_136.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_137.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_138.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_139.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_140.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_141.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_142.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_143.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_144.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_145.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_146.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_147.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_148.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_149.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_150.ogg",
+      "kind": "voice"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-accept.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-bicycle-bell.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-book-close.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-book-open.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-brake.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-bus-horn.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-button.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-camera.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-car-horn.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-complete.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-cyclo.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-delivery-bag.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-dog.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-engine-start.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-engine-stop.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-fan.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-puddle-01.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-puddle-02.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-puddle-03.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-stone-01.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-stone-02.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-stone-03.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-tile-01.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-tile-02.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-tile-03.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-gust.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-impact-car.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-impact-person.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-jump-land.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-knock.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-level.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-map.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-marker.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-money.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-moto-horn-01.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-moto-horn-02.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-moto-horn-03.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-notify.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-page.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-rain-tin.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-rain-umbrella.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-ship-horn.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-shop-bell.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-shutter.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-tea.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-thunder.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-wet-tires.ogg",
+      "kind": "sfx"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-bicycle-bell.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-crane-01.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-crane-02.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-harbour.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-horn-far.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-market.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-park.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-rain.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-station.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-street.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-thunder.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-water-01.ogg",
+      "kind": "ambience"
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-water-02.ogg",
+      "kind": "ambience"
+    }
+  ],
+  "canPlayType": [
+    {
+      "type": "audio/ogg; codecs=opus",
+      "value": "probably"
+    },
+    {
+      "type": "audio/ogg",
+      "value": "maybe"
+    }
+  ],
+  "probe": {
+    "supportsOpus": true,
+    "observedAllDecodeOk": true,
+    "mismatch": false
+  },
+  "assets": [
+    {
+      "path": "assets_lite/audio/voice/hp_voice_001.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.9312916666666666,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_002.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.8367916666666667,
+      "sampleRate": 24000,
+      "ms": 90
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_003.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.0880416666666666,
+      "sampleRate": 24000,
+      "ms": 99
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_004.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.218625,
+      "sampleRate": 24000,
+      "ms": 48
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_005.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.1,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_006.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.86,
+      "sampleRate": 24000,
+      "ms": 64
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_007.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.0196666666666667,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_008.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.05,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_009.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.14,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_010.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.24,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_011.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.280875,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_012.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.22,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_013.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.323125,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_014.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.9312916666666666,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_015.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.25475,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_016.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.218625,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_017.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.323125,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_018.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.218625,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_019.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.6627083333333332,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_020.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.6204583333333333,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_021.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.0357916666666667,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_022.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.36375,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_023.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.54,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_024.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.98,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_025.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.1925,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_026.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.1957916666666666,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_027.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.9935416666666667,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_028.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.11,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_029.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.9835416666666666,
+      "sampleRate": 24000,
+      "ms": 24
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_030.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.45375,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_031.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.9574166666666667,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_032.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.09,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_033.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.9674166666666667,
+      "sampleRate": 24000,
+      "ms": 37
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_034.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.8,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_035.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.01,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_036.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.375375,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_037.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.4115,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_038.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.0906666666666665,
+      "sampleRate": 24000,
+      "ms": 55
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_039.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.6204583333333333,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_040.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.25475,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_041.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.78,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_042.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.3745416666666666,
+      "sampleRate": 24000,
+      "ms": 82
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_043.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.92,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_044.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.506,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_045.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.647,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_046.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.3557916666666667,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_047.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.11,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_048.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.4825,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_049.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.87,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_050.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.9265833333333333,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_051.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.655375,
+      "sampleRate": 24000,
+      "ms": 40
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_052.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.11,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_053.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.1951666666666667,
+      "sampleRate": 24000,
+      "ms": 42
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_054.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.7615,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_055.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.18,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_056.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.446375,
+      "sampleRate": 24000,
+      "ms": 62
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_057.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.343541666666667,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_058.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.42025,
+      "sampleRate": 24000,
+      "ms": 47
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_059.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.62,
+      "sampleRate": 24000,
+      "ms": 18
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_060.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.2996666666666665,
+      "sampleRate": 24000,
+      "ms": 25
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_061.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.3096666666666668,
+      "sampleRate": 24000,
+      "ms": 22
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_062.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.23,
+      "sampleRate": 24000,
+      "ms": 58
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_063.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.02,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_064.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.237416666666667,
+      "sampleRate": 24000,
+      "ms": 16
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_065.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.0980416666666666,
+      "sampleRate": 24000,
+      "ms": 32
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_066.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.98,
+      "sampleRate": 24000,
+      "ms": 6
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_067.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.9500833333333334,
+      "sampleRate": 24000,
+      "ms": 22
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_068.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.6888333333333334,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_069.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.27,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_070.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.7249583333333334,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_071.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.8272083333333333,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_072.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.307,
+      "sampleRate": 24000,
+      "ms": 35
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_073.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.76,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_074.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.06,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_075.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.06,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_076.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.7933333333333332,
+      "sampleRate": 24000,
+      "ms": 17
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_077.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.24475,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_078.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.18,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_079.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.532125,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_080.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.7149583333333334,
+      "sampleRate": 24000,
+      "ms": 19
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_081.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.12,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_082.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.363541666666667,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_083.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.89,
+      "sampleRate": 24000,
+      "ms": 34
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_084.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.12,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_085.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.07,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_086.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.307,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_087.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.43,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_088.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.3,
+      "sampleRate": 24000,
+      "ms": 16
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_089.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.14025,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_090.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.166375,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_091.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.1096666666666666,
+      "sampleRate": 24000,
+      "ms": 19
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_092.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.218625,
+      "sampleRate": 24000,
+      "ms": 17
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_093.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.76,
+      "sampleRate": 24000,
+      "ms": 21
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_094.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.1067916666666666,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_095.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.18,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_096.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.427625,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_097.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 0.71,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_098.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.0906666666666665,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_099.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.1690416666666668,
+      "sampleRate": 24000,
+      "ms": 19
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_100.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.3857916666666665,
+      "sampleRate": 24000,
+      "ms": 22
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_101.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.9678333333333333,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_102.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.7288333333333334,
+      "sampleRate": 24000,
+      "ms": 74
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_103.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.220083333333333,
+      "sampleRate": 24000,
+      "ms": 46
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_104.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.1851666666666665,
+      "sampleRate": 24000,
+      "ms": 18
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_105.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.05,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_106.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.211291666666667,
+      "sampleRate": 24000,
+      "ms": 50
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_107.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.88,
+      "sampleRate": 24000,
+      "ms": 65
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_108.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.21,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_109.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.7915,
+      "sampleRate": 24000,
+      "ms": 32
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_110.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.75,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_111.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.96,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_112.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.404166666666667,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_113.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.81375,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_114.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.655375,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_115.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.116791666666667,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_116.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.97825,
+      "sampleRate": 24000,
+      "ms": 28
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_117.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.0472083333333333,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_118.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.41,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_119.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.3100833333333335,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_120.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.446375,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_121.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.2,
+      "sampleRate": 24000,
+      "ms": 21
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_122.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.63,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_123.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.87,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_124.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.01,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_125.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.9427083333333335,
+      "sampleRate": 24000,
+      "ms": 46
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_126.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.43,
+      "sampleRate": 24000,
+      "ms": 23
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_127.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.243333333333333,
+      "sampleRate": 24000,
+      "ms": 33
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_128.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.99,
+      "sampleRate": 24000,
+      "ms": 34
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_129.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.757416666666667,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_130.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.56,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_131.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 1.9600833333333334,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_132.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.01,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_133.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.06,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_134.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.48,
+      "sampleRate": 24000,
+      "ms": 34
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_135.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 4.23,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_136.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.655375,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_137.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.27,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_138.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.707625,
+      "sampleRate": 24000,
+      "ms": 27
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_139.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.29,
+      "sampleRate": 24000,
+      "ms": 41
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_140.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.28,
+      "sampleRate": 24000,
+      "ms": 34
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_141.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.1,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_142.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.49,
+      "sampleRate": 24000,
+      "ms": 149
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_143.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.97,
+      "sampleRate": 24000,
+      "ms": 26
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_144.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.1067916666666666,
+      "sampleRate": 24000,
+      "ms": 31
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_145.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.81475,
+      "sampleRate": 24000,
+      "ms": 43
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_146.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 3.05,
+      "sampleRate": 24000,
+      "ms": 25
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_147.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.607,
+      "sampleRate": 24000,
+      "ms": 30
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_148.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.88,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_149.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.550875,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/voice/hp_voice_150.ogg",
+      "kind": "voice",
+      "ok": true,
+      "durationS": 2.8743333333333334,
+      "sampleRate": 24000,
+      "ms": 24
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-accept.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.5372916666666666,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-bicycle-bell.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.7,
+      "sampleRate": 24000,
+      "ms": 13
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-book-close.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.24054166666666665,
+      "sampleRate": 24000,
+      "ms": 32
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-book-open.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.15358333333333332,
+      "sampleRate": 24000,
+      "ms": 29
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-brake.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.47383333333333333,
+      "sampleRate": 24000,
+      "ms": 27
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-bus-horn.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 1,
+      "sampleRate": 24000,
+      "ms": 31
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-button.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.19433333333333333,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-camera.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.3,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-car-horn.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.7,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-complete.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.50425,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-cyclo.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 2,
+      "sampleRate": 24000,
+      "ms": 15
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-delivery-bag.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.578625,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-dog.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.39641666666666664,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-engine-start.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 1.3405416666666667,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-engine-stop.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.6844166666666667,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-fan.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 3,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-puddle-01.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.245,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-puddle-02.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.3579583333333333,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-puddle-03.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.3449583333333333,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-stone-01.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.28591666666666665,
+      "sampleRate": 24000,
+      "ms": 8
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-stone-02.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.2834583333333333,
+      "sampleRate": 24000,
+      "ms": 30
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-stone-03.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.2800416666666667,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-tile-01.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.075,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-tile-02.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.08229166666666667,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-foot-tile-03.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.084125,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-gust.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 2,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-impact-car.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.562625,
+      "sampleRate": 24000,
+      "ms": 31
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-impact-person.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.25595833333333334,
+      "sampleRate": 24000,
+      "ms": 19
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-jump-land.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.6362083333333334,
+      "sampleRate": 24000,
+      "ms": 18
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-knock.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.99025,
+      "sampleRate": 24000,
+      "ms": 36
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-level.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.59,
+      "sampleRate": 24000,
+      "ms": 23
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-map.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.18616666666666667,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-marker.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.10954166666666666,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-money.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.5762916666666666,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-moto-horn-01.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.5,
+      "sampleRate": 24000,
+      "ms": 16
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-moto-horn-02.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.7,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-moto-horn-03.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.8,
+      "sampleRate": 24000,
+      "ms": 10
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-notify.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.280625,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-page.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 0.4,
+      "sampleRate": 24000,
+      "ms": 9
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-rain-tin.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 3,
+      "sampleRate": 24000,
+      "ms": 17
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-rain-umbrella.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 3,
+      "sampleRate": 24000,
+      "ms": 16
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-ship-horn.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 2.7,
+      "sampleRate": 24000,
+      "ms": 12
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-shop-bell.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 1.1999583333333332,
+      "sampleRate": 24000,
+      "ms": 36
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-shutter.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 1.920125,
+      "sampleRate": 24000,
+      "ms": 7
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-tea.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 2,
+      "sampleRate": 24000,
+      "ms": 11
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-thunder.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 3,
+      "sampleRate": 24000,
+      "ms": 47
+    },
+    {
+      "path": "assets_lite/audio/sfx/sfx-wet-tires.ogg",
+      "kind": "sfx",
+      "ok": true,
+      "durationS": 3,
+      "sampleRate": 24000,
+      "ms": 30
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-bicycle-bell.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 1.3449583333333333,
+      "sampleRate": 24000,
+      "ms": 69
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-crane-01.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 0.38408333333333333,
+      "sampleRate": 24000,
+      "ms": 85
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-crane-02.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 0.8285416666666666,
+      "sampleRate": 24000,
+      "ms": 43
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-harbour.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 18,
+      "sampleRate": 24000,
+      "ms": 34
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-horn-far.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 3.377083333333333,
+      "sampleRate": 24000,
+      "ms": 87
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-market.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 18,
+      "sampleRate": 24000,
+      "ms": 38
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-park.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 18,
+      "sampleRate": 24000,
+      "ms": 42
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-rain.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 30,
+      "sampleRate": 24000,
+      "ms": 137
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-station.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 18,
+      "sampleRate": 24000,
+      "ms": 92
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-street.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 18,
+      "sampleRate": 24000,
+      "ms": 38
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-thunder.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 6,
+      "sampleRate": 24000,
+      "ms": 14
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-water-01.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 3.5,
+      "sampleRate": 24000,
+      "ms": 20
+    },
+    {
+      "path": "assets_lite/audio/ambience/ambience-water-02.ogg",
+      "kind": "ambience",
+      "ok": true,
+      "durationS": 3.5,
+      "sampleRate": 24000,
+      "ms": 46
+    }
+  ],
+  "contexts": {
+    "main": {
+      "repeats": [
+        {
+          "repeat": 1,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 11,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3001,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        },
+        {
+          "repeat": 2,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 7,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3001,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        },
+        {
+          "repeat": 3,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 5,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3000,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        }
+      ],
+      "msToRunning": {
+        "min": 5,
+        "median": 7
+      },
+      "stuckSuspended": false
+    },
+    "board": {
+      "repeats": [
+        {
+          "repeat": 1,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 11,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3001,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        },
+        {
+          "repeat": 2,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 7,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3001,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        },
+        {
+          "repeat": 3,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 5,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3000,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        }
+      ],
+      "msToRunning": {
+        "min": 5,
+        "median": 7
+      },
+      "stuckSuspended": false
+    },
+    "life2": {
+      "repeats": [
+        {
+          "repeat": 1,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 11,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3001,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        },
+        {
+          "repeat": 2,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 7,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3001,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        },
+        {
+          "repeat": 3,
+          "stateBeforeClick": "not-created",
+          "stateAfterHandler": "suspended",
+          "firstRunningMs": 5,
+          "stateAt3000ms": "running",
+          "observedAtMs": 3000,
+          "createdBeforeGesture": false,
+          "contextCount": 1
+        }
+      ],
+      "msToRunning": {
+        "min": 5,
+        "median": 7
+      },
+      "stuckSuspended": false
+    }
+  },
+  "liveContextsAtEnd": [
+    3,
+    3,
+    3
+  ],
+  "complete": true,
+  "findings": [
+    {
+      "kind": "multi-context",
+      "id": "all",
+      "detail": "Informational: 3 live contexts at the end (per repeat: 3, 3, 3)"
+    }
+  ]
+}

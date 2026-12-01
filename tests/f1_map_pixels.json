@@ -1,0 +1,223 @@
+{
+  "capture": "2026-11-05; /work/evidence/f1bfufu/capture.mjs; Chromium 156, quality=lite, serviceWorkers=block; getImageData from the real map and minimap. Discovery probe adds the nearest landmark to the in-memory discovered set only.",
+  "palettes": [
+    {
+      "mode": "red-green",
+      "samples": {
+        "map-land": {
+          "hex": "#f4ecda",
+          "count": 61847,
+          "canvas": "map2Canvas",
+          "x": 0,
+          "y": 0,
+          "rgba": [
+            244,
+            236,
+            218,
+            255
+          ]
+        },
+        "map-accent": {
+          "hex": "#2b060a",
+          "count": 452,
+          "canvas": "map2Canvas",
+          "x": 495,
+          "y": 56,
+          "rgba": [
+            43,
+            6,
+            10,
+            255
+          ]
+        },
+        "map-teal": {
+          "hex": "#0086d6",
+          "count": 188,
+          "canvas": "map2Canvas",
+          "x": 465,
+          "y": 225,
+          "rgba": [
+            0,
+            134,
+            214,
+            255
+          ]
+        },
+        "map-sun": {
+          "hex": "#977003",
+          "count": 2512,
+          "canvas": "map2Canvas",
+          "x": 379,
+          "y": 1,
+          "rgba": [
+            151,
+            112,
+            3,
+            255
+          ]
+        },
+        "map-sun-ink": {
+          "hex": "#623300",
+          "count": 50,
+          "canvas": "map2Canvas",
+          "x": 452,
+          "y": 236,
+          "rgba": [
+            98,
+            51,
+            0,
+            255
+          ]
+        },
+        "map-ink-2": {
+          "hex": "#43506d",
+          "count": 241,
+          "canvas": "map2Canvas",
+          "x": 418,
+          "y": 86,
+          "rgba": [
+            67,
+            80,
+            109,
+            255
+          ]
+        },
+        "map-green": {
+          "hex": "#5c7c70",
+          "count": 21,
+          "canvas": "minimap",
+          "x": 59,
+          "y": 85,
+          "rgba": [
+            92,
+            124,
+            112,
+            255
+          ]
+        },
+        "map-route": {
+          "hex": "#010737",
+          "count": 408,
+          "canvas": "map2Canvas",
+          "x": 407,
+          "y": 165,
+          "rgba": [
+            1,
+            7,
+            55,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "mode": "blue-yellow",
+      "samples": {
+        "map-land": {
+          "hex": "#f4ecda",
+          "count": 61847,
+          "canvas": "map2Canvas",
+          "x": 0,
+          "y": 0,
+          "rgba": [
+            244,
+            236,
+            218,
+            255
+          ]
+        },
+        "map-accent": {
+          "hex": "#dd0c2d",
+          "count": 452,
+          "canvas": "map2Canvas",
+          "x": 495,
+          "y": 56,
+          "rgba": [
+            221,
+            12,
+            45,
+            255
+          ]
+        },
+        "map-teal": {
+          "hex": "#088b8d",
+          "count": 188,
+          "canvas": "map2Canvas",
+          "x": 465,
+          "y": 225,
+          "rgba": [
+            8,
+            139,
+            141,
+            255
+          ]
+        },
+        "map-sun": {
+          "hex": "#8d6f55",
+          "count": 2512,
+          "canvas": "map2Canvas",
+          "x": 379,
+          "y": 1,
+          "rgba": [
+            141,
+            111,
+            85,
+            255
+          ]
+        },
+        "map-sun-ink": {
+          "hex": "#822e00",
+          "count": 50,
+          "canvas": "map2Canvas",
+          "x": 452,
+          "y": 236,
+          "rgba": [
+            130,
+            46,
+            0,
+            255
+          ]
+        },
+        "map-ink-2": {
+          "hex": "#4f4951",
+          "count": 241,
+          "canvas": "map2Canvas",
+          "x": 418,
+          "y": 86,
+          "rgba": [
+            79,
+            73,
+            81,
+            255
+          ]
+        },
+        "map-green": {
+          "hex": "#7a8830",
+          "count": 21,
+          "canvas": "minimap",
+          "x": 59,
+          "y": 85,
+          "rgba": [
+            122,
+            136,
+            48,
+            255
+          ]
+        },
+        "map-route": {
+          "hex": "#044c54",
+          "count": 408,
+          "canvas": "map2Canvas",
+          "x": 407,
+          "y": 165,
+          "rgba": [
+            4,
+            76,
+            84,
+            255
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "pano_179_h000",
+ "x": 103,
+ "z": 298.9,
+ "near": {
+  "d": 6.92,
+  "name": "fab#24726",
+  "kind": "fab",
+  "b": 24726,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.84,
+  "off": 20,
+  "el": -3,
+  "fpAt": 24726,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 7,
+ "confidence": 0.85,
+ "note": "Shop-house facades (diamond/gold shops) with signage and parked motorbikes fill the centre band at ~7 m.",
+ "usd": 0.000986172
+}

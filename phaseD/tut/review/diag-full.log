@@ -1,0 +1,5 @@
+Phương tiện: boat -24 -1019 -3 false | motorbike 32 13 2 true | cyclo -220 174 2 true | bike -6 74 2 true | bike -18 -698 2 true | bike -914 340 2 true | bike -1183 154 2 true | bike 582 147 2 true | bike 949 1159 2 true | bike -666 1102 2 true | bike -149 -354 2 true | bike 32 11 2 true | bike -220 172 2 true | car -40 60 2 true | car -59 -689 2 true | car -908 352 2 true | car -1159 145 2 true | car 559 136 2 true | car 928 1101 2 true | car -675 1087 2 true | car -154 -359 2 true
+Giao thông: {"near":0.7366398097925377,"honk":0,"bikes":235,"cars":30,"walkers":67,"recovered":0,"ms":2.018,"groups":{"bike_scooter":121,"bike_underbone":85,"bike_bigscooter":29,"car_sedan":9,"car_hatch":11,"car_suv":3,"car_mpv":1,"car_van":3,"car_truck":3,"walk_ped":67,"bike_far":0,"car_far":0}} | bất biến: {"vehicles":265,"walkers":67,"wrongSide":0,"offRoad":0,"wrongWay":0,"walkInBuilding":0,"walkOnRoad":0,"overlap":0,"outside":0,"parkHit":0,"underwater":0,"examples":[]}
+Nhiệm vụ: 0/10 · … · 0/23
+tier 3 | ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11) | hpReady 9072 ms | start 11694 ms
+TẤT CẢ THỰC THỂ OK — 0 lỗi JS

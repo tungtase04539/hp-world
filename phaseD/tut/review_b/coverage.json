@@ -1,0 +1,512 @@
+{
+  "fullCourseAccepted": false,
+  "steps": [
+    {
+      "id": "linh",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "walk",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "camera",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "run",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "hud-left",
+      "connected": true,
+      "designMinutes": 0.4,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "hud-right",
+      "connected": true,
+      "designMinutes": 0.4,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "hud-top",
+      "connected": true,
+      "designMinutes": 0.4,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "hud-map",
+      "connected": true,
+      "designMinutes": 0.4,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "hud-bottom",
+      "connected": true,
+      "designMinutes": 0.4,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "phone",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "contacts",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "call-linh",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "notebook",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "wallet",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "settings",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "guide",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "map",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "search",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "destination",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "follow",
+      "connected": true,
+      "designMinutes": 3,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "reroute",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "bicycle",
+      "connected": true,
+      "designMinutes": 2,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "motorbike",
+      "connected": true,
+      "designMinutes": 2,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "red-light",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "moto-call",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "moto-ride",
+      "connected": false,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "boat",
+      "connected": true,
+      "designMinutes": 3,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "job-accept",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "job-pay",
+      "connected": true,
+      "designMinutes": 3,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "shop",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": [
+        "desktop-inside-shop.png",
+        "desktop-interior-shop.png",
+        "mobile-inside-shop.png",
+        "mobile-interior-shop.png"
+      ]
+    },
+    {
+      "id": "try-on",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "wheel",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "free-spin",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "garage",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "home-enter",
+      "connected": true,
+      "designMinutes": 1.5,
+      "verifiedContinuous": false,
+      "regressions": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshots": [
+        "desktop-home-enter.png",
+        "mobile-home-enter.png"
+      ]
+    },
+    {
+      "id": "home-place",
+      "connected": true,
+      "designMinutes": 2,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": [
+        "desktop-home-place.png",
+        "mobile-home-place.png"
+      ]
+    },
+    {
+      "id": "interior-shop",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshots": [
+        "desktop-interior-shop.png",
+        "mobile-interior-shop.png"
+      ]
+    },
+    {
+      "id": "interior-mall",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshots": [
+        "desktop-interior-mall.png",
+        "mobile-interior-mall.png"
+      ]
+    },
+    {
+      "id": "quan-open",
+      "connected": true,
+      "designMinutes": 2,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": [
+        "desktop-quan-open.png",
+        "mobile-quan-open.png"
+      ]
+    },
+    {
+      "id": "quan-cook",
+      "connected": true,
+      "designMinutes": 2,
+      "verifiedContinuous": false,
+      "regressions": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshots": [
+        "desktop-quan-cook.png",
+        "mobile-quan-cook.png"
+      ]
+    },
+    {
+      "id": "food",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "leisure",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "cafe-seat",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "cafe-drink",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "check-in",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "photo",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshots": [
+        "desktop-photo.png",
+        "mobile-photo.png"
+      ]
+    },
+    {
+      "id": "clock",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "landmark",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "passport",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "cohort",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "friend",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": [
+        "online-mobile-friend.png"
+      ]
+    },
+    {
+      "id": "group",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "club",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "club-join",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "chat",
+      "connected": true,
+      "designMinutes": 1,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "mic",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "feedback",
+      "connected": true,
+      "designMinutes": 0.5,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    },
+    {
+      "id": "keys",
+      "connected": false,
+      "designMinutes": 3,
+      "verifiedContinuous": false,
+      "regressions": [],
+      "screenshots": []
+    }
+  ]
+}

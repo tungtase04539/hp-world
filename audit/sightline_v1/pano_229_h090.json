@@ -1,0 +1,28 @@
+{
+ "id": "pano_229_h090",
+ "x": 519.4,
+ "z": -127.8,
+ "near": {
+  "d": 6.58,
+  "name": "fab#3171",
+  "kind": "fab",
+  "b": 3171,
+  "flags": "SYNTH|PANO|LOT",
+  "y": 1.86,
+  "off": 20,
+  "el": -3,
+  "fpAt": 3171,
+  "fpAtFlags": "SYNTH|PANO|LOT"
+ },
+ "f8h": 0.381,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_mid",
+ "gameBlockerInReal": "partly",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 11,
+ "confidence": 0.75,
+ "note": "Centre shows 'SO DU LICH' shopfront behind trees, roughly 10-12 m away; open road lies left.",
+ "usd": 0.009622572
+}

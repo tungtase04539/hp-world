@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-10T04:40:34.382Z",
+  "files": {
+    "tools/qa/gfx/xb5b_accept.mjs": "641768d4d602f206026ed25dbf78b3273365fca2e0d7934727a78f82fc1f9791",
+    "tools/qa/gfx/xb2ch_probe.mjs": "20ce2c5912c8db992fbdfb950be6cb71c863ad07878d60143a218ce150ff70f1",
+    "tools/qa/gfx/xb2ch_compare.mjs": "34cbc5439f97313e9fd96482a401d1758a4a55f30dc593907e01ebc4b7786c44",
+    "tools/qa/gfx/xb10_perf_golden.mjs": "1ccd7c0ff78475005e275b23ca56eb73daf42cea49171f9143f6d325402918e6",
+    "tools/qa/gfx/golden_scenes.json": "af079e14aa480a307207573d404226869aea933a4fc451088f8edce9fde2bc4b",
+    "js/main.js": "f180a0393e0f140d96f6adab9f76d70cb56e2ccd3650b385f152b5247a8b2bd8",
+    "js/world.js": "36fda4cb41f4c5dccb067b081004dc78f79e1f63a97267ca41f50fb91a0d0153",
+    "js/gfx/street/place.js": "a7485ec97922bc2ed75de1792cee1fd1d18b8a37f8cff8c3e90064e75871dfc5",
+    "js/gfx/street/index.js": "ab3e115e52411aa754a0f55c8df529ca8ab2cfd56a8b12b6b1c66f76878bd071",
+    "js/gfx/budget.js": "7ed942afa76e05c83262ee9407024132ead22a5681489f86690989aee12d4461"
+  },
+  "runtimeDiffEmpty": true,
+  "hardwareChromeArgs": [
+    "--use-angle=d3d11",
+    "--force_high_performance_gpu",
+    "--disable-gpu-vsync",
+    "--disable-frame-rate-limit"
+  ],
+  "verifiedAt": "2026-11-10T06:09:44.067Z"
+}

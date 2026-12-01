@@ -1,0 +1,18 @@
+{
+  "cmd": "node",
+  "args": [
+    "tools/qa/gpulock.mjs",
+    "run",
+    "--gpu",
+    "dgpu",
+    "--",
+    "node",
+    "jobs-out/GBG1/audit-recapture.mjs"
+  ],
+  "startedAt": "2026-11-10T05:11:26.644Z",
+  "finishedAt": "2026-11-10T05:28:24.398Z",
+  "timeoutMs": 5400000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

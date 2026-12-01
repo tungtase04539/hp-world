@@ -1,0 +1,19 @@
+$ErrorActionPreference = 'Stop'
+$env:HF_HOME = 'C:/Users/Admin/hp-world-work/char/h3d/hf'
+$env:HF_HUB_DISABLE_XET = '1'
+$env:HY3DGEN_MODELS = 'C:/Users/Admin/hp-world-work/char/h3d/models'
+$env:TORCH_HOME = 'C:/Users/Admin/hp-world-work/char/h3d/cache/torch'
+$env:PIP_CACHE_DIR = 'C:/Users/Admin/hp-world-work/char/h3d/cache/pip'
+$env:TMP = 'C:/Users/Admin/hp-world-work/char/h3d/tmp'
+$env:TEMP = $env:TMP
+$env:PYTHONPATH = 'C:/Users/Admin/hp-world-work/char/h3d/repo'
+$env:PYTHONUNBUFFERED = '1'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:HF_HUB_DISABLE_SYMLINKS_WARNING = '1'
+New-Item -ItemType Directory -Force $env:TMP | Out-Null
+$env:CUDA_HOME = 'C:/Users/Admin/hp-world-work/char/h3d/cuda124'
+$env:CUDA_PATH = $env:CUDA_HOME
+$env:PATH = "$env:CUDA_HOME/bin;$env:PATH"
+$env:DISTUTILS_USE_SDK = '1'
+$env:TORCH_CUDA_ARCH_LIST = '8.9'
+$env:MAX_JOBS = '2'

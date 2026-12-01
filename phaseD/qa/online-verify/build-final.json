@@ -1,0 +1,76 @@
+[
+  {
+    "project": "phocang",
+    "sha": "1ad88c96415040a42b6d96721d2ad53d924cc37e",
+    "out": "C:/Users/Admin/AppData/Local/Temp/hp-online-verify-phocang-final",
+    "summary": {
+      "files": 2648,
+      "totalBytes": 1354689328,
+      "totalMB": 1291.9,
+      "largest": {
+        "path": "assets/lechan.glb.part0",
+        "MB": 24
+      },
+      "by": {
+        "bin": {
+          "files": 257,
+          "bytes": 14483587
+        },
+        "code": {
+          "files": 522,
+          "bytes": 10390045
+        },
+        "hlod": {
+          "files": 1684,
+          "bytes": 78467570
+        },
+        "glb": {
+          "files": 181,
+          "bytes": 1251347044
+        },
+        "gen": {
+          "files": 4,
+          "bytes": 1082
+        }
+      }
+    },
+    "errors": []
+  },
+  {
+    "project": "haiphong3d",
+    "sha": "ebfdae4321c415df38998a670815e3c12b3d6221",
+    "out": "C:/Users/Admin/AppData/Local/Temp/hp-online-verify-haiphong3d-final",
+    "summary": {
+      "files": 2648,
+      "totalBytes": 1354666834,
+      "totalMB": 1291.9,
+      "largest": {
+        "path": "assets/lechan.glb.part0",
+        "MB": 24
+      },
+      "by": {
+        "bin": {
+          "files": 257,
+          "bytes": 14483587
+        },
+        "code": {
+          "files": 522,
+          "bytes": 10367551
+        },
+        "hlod": {
+          "files": 1684,
+          "bytes": 78467570
+        },
+        "glb": {
+          "files": 181,
+          "bytes": 1251347044
+        },
+        "gen": {
+          "files": 4,
+          "bytes": 1082
+        }
+      }
+    },
+    "errors": []
+  }
+]

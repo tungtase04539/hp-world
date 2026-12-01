@@ -1,0 +1,12 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js"}}</script>
+<link rel="stylesheet" href="/css/coach.css">
+<style>body{margin:0;background:#e9e2ce;color:#163448;font:16px system-ui}header{padding:24px;background:#163448;color:white}main{padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}button{padding:20px;border-radius:12px;border:2px solid #48748b;background:#fff;color:#163448;font:inherit}.hud-group{padding:16px;border:1px solid #48748b}.hud-body[hidden]{display:none}@media(max-width:600px){main{grid-template-columns:1fr}}</style>
+<header>KIỂM ĐỊNH VỊ TUT-A · FIXTURE UI<br><small>Ảnh kiểm bộ chỉ dẫn; không phải ảnh hoàn thành nhiệm vụ trong phố.</small></header><main id="controls"></main>
+<script type="module">
+import {createCoach} from '/js/coach/index.js';
+import {STEPS} from '/js/coach/catalog.js';
+const main=document.querySelector('main');
+window.coach=createCoach({world:{point(){},clear(){},project:p=>p}});window.steps=STEPS;
+window.showStep=id=>{const s=STEPS.find(s=>s.id===id);main.replaceChildren();const b=document.createElement('button');b.dataset.coach=s.target;b.textContent=s.target;main.append(b);window.coach.point(s.world?{x:2,y:.3,z:.5}:s.target,{text:s.text,key:s.key,pulse:true,world:s.world,dim:!s.world});};
+</script></html>

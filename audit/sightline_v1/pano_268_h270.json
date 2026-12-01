@@ -1,0 +1,28 @@
+{
+ "id": "pano_268_h270",
+ "x": 347.8,
+ "z": -394.1,
+ "near": {
+  "d": 7.46,
+  "name": "v2_minhkhai6t",
+  "kind": "cellKept",
+  "b": -1,
+  "flags": "",
+  "y": 3.52,
+  "off": -4,
+  "el": 10,
+  "fpAt": -1,
+  "fpAtFlags": ""
+ },
+ "f8h": 0.333,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "building_near",
+ "gameBlockerInReal": "yes",
+ "place": "open_street",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 10,
+ "confidence": 0.72,
+ "note": "Real shows a large seafood-restaurant shop front filling the centre, ~10 m away across a bike-parking forecourt.",
+ "usd": 0.0014493719999999998
+}

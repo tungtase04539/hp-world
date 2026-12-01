@@ -1,0 +1,89 @@
+/* Out-Landing-PC / Out-Landing-Phone, shared geometry in both themes. */
+html,body{margin:0}
+#welcome{position:fixed;inset:0;z-index:65;overflow:auto;background:radial-gradient(900px 520px at 88% -8%,var(--accent-soft),transparent 70%),radial-gradient(700px 480px at -10% 30%,var(--sun-soft),transparent 70%),var(--bg);scroll-behavior:smooth;line-height:1.5}
+#welcome[hidden]{display:none}
+#welcome a{text-decoration:none}
+.brand-header{position:sticky;top:0;z-index:5;padding:var(--space-3) clamp(16px,4vw,40px)}
+.brand-nav{max-width:1200px;margin:auto;min-height:64px;padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);border-radius:var(--radius-pill);display:flex;align-items:center;gap:var(--space-2) var(--space-4);background:var(--glass-solid);border:1px solid var(--line);box-shadow:var(--shadow-1)}
+.brand-nav-links{display:flex;gap:var(--space-1);margin:0 auto 0 var(--space-2)}
+#welcome .out-mark.u3-brand-lockup{padding:0;background:none;border-radius:0}
+#welcome .out-mark.u3-brand-lockup>img{width:44px;height:44px;border-radius:0;box-shadow:none}
+.brand-nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--ink);font-size:15px;font-weight:600;border-radius:var(--radius-pill)}
+.brand-nav-links a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+#brandMenu{display:none}
+.brand-hero{max-width:1200px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,40px) clamp(40px,6vw,72px);display:flex;flex-wrap:wrap;align-items:center;gap:clamp(24px,4vw,48px)}
+.brand-copy{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:var(--space-5)}
+.brand-status{align-self:flex-start;color:var(--green)}
+.brand-copy h1{margin:0;font:800 clamp(36px,4.4vw,58px)/1.06 var(--font-display);letter-spacing:-.02em}
+.brand-copy h1 em{font-style:normal;color:var(--accent-ink)}
+.brand-copy>p{margin:0;max-width:34rem;font-size:clamp(16px,1.3vw,18px);line-height:1.65;color:var(--ink-2)}
+.brand-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-1)}
+.brand-actions .u3-button{height:56px;font-size:16px}
+.brand-note{display:flex;align-items:center;gap:var(--space-2);font-size:14px;line-height:20px;color:var(--ink-2)}
+.brand-note svg{color:var(--teal)}
+.brand-copy .brand-entry-status{font-size:14px;line-height:20px;color:var(--alert);margin:0}
+.brand-entry-status:empty{display:none}
+.brand-visual{flex:1.45 1 480px;min-width:0;margin:0;position:relative}
+.brand-art{display:block;aspect-ratio:16/10;overflow:hidden;border-radius:var(--radius-panel);border:1px solid var(--line);box-shadow:var(--shadow-2);background:var(--bg-deep)}
+.brand-art img{width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.brand-location{position:absolute;left:clamp(12px,2vw,20px);bottom:clamp(12px,2vw,20px);display:flex;align-items:center;gap:var(--space-3);padding:10px 16px 10px 10px;border-radius:var(--radius-card);border:1px solid var(--line);background:var(--glass-solid);box-shadow:var(--shadow-1)}
+.brand-location .out-well{width:40px;height:40px;border-radius:50%}
+.brand-location>span:last-child{display:flex;flex-direction:column}
+.brand-location small{color:var(--ink-2);font-size:13px}
+.brand-location strong{font:700 17px/22px var(--font-display)}
+.brand-features,.brand-daynight,.brand-faq{max-width:1200px;margin:auto;padding:0 clamp(16px,4vw,40px) clamp(48px,7vw,88px)}
+#welcome h2{font:800 clamp(28px,2.6vw,36px)/1.15 var(--font-display);letter-spacing:-.01em;margin:0 0 var(--space-6)}
+.brand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.brand-grid article{display:flex;flex-direction:column;gap:var(--space-3)}
+.brand-grid article:nth-child(2) .out-well{color:var(--sun-ink);background:var(--sun-soft)}
+.brand-grid article:nth-child(3) .out-well{color:var(--teal);background:var(--teal-soft)}
+.brand-daynight .out-card{display:flex;flex-direction:column;gap:var(--space-4);padding:clamp(24px,4vw,48px);background:linear-gradient(90deg,var(--glass-solid) 15%,color-mix(in srgb,var(--glass-solid) 92%,transparent)),var(--out-hero) center/cover}
+.brand-daynight h2{margin:0!important}
+.brand-daynight p{max-width:48rem}
+.brand-daynight .out-chip{align-self:flex-start}
+.brand-theme-picks{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.brand-theme-picks [aria-pressed=true]{color:var(--on-accent);background:var(--accent)}
+.brand-faq details{padding:var(--space-4) 0;border-bottom:1px solid var(--line)}
+.brand-faq summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.brand-faq details p{color:var(--ink-2);line-height:1.65;margin:var(--space-2) 0}
+.brand-footer{max-width:1200px;margin:auto;display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3) var(--space-6);border-top:1px solid var(--line);padding:var(--space-6) clamp(16px,4vw,40px) var(--space-10);font-size:13px;color:var(--ink-2)}
+.brand-footer a{min-width:44px;min-height:44px;display:flex;align-items:center}
+.brand-footer [aria-disabled=true]{color:var(--ink-2);cursor:default}
+#brandGuideFooter{display:none}
+.brand-stats{display:none}
+@media(max-width:1000px) and (min-width:701px){.brand-hero{flex-wrap:nowrap}.brand-copy{flex-basis:44%}.brand-visual{flex-basis:50%}.brand-nav-links a{padding:0 8px;font-size:13px}.brand-nav{gap:8px}.brand-actions .u3-button{font-size:14px;padding:0 18px}}
+@media(max-width:700px){
+ .brand-header{position:absolute;top:0;left:0;right:0;padding:max(16px,env(safe-area-inset-top)) var(--space-4) 0}
+ .brand-nav{border:0;box-shadow:none;background:transparent!important;padding:0;backdrop-filter:none!important;gap:var(--space-2);flex-wrap:wrap}
+ .brand-nav .out-mark{font-size:19px;margin-right:auto;border-radius:var(--radius-pill);background:var(--glass-solid);border:1px solid var(--line);padding:4px 14px 4px 4px;gap:var(--space-2)}
+ .brand-nav .out-mark img{width:40px;height:40px}
+ .brand-nav-play{display:none}
+ #brandMenu{display:flex}
+ .brand-nav-links{display:none;order:5;flex-basis:100%;margin:0;padding:var(--space-2);background:var(--glass-solid);border:1px solid var(--line);border-radius:var(--radius-card)}
+ .brand-nav-links.is-open{display:flex;flex-direction:column}
+ .brand-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:844px;min-height:max(844px,100svh);padding:300px var(--space-4) 124px;overflow:hidden}
+ .brand-visual{position:absolute;inset:0;z-index:-1;pointer-events:none}
+ .brand-art{height:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+ .brand-art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 25%,transparent) 26%,var(--bg) 52%)}
+ .brand-art img{object-position:center 30%;height:62%}
+ .brand-location{display:none}
+ .brand-copy{gap:var(--space-4)}
+ .brand-copy h1{font-size:36px;line-height:40px;letter-spacing:-.01em}
+ .brand-copy>p{font-size:16px;line-height:24px}
+ .brand-copy .brand-status{font-size:13px}
+ .brand-actions{display:contents}
+ .brand-account{width:100%;order:6;height:52px}
+ #brandPlay{position:absolute;left:var(--space-4);right:var(--space-4);bottom:56px;width:calc(100% - 32px);height:56px}
+ .brand-note{position:absolute;bottom:var(--space-5);left:var(--space-4);right:var(--space-4);font-size:12px;justify-content:center;gap:6px;line-height:16px}
+ .brand-note svg{width:16px;height:16px}
+ .brand-stats{display:flex;list-style:none;padding:0;margin:0;gap:var(--space-2)}
+ .brand-stats li{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--radius-card);border:1px solid var(--line);background:var(--glass-solid)}
+ .brand-stats strong{font:700 20px/22px var(--font-data);color:var(--accent-ink)}
+ .brand-stats span{font-size:12px;line-height:16px;color:var(--ink-2)}
+ .brand-entry-status{order:7}
+ .brand-grid{grid-template-columns:1fr}
+ .brand-features{padding-top:var(--space-10)}
+ .brand-footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.brand-stats li{padding:10px 8px}.brand-note{font-size:11px}.brand-copy h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){#welcome{scroll-behavior:auto}}

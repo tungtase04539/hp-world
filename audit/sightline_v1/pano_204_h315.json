@@ -1,0 +1,28 @@
+{
+ "id": "pano_204_h315",
+ "x": -522.9,
+ "z": -27.2,
+ "near": {
+  "d": 5.31,
+  "name": "real_shop_signs_1",
+  "kind": "obj",
+  "b": -1,
+  "flags": "",
+  "y": 3.14,
+  "off": 20,
+  "el": 10,
+  "fpAt": 20218,
+  "fpAtFlags": "GOOGLE|LOT|EDIT"
+ },
+ "f8h": 0.905,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "open",
+ "gameBlockerInReal": "no",
+ "place": "riverside",
+ "lanesInCentre": "none",
+ "realOpenGround": "water",
+ "realNearDistM": 60,
+ "confidence": 0.9,
+ "note": "Riverside promenade; centre band shows river and opposite-bank buildings, no near blocker.",
+ "usd": 0.0012087719999999999
+}

@@ -1,0 +1,32 @@
+{
+  "poles": {
+    "state": {
+      "bytes": 206449,
+      "sha256": "8344fb6b45b96faf6addf70ac0c416ae0d37608c49e689a7a3df4b51681c8c5d"
+    },
+    "tape": {
+      "bytes": 17255,
+      "sha256": "9fefb674f51da5288dc61a23ae823186e981a2fccbc60e0f3726a72e54aabfc3"
+    },
+    "calls": 588
+  },
+  "wires": {
+    "state": {
+      "bytes": 128792,
+      "sha256": "1b62590d4e298d1eeeadd4b44c7e2676494a5568fbeb650a897b2a76f5d496b3"
+    },
+    "tape": {
+      "bytes": 115292,
+      "sha256": "eade334897aa3e2f9e89d7b26f2fc3e7ee9f49ed62feded80883218325f81ec2"
+    },
+    "calls": 2243
+  },
+  "raw": {
+    "bytes": 20198,
+    "sha256": "f2b1d6b4e62f9d8e7453a14e7091fc7de8c22be11aebef1673460848c58fd7e2"
+  },
+  "seating": {
+    "bytes": 3082,
+    "sha256": "687c7c885ca1f8863d66fe2f4f536df04b9dd226be4dab343fb906aec0273cb5"
+  }
+}

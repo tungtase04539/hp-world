@@ -1,0 +1,28 @@
+{
+ "id": "pano_308_h225",
+ "x": -534.8,
+ "z": -673.6,
+ "near": {
+  "d": 3.81,
+  "name": "fab#572",
+  "kind": "fab",
+  "b": 572,
+  "flags": "GOOGLE|PANO|EDIT",
+  "y": 2,
+  "off": 8,
+  "el": -3,
+  "fpAt": 572,
+  "fpAtFlags": "GOOGLE|PANO|EDIT"
+ },
+ "f8h": 1,
+ "cfg": "b1a06ca294|t1",
+ "realCentre": "wall_or_fence_near",
+ "gameBlockerInReal": "yes",
+ "place": "inside_gate_or_yard",
+ "lanesInCentre": "none",
+ "realOpenGround": "none",
+ "realNearDistM": 4.5,
+ "confidence": 0.85,
+ "note": "Yellow boundary wall with plants fills the centre band about 4-5 m ahead; building behind.",
+ "usd": 0.0015429719999999999
+}

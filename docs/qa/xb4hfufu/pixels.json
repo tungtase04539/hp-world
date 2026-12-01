@@ -1,0 +1,150 @@
+{
+  "method": "RGB>=250 in all channels; luminance=linear-sRGB Rec.709 [0,1]; speckles=center >12 display-luma below second darkest four-connected neighbor. SwiftShader cannot establish real-GPU look acceptance.",
+  "roiHotspot": {
+    "x": 520,
+    "y": 335,
+    "w": 120,
+    "h": 100
+  },
+  "roiPlaza": {
+    "x": 180,
+    "y": 320,
+    "w": 620,
+    "h": 70
+  },
+  "offAfterReusesBefore": true,
+  "rows": [
+    {
+      "phase": "before",
+      "flag": "on",
+      "file": "hotspot_before/baseline_on_T3/hotspot.png",
+      "width": 1280,
+      "height": 720,
+      "regions": {
+        "hotspot": {
+          "box": {
+            "x": 520,
+            "y": 335,
+            "w": 120,
+            "h": 100
+          },
+          "clipped": 0,
+          "maxLuminance": 0.1543342936562219,
+          "meanLuminance": 0.05130066783850624,
+          "speckles": 35
+        },
+        "plaza": {
+          "box": {
+            "x": 180,
+            "y": 320,
+            "w": 620,
+            "h": 70
+          },
+          "clipped": 0,
+          "maxLuminance": 0.16033637687166735,
+          "meanLuminance": 0.047529633992045524,
+          "speckles": 151
+        }
+      }
+    },
+    {
+      "phase": "before",
+      "flag": "off",
+      "file": "hotspot_before/off_T3/hotspot.png",
+      "width": 1280,
+      "height": 720,
+      "regions": {
+        "hotspot": {
+          "box": {
+            "x": 520,
+            "y": 335,
+            "w": 120,
+            "h": 100
+          },
+          "clipped": 0,
+          "maxLuminance": 0.1426111178731172,
+          "meanLuminance": 0.04671557168355221,
+          "speckles": 35
+        },
+        "plaza": {
+          "box": {
+            "x": 180,
+            "y": 320,
+            "w": 620,
+            "h": 70
+          },
+          "clipped": 0,
+          "maxLuminance": 0.11384566915242403,
+          "meanLuminance": 0.044275123762264154,
+          "speckles": 149
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "flag": "on",
+      "file": "final_t3/on_T3/hotspot.png",
+      "width": 1280,
+      "height": 720,
+      "regions": {
+        "hotspot": {
+          "box": {
+            "x": 520,
+            "y": 335,
+            "w": 120,
+            "h": 100
+          },
+          "clipped": 0,
+          "maxLuminance": 0.1543342936562219,
+          "meanLuminance": 0.05130066783850624,
+          "speckles": 35
+        },
+        "plaza": {
+          "box": {
+            "x": 180,
+            "y": 320,
+            "w": 620,
+            "h": 70
+          },
+          "clipped": 0,
+          "maxLuminance": 0.16033637687166735,
+          "meanLuminance": 0.047529633992045524,
+          "speckles": 151
+        }
+      }
+    },
+    {
+      "phase": "after",
+      "flag": "off",
+      "file": "hotspot_before/off_T3/hotspot.png",
+      "width": 1280,
+      "height": 720,
+      "regions": {
+        "hotspot": {
+          "box": {
+            "x": 520,
+            "y": 335,
+            "w": 120,
+            "h": 100
+          },
+          "clipped": 0,
+          "maxLuminance": 0.1426111178731172,
+          "meanLuminance": 0.04671557168355221,
+          "speckles": 35
+        },
+        "plaza": {
+          "box": {
+            "x": 180,
+            "y": 320,
+            "w": 620,
+            "h": 70
+          },
+          "clipped": 0,
+          "maxLuminance": 0.11384566915242403,
+          "meanLuminance": 0.044275123762264154,
+          "speckles": 149
+        }
+      }
+    }
+  ]
+}

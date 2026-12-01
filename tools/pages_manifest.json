@@ -1,0 +1,3160 @@
+{
+  "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
+  "include": [
+    {"glob": "content/traffic/hvt_turnaround.json", "why": "HVT1: original bilingual construction boundary and return sign"},
+    {"glob": "content/places/info.json", "why": "LMSIGN1: original bilingual landmark reader; research sources stay off the client"},
+    {
+      "glob": "assets/npcm/portraits/guide_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/guide_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/thao_hoa_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/thao_hoa_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/coba_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/coba_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_minh_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_minh_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_nu_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_nu_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_hong_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_hong_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/dieu_bt_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/dieu_bt_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/loc_ho_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/loc_ho_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/captain_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/captain_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_lam_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_lam_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/hue_nhanghi_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/hue_nhanghi_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/sau_bien3_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/sau_bien3_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/uikit/activities/pins/*.svg",
+      "why": "Fishing map pins (day/night, 24/48), built in js/life2.js; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/icons/*.svg",
+      "why": "Fishing float, reel and rod UI icons; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-doi-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-ro-phi-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-chep-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-bong-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-cuon-day-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-day-dieu-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-do-cao-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-gio-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-tha-day-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-tha-dieu-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-en-512.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-en-256.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-phuong-512.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-phuong-256.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/brand/ui3-out/hero-day.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/hero-night.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-day.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-night.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-wide-day.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-wide-night.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-nhahat.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-cau.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-cang.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-lechan.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-nhaken.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-phuong.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/wall-day.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/wall-night.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/entry-female.webp",
+      "why": "UI3 entry portrait of the default N1 character, cropped from the original GPT concept sheet; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/entry-male.webp",
+      "why": "UI3 entry portrait of the default N1 character, cropped from the original GPT concept sheet; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-day-vi.webp",
+      "why": "Original HTML-rendered Vietnamese/English photo signature and owned title labels; no canvas text shaping"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-day-en.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-night-vi.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-night-en.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/wall-day.webp",
+      "why": "P-SHELL original owner-generated daytime phone wallpaper"
+    },
+    {
+      "glob": "assets/ui3/wall-night.webp",
+      "why": "P-SHELL original owner-generated nighttime phone wallpaper"
+    },
+    {
+      "glob": "assets/ui3/icons.svg",
+      "why": "UI3 original design icon sprite shared by phone, HUD and entry screens"
+    },
+    {
+      "glob": "content/tour/intros.json",
+      "why": "TOUR-CAM original landmark camera paths"
+    },
+    {
+      "glob": "assets/tour/*.svg",
+      "why": "Original procedural tour stamp icon"
+    },
+    {
+      "glob": "content/tour/*.json",
+      "why": "Original tour souvenir and fact catalogs"
+    },
+    {
+      "glob": "content/tour/postcard.json",
+      "why": "Local tour postcard bilingual template"
+    },
+    {
+      "glob": "assets/story/v2/*.svg",
+      "why": "Original procedural illustrations for the approved V2 story"
+    },
+    {
+      "glob": "assets/talent/*.svg",
+      "why": "Original talent phone and branch icons"
+    },
+    {
+      "glob": "content/talent/story/*.{js,json}",
+      "why": "Talent story overlay and bilingual original text"
+    },
+    {
+      "glob": "content/talent/group/*.js",
+      "why": "Public talent mission catalog"
+    },
+    {
+      "glob": "assets/uikit/avatars/male.svg",
+      "why": "D12b original player portrait, generated with UI kit"
+    },
+    {
+      "glob": "assets/uikit/avatars/female.svg",
+      "why": "D12b original player portrait, generated with UI kit"
+    },
+    {
+      "glob": "assets/horizon/land.png",
+      "why": "Open ESA WorldCover CC BY 4.0 palette with ODbL roof/road overlays; immutable paired storage asset"
+    },
+    {
+      "glob": "assets/horizon/classes.png",
+      "why": "ESA WorldCover 2021 class codes, CC BY 4.0; no satellite photographs"
+    },
+    {
+      "glob": "assets_lite/horizon/land.png",
+      "why": "40 m lite derivative of the attributed open WorldCover palette"
+    },
+    {
+      "glob": "assets_lite/horizon/classes.png",
+      "why": "Paired lite WorldCover classes, CC BY 4.0"
+    },
+    {
+      "glob": "content/horizon/manifest.json",
+      "why": "Open data horizon tile catalog; paired heavy payloads come from ASSETS_SHA"
+    },
+    {
+      "glob": "content/horizon/LICENSE.txt",
+      "why": "ODbL derived geographic database notice and ESA WorldCover attribution"
+    },
+    {
+      "glob": "content/act3d/effect_words.json",
+      "why": "RG4c chess effect words, UiText table"
+    },
+    {
+      "glob": "content/act3d/xiangqi_labels.json",
+      "why": "TXP2b: bilingual xiangqi face labels registered by js/act3d/textures.js."
+    },
+    {
+      "glob": "content/shuttle/copy_b.json",
+      "why": "DACAU2B: bilingual net, daily and duo copy registered by shuttle-modes."
+    },
+    {
+      "glob": "content/shuttle/copy_c.json",
+      "why": "DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag."
+    },
+    {
+      "glob": "content/shuttle/copy.json",
+      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder."
+    },
+    {
+      "glob": "content/nq/**/*.json",
+      "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"
+    },
+    {
+      "glob": "content/lm/thptnq_signs.json",
+      "why": "THPT Ngo Quyen campus sign copy, registered by js/lm/thptnq_detail.js; original procedural landmark artwork."
+    },
+    {
+      "glob": "content/lm/thcsnq_signs.json",
+      "why": "THCS Ngô Quyền public-school sign copy, registered by js/lm/thcsnq_materials.js; original procedural landmark artwork."
+    },
+    {
+      "glob": "content/lm/cvhkhu2_signs.json",
+      "why": "Viet Tiep cultural-arch sign copy, imported by js/lm/viettiep.js; original procedural landmark artwork."
+    },
+    {
+      "glob": "assets/facades/manifest.json",
+      "why": "generated facade module layout and TIER atlas dimensions"
+    },
+    {
+      "glob": "assets/facades/full.png",
+      "why": "generated upper-floor RGB atlas, opaque image; existing shared facade material"
+    },
+    {
+      "glob": "assets/facades/full-mask.png",
+      "why": "semantic WALL/GLASS/KEEP masks in an opaque PNG red channel"
+    },
+    {
+      "glob": "assets/facades/lite.png",
+      "why": "TIER lite generated upper-floor RGB atlas"
+    },
+    {
+      "glob": "assets/facades/lite-mask.png",
+      "why": "TIER lite semantic facade masks"
+    },
+    {
+      "glob": "index.html",
+      "why": "trang game (importmap three → lib/, nạp js/main.js, css/style.css, manifest.json)"
+    },
+    {
+      "glob": "cam-nang/index.html",
+      "why": "cẩm nang cư dân mới song ngữ, trang tĩnh dẫn từ trang đầu và điện thoại"
+    },
+    {
+      "glob": "nhat-ky/index.html",
+      "why": "SITE1 21/11: trang Nhật ký phát triển song ngữ (dữ liệu js/site/devlog_data.js), dẫn từ trang đầu"
+    },
+    {
+      "glob": "gop-y/index.html",
+      "why": "SITE1 21/11: trang Góp ý tưởng song ngữ (gửi vào public.idea_box qua khoá anon, chỉ INSERT; tools/site1/idea_box.sql)"
+    },
+    {
+      "glob": "css/**/*.css",
+      "why": "css/style.css — index.html <link rel=stylesheet>"
+    },
+    {
+      "glob": "js/gfx/sampler_budget.json",
+      "why": "sampler budget imported by js/gfx/caps.js"
+    },
+    {
+      "glob": "js/**/*.js",
+      "why": "toàn bộ mã game: import tĩnh từ js/main.js + import động js/net/*.js, js/ui/chat.js (khi có ?server=), Worker module js/facade_atlas_worker.js, js/net/net_worker.js; netprobe.html dùng js/shared/*.js"
+    },
+    {
+      "glob": "lib/**/*.js",
+      "why": "three.module.js + lib/jsm/** (importmap 'three' và 'three/addons/')"
+    },
+    {
+      "glob": "manifest.json",
+      "why": "PWA manifest — index.html <link rel=manifest>"
+    },
+    {
+      "glob": "sw.js",
+      "why": "Service Worker cache GLB — js/main.js đăng ký './sw.js' trên https"
+    },
+    {
+      "glob": "privacy.html",
+      "why": "Đợt 0 (D0-12): trang chính sách dữ liệu / quyền riêng tư — index.html (chân màn tiêu đề) + js/net/net.js (hộp khai tuổi, hàng chờ xoá tài khoản) mở"
+    },
+    {
+      "glob": "assets/fonts/*.woff2",
+      "why": "UI3: Baloo 2, Be Vietnam Pro, Saira Condensed and fourteen Noto Serif TC chess glyphs — same-origin WOFF2 subsets, css/ui3/fonts.css; immutable bytes require a new URL when changed"
+    },
+    {
+      "glob": "assets/fonts/LICENSES/*.txt",
+      "why": "SIL OFL 1.1 licenses for all self-hosted UI3 font families, including the chess subset"
+    },
+    {
+      "glob": "assets/fonts/OFL.txt",
+      "why": "giấy phép SIL OFL 1.1 của Be Vietnam Pro — OFL buộc phát hành kèm phông"
+    },
+    {
+      "glob": "assets/icons/icon.svg",
+      "why": "Đợt 0 (D0-11): biểu tượng vector — manifest.json icons"
+    },
+    {
+      "glob": "assets/icons/icon-32.png",
+      "why": "Đợt 0 (D0-11): favicon PNG — index.html <link rel=icon> (ảnh tự vẽ bằng tools/gen_icons.mjs, không phải ảnh chụp)"
+    },
+    {
+      "glob": "assets/icons/apple-touch-icon.png",
+      "why": "Đợt 0 (D0-11): biểu tượng màn hình chính iOS — index.html <link rel=apple-touch-icon> (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/icons/icon-192.png",
+      "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/icons/icon-512.png",
+      "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "assets/nq/school_photos/school_wall.jpg",
+      "why": "NQCLASS2 owner school photo crops (14/11/2026); provenance assets/nq/school_photos/PROVENANCE.json."
+    },
+    {
+      "glob": "assets/nq/namesakes/hoang_ngoc_phach.jpg",
+      "why": "NQDANHNHAN1 public-domain 1933 portrait, owner approved 16/11/2026; provenance assets/nq/namesakes/PROVENANCE.json."
+    },
+    {
+      "glob": "assets/nq/teacher/co_giao_aodai.glb.bin",
+      "why": "TEACHER1 19/11/2026: original ao dai teacher model (own GPT Image concept -> Meshy); assets/nq/teacher/PROVENANCE.json provenance"
+    },
+    {
+      "glob": "assets_lite/nq/teacher/co_giao_aodai.glb.bin",
+      "why": "TEACHER1 19/11/2026: original ao dai teacher model (own GPT Image concept -> Meshy); assets/nq/teacher/PROVENANCE.json provenance; lite tier copy"
+    },
+    {
+      "glob": "assets/nhahat_portrait.jpg",
+      "why": "LMPROC đợt 2 (23/10/2026): chân dung Chủ tịch Hồ Chí Minh bản màu trên mặt tiền Nhà hát lớn tự dựng (js/lm/nhahat.js) — thu nhỏ đều từ assets/img_bacho.jpg = ảnh đã dập vào nhahat.glb (KNOWLEDGE §5.6), chủ dự án chấp nhận rủi ro"
+    },
+    {
+      "glob": "assets/icons/icon-maskable-512.png",
+      "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
+    },
+    {
+      "glob": "content/npc4/idle_male_m{1,2}.json",
+      "why": "NPCIDLE3 reviewed Meshy male idle shortlist; compact numeric motion only."
+    },
+    {
+      "glob": "content/npc4/idle_n1.json",
+      "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only."
+    },
+    {
+      "glob": "content/npc4/expand.json",
+      "why": "B4 QA occupational NPC catalog, schedules, clip names and pinned assets inventory."
+    },
+    {
+      "glob": "content/match4v4/*.json",
+      "why": "LT4V4 shared fixed team phrases and praise; original bilingual content."
+    },
+    {
+      "glob": "content/dot3q/*.json",
+      "why": "Existing authoritative quest NPC schedules and public metadata required by the N4 adapter."
+    },
+    {
+      "glob": "content/discover/spots.json",
+      "why": "S30 reviewed bilingual experience anchors shared by game map and resident guide."
+    },
+    {
+      "glob": "content/schools/*.json",
+      "why": "SCHOOLS2011 school names and 20/11 banner text for js/schools"
+    },
+    {
+      "glob": "content/audio/*.json",
+      "required": false,
+      "why": "internal audio metadata; recordings remain on pinned assets storage"
+    },
+    {
+      "glob": "terms.html",
+      "why": "D5 bilingual demo page"
+    },
+    {
+      "glob": "download.html",
+      "why": "D5 bilingual demo page"
+    },
+    {
+      "glob": "assets/brand/OFL.txt",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/apple-touch.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/avatar.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/community-cover.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/demo-poster.jpg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/favicon.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/foliage.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-1.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-2.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/game-3.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/icon-192.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/icon-512.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-1520.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-380.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light-760.png",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/logo-1-light.svg",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/mark-1.webp",
+      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+    },
+    {
+      "glob": "assets/brand/maskable-512.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/og-tri-an.jpg",
+      "why": "OG1: approved seasonal share card rendered from project fonts and art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/og.jpg",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/fullbleed-wide.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-wide.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-ultra.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-ultra.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-mobile.webp",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/brand/fullbleed-mobile.avif",
+      "why": "D7b masked original outpainting; docs/brand/D7b.md"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/achievement-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_fisher-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_guide-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_musician-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_photographer-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_quancoc-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_shipper-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_taxi-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_job_xeom-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_cafe-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_dock-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_market-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/C_map_station-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-flag-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-frame-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/club-shirt-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/coin-stack-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-club-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/map-event-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/merit-crystal-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/spin-ticket-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/sun-hat-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-128.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-128.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-256.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-256.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-64.png",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art/title-badge-64.webp",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/art.json",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/icons.json",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/LICENSE.txt",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/uikit/tokens.json",
+      "why": "D12a original UI kit; alpha derivatives documented in docs/uikit/provenance.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_shipper.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_xeom.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_taxi.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_quancoc.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_guide.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_photographer.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_fisher.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_job_musician.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_station.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_opera.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_quanhoa.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_lechan.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_lake.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_market.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_cathedral.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_postoffice.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_museum.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_bridge.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_port.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_dennghe.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_dinhhk.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/C_stamp_chuahang.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_man_ga.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_nghiem_buu.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_thao_hoa.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_loc_ho.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_truc_so.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_yen_tra.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_hien_lai.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_binh_giao.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_phuc_anh.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_sau_bien3.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "assets/art/cde/D_portrait_mai_nhac.webp",
+      "why": "CDE original UI derivative, exact SHA-256 in docs/art/CDE_runtime.json"
+    },
+    {
+      "glob": "lib/supabase/LICENSE.txt",
+      "why": "D9 pinned Supabase Auth SDK MIT notice"
+    },
+    {
+      "glob": "assets/brand/mark-1024.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-1024.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-512.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-512.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-256.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-256.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-128.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-128.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-64.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-64.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-32.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-32.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon-16.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon-32.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon-48.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon.ico",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/maskable-192.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "css/ui3/brand.css",
+      "why": "C-BRAND: F3 HTML lockup, shared UI3 tokens"
+    },
+    {
+      "glob": "content/v2/**/*.json",
+      "why": "Merged authored v2 rule, NPC, story and collection catalogs; original release content from the v2 packages"
+    },
+    {
+      "glob": "assets/v2/**/*.svg",
+      "why": "Merged original D1/D2 and v2 kit artwork; retain source provenance and all public content checks"
+    },
+    {
+      "glob": "assets/v2/**/*.json",
+      "why": "Merged original v2 icon and asset catalogs"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_05-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_06-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_07-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_08-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_09-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_10-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_11-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_12-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_13-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_14-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_15-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_16-256.png",
+      "why": "Merged original D5 fish artwork"
+    },
+    {
+      "glob": "css/v2/**/*.css",
+      "why": "Real G14 kit, I1 phone and producer styles"
+    },
+    {
+      "glob": "content/gfx/street_kit.json",
+      "why": "Authored geometry referenced by the real v2 transit table"
+    },
+    {
+      "glob": "lib/jsm/libs/basis/basis_transcoder.wasm",
+      "why": "Vendored Basis Universal decoder companion required by the v2 runtime; existing library provenance retained"
+    },
+    {
+      "glob": "content/gfx/material_residency.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/lod0.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/paints.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/lod2.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/materials.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/lod2.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/collective_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/highrise_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/f10_suburban.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/f11_estate.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/shopfront/shopfront_plugins.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/index.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/shopfront/index.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/type_rules.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/shopfront/shopfront_slot.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/shopfront.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/lm_materials.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/textures.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/civic.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/f12_roadside.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/fr_shop.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/fr_villa.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/market.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/port_warehouse.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/temple.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/tube_90s.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/tube_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/tube_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/civic.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/collective_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f10_suburban.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f11_estate.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f12_roadside.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/fr_shop.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/fr_villa.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/highrise_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/market.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/port_warehouse.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/temple.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_90s.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/look.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/seasons.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/species.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/leaf_light.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/understory.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/atlas_layout.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd1_ground_water.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd6_wet.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd5_ground.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/street_rules.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/sign_system.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XD1/data/lamps.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XD1/data/materials_tokens.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/cell_mix.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/material_residency.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/material_repairs.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/materials.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/proc_decals.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/materials.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XB7/MANIFEST.json",
+      "why": "RG2: XB7 hash list referenced by shipped look.json; repo-authored hash metadata, no art."
+    }
+  ],
+  "exclude": [
+    {
+      "glob": "js/shared/{grid,move}.js",
+      "why": "Server-only movement/AOI modules. D9 now ships textfilter for entry-name validation."
+    },
+    {
+      "glob": "lib/jsm/environments/RoomEnvironment.js",
+      "why": "không còn ai import (daynight.js nướng PMREM bầu trời thay)"
+    },
+    {
+      "glob": "lib/jsm/postprocessing/{OutputPass,RenderPass}.js",
+      "why": "post.js không dùng"
+    },
+    {
+      "glob": "lib/jsm/shaders/OutputShader.js",
+      "why": "chỉ OutputPass dùng"
+    },
+    {
+      "glob": "js/lm/_dummy.js",
+      "why": "LMPROC: bảng mẫu kiểm hạ tầng địa danh tự dựng (chỉ ?lmproc=dummy khi QA cục bộ) — không phát hành"
+    },
+    {
+      "glob": "js/shared/footprints.js",
+      "why": "Đợt 2 (D2-10): chỉ máy chủ dùng — dời người kẹt trong nhà (giải mã RB + LM_POLY/LM_PARTS); trình duyệt không import, giữ khỏi bản phát hành"
+    },
+    {
+      "glob": "js/gfx/kits/ao_sample_data.js",
+      "why": "No import, Worker, new URL or fetch path from index.html/privacy.html; no reference in another js module. Standalone repo-authored AO bake sample data, unused at runtime."
+    }
+  ],
+  "glb": {
+    "_doc": "GLB KHÔNG nằm trên nhánh code: lấy từ object git của commit ASSETS_SHA (js/assets.js, nhánh assets-storage) — không tải từ GitHub. Tập URL = tools/asset_urls.mjs collectGlbUrls (y như tools/check_assets.mjs) TRỪ IP_REMOVED (gỡ vì bản quyền, không phát hành). Mỗi URL chép cả assets/x.glb lẫn assets_lite/x.glb.",
+    "dirs": [
+      "assets/",
+      "assets_lite/"
+    ]
+  },
+  "deny": [
+    {
+      "glob": "audit/**",
+      "why": "ảnh Google Street View/Earth — CHỈ đối chiếu nội bộ (bản quyền 21/10/2026)"
+    },
+    {
+      "glob": "server/**",
+      "why": "máy chủ multiplayer chạy riêng; có cấu hình/vận hành"
+    },
+    {
+      "glob": "docs/**",
+      "why": "tài liệu nội bộ"
+    },
+    {
+      "glob": "tools/**",
+      "why": "công cụ dev (game không đọc lúc chạy)",
+      "exceptExactIncludes": true
+    },
+    {
+      "glob": "tests/**",
+      "why": "kiểm thử"
+    },
+    {
+      "glob": "proto/**",
+      "why": "nguyên mẫu dev"
+    },
+    {
+      "glob": "**/*.md",
+      "why": "tài liệu"
+    },
+    {
+      "glob": "**/*.log",
+      "why": "nhật ký đo"
+    },
+    {
+      "glob": "**/*.{jpg,jpeg,png,webp,gif,bmp,tif,tiff,heic,avif}",
+      "why": "ảnh raster: game không dùng ảnh rời — chặn mọi đường lọt ảnh Google",
+      "exceptExactIncludes": true
+    }
+  ],
+  "provenanceAcknowledged": [
+    {
+      "path": "js/guide.js",
+      "tokens": [
+        {
+          "text": "liên kết Google để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": "link Google to keep your character",
+          "maxHits": 1
+        }
+      ],
+      "why": "Chủ dự án yêu cầu cẩm nang giải thích đúng cách lưu nhân vật bằng dịch vụ đăng nhập; đây là chữ hướng dẫn tài khoản, không phải nguồn ảnh hoặc logo."
+    },
+    {
+      "path": "js/ui/game-hud.js",
+      "tokens": [
+        {
+          "text": "Lưu nhân vật · Google / mã khôi phục",
+          "maxHits": 1
+        },
+        {
+          "text": "Save character · Google / recovery code",
+          "maxHits": 1
+        }
+      ],
+      "why": "D12b: chủ dự án yêu cầu nút nhắc lưu nhân vật Google thành nút tròn (25/10/2026). Hai nhãn VI/EN mô tả dịch vụ lưu/liên kết tài khoản, không phải nguồn ảnh; không thêm logo dịch vụ."
+    },
+    {
+      "path": "js/ui/platform.js",
+      "tokens": [
+        {
+          "text": "Kênh nhóm (cần liên kết Google)",
+          "maxHits": 1
+        },
+        {
+          "text": "Party chat (Google link required)",
+          "maxHits": 1
+        },
+        {
+          "text": "Cả hai nhận khung trang trí khi bạn mới xong nhập môn và liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Both receive a decorative frame after your friend finishes onboarding and links Google.",
+          "maxHits": 1
+        }
+      ],
+      "why": "D11 được chủ dự án duyệt: tên dịch vụ đăng nhập trong hướng dẫn nhóm/mời bạn; không phải nguồn ảnh."
+    },
+    {
+      "path": "js/i18n.js",
+      "tokens": [
+        {
+          "text": "Google Open Buildings",
+          "maxHits": 2
+        }
+      ],
+      "why": "ghi công giấy phép bộ dữ liệu nhà Overture Maps (Google Open Buildings CC BY 4.0 — giấy phép BẮT BUỘC ghi tên nguồn); vi + en"
+    },
+    {
+      "path": "js/buildings_data.js",
+      "tokens": [
+        {
+          "text": "GOOGLE:",
+          "maxHits": 1
+        }
+      ],
+      "why": "cờ nguồn footprint FLAG.GOOGLE = nhà từ Google Open Buildings (bộ dữ liệu có giấy phép, qua Overture) — tên mã, không phải ảnh"
+    },
+    {
+      "path": "js/buildings_real.js",
+      "tokens": [
+        {
+          "text": "\"google\":",
+          "maxHits": 1
+        },
+        {
+          "text": "\"google_lot\":",
+          "maxHits": 1
+        }
+      ],
+      "why": "RB_META.stats.by_src: số nhà theo nguồn footprint (Google Open Buildings) — SINH bởi tools/process_buildings.mjs"
+    },
+    {
+      "path": "js/i18n_dot2.js",
+      "tokens": [
+        {
+          "text": "acctGoogle",
+          "maxHits": 16
+        },
+        {
+          "text": "Liên kết Google",
+          "maxHits": 2
+        },
+        {
+          "text": "liên kết Google",
+          "maxHits": 1
+        },
+        {
+          "text": "bằng Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Google sẽ biết bạn",
+          "maxHits": 1
+        },
+        {
+          "text": "Tài khoản Google này",
+          "maxHits": 1
+        },
+        {
+          "text": "đăng nhập Google để",
+          "maxHits": 1
+        },
+        {
+          "text": "tài khoản Google này",
+          "maxHits": 1
+        },
+        {
+          "text": "Đăng nhập Google không chạy",
+          "maxHits": 1
+        },
+        {
+          "text": "Link Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Sign in with Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Google will know",
+          "maxHits": 1
+        },
+        {
+          "text": "Google linked",
+          "maxHits": 1
+        },
+        {
+          "text": "This Google account",
+          "maxHits": 1
+        },
+        {
+          "text": "this Google account",
+          "maxHits": 1
+        },
+        {
+          "text": "Google sign-in",
+          "maxHits": 1
+        }
+      ],
+      "why": "Đợt 2 — đăng nhập/liên kết Google (chủ dự án duyệt DOT2_SPEC 23/10/2026: §7.1 + chuỗi §2.9 / mã lỗi API §2.1 có chữ Google). Tên dịch vụ đăng nhập, KHÔNG phải ghi chú nguồn ảnh (vi + en)."
+    },
+    {
+      "path": "js/shared/protocol.js",
+      "tokens": [
+        {
+          "text": "GOOGLE_DISABLED:\"google_disabled\"",
+          "maxHits": 1
+        },
+        {
+          "text": "GOOGLE_BAD_TOKEN:\"google_bad_token\"",
+          "maxHits": 1
+        },
+        {
+          "text": "GOOGLE_CONFLICT:\"google_conflict\"",
+          "maxHits": 1
+        },
+        {
+          "text": "GOOGLE_ALREADY_LINKED:\"google_already_linked\"",
+          "maxHits": 1
+        },
+        {
+          "text": "GOOGLE_NOT_LINKED:\"google_not_linked\"",
+          "maxHits": 1
+        }
+      ],
+      "why": "Đợt 2 — đăng nhập/liên kết Google (chủ dự án duyệt DOT2_SPEC 23/10/2026: §7.1 + chuỗi §2.9 / mã lỗi API §2.1 có chữ Google). Tên dịch vụ đăng nhập, KHÔNG phải ghi chú nguồn ảnh (mã lỗi API_ERR.GOOGLE_*)."
+    },
+    {
+      "path": "js/ui/account.js",
+      "tokens": [
+        {
+          "text": "accounts.google.com/gsi/client",
+          "maxHits": 1
+        },
+        {
+          "text": "window.google",
+          "maxHits": 1
+        },
+        {
+          "text": "r.google",
+          "maxHits": 1
+        },
+        {
+          "text": "S.google",
+          "maxHits": 3
+        },
+        {
+          "text": "\"google_conflict\"",
+          "maxHits": 1
+        },
+        {
+          "text": "\"google_not_linked\"",
+          "maxHits": 1
+        },
+        {
+          "text": "\"google_already_linked\"",
+          "maxHits": 1
+        },
+        {
+          "text": "acctGoogle",
+          "maxHits": 18
+        }
+      ],
+      "why": "Đợt 2 D2-4 — đăng nhập/liên kết Google (chủ dự án duyệt DOT2_SPEC 23/10/2026, cùng lý do commit 0ceff85): địa chỉ thư viện GIS §0.4 (chỉ nạp sau khi bấm + đồng ý), trường options.google §2.8, hàm session §2, mã lỗi API §2.1, khoá chuỗi §2.9. Tên dịch vụ đăng nhập, KHÔNG phải ghi chú nguồn ảnh; khoá máy đổi thành hp3d.gl."
+    },
+    {
+      "path": "js/net/session.js",
+      "tokens": [
+        {
+          "text": "ount:r.body.account,googleLinked:r.body.google",
+          "maxHits": 1
+        },
+        {
+          "text": "googleLinked:r.body.googleLinked}},async guest",
+          "maxHits": 1
+        },
+        {
+          "text": "st g=r.body&&r.body.google;return{...r,google:",
+          "maxHits": 1
+        },
+        {
+          "text": ".google;return{...r,google:typeof g===\"string\"",
+          "maxHits": 1
+        },
+        {
+          "text": "\"&&g?g:null}},async googleLink(idToken){const ",
+          "maxHits": 1
+        },
+        {
+          "text": "ed(\"POST\",\"/v1/auth/google/link\",{idToken:Stri",
+          "maxHits": 1
+        },
+        {
+          "text": "dy.already)}},async googleLogin(idToken){const",
+          "maxHits": 1
+        },
+        {
+          "text": "wait post(\"/v1/auth/google/login\",{idToken:Str",
+          "maxHits": 1
+        },
+        {
+          "text": "ody.account}},async googleUnlink(){const r=awa",
+          "maxHits": 1
+        },
+        {
+          "text": "ed(\"POST\",\"/v1/auth/google/unlink\",{},false);r",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "privacy.html",
+      "tokens": [
+        {
+          "text": ">Liên kết tài khoản Google:</b> khách dùng Sup",
+          "maxHits": 1
+        },
+        {
+          "text": " email, tên hay ảnh Google.",
+          "maxHits": 1
+        },
+        {
+          "text": " liên kết tài khoản Google</td><td>giữ tới khi",
+          "maxHits": 1
+        },
+        {
+          "text": ">Liên kết tài khoản Google</b> để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": " kết hoặc đăng nhập Google, trình duyệt chuyển",
+          "maxHits": 1
+        },
+        {
+          "text": "lưu email, tên, ảnh Google hay access token.",
+          "maxHits": 1
+        },
+        {
+          "text": " liên kết tài khoản Google</b>, bằng chứng đồn",
+          "maxHits": 1
+        },
+        {
+          "text": " liên kết tài khoản Google giữ nguyên nhân vật",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/brand.js",
+      "tokens": [
+        {
+          "text": "if($(\"brandGoogleLabel\"))",
+          "maxHits": 1
+        },
+        {
+          "text": "ang=lang;if($(\"brandGoogleLabel\"))$(\"brandGoog",
+          "maxHits": 1
+        },
+        {
+          "text": "ogleLabel\"))$(\"brandGoogleLabel\").textContent=",
+          "maxHits": 1
+        },
+        {
+          "text": "vi\"?\"Đăng nhập bằng Google\":\"Sign in with Goog",
+          "maxHits": 1
+        },
+        {
+          "text": "ogle\":\"Sign in with Google\"}$(\"brandLang\").onc",
+          "maxHits": 1
+        },
+        {
+          "text": "in)throw new Error(\"Google chưa sẵn sàng / Goo",
+          "maxHits": 1
+        },
+        {
+          "text": "gle chưa sẵn sàng / Google unavailable\");$(\"br",
+          "maxHits": 1
+        },
+        {
+          "text": "entityEntry();const google=document.createElem",
+          "maxHits": 1
+        },
+        {
+          "text": "teElement(\"button\");google.id=\"brandGoogle\";go",
+          "maxHits": 1
+        },
+        {
+          "text": "n\");google.id=\"brandGoogle\";google.type=\"butto",
+          "maxHits": 1
+        },
+        {
+          "text": "le.id=\"brandGoogle\";google.type=\"button\";googl",
+          "maxHits": 1
+        },
+        {
+          "text": "oogle.type=\"button\";google.className=\"pc-btn\";",
+          "maxHits": 1
+        },
+        {
+          "text": "Name=\"pc-btn\";const googleLabel=document.creat",
+          "maxHits": 1
+        },
+        {
+          "text": "eateElement(\"span\");googleLabel.id=\"brandGoogl",
+          "maxHits": 1
+        },
+        {
+          "text": "oogleLabel.id=\"brandGoogleLabel\";google.append",
+          "maxHits": 1
+        },
+        {
+          "text": "=\"brandGoogleLabel\";google.append(icon(\"save\")",
+          "maxHits": 1
+        },
+        {
+          "text": "append(icon(\"save\"),googleLabel);google.onclic",
+          "maxHits": 1
+        },
+        {
+          "text": "save\"),googleLabel);google.onclick=()=>identit",
+          "maxHits": 1
+        },
+        {
+          "text": "(\"brandPlay\").after(google);if(!PUBLIC_SOLO",
+          "maxHits": 1
+        },
+        {
+          "text": "pathname+u.search}});if($(\"brandGoogleLabel\"))$(\"brandGoogleLabel\").te",
+          "maxHits": 1
+        },
+        {
+          "text": "f($(\"brandGoogleLabel\"))$(\"brandGoogleLabel\").textContent=lang===\"vi\"?",
+          "maxHits": 1
+        },
+        {
+          "text": "ent=lang===\"vi\"?\"Đăng nhập bằng Google\":\"Sign in with Google\";$(\"brand",
+          "maxHits": 1
+        },
+        {
+          "text": "nhập bằng Google\":\"Sign in with Google\";$(\"brandMenu\").setAttribute(\"a",
+          "maxHits": 1
+        },
+        {
+          "text": "rySelectorAll(\"#brandPlay,#brandGoogle,[data-enter]\").forEach(b=>{b.di",
+          "maxHits": 2
+        },
+        {
+          "text": "!ctx){if(login)throw new Error(\"Google chưa sẵn sàng / Google unavaila",
+          "maxHits": 1
+        },
+        {
+          "text": "w Error(\"Google chưa sẵn sàng / Google unavailable\");$(\"brandAge\").sho",
+          "maxHits": 1
+        },
+        {
+          "text": "lick=()=>identityEntry());const google=document.createElement(\"button\"",
+          "maxHits": 1
+        },
+        {
+          "text": "ocument.createElement(\"button\");google.id=\"brandGoogle\";google.type=\"b",
+          "maxHits": 1
+        },
+        {
+          "text": "ement(\"button\");google.id=\"brandGoogle\";google.type=\"button\";google.cl",
+          "maxHits": 1
+        },
+        {
+          "text": "utton\");google.id=\"brandGoogle\";google.type=\"button\";google.className=",
+          "maxHits": 1
+        },
+        {
+          "text": "andGoogle\";google.type=\"button\";google.className=\"u3-button u3-button-",
+          "maxHits": 1
+        },
+        {
+          "text": "-secondary brand-account\";const googleLabel=document.createElement(\"sp",
+          "maxHits": 1
+        },
+        {
+          "text": "=document.createElement(\"span\");googleLabel.id=\"brandGoogleLabel\";goog",
+          "maxHits": 1
+        },
+        {
+          "text": "nt(\"span\");googleLabel.id=\"brandGoogleLabel\";google.append(icon(\"user-",
+          "maxHits": 1
+        },
+        {
+          "text": "ogleLabel.id=\"brandGoogleLabel\";google.append(icon(\"user-landing\"),goo",
+          "maxHits": 1
+        },
+        {
+          "text": "gle.append(icon(\"user-landing\"),googleLabel);google.onclick=()=>identi",
+          "maxHits": 1
+        },
+        {
+          "text": "on(\"user-landing\"),googleLabel);google.onclick=()=>identityEntry(true)",
+          "maxHits": 1
+        },
+        {
+          "text": "lector(\".brand-actions\").append(google);if(!PUBLIC_SOLO&&(new URLSearc",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner-authorized OAuth entry. UI3-OUT refreshes exact bounded contexts after DOM refactor; no provenance/image exemption."
+    },
+    {
+      "path": "js/entry.js",
+      "tokens": [
+        {
+          "text": "export async function googleLink(client){if(PUBLIC_SOLO)",
+          "maxHits": 1
+        },
+        {
+          "text": ");p.textContent=en?\"Google may already have a ",
+          "maxHits": 1
+        },
+        {
+          "text": "are never merged.\":\"Google có thể đã có nhân v",
+          "maxHits": 1
+        },
+        {
+          "text": "true,en?\"Sign in to Google character\":\"Dùng nh",
+          "maxHits": 1
+        },
+        {
+          "text": "ter\":\"Dùng nhân vật Google\"]]){const b=documen",
+          "maxHits": 1
+        },
+        {
+          "text": "ithOAuth({provider:\"google\",options:{redirectT",
+          "maxHits": 2
+        },
+        {
+          "text": "n.user.id){const useGoogle=await chooseAccount",
+          "maxHits": 1
+        },
+        {
+          "text": "eAccount(en);if(!useGoogle){const backup=JSON.",
+          "maxHits": 1
+        },
+        {
+          "text": "f(callbackError&&useGoogle){const r=await ctx.",
+          "maxHits": 1
+        },
+        {
+          "text": " nhân vật. Liên kết Google trong game để lưu.\"",
+          "maxHits": 1
+        },
+        {
+          "text": "our character. Link Google in game to save.\")}",
+          "maxHits": 1
+        },
+        {
+          "text": "import(\"./net/supabase.js\")).googleLink(client)",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/net/supabase.js",
+      "tokens": [
+        {
+          "text": "port async function googleLink(client){const{d",
+          "maxHits": 1
+        },
+        {
+          "text": "Identity({provider:\"google\",options:{redirectT",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/ui/save-character.js",
+      "tokens": [
+        {
+          "text": "port{identityClient,googleLink}from\"../net/sup",
+          "maxHits": 1
+        },
+        {
+          "text": "n?\"Save character · Google\":\"Lưu nhân vật · Go",
+          "maxHits": 1
+        },
+        {
+          "text": "le\":\"Lưu nhân vật · Google\");const text=docume",
+          "maxHits": 1
+        },
+        {
+          "text": "lient(o.body);await googleLink(client);const r",
+          "maxHits": 1
+        },
+        {
+          "text": ");if(r.ok){linked=r.googleLinked;root.hidden=l",
+          "maxHits": 1
+        },
+        {
+          "text": "ithOAuth({provider:\"google\",options:{redirectT",
+          "maxHits": 1
+        },
+        {
+          "text": "t.ok){linked=result.googleLinked;if(linked)roo",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "assets/fonts/LICENSES/noto-serif-tc-OFL.txt",
+      "tokens": [
+        {
+          "text": "Google",
+          "maxHits": 1
+        }
+      ],
+      "why": "OFL license attribution required for bundled font."
+    }
+  ],
+  "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
+  "qaOnlyStrip": [
+    {
+      "path": "js/act3d/seat.js",
+      "find": "{if(!qaAllowed()||!qa)return;module=await import('../../tests/fixtures/j13a_standing_adapter.mjs');loadedModules.add('/tests/fixtures/j13a_standing_adapter.mjs');}",
+      "replace": "{return;}",
+      "reason": "The standing adapter is a localhost QA fixture; release disables only that branch while dev retains its qaAllowed/qa guards"
+    }
+  ],
+  "signTextAllowed": [
+    "CA PHE",
+    "TAP HOA",
+    "SUA XE",
+    "NHA THUOC",
+    "BANH MI",
+    "DIEN NUOC",
+    "QUAN AN",
+    "THOI TRANG",
+    "TT THƯƠNG MẠI",
+    "TRÀ CHANH",
+    "KHU ẨM THỰC",
+    "KHU VUI CHƠI",
+    "SÂN KHẤU SỰ KIỆN",
+    "NGÂN HÀNG NHÀ NƯỚC",
+    "...BẢN",
+    "| LITE",
+    "| TIER",
+    "● ĐANG QUAY (",
+    "191 CẦU ĐẤT",
+    "AN TOÀN GIAO THÔNG LÀ HẠNH PHÚC CỦA MỌI NHÀ",
+    "ANH NGỮ",
+    "ANH NGỮ QUỐC TẾ",
+    "ÁO DÀI",
+    "ĂN VẶT",
+    "BÁN ĐẤT",
+    "BÁN TƯ VẤN HƯỚNG DẪN SỬ DỤNG THUỐC",
+    "BẢNG TIN",
+    "BÁNH CUỐN NÓNG",
+    "BÁNH CUỐN SƯỜN",
+    "BÁNH ĐA · BÚN · NEM CHUA",
+    "BÁNH ĐA CÁ RÔ ĐỒNG · XÔI CÁ · CHÁO CÁ",
+    "BÁNH ĐA CUA 30K",
+    "BÁNH ĐA CUA HẢI SẢN",
+    "BẢO HIỂM NHÀ TƯ NHÂN",
+    "BẢO HIỂM Ô TÔ",
+    "BẢO HIỂM SỨC KHỎE",
+    "BẢO HIỂM TÀU BIỂN",
+    "BAR RƯỢU",
+    "BÉ CHĂM NGOAN",
+    "BỂ BƠI",
+    "BỂ BƠI TƯNG BỪNG KHAI TRƯƠNG",
+    "BỀN ĐẸP MỌI THỜI TIẾT",
+    "BỆNH VIỆN QUỐC TẾ",
+    "BIA · NƯỚC GIẢI KHÁT",
+    "BILLIARD && COFFEE",
+    "BỘ MÔN THỂ HÌNH",
+    "BỘ PHẬN TIẾP NHẬN VÀ TRẢ KẾT QUẢ",
+    "BỘT CANH",
+    "BÚN CÁ",
+    "BÚN CHẢ",
+    "BÚN NGAN",
+    "CÀ PHÊ — SINH TỐ",
+    "CĂN HỘ VEN SÔNG",
+    "CẮT TÓC",
+    "CẦM ĐỒ",
+    "CẦM ĐỒ — MÁY NƯỚC NÓNG — BẢO HIỂM",
+    "CẤM ĐỔ RÁC",
+    "CẤM ĐỔ RÁC — ĐẤT DỰ ÁN",
+    "CẦM ĐỒ VAY NHANH",
+    "CÂY XĂNG",
+    "CĐ KINH TẾ",
+    "CHÀO MỪNG — CÁCH MẠNG THÁNG TÁM",
+    "CHÀO MỪNG — KỶ NIỆM",
+    "CHÀO MỪNG · TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HOÁ",
+    "CHÀO MỪNG NĂM HỌC MỚI",
+    "CHÀO MỪNG QUỐC KHÁNH 2 · 9",
+    "CHĂN GA GỐI",
+    "CHI CỤC THUẾ KHU VỰC HỒNG BÀNG",
+    "CHI CỤC THUẾ KHU VỰC HỒNG BÀNG - AN DƯƠNG",
+    "CHO THUÊ 52+54",
+    "CHO THUÊ CĂN HỘ — ワンルーム",
+    "CHO THUÊ LOA",
+    "CHO THUÊ NHÀ",
+    "CHO THUÊ QUẢNG CÁO",
+    "CHỢ CON",
+    "CHỢ SẮT · ĐANG XÂY DỰNG",
+    "CHỢ TAM BẠC — KÍNH CHÀO QUÝ KHÁCH",
+    "CHỢ TRẦN QUANG KHẢI",
+    "CHÙA DƯ HÀNG",
+    "CHUYÊN BÁN BUÔN — BÁN LẺ",
+    "CHUYỂN PHÁT NHANH",
+    "CHUYÊN SỬA HÀNG HIỆU",
+    "CHỨNG KHOÁN",
+    "CÔNG SỞ",
+    "CÔNG SỞ PHÁP CỔ",
+    "CÔNG TRÌNH",
+    "CÔNG TY THAN",
+    "CÔNG TY THƯƠNG MẠI",
+    "CÔNG TY THƯƠNG MẠI — CHI NHÁNH HẢI PHÒNG",
+    "CÔNG TY TNHH MTV",
+    "CÔNG TY VẬN TẢI",
+    "CÔNG TY VẬN TẢI BIỂN",
+    "CÔNG VIÊN THỂ THAO HỒ SEN",
+    "CƠM BÌNH DÂN",
+    "CƠM CHÁY",
+    "CƠM RANG THẬP CẨM",
+    "CƠM VĂN PHÒNG",
+    "CUNG VĂN HÓA THANH NIÊN",
+    "CỬA HÀNG SƠN",
+    "CỬA HÀNG TẠP HÓA",
+    "CỬA HÀNG THỊT",
+    "CỬA XẾP",
+    "DÂN CHỦ",
+    "DẦU NHỚT",
+    "DỊCH VỤ Ô TÔ",
+    "DỤNG CỤ Y TẾ",
+    "DỤNG CỤ Y TẾ — MÁY ĐO HUYẾT ÁP",
+    "ĐẠI LÝ HÀNG HẢI — HẢI PHÒNG",
+    "ĐẢM BẢO NGÂN SÁCH NHÀ NƯỚC",
+    "ĐẢNG BỘ • CHÍNH QUYỀN • QUÂN & DÂN QUẬN LÊ CHÂN",
+    "ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM",
+    "ĐANG THI CÔNG",
+    "ĐẢNG ỦY KHU KINH TẾ HẢI PHÒNG",
+    "ĐẶC SẢN HẢI PHÒNG",
+    "ĐỀN BÁT TRÀNG — THỜ ĐỨC VUA CHA BÁT HẢI",
+    "ĐIỆN LẠNH",
+    "ĐIỆN MÁY GIA DỤNG",
+    "ĐIỆN MÁY GIÁ TỐT",
+    "ĐIỆN THOẠI - LAPTOP",
+    "ĐIỀU HÒA",
+    "ĐIỀU HÒA - TỦ LẠNH - MÁY GIẶT",
+    "ĐIỀU HÒA CHUYÊN NGHIỆP",
+    "ĐÓNG VÀ SỬA CHỮA TÀU",
+    "ĐỒ DA",
+    "ĐỒ GIA DỤNG",
+    "ĐỒ GIA DỤNG TIỆN ÍCH",
+    "ĐỒ KHÔ",
+    "ĐỒ THỂ THAO",
+    "ĐỘI CẮT TÓC TUYÊN TRUYỀN",
+    "FOTOCOPY — IN MÀU",
+    "GÀ RÁN",
+    "GALLERY · TRANH SƠN DẦU",
+    "GẠO",
+    "GARA Ô TÔ",
+    "GIA DỤNG",
+    "GIÒ CHẢ NEM CHUA",
+    "GỘI ĐẦU",
+    "GỐM SỨ",
+    "HẢI PHÒNG",
+    "HAI PHONG CITY GUEST HOUSE",
+    "HẢI PHÒNG XANH — SẠCH — ĐẸP",
+    "HẢI SẢN KHÔ",
+    "HAIR SALON",
+    "HÀNG KHÔ",
+    "HÀNG MỚI VỀ",
+    "HÀNG XÁCH TAY",
+    "HỆ THỐNG ANH NGỮ QUỐC TẾ",
+    "HIỆU SÁCH · VÉ MÁY BAY",
+    "HOA QUẢ",
+    "HỘI CHỮ THẬP ĐỎ",
+    "HÚT BỂ PHỐT",
+    "IN ẤN QUẢNG CÁO",
+    "KEM & TRÀ SỮA",
+    "KEM TRÁI DỪA",
+    "KHÁM BỆNH - XÉT NGHIỆM",
+    "KHOAN CẮT BÊ TÔNG",
+    "KHÔNG ĐỂ XE Ở ĐÂY",
+    "KHÔNG TIẾP CẬN ĐƯỢC",
+    "KHU DÂN CƯ 30 CÁT CỤT",
+    "KHU DÂN CƯ VĂN HOÁ",
+    "KHU KHÁM BỆNH — BV PHỤ SẢN",
+    "KHU KHÁM BỆNH THEO YÊU CẦU",
+    "KÍNH THỜI TRANG — KÍNH THUỐC",
+    "LÃI SUẤT HẤP DẪN",
+    "LẨU & ẨM THỰC THÁI",
+    "MÁY LỌC NƯỚC",
+    "MÁY NƯỚC NÓNG",
+    "MÁY TRỢ THÍNH",
+    "MẮT KÍNH",
+    "MÌ ĂN LIỀN",
+    "MUA BÁN - SỬA CHỮA",
+    "MUA BÁN - TRAO ĐỔI",
+    "MURAL NHIỆT ĐỚI",
+    "MỪNG ĐẢNG · MỪNG XUÂN · MỪNG ĐẤT NƯỚC ĐỔI MỚI",
+    "MỪNG ĐẢNG MỪNG XUÂN",
+    "MỸ PHẨM",
+    "MỸ PHẨM — CHI NHÁNH HẢI PHÒNG",
+    "NAILS SUPPLY",
+    "NEM CHUA",
+    "NGÂN HÀNG — ATM",
+    "NGÂN HÀNG — CHI NHÁNH HẢI PHÒNG",
+    "NGÂN HÀNG — CN HẢI PHÒNG",
+    "NGHỈ GIỜ - NGHỈ ĐÊM",
+    "NGÕ 125",
+    "NGÕ 12B ĐƯỜNG HÀNG KÊNH",
+    "NGÕ 85",
+    "NGÔ QUYỀN",
+    "NHÀ 114A",
+    "NHÀ 132",
+    "NHÀ HÀNG",
+    "NHÀ HÀNG HẢI SẢN",
+    "NHÀ KHÁCH",
+    "NHÀ KHÁCH THÀNH PHỐ",
+    "NHÀ MAY ÁO DÀI",
+    "NHÀ NGHỈ",
+    "NHÀ PHÂN PHỐI",
+    "NHÀ SÁCH — VĂN HÓA PHẨM",
+    "NHÀ THẦU XÂY DỰNG",
+    "NHÀ VĂN HÓA QUẬN LÊ CHÂN",
+    "NHẬN NHÀ NGAY",
+    "NHÂN SÂM - LINH CHI HÀN QUỐC",
+    "NHIỆT LIỆT CHÀO MỪNG ĐẠI HỘI ĐẢNG BỘ",
+    "NHIỆT LIỆT CHÀO MỪNG NGÀY GIẢI PHÓNG HẢI PHÒNG",
+    "NHÔM KÍNH",
+    "NIỀNG RĂNG - TRỒNG RĂNG",
+    "NỘI THẤT GỖ",
+    "NƠI TRAO YÊU THƯƠNG — KHƠI NGUỒN TRÍ TUỆ",
+    "NỮ TƯỚNG LÊ CHÂN",
+    "NƯỚC MẮM",
+    "NƯỚC MÍA",
+    "Ô TÔ TỰ LÁI",
+    "ỐNG NHỰA",
+    "ƠM VĂN PHÒN",
+    "PHÒNG KHÁM CHUYÊN KHOA N",
+    "PHÒNG KHÁM CHUYÊN KHOA NHI",
+    "PHÒNG KHÁM ĐA KHOA",
+    "PHÒNG KHÁM ĐA KHOA QUỐC TẾ",
+    "PHÒNG KHÁM MẮT — RĂNG HÀM MẶT",
+    "PHÒNG KHÁM MẮT · DA LIỄU",
+    "PHỐ THẾ LỮ",
+    "PHỐ VĂN HÓA",
+    "PHỞ • BÚN",
+    "PHỞ BÒ",
+    "PHỞ BÒ ĂN LIỀN",
+    "PHỤ KIỆN",
+    "PHỤC VỤ HIẾU HỶ",
+    "QUÁN HOA TƯƠI",
+    "R Ạ P C H I Ế U P H I M",
+    "RAU CỦ QUẢ",
+    "SÁCH GIÁO KHOA",
+    "SALE OFF",
+    "SALON Ô TÔ HP",
+    "SÂN VẬN ĐỘNG LẠCH TRAY",
+    "SIÊU THỊ ĐIỆN MÁY",
+    "SIM THẺ",
+    "SỐ 126 HẠ LÝ",
+    "SỐ 2 HOÀNG VĂN THỤ - HẢI PHÒNG",
+    "SỐNG VÀ LÀM VIỆC THEO HIẾN PHÁP VÀ PHÁP LUẬT",
+    "SỐNG VÀ LÀM VIỆC THEO PHÁP LUẬT",
+    "SỐT VANG",
+    "SỞ TƯ PHÁP TP HẢI PHÒNG",
+    "SỞ VĂN HÓA VÀ THỂ THAO",
+    "SỞ VH&TT — TT VĂN HÓA TP HẢI PHÒNG",
+    "SỞ XÂY DỰNG HP",
+    "SƠN CHỐNG THẤM",
+    "SÚP ỚT",
+    "SỮA",
+    "SỬA KHOÁ",
+    "SỬA XE",
+    "SỬA XE MÁY",
+    "TẠP HOÁ",
+    "TẠP HÓA – MINIMART",
+    "TH NGUYỄN VĂN TỐ",
+    "THÁNG",
+    "THÀNH PHỐ HOA PHƯỢNG ĐỎ",
+    "THẨM MỸ VIỆN",
+    "THCS NGÔ QUYỀN",
+    "THCS TRẦN PHÚ",
+    "THI ĐUA DẠY TỐT",
+    "THIẾT BỊ ÂM THANH",
+    "THIẾT BỊ ĐIỆN CÁC LOẠI",
+    "THÔNG CỐNG",
+    "THỜI TRANG · MẮT KÍNH · LÊ LỢI",
+    "THỜI TRANG NAM",
+    "THỜI TRANG NỮ",
+    "THỜI TRANG THỂ THAO",
+    "THPT LƯƠNG KHÁNH THIỆN — SỞ GD&ĐT HP",
+    "THUỐC TÂY",
+    "THỪA PHÁT LẠI",
+    "THỰC HIỆN TỐT LUẬT PHÒNG CHÁY CHỮA CHÁY",
+    "THỰC PHẨM TƯƠI",
+    "TÍCH CỰC THAM GIA PHONG TRÀO TOÀN DÂN PHÒNG CHÁY VÀ CHỮA CHÁY",
+    "TIỆM VÀNG",
+    "TIỆM VÀNG — KIM HOÀN",
+    "TIN TỨC PHƯỜNG",
+    "TÒA NHÀ THƯƠNG MẠI",
+    "TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA",
+    "TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA, ĐÔ THỊ VĂN MINH",
+    "TÓC NAM",
+    "TỔ DÂN PHỐ VĂN HÓA SỐ 8",
+    "TRÀ & BAR",
+    "TRÀ ĐÁ",
+    "TRẢ GÓP 0%",
+    "TRÀ THÁI · TRÀ SỮA",
+    "TRÁI CÂY",
+    "TRÁI CÂY NHẬP KHẨU",
+    "TRẠM Y TẾ PHƯỜNG HẠ LÝ",
+    "TRANG SỨC",
+    "TRIỂN LÃM — MỸ THUẬT",
+    "TRỤ SỞ CÁC ĐƠN VỊ",
+    "TRỤ SỞ CƠ QUAN",
+    "TRỤ SỞ ĐẢNG UỶ · HĐND · UBND PHƯỜNG LÊ LỢI",
+    "TRUNG TÂM DA LIỄU HẢI PHÒNG",
+    "TRUNG TÂM DỊCH VỤ MÔI TRƯỜNG",
+    "TRUNG TÂM PHÂN PHỐI ĐIỆN THOẠI — MÁY TÍNH BẢNG — LAPTOP — TAI NGHE",
+    "TRUNG TÂM Y TẾ QUẬN HỒNG BÀNG",
+    "TRƯỜNG MẦM NON HẠ LÝ",
+    "TRƯỜNG MẦM NON HOÀNG VĂN THỤ",
+    "TRƯỜNG MẦM NON SAO SÁNG",
+    "TRƯỜNG THCS TRẦN VĂN ƠN",
+    "TRƯỜNG THPT LÊ HỒNG PHONG",
+    "TRƯỜNG TIỂU HỌC ĐINH TIÊN HOÀNG",
+    "TRƯỜNG TIỂU HỌC NGUYỄN TRI PHƯƠNG",
+    "TRƯỜNG TIỂU HỌC TRẦN VĂN ƠN",
+    "TT BỒI DƯỠNG KIẾN THỨC",
+    "TT KIỂM SOÁT BỆNH TẬT TP HẢI PHÒNG · 17A",
+    "TT Y TẾ Q. HỒNG BÀNG",
+    "TTYT · KHOA ATVSTP",
+    "TỦ BẾP - GIƯỜNG - SOFA",
+    "TÚI XÁCH",
+    "TUỔI TRẺ KHỐI DOANH NGHIỆP",
+    "TUYỂN SINH CÁC LỚP",
+    "TUYÊN TRUYỀN — LỰC LƯỢNG VŨ TRANG",
+    "TỰ LÁI — GIÁ 400-600 NGHÌN/NGÀY",
+    "UBND PHƯỜNG",
+    "UBND PHƯỜNG AN BIÊN",
+    "UBND PHƯỜNG CÁT DÀI — TỔ DÂN PHỐ SỐ 3-5-8",
+    "ỦY BAN ND QUẬN HỒNG BÀNG — BAN QUẢN LÝ DẢI TRUNG TÂM TP",
+    "UY TÍN • AN TOÀN • HIỆU QUẢ",
+    "V Ậ N T Ả I B I Ể N",
+    "VÁ SĂM",
+    "VÀNG 9999",
+    "VÀNG BẠC ĐÁ QUÝ",
+    "VĂN PHÒNG",
+    "VĂN PHÒNG CHO THUÊ",
+    "VĂN PHÒNG ĐẠI DIỆN",
+    "VẬN CHUYỂN HÀNG HÓA HP — HÀ NỘI",
+    "VẬN TẢI",
+    "VÌ LỢI ÍCH MƯỜI NĂM THÌ PHẢI TRỒNG CÂY — VÌ LỢI ÍCH TRĂM NĂM THÌ PHẢI TRỒNG NGƯỜI",
+    "VÌ LỢI ÍCH TRĂM NĂM PHẢI TRỒNG NGƯỜI",
+    "VIỆN NGHIÊN CỨU DA - GIÀY",
+    "VIỄN THÔNG",
+    "VIỄN THÔNG — 119 HẠ LÝ",
+    "VIỄN THÔNG — DI ĐỘNG",
+    "VIỆT NAM TIẾN LÊN",
+    "VÒNG BI",
+    "XĂNG DẦU",
+    "XÂY DỰNG NẾP SỐNG VĂN MINH ĐÔ THỊ",
+    "XE ĐẠP",
+    "XE ĐIỆN",
+    "XE GA XE SỐ",
+    "XE MÁY - Ô TÔ - ĐIỆN THOẠI",
+    "XE ÔTÔ RA VÀO NGÕ",
+    "XÍ NGHIỆP KD TỔNG HỢP",
+    "XÔI",
+    "XƯỞNG",
+    "华 商 — SHOPHOUSE",
+    "HOTEL",
+    "BIA",
+    "ATM",
+    "CYBER",
+    "HCDC",
+    "SHOWROOM",
+    "LOUNGE",
+    "Ngõ 326 HAI BÀ TRƯNG",
+    "Ngõ 20 Cát Cụt",
+    "UBND PHƯỜNG AN BIÊN · Cát Cụt",
+    "MẦM NON · tranh cổ tích",
+    "THƯ VIỆN SÁCH ĐỌC MIỄN PHÍ · UBND phường",
+    "BẢO TÀNG HẢI PHÒNG",
+    "BƯU ĐIỆN TRUNG TÂM",
+    "ĐỀN NGHÈ",
+    "ĐỀN TAM KỲ",
+    "ĐÌNH HÀNG KÊNH",
+    "DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA",
+    "TƯỢNG ĐÀI NỮ TƯỚNG LÊ CHÂN",
+    "TRƯỜNG TRUNG HỌC PHỔ THÔNG",
+    "TRUNG TÂM TRIỂN LÃM VÀ MỸ THUẬT THÀNH PHỐ",
+    "NHIỆT LIỆT CHÀO MỪNG",
+    "KỶ NIỆM NGÀY GIẢI PHÓNG HẢI PHÒNG 13/5/1955",
+    "ĐẢNG | CỘNG SẢN | VIỆT NAM | QUANG VINH | MUÔN NĂM",
+    "NƯỚC | CỘNG HÒA | XÃ HỘI | CHỦ NGHĨA | VIỆT NAM | MUÔN NĂM",
+    "NHÀ HÁT THÀNH PHỐ",
+    "CHƠI NGAY",
+    "HẢI PHÒNG · THÀNH PHỐ CỦA NHỮNG CUỘC GẶP",
+    "PLAY NOW",
+    "HẢI PHÒNG · A CITY OF EVERYDAY ENCOUNTERS",
+    "VÀO PHỐ",
+    "ENTER THE CITY",
+    {
+      "path": "js/act3d/textures.js",
+      "text": "帥將仕士相象俥車炮砲傌馬兵卒",
+      "reason": "The CJK xiangqi glyph list for the font preload"
+    },
+    {
+      "path": "js/guide.js",
+      "text": "100 CC0 SFX",
+      "reason": "The count label of the CC0 credits list"
+    },
+    {
+      "path": "js/guide.js",
+      "text": "100 CC0 SFX #2",
+      "reason": "The count label of the CC0 credits list"
+    },
+    {
+      "path": "js/act3d/chess-pieces.js",
+      "text": "L4 -56L0 -55L-2 -49",
+      "reason": "ACT1F SVG path replacement data for the chess knight outline"
+    },
+    {
+      "path": "js/act3d/chess-pieces.js",
+      "text": "L-24 -25L-22 -21L-14 -21L-14 -24L-9 -24",
+      "reason": "ACT1F SVG path replacement data for the chess knight outline"
+    },
+    "BẾN NGHIÊNG",
+    "BÒ - GÀ",
+    "GIA TRUYỀN",
+    "ĂN SÁNG",
+    "BÚN RIÊU",
+    "BÁNH ĐA",
+    "ĐẶC SẢN",
+    "CƠM - PHỞ",
+    "ĐỒ NHẮM",
+    "TƯƠI SỐNG",
+    "NƯỚNG - HẤP",
+    "NƯỚNG",
+    "ĐỒ NƯỚNG",
+    "LẨU CUA",
+    "LẨU CÁ",
+    "SINH TỐ",
+    "TRÂN CHÂU",
+    "ĐỒ UỐNG",
+    "CHÈ - KEM",
+    "TÀO PHỚ",
+    "BÁNH",
+    "BÁNH NGỌT",
+    "BÁNH SINH NHẬT",
+    "BIA TƯƠI",
+    "BÁN LẺ",
+    "HÀNG GIA DỤNG",
+    "TIỆN LỢI",
+    "BÁN BUÔN - BÁN LẺ",
+    "QUẦN ÁO",
+    "NAM - NỮ",
+    "TRẺ EM",
+    "SỬA QUẦN ÁO",
+    "LINH KIỆN",
+    "VẬT TƯ",
+    "VÁ XE",
+    "THAY DẦU",
+    "SĂM LỐP",
+    "CHĂM SÓC DA",
+    "LÀM MÓNG",
+    "ĐA KHOA",
+    "RĂNG HÀM MẶT",
+    "ĐO MẮT",
+    "ĐÁ QUÝ",
+    "ĐIỆN HOA",
+    "VĂN PHÒNG PHẨM",
+    "TIỆM ẢNH",
+    "ẢNH",
+    "CHỤP ẢNH - IN ẢNH",
+    "CHĂN GA",
+    "ĐỆM",
+    "BÀN GHẾ",
+    "VẬT LIỆU",
+    "SẮT THÉP",
+    "XI MĂNG",
+    "HÀNG MÃ",
+    "PHÒNG GIAO DỊCH",
+    "NGOẠI NGỮ",
+    "TIẾNG ANH",
+    "GIẶT KHÔ",
+    "KHAI TRƯƠNG",
+    "GIẢM GIÁ",
+    "CHO THUÊ",
+    "MỞ CỬA",
+    "ĐANG MỞ",
+    "Quán bánh đa cua",
+    "Noodle shop",
+    "Quán nem, hải sản",
+    "Rolls and seafood",
+    "Tiệm bánh mì que",
+    "Bread shop",
+    "Quán trà đá",
+    "Iced tea shop",
+    "Quán cà phê",
+    "Coffee shop",
+    "Tiệm sửa xe",
+    "Repair shop",
+    "Tiệm ảnh",
+    "Photo studio",
+    "Grocery shop",
+    "Hàng chợ",
+    "Market stall",
+    "Cửa hàng quần áo",
+    "Clothing shop",
+    "Club bulletin",
+    "Bảng tin Hội",
+    "Quầy vé",
+    "Sảnh Nhà hát",
+    "PHOTO",
+    "GÓC PHỐ · SƯU TẦM",
+    "CITY CORNERS · COLLECTION",
+    "NƯỚC MÁT",
+    "VÉ ĐÒ",
+    "SỐ 234",
+    "PIZZA",
+    "CH 39",
+    {
+      "path": "js/gfx/street/sign_atlas.js",
+      "text": "ỂỘỖỮ ĐĂÂÊÔƠƯ ABC",
+      "reason": "Font glyph coverage sample, not a shop sign."
+    },
+    {
+      "path": "js/gfx/street/sign_atlas.js",
+      "text": "ỂỘỖỮ ABC",
+      "reason": "Font glyph coverage sample, not a shop sign."
+    },
+    {
+      "path": "js/v2/integration/materials.js",
+      "text": "G23 / XB3",
+      "reason": "Material integration diagnostic label."
+    },
+    {
+      "path": "js/shared/v2/jobs/port/design.js",
+      "text": "W A S D",
+      "reason": "Keyboard movement hint."
+    },
+    {
+      "path": "js/shared/v2/jobs/service/design.js",
+      "text": "W A S D",
+      "reason": "Keyboard movement hint."
+    },
+    {
+      "path": "js/jobs4/port/ship_shift.js",
+      "text": "· NPC",
+      "reason": "NPC count suffix in shift UI."
+    },
+    "Lịch diễn Nhà hát lớn",
+    "Đêm nhạc Giai điệu phố cảng",
+    "Tầng 1 — Hải sản",
+    "Tầng 1 — Rau củ, thịt",
+    "Tầng 1 — Đồ ăn chín",
+    "Tầng 2 — Khô, gia vị",
+    "Tầng 2 — Vải, quần áo",
+    "Tầng 2 — Gia dụng, hoa, đồ cũ",
+    "Lên tầng",
+    "Xuống tầng",
+    "Khu 1A",
+    "Khu 1B",
+    "Khu 1C",
+    "Khu 2A",
+    "Khu 2B",
+    "Khu 2C",
+    "ONLINE",
+    "SỐ 218",
+    "SỐ 220",
+    "SNACK",
+    "SALON",
+    "CAFE",
+    "SHOP",
+    "BILLIARDS",
+    "SIM",
+    "SPORTS",
+    "Lịch diễn",
+    "Đêm nhạc",
+    "Tạm đóng",
+    "Giai điệu phố cảng"
+  ],
+  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng. Object entries {path, text, reason} allow only that exact source path and normalized literal, require a reason, and never apply to shop-sign producers.",
+  "limits": {
+    "maxFileBytes": 26214400,
+    "maxFiles": 20000
+  },
+  "sites": [
+    {
+      "name": "Cloudflare (Worker tài sản tĩnh)",
+      "url": "https://haiphong3d.legendarytvst-d1d.workers.dev/",
+      "project": "haiphong3d",
+      "active": true,
+      "_doc": "tools/deploy_pages.mjs lấy tên Worker mặc định ở đây và so địa chỉ wrangler deploy in ra với url này (khác → thoát 3); server/ops (chung.ps1) so version.json của mọi site active. Subdomain workers.dev mang tên tài khoản Cloudflare: chủ dự án đổi subdomain hoặc thêm tên miền riêng → sửa url ở đây + ALLOWED_ORIGINS (VAN_HANH mục 17).",
+      "publicSolo": true,
+      "defaultServer": ""
+    },
+    {
+      "name": "Phố Cảng online",
+      "url": "https://phocang.app/",
+      "project": "phocang",
+      "active": false,
+      "publicSolo": false,
+      "defaultServer": "wss://play.phocang.app"
+    },
+    {
+      "name": "GitHub Pages (mirror cũ)",
+      "url": "https://tungtase04539.github.io/hp-world/",
+      "active": false,
+      "_doc": "ĐÃ TẮT 21/10/2026: repo chuyển riêng tư, workflow deploy-pages.yml đã disable, github.io trả 404 (VAN_HANH mục 17)."
+    }
+  ],
+  "authenticationAllowed": [
+    {
+      "path": "js/demo_content_online.js",
+      "tokens": [
+        {
+          "text": "liên kết Google sau để giữ nhân vật",
+          "maxHits": 1
+        },
+        {
+          "text": "nếu Google đã có nhân vật khác",
+          "maxHits": 1
+        },
+        {
+          "text": "Liên kết Google là tuỳ chọn",
+          "maxHits": 1
+        },
+        {
+          "text": "Supabase, Google và Cloudflare xử lý dữ liệu xác thực",
+          "maxHits": 1
+        },
+        {
+          "text": "email Google hay mật khẩu",
+          "maxHits": 1
+        },
+        {
+          "text": "link Google later to keep your character",
+          "maxHits": 1
+        },
+        {
+          "text": "If Google already has another character",
+          "maxHits": 1
+        },
+        {
+          "text": "Optional Google linking preserves the user id and progress",
+          "maxHits": 1
+        },
+        {
+          "text": "Supabase, Google and Cloudflare process authentication data",
+          "maxHits": 1
+        },
+        {
+          "text": "Google email or passwords",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/net/session.js",
+      "tokens": [
+        {
+          "text": "/v1/auth/google/unlink",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 identity unlink endpoint; exact released API path, no imagery or provenance exemption."
+    },
+    {
+      "path": "js/shared/v2/rep.js",
+      "tokens": [
+        {
+          "text": "googleLinkRequired",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 account-link requirement in reputation policy; exact released field."
+    },
+    {
+      "path": "js/v2/cups_tab.js",
+      "tokens": [
+        {
+          "text": "Thi xếp hạng cần liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Ranked cups require a Google link.",
+          "maxHits": 1
+        },
+        {
+          "text": "me.googleLinked",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 ranked-cup sign-in copy and server wire property, exact tokens recorded by RG1."
+    },
+    {
+      "path": "js/brand.js",
+      "tokens": [
+        {
+          "text": "Đăng nhập bằng Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign in with Google",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
+    },
+    {
+      "path": "js/entry.js",
+      "tokens": [
+        {
+          "text": "Google may already have a character. Both sets of progress remain separate; money and items are never merged.",
+          "maxHits": 1
+        },
+        {
+          "text": "Google có thể đã có nhân vật khác. Hai tiến độ giữ riêng; tiền và đồ không tự gộp.",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign in to Google character",
+          "maxHits": 1
+        },
+        {
+          "text": "Dùng nhân vật Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.",
+          "maxHits": 1
+        },
+        {
+          "text": "Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.",
+          "maxHits": 1
+        },
+        {
+          "text": "googleLink",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
+    },
+    {
+      "path": "js/entry_v2.js",
+      "tokens": [
+        {
+          "text": "Đã có nhân vật? Đăng nhập bằng Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Already have a character? Sign in with Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Tiếp tục với Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Continue with Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Mở trò chơi bằng trình duyệt ngoài để đăng nhập Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Open the game in an external browser to sign in with Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Liên kết Google trước",
+          "maxHits": 1
+        },
+        {
+          "text": "Link Google first",
+          "maxHits": 1
+        },
+        {
+          "text": "Tiếp tục với Google để đăng nhập. Bạn đồng ý gửi thông tin đăng nhập cần thiết tới Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Continue with Google to sign in. You agree to share the information needed for sign-in with Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Đang đăng nhập Google…",
+          "maxHits": 1
+        },
+        {
+          "text": "Signing in with Google…",
+          "maxHits": 1
+        },
+        {
+          "text": "Phiên cũ đã hết hạn. Nếu nhân vật đã liên kết Google, hãy đăng nhập bằng Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Your old session expired. If your character is linked to Google, sign in with Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Đăng xuất nhân vật này khỏi máy? Bạn đăng nhập lại bằng Google để quay về.",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign this character out of this device? Sign in with Google to return.",
+          "maxHits": 1
+        },
+        {
+          "text": "Nhân vật khách này chỉ lưu trên máy này. Đổi người chơi sẽ mất nhân vật nếu chưa liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "This guest character lives only on this device. Switching will lose it unless you link Google.",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
+    }
+  ],
+  "_authenticationAllowedDoc": "Owner approved 2026-10-26: exact bounded identity UI phrases only, scoped to listed files; separate from dataset provenance. Other Google, Street View and audit/ occurrences remain forbidden. Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths)."
+}
