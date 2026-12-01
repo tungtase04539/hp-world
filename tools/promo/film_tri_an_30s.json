@@ -1,0 +1,1100 @@
+{
+  "version": 1,
+  "about": "PHIM 30 giây \"Tri ân 20/11\" (PROMO1): 1800 khung @ 60 fps, bản chính 3:4 2160×2880. Mỗi cảnh có frames [đầu, cuối) trên trục phim; các ô của khung chia (layout.group) chạy song song. Lời bình đạo diễn: film_tri_an_30s.md. Quay: capture.mjs --shots <tệp này> --aspect 3x4; ghép: compose_tri_an_30s.mjs.",
+  "film": {"title":"Tri ân 20/11 — Phố Cảng","fps":60,"frames":1800,"aspects":{"3x4":"2160x2880","16x9":"1920x1080"},"dpr":2,"fallbackMaster":{"3x4":"1620x2160"},"beats":{"voice":[[3,9.5],[10.5,18.5],[21,27.5]],"music":[0,5,20,28],"gateFrame":300,"riseFrame":1200,"endCardFrame":1680},"panels":{"3x4":{"layout":"bands","count":3,"gutter":36,"panel":[2160,936],"color":"#1C2557"},"16x9":{"layout":"columns","count":3,"gutter":12,"panel":[632,1080],"color":"#1C2557"}},"panelAnim":{"slideFrames":18,"stagger":6,"mergeFrames":24},"rosters":{"yard":[{"kind":"s","given":"Bình","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Chi","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Dũng","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Giang","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"An","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hải","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hà","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Hiếu","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Hoa","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Bảo","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Hùng","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Lan","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Khánh","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Linh","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Diệp","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Long","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Mai","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Minh","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Ngọc","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Hạnh","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Nam","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Nhi","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Phúc","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Quỳnh","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Khang","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Quân","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Thảo","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Sơn","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Trang","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Lộc","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Trung","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Vy","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Tú","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Yến","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Nhã","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Đức","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hương","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Thư","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Ánh","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Đan","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Kiên","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Lâm","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Quế","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Trúc","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Vân","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Xuân","khoa":"2024–2027","gender":"m"},{"kind":"a","name":"Lê Thu Hà","khoa":"1995–1998","gender":"f"},{"kind":"a","name":"Bùi Hải Yến","khoa":"2003–2006","gender":"f"},{"kind":"a","name":"Đỗ Quang Vinh","khoa":"1988–1991","gender":"m"},{"kind":"a","name":"Vũ Ngọc Lan","khoa":"2009–2012","gender":"f"},{"kind":"a","name":"Phạm Đức Long","khoa":"1999–2002","gender":"m"},{"kind":"a","name":"Hoàng Thị Mai","khoa":"1979–1982","gender":"f"},{"kind":"a","name":"Đặng Minh Khoa","khoa":"2012–2015","gender":"m"},{"kind":"a","name":"Ngô Thanh Tùng","khoa":"1992–1995","gender":"m"},{"kind":"a","name":"Trần Bảo Châu","khoa":"2016–2019","gender":"f"},{"kind":"a","name":"Đào Hồng Nhung","khoa":"2006–2009","gender":"f"},{"kind":"a","name":"Lương Gia Bảo","khoa":"2019–2022","gender":"m"},{"kind":"a","name":"Tạ Thuý Hằng","khoa":"1985–1988","gender":"f"},{"kind":"a","name":"Phan Văn Thành","khoa":"1975–1978","gender":"m"},{"kind":"a","name":"Trịnh Mỹ Duyên","khoa":"2021–2024","gender":"f"},{"kind":"a","name":"Cao Xuân Trường","khoa":"1968–1971","gender":"m"},{"kind":"a","name":"Đinh Khánh Ly","khoa":"2014–2017","gender":"f"},{"kind":"a","name":"Chu Quốc Việt","khoa":"2001–2004","gender":"m"},{"kind":"a","name":"Lâm Thanh Tâm","khoa":"1990–1993","gender":"f"}]}},
+  "shots": [
+    {
+      "id": "f01_cong_mo",
+      "frames": [
+        0,
+        300
+      ],
+      "layout": "full",
+      "title": "Trước cổng → qua cổng → sân trường mở ra",
+      "titleEn": "Street, through the gate, the yard opens",
+      "place": "Phố Mê Linh → cổng chính G1 (−198, 275) → mép sân",
+      "feel": "Trở về trường cũ: băng rôn chàm \"Chào mừng 20/11\", bước qua cổng là cả một sân người.",
+      "move": "Một đường máy thấp qua tâm cổng, nâng dần và mở rộng góc nhìn; sân trường xuất hiện ở phách 5 giây.",
+      "notes": "Continuous G1 rail with fifteen welcoming foreground actors flanking the clear path, visible immediately inside the gate.",
+      "duration": 5,
+      "time": [
+        10.6,
+        10.7
+      ],
+      "timeRel": [
+        -7,
+        -6.9
+      ],
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "bannerEmissive": "off",
+        "note": "Nắng cuối buổi sáng chiếu thẳng mặt cổng (cổng quay mặt đông): bóng đổ sắc, phướn chàm no màu."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "anchor": [
+        -214,
+        277
+      ],
+      "traffic": {
+        "enabled": false
+      },
+      "flags": {
+        "nq2011ceremony": "gather",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "camera": {
+        "move": "dolly",
+        "path": [
+          [
+            -185.8,
+            1.05,
+            273.2
+          ],
+          [
+            -193.2,
+            1.25,
+            274.05
+          ],
+          [
+            -198.25,
+            1.55,
+            274.6
+          ],
+          [
+            -207,
+            1.75,
+            275.58
+          ],
+          [
+            -220,
+            1.85,
+            276.6
+          ]
+        ],
+        "look": {
+          "from": [
+            -198.25,
+            3,
+            274.6
+          ],
+          "to": [
+            -246,
+            1.25,
+            284
+          ]
+        },
+        "lens": {
+          "mm": [
+            35,
+            32
+          ]
+        },
+        "timing": [
+          [
+            0,
+            0
+          ],
+          [
+            2.5,
+            0.32
+          ],
+          [
+            3.5,
+            0.53
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "clearance": {
+        "skip": [
+          "building"
+        ],
+        "staticSkip": [
+          "occlusion"
+        ],
+        "why": "Máy đi qua lòng vòm cổng (dưới khối cổng trong chỉ mục footprint): kiểm khe hở bằng số đo RECIPE 5.2 + xem bản nháp."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "3:4: biển tên + băng rôn ở 1/3 trên, lòng cổng giữa, mặt đường dẫn mắt ở dưới."
+      },
+      "labels": true,
+      "warm": 3
+    },
+    {
+      "id": "f02_chao_co",
+      "frames": [
+        300,
+        450
+      ],
+      "layout": "full",
+      "title": "Chào cờ",
+      "titleEn": "Saluting the flag",
+      "place": "Sân trường, cột cờ (−255, 291)",
+      "feel": "Nghiêm trang: cả sân hướng về lá cờ.",
+      "move": "Tiến chéo qua hàng người đứng nghiêm, nâng máy nhẹ để giữ lá cờ và phông sân khấu.",
+      "notes": "Pha lễ \"flag\". Nhân vật chính (đồng phục) chào ở giây 0,3. Thẻ tên của 6–10 người gần máy (2–8 m) đọc rõ.",
+      "duration": 2.5,
+      "time": 13,
+      "timeRel": -4.6,
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Đầu giờ chiều."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "flags": {
+        "nq2011ceremony": "flag",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "events": [],
+      "camera": {
+        "move": "track",
+        "path": [
+          [
+            -220,
+            2.3,
+            276.6
+          ],
+          [
+            -220.7,
+            2.35,
+            277.2
+          ],
+          [
+            -221.1,
+            2.4,
+            277.8
+          ]
+        ],
+        "look": {
+          "from": [
+            -246,
+            1.3,
+            284
+          ],
+          "to": [
+            -246,
+            1.4,
+            284
+          ]
+        },
+        "lens": {
+          "mm": [
+            32,
+            32
+          ]
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Cột cờ dọc khung."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      },
+      "anchor": [
+        -236,
+        283
+      ]
+    },
+    {
+      "id": "f03_trong",
+      "frames": [
+        450,
+        600
+      ],
+      "layout": "full",
+      "title": "Trống trường",
+      "titleEn": "The school drum",
+      "place": "Trống trường, dãy nam (−208,5; 307,5)",
+      "feel": "Náo nức: tiếng trống vào nhịp nhạc.",
+      "move": "Vòng cung 18 độ ở vai trái người đánh trống, cách tâm trống 2,8 m; né các trụ hiên.",
+      "notes": "Cắt khớp: lá cờ bay (cuối f02) → dùi trống hạ. Đánh ở giây 0,25 / 0,95 / 1,65 (đặt đúng phách nhạc khi dựng).",
+      "duration": 2.5,
+      "time": 14.4,
+      "timeRel": -3.2,
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Nắng xế, bóng dài hơn."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "subject": {
+        "kind": "stand",
+        "at": [
+          -208.74,
+          306.29
+        ],
+        "yawDeg": 9.7,
+        "outfit": "nq_hs"
+      },
+      "flags": {
+        "nq2011ceremony": "show",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "setup": [
+        {
+          "do": "nqReady"
+        },
+        {
+          "do": "nqDrum",
+          "choose": "vao_lop"
+        }
+      ],
+      "events": [
+        {
+          "t": 0,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "mat"
+        },
+        {
+          "t": 0.5,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "tang"
+        },
+        {
+          "t": 1,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "mat"
+        },
+        {
+          "t": 1.5,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "tang"
+        },
+        {
+          "t": 2,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "mat"
+        }
+      ],
+      "camera": {
+        "move": "orbit",
+        "center": [
+          -208.54,
+          1.4,
+          307.45
+        ],
+        "radius": [
+          2.8,
+          2.8
+        ],
+        "height": [
+          1.7,
+          1.75
+        ],
+        "startDeg": 210,
+        "sweepDeg": 18,
+        "lens": {
+          "mm": 30
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [
+          "building",
+          "occlusion"
+        ],
+        "staticSkip": [],
+        "why": "Trống đặt trong gian có mái: máy đứng dưới mái, trong đa giác khối nhà."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Trống ở giữa."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "f04_bang_tri_an",
+      "frames": [
+        600,
+        750
+      ],
+      "layout": "full",
+      "title": "Bảng tri ân",
+      "titleEn": "The tribute board",
+      "place": "Bảng phấn sân trường (−208, 263)",
+      "feel": "Biết ơn: dòng phấn gửi thầy cô.",
+      "move": "Tight elevated over-shoulder hold; board messages stay readable for the entire 150 frames.",
+      "notes": "Chỉ cảnh thế giới (không HUD): chữ trên bảng 3D. Một học sinh đứng trước bảng. Cắt khớp: mặt trống tròn → khung bảng chữ nhật, cùng tâm khung.",
+      "duration": 2.5,
+      "time": 15.6,
+      "timeRel": -2,
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Nắng ấm dần."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "subject": {
+        "kind": "stand",
+        "at": [
+          -208.35,
+          264.1
+        ],
+        "yawDeg": 101,
+        "outfit": "nq_hs"
+      },
+      "flags": {
+        "nq2011ceremony": "flowers",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "camera": {
+        "move": "push",
+        "from": [
+          -211.65,
+          3.4,
+          264.1
+        ],
+        "to": [
+          -211.48,
+          3.35,
+          264.22
+        ],
+        "look": [
+          -207.762,
+          1.3,
+          263.486
+        ],
+        "lens": {
+          "mm": 41
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Bảng ở giữa."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "f05_tang_hoa",
+      "frames": [
+        750,
+        900
+      ],
+      "layout": "full",
+      "title": "Tặng hoa thầy cô",
+      "titleEn": "Flowers for the teachers",
+      "place": "Thầy cô ở cổng + quầy hoa (−209, 269)",
+      "feel": "Ấm áp: bó hoa trao tay.",
+      "move": "Vòng cung quanh quầy hoa, nhân vật trao bó hoa rồi cùng vỗ tay.",
+      "notes": "Học sinh đứng đối diện giáo viên NPC (nq_t04) cạnh quầy hoa. Trao hoa trong game là hộp thoại DOM — phim chỉ lấy hình thế giới.",
+      "duration": 2.5,
+      "time": 16.6,
+      "timeRel": -1,
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.02
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Giờ vàng."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "subject": {
+        "kind": "stand",
+        "at": [
+          -210.5,
+          269.1
+        ],
+        "yawDeg": -80,
+        "outfit": "nq_hs",
+        "gender": "female"
+      },
+      "flags": {
+        "nq2011ceremony": "flowers",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "camera": {
+        "move": "orbit",
+        "center": [
+          -209.3,
+          1.3,
+          269
+        ],
+        "radius": [
+          6,
+          5.5
+        ],
+        "height": [
+          1.9,
+          1.85
+        ],
+        "startDeg": 252,
+        "sweepDeg": -18,
+        "lens": {
+          "mm": 38
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Hai người ở giữa, quầy hoa phía sau."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "f06_anh_lop",
+      "frames": [
+        900,
+        1050
+      ],
+      "layout": "full",
+      "title": "Ảnh lớp trước phông \"Tri ân thầy cô\"",
+      "titleEn": "Class photo at the tribute backdrop",
+      "place": "Trên sân khấu, trước phông (−261, 287)",
+      "feel": "Bồi hồi: cả lớp bên nhau, chữ \"Tri ân thầy cô\" phía trên.",
+      "move": "Chest-height slow push; two tight staggered rows; flash and collective applause at frame 90.",
+      "notes": "Front row labels fade in after frame 60, below faces. Front-lit golden sun; 80-90 percent group width.",
+      "duration": 2.5,
+      "time": [
+        7.6,
+        7.65
+      ],
+      "expect": {
+        "night": [
+          [
+            0,
+            0.03
+          ],
+          [
+            0,
+            0.08
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "bannerEmissive": "daylight",
+        "note": "Warm eastern morning sun lights faces directly; capture exposure 1.3. Last yard clock is unchanged."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "anchor": [
+        -255,
+        286
+      ],
+      "flags": {
+        "nq2011ceremony": "show",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "events": [],
+      "camera": {
+        "move": "push",
+        "y": "abs",
+        "from": [
+          -254.55,
+          4.3,
+          285.83
+        ],
+        "to": [
+          -255.15,
+          4.3,
+          285.95
+        ],
+        "look": [
+          -260.1,
+          4.38,
+          286.93
+        ],
+        "lens": {
+          "mm": 29
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Chữ lớn ở 1/3 trên, hai hàng người ở giữa, sàn bục ở dưới."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      },
+      "render": {
+        "exposureScale": 1.3
+      }
+    },
+    {
+      "id": "f06b_san_hoang_hon",
+      "frames": [
+        1050,
+        1200
+      ],
+      "layout": "full",
+      "title": "Sân trường giờ vàng",
+      "titleEn": "The yard lights up",
+      "place": "Sân trường, cột cờ (−255, 291)",
+      "feel": "Warm sunset gathering before the crane rises.",
+      "move": "Low lateral drift returning to the crane handover",
+      "notes": "Frame 1199 is the exact yard-level handover; exported pose and crowd are authoritative.",
+      "duration": 2.5,
+      "time": [
+        17.17,
+        17.27
+      ],
+      "timeRel": [
+        -0.5,
+        -0.4
+      ],
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "bannerEmissive": "off",
+        "note": "Owner 13:12: golden hour, warm low sun; daylight activities follow the school."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "flags": {
+        "nq2011ceremony": "show",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "events": [],
+      "camera": {
+        "move": "track",
+        "from": [
+          -219.3,
+          2.45,
+          277.4
+        ],
+        "to": [
+          -220,
+          2.3,
+          277.8
+        ],
+        "look": {
+          "from": [
+            -245,
+            1.4,
+            284.4
+          ],
+          "to": [
+            -245,
+            1.4,
+            284.4
+          ]
+        },
+        "lens": {
+          "mm": 32
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Cột cờ dọc khung."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      },
+      "anchor": [
+        -240,
+        285
+      ]
+    },
+    {
+      "id": "f07_vuon_len",
+      "frames": [1200,1320],
+      "layout": "full",
+      "title": "Khung hình mở rộng: vươn lên thấy cả thành phố",
+      "titleEn": "The frame widens: rising above the city",
+      "place": "Sân trường → 165 m trên không phía tây nam trường",
+      "feel": "Vỡ oà: từ một sân trường ra cả thành phố.",
+      "move": "Cần trục + lùi liền mạch 1,8 → 165 m, tăng tốc dần; 28 → 24 mm",
+      "notes": "KHÔNG cắt. Bắt đầu ngang tầm đám đông (cùng bố cục đám đông của f01), kết ở toàn cảnh nhìn về đông bắc: trường ở tiền cảnh, dải trung tâm và Nhà hát phía xa.",
+      "duration": 2,
+      "time": [17.46,18.1],
+      "timeRel": [-0.14,0.5],
+      "timeEase": "inOut",
+      "expect": {"night":[[0.05,0.5],[0.9,1]]},
+      "light": {"lamps":"bật lan dần khắp thành phố trong cảnh","glow":"bật","stringLights":"on","note":"TUA GIỜ trong cảnh: hoàng hôn → giờ xanh; đường cong inOut để đèn lan ở đoạn giữa (đỉnh nhạc 20,0 s)."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": ["tribute-dressing"],
+      "anchor": [-240,290],
+      "flags": {"nq2011ceremony":"show"},
+      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
+      "crowd": {"formation":"scatter","polygon":[[-219.647,255.098],[-266.978,264.838],[-257.34,311.673],[-210.009,301.933]],"count":56,"minGap":1.5,"face":[-260.31,286.857],"jitter":2.6,"avoid":[[-214.151,276.384,2.4],[-218.126,276.83,2.4],[-222.101,277.276,2.4],[-226.076,277.722,2.4],[-230.052,278.168,2.4],[-234.027,278.614,2.4],[-238.002,279.06,2.4],[-241.977,279.506,2.4],[-245.952,279.952,2.4],[-249.928,280.398,2.4],[-253.903,280.844,2.4],[-255.3,291.47,4],[-260.31,286.857,7.5]],"looks":["hs","hs","hs_bow","hsw","hsw","cn","le","le","casual","casual"],"names":false,"roster":"yard","walkers":[{"from":[-226,262],"to":[-250,268],"speed":1.3},{"from":[-252,300],"to":[-222,296],"speed":1.2},{"from":[-222,285],"to":[-224,298],"speed":1.1},{"from":[-236,262],"to":[-232,272],"speed":1.2}]},
+      "camera": {"move":"crane","path":[[-241,1.8,283],[-244,14,290],[-256,70,318],[-290,165,380]],"look":{"from":[-252,2.5,286.5],"to":[-120,0,150]},"lens":{"mm":[28,24]},"timing":[[0,0],[0.7,0.07],[2,1]]},
+      "clearance": {"skip":[],"staticSkip":["building","occlusion"],"why":"Bắt đầu trong lô trường; từ giây 0,9 máy đã cao hơn mọi mái (> 30 m)."},
+      "deps": ["nq-flags","crowd-local"],
+      "fallback": "Không có.",
+      "vertical": {"mode":"native","note":"Chuyển động dọc hợp khung 3:4."}
+    },
+    {
+      "id": "p08a_thcs",
+      "frames": [1320,1488],
+      "layout": {"group":"tri1","panel":0},
+      "sizes": {"3x4":"2160x960","16x9":"720x1080"},
+      "title": "THCS Ngô Quyền",
+      "titleEn": "Ngô Quyền Secondary School",
+      "place": "Hai cổng phố Nguyễn Đức Cảnh (−340, 243)",
+      "feel": "Ngôi trường bên cạnh cũng rợp băng rôn.",
+      "move": "Trượt ngang + nâng 5 → 9 m dọc hai cổng; 35 mm",
+      "notes": "Dải ngang: hai cổng A, B nằm trọn chiều rộng.",
+      "duration": 2.8,
+      "time": [18.1,18.15],
+      "timeRel": [0.5,0.55],
+      "expect": {"night":[[0.9,1],[0.9,1]]},
+      "light": {"lamps":"on","glow":"on","bannerEmissive":"on","note":"Giờ xanh: trời còn màu."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": ["tribute-dressing"],
+      "anchor": [-338,224.5],
+      "camera": {"move":"dolly","path":[[-330,5,222],[-352,9,226]],"look":[-340.2,4,243],"lens":{"mm":35},"ease":"soft"},
+      "deps": ["solo"],
+      "vertical": {"mode":"native","note":"Dải ngang 2160×936."}
+    },
+    {
+      "id": "p08b_nha_hat",
+      "frames": [1320,1488],
+      "layout": {"group":"tri1","panel":1},
+      "sizes": {"3x4":"2160x960","16x9":"720x1080"},
+      "title": "Nhà hát lớn",
+      "titleEn": "The Opera House",
+      "place": "Quảng trường Nhà hát (0, 9)",
+      "feel": "Biểu tượng thành phố.",
+      "move": "Trượt ngang + nâng 10 → 16 m trước mặt tiền; 40 mm",
+      "notes": "Mặt tiền đối xứng ở giữa dải.",
+      "duration": 2.8,
+      "time": [18.1,18.15],
+      "timeRel": [0.5,0.55],
+      "expect": {"night":[[0.9,1],[0.9,1]]},
+      "light": {"lamps":"on","glow":"on","note":"Giờ xanh: viền đèn Nhà hát."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "anchor": [-4,44],
+      "camera": {"move":"dolly","path":[[-22,10,92],[10,16,84]],"look":[0,11,9],"lens":{"mm":40},"ease":"soft"},
+      "deps": ["solo"],
+      "vertical": {"mode":"native","note":"Dải ngang."}
+    },
+    {
+      "id": "p08c_le_chan",
+      "frames": [1320,1488],
+      "layout": {"group":"tri1","panel":2},
+      "sizes": {"3x4":"2160x960","16x9":"720x1080"},
+      "title": "Tượng đài Nữ tướng Lê Chân",
+      "titleEn": "The Lê Chân Monument",
+      "place": "Tượng đài (−234, 166)",
+      "feel": "Hào sảng.",
+      "move": "Vòng cung 28° từ phía đông, bán kính 36 → 30 m, cao 7 → 10 m; 50 mm",
+      "notes": "Tượng cao 7,5 m: khung ngang lấy tượng + bệ + Trung tâm Triển lãm phía sau.",
+      "duration": 2.8,
+      "time": [18.1,18.15],
+      "timeRel": [0.5,0.55],
+      "expect": {"night":[[0.9,1],[0.9,1]]},
+      "light": {"lamps":"on","glow":"on","note":"Giờ xanh: đèn pha tượng."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "anchor": [-214,186],
+      "camera": {"move":"orbit","center":[-234,6,166],"radius":[36,30],"height":[7,10],"startDeg":100,"sweepDeg":-28,"lens":{"mm":50},"ease":"soft"},
+      "deps": ["solo"],
+      "vertical": {"mode":"native","note":"Dải ngang."}
+    },
+    {
+      "id": "p09a_cong_vien",
+      "frames": [1488,1656],
+      "layout": {"group":"tri2","panel":0},
+      "sizes": {"3x4":"2160x960","16x9":"720x1080"},
+      "title": "Dải công viên trung tâm",
+      "titleEn": "The central park strip",
+      "place": "Trên vườn hoa Nguyễn Văn Trỗi nhìn về đông (60…92, 92…84)",
+      "feel": "Xanh, rộng.",
+      "move": "Lướt tới 34 → 30 m dọc dải vườn hoa; 28 mm",
+      "notes": "Dải vườn hoa kéo chéo khung.",
+      "duration": 2.8,
+      "time": [19.3,19.35],
+      "timeRel": [1.7,1.75],
+      "expect": {"night":[[0.99,1],[0.99,1]]},
+      "light": {"lamps":"on","glow":"on","note":"Đêm: hàng đèn dọc dải vườn hoa."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "anchor": [60,80],
+      "camera": {"move":"fly","path":[[60,34,92],[92,30,84]],"look":{"from":[190,3,45],"to":[300,3,-15]},"lens":{"mm":28},"ease":"soft"},
+      "deps": ["solo"],
+      "vertical": {"mode":"native","note":"Dải ngang."}
+    },
+    {
+      "id": "p09b_cau_hvt",
+      "frames": [1488,1656],
+      "layout": {"group":"tri2","panel":1},
+      "sizes": {"3x4":"2160x960","16x9":"720x1080"},
+      "title": "Cầu Hoàng Văn Thụ",
+      "titleEn": "Hoàng Văn Thụ Bridge",
+      "place": "Nhịp vòm (−55, −1312)",
+      "feel": "Kỳ vĩ.",
+      "move": "Vòng cung 14° trên sông Cấm, bán kính 185 → 178 m, cao 30 → 36 m (tuyệt đối); 35 mm",
+      "notes": "Vòm cầu nằm ngang trọn dải; đèn lan can bắt đầu sáng.",
+      "duration": 2.8,
+      "time": [19.3,19.35],
+      "timeRel": [1.7,1.75],
+      "expect": {"night":[[0.99,1],[0.99,1]]},
+      "light": {"lamps":"on","glow":"on","note":"Đêm: dây đèn lan can + vòm cầu soi xuống sông."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "anchor": [-44,-1315.2],
+      "camera": {"move":"orbit","y":"abs","center":[-55,26,-1312],"radius":[185,178],"height":[30,36],"startDeg":75,"sweepDeg":-14,"lens":{"mm":35},"ease":"soft"},
+      "clearance": {"skip":[],"staticSkip":[],"why":"Giữ cách trục cầu ≥ 170 m."},
+      "deps": ["solo"],
+      "vertical": {"mode":"native","note":"Dải ngang."}
+    },
+    {
+      "id": "p09c_ho_tam_bac",
+      "frames": [1488,1656],
+      "layout": {"group":"tri2","panel":2},
+      "sizes": {"3x4":"2160x960","16x9":"720x1080"},
+      "title": "Dải hồ Tam Bạc",
+      "titleEn": "Tam Bạc Lake",
+      "place": "Đầu đông hồ nhìn về tây (−398…−418, 206…186)",
+      "feel": "Êm, lấp lánh lúc chạng vạng.",
+      "move": "Trượt chéo hạ 24 → 20 m, nhìn dọc mặt hồ; 28 mm",
+      "notes": "Hai bờ phượng kẹp mặt nước kéo dài hết dải.",
+      "duration": 2.8,
+      "time": [19.3,19.35],
+      "timeRel": [1.7,1.75],
+      "expect": {"night":[[0.99,1],[0.99,1]]},
+      "light": {"lamps":"on","glow":"on","note":"Đêm: đèn hai bờ phản chiếu mặt hồ."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "anchor": [-420,232],
+      "camera": {"move":"fly","path":[[-398,24,206],[-418,20,186]],"look":{"from":[-560,2,218],"to":[-640,2,232]},"lens":{"mm":28},"ease":"soft"},
+      "deps": ["solo"],
+      "vertical": {"mode":"native","note":"Dải ngang."}
+    },
+    {
+      "id": "f10_ket",
+      "frames": [1656,1800],
+      "layout": "full",
+      "title": "Toàn cảnh chạng vạng — thẻ kết",
+      "titleEn": "Dusk over the city — end card",
+      "place": "Trên vườn hoa nhìn về Nhà hát lớn (0, 9)",
+      "feel": "Tự hào, muốn vào ngay.",
+      "move": "Cần trục lùi chậm 30 → 44 m; 35 → 28 mm; nửa trên khung là trời cho logo",
+      "notes": "Ba dải hoà lại thành một (khe chàm trượt ra, 27,6–28,0 s); thẻ kết vào từ 28,0 s. Đèn phố + viền đèn Nhà hát đã sáng.",
+      "duration": 2.4,
+      "time": [19.7,19.75],
+      "timeRel": [2.1,2.15],
+      "expect": {"night":[[0.99,1],[0.99,1]]},
+      "light": {"lamps":"on","glow":"on","note":"Đêm rực rỡ: toàn cảnh, thẻ kết đè lên."},
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "warm": 4,
+      "anchor": [-4,44],
+      "camera": {"move":"crane","path":[[-6,30,140],[-8,44,168]],"look":{"from":[0,16,9],"to":[0,22,9]},"lens":{"mm":[35,28]},"ease":"soft"},
+      "deps": ["night"],
+      "fallback": "Không có.",
+      "vertical": {"mode":"native","note":"Nhà hát ở 1/3 dưới, trời ở trên cho logo."}
+    }
+  ]
+}
