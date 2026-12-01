@@ -52,6 +52,9 @@ test('I1c lifecycle installs ports once, readiness does not open another origin 
     installSpecial:()=>({setLotStates(){},dispose(){}}),installVehicles:()=>null};
   const a=startI1Client(game,deps),b=startI1Client(game,deps);assert.equal(a,b);
   client=await a;assert.equal(client.enabled,true);assert.equal(worldStarts,1);
+  const npcContent=await game.npc80Options.loadNpcContent();
+  assert.equal(npcContent.npc,client.content.npc);
+  assert.equal(npcContent.tables.world_v2,client.content.tables.world_v2);
   assert.equal(game.npc80Options.store,client.solo.store);assert.equal(game.soOptions.store,client.solo.store);
   assert.equal(worldOptions.solo.store,client.solo.store);assert.equal(worldOptions.solo.wallet,client.solo.wallet);
   assert.equal(worldOptions.notify,notifyPhone,'G15 title/body/action must use the real phone notification port');

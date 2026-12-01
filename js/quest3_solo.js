@@ -1,4 +1,4 @@
-import { advance, eligible, validateQuest, REWARD_ENTITLEMENTS } from './shared/quest3.js';
+import { advance, chapterReceiptScene, eligible, validateQuest, REWARD_ENTITLEMENTS } from './shared/quest3.js';
 import { STARTER_ITEMS } from './shared/quest3_catalog.js';
 import { jobLevel } from './shared/jobs3.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
@@ -16,13 +16,16 @@ const questCycle = (q, time) => {
 // Recognise the additive G18a keys without importing its opt-in module graph.
 const v2Condition = value => value && typeof value === 'object' && (Object.hasOwn(value, 'v2Gate') || Object.hasOwn(value, 'v2Origin') || Object.values(value).some(v2Condition));
 const v2Quest = q => !!q?.v2 || v2Condition(q?.requires) || q?.steps?.some(s => Object.hasOwn(s, 'fact') || v2Condition(s.when) || s.anyOf?.some(b => Object.hasOwn(b, 'fact') || v2Condition(b.when)));
+const needsChapterOwner = q => q?.v2?.source === 'G13b' && (chapterReceiptScene(q.id) || q.steps.some(s => s.fact?.chapterShift));
 export function createQuestMethods({ getState, save, now, getV2 = () => null }) {
   const positionCheckpoint = ctx => Number.isFinite(ctx.position?.x) && Number.isFinite(ctx.position?.z)
     ? { storyPosition: { x: ctx.position.x, z: ctx.position.z } } : {};
   const keyOf = q => `${q.id}:${questCycle(q, now())}`;
   const keyFor = (q, status) => Object.entries(getState().quests).find(([, p]) => p.questId === q.id && p.version === q.version && p.status === status)?.[0];
-  const doneQuests = () => [...new Set(Object.values(getState().quests).filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId))];
+  const doneQuests = () => [...new Set(Object.values(getState().quests).filter(p =>
+    ['done', 'claimed'].includes(p.status) && !providerFor(p.choices?.definition ?? {})?.pendingChapterClaim?.(p)).map(p => p.questId))];
   const providerFor = q => v2Quest(q) ? getV2() : null;
+  const pinnedDefinition = (p, q) => providerFor(q)?.chapterDefinition?.(p.choices?.definition ?? q) ?? p.choices?.definition ?? q;
   const withV2 = (q, state) => {
     const extra = providerFor(q)?.v2State();
     return extra ? { ...state, ...extra, flags: { ...state.flags, ...extra.flags } } : state;
@@ -41,7 +44,11 @@ export function createQuestMethods({ getState, save, now, getV2 = () => null }) 
     performStory(q, intent, ctx = {}) {
       const key = keyFor(q, 'active'), progress = key && getState().quests[key];
       if (!progress) return { ok: false, reason: 'not_started', state: getState() };
-      const definition = progress.choices?.definition ?? q, step = definition.steps.find(s => s.id === progress.stepId);
+      const definition = pinnedDefinition(progress, q), step = definition.steps.find(s => s.id === progress.stepId);
+      const provider = providerFor(definition);
+      if ((needsChapterOwner(definition) && !provider?.chapterStep) || provider?.chapterStep?.(definition, step?.id)) {
+        return { ok: false, reason: 'unverified', state: getState() };
+      }
       const context = { state: withV2(definition, { age: ctx.age ?? 18, doneQuests: doneQuests(), flags: story2Flags(Object.values(getState().quests)), features: ctx.features ?? {} }), now: { gameHour: ctx.gameHour ?? 10, utcMs: now() }, serverAt: now() };
       const action = storyIntent(definition, providerFor(definition)?.storyProgress(progress, intent) ?? progress, intent, ctx.dialogues, context);
       if (!action || !ctx.presence?.verify(ctx.position, action.target, !action.dialogueOnly && ['collect', 'deliver', 'photo', 'wait', 'goto'].includes(action.kind))) return { ok: false, reason: 'location_or_dwell', state: getState() };
@@ -70,18 +77,29 @@ export function createQuestMethods({ getState, save, now, getV2 = () => null }) 
       if (event?.verified !== true || !validateQuest(q).ok) return { ok: false, reason: 'unverified', state: getState() };
       const key = keyFor(q, 'active'), progress = key && getState().quests[key];
       if (!progress) return { ok: false, reason: 'not_started', state: getState() };
-      const definition = progress.choices?.definition ?? q;
+      const definition = pinnedDefinition(progress, q);
+      const step = definition.steps.find(s => s.id === progress.stepId);
+      const provider = providerFor(definition);
+      if (needsChapterOwner(definition) && !provider?.chapterStep) return {ok: false, reason: 'unverified', state: getState()};
+      const protectedStep = provider?.chapterStep?.(definition, step?.id);
+      if (protectedStep) {
+        const proof = provider.chapterEvent?.(progress, step);
+        if (!proof || proof.eventId !== event.eventId) return {ok: false, reason: 'unverified', state: getState()};
+        event = proof;
+      }
       const result = advance(definition, progress, event, { state: withV2(definition, { age: ctx.age ?? 18, doneQuests: doneQuests(), features: ctx.features ?? {} }), now: { gameHour: ctx.gameHour ?? 10, utcMs: now() } });
       if (result.progress === progress) return { ok: true, state: getState(), events: [] };
-      const saved = save({ ...getState(), quests: { ...getState().quests, [key]: result.progress } });
+      const next = protectedStep ? provider.withChapterReceipt?.(result.progress, event) ?? result.progress : result.progress;
+      const saved = save({ ...getState(), quests: { ...getState().quests, [key]: next } });
       return { ...saved, events: saved.ok ? result.events : [] };
     },
     claimQuest(q) {
       if (!validateQuest(q).ok) return { ok: false, reason: 'bad_quest', state: getState() };
       const key = keyFor(q, 'done'), progress = key && getState().quests[key];
-      if (!progress || progress.version !== q.version || progress.status !== 'done') return { ok: false, reason: 'not_eligible', state: getState() };
-      const definition = progress.choices?.definition ?? q;
+      if (!progress || progress.version !== q.version || progress.status !== 'done' || providerFor(q)?.pendingChapterClaim?.(progress)) return { ok: false, reason: 'not_eligible', state: getState() };
+      const definition = pinnedDefinition(progress, q);
       const provider = providerFor(definition);
+      if (needsChapterOwner(definition) && !provider?.pendingChapterClaim) return {ok: false, reason: 'not_eligible', state: getState()};
       const rewards = progress.choices?.definition?.rewards ?? q.rewards;
       if (rewards.items?.length || rewards.stamps?.length) return { ok: false, reason: 'service_unavailable', state: getState() };
       const money = provider ? provider.claimMoney(definition) : rewards.money ?? 0;

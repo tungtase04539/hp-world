@@ -38,13 +38,13 @@ export function readSoloStreetHelpSuccess(store, accountId, helpId) {
   return success(row, accountId, helpId) ? freezeData(structuredClone(row)) : null;
 }
 
-export function listSoloStreetHelpSuccesses(store, accountId, { limit = 128 } = {}) {
+export function listSoloStreetHelpSuccesses(store, accountId, { limit = 128, matches = () => true } = {}) {
   if (!Number.isInteger(limit) || limit <= 0) throw new RangeError('street_help_limit');
   if (!validStore(store)) throw new TypeError('street_help_store');
   if (!token(accountId)) return Object.freeze([]);
   const envelope = store.get(keyFor(accountId));
   if (envelope?.schema !== SOLO_STREET_HELP_VERSION || !plain(envelope.helps)) return Object.freeze([]);
-  return freezeData(Object.keys(envelope.helps).sort().filter(id => success(envelope.helps[id], accountId, id))
+  return freezeData(Object.keys(envelope.helps).sort().filter(id => success(envelope.helps[id], accountId, id) && matches(envelope.helps[id]))
     .slice(0, Math.min(limit, 128)).map(id => structuredClone(envelope.helps[id])));
 }
 

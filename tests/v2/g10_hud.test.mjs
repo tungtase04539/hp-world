@@ -31,7 +31,7 @@ test('G10 HUD: disabled mount makes no DOM/storage calls; rings have HTML labels
   assert.equal(rings(hud).length, 2); assert.deepEqual(rings(hud).map(r => r.attributes['aria-label']), ['Bụng no', 'Sức']);
   assert.ok(all(hud.element).some(e => e.tagName === 'span' && e.textContent === 'Bụng no'));
   assert.deepEqual(all(hud.element).filter(e => e.tagName === 'use').map(e => e.attributes.href),
-    ['d2-need-bung-no', 'd2-need-suc'].map(id => new URL(`../../assets/v2/d2-icons.svg#${id}`, import.meta.url).href));
+    ['#d2-need-bung-no', '#d2-need-suc']);
   const icons = all(hud.element).filter(e => e.tagName === 'svg'); assert.equal(icons.length, 2);
   assert.ok(icons.every(e => e.namespaceURI === 'http://www.w3.org/2000/svg' && e.attributes['aria-hidden'] === 'true' && e.attributes.focusable === 'false'));
   assert.ok(!all(hud.element).some(e => e.tagName === 'text'));

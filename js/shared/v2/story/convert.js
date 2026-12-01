@@ -2,6 +2,7 @@ import { freezeData } from '../econ.js';
 import { npcId, fromInterimNpc } from '../npc.js';
 import { NPC_IDS } from '../../quest3_catalog.js';
 import { chapterQuestId, sideQuestId, taskQuestId, dialogueId, storyId, jobId, assertInjectiveIds } from './ids.js';
+import { chapterDefinition, musicNightFact } from './chapter_facts.js';
 import { landmarkId } from './places.js';
 
 const copy = value => structuredClone(value);
@@ -131,6 +132,8 @@ function action(source, scene, id, tables) {
     step.fact = { what: source.what };
   } else if (source.kind === 'so') {
     step.kind = 'v2_bus'; step.fact = { bus: 'v2.so.confirmed', category: source.category };
+  } else if (scene.id === 'ch6.s05' && source.kind === 'event' && source.event === musicNightFact.event) {
+    step.kind = 'v2_bus'; step.fact = musicNightFact;
   } else if (['fish', 'ride', 'gift', 'event'].includes(source.kind)) {
     step.kind = 'v2_bus'; step.fact = { bus: 'none', from: source.kind };
   }
@@ -168,7 +171,8 @@ function sceneQuest(scene, tables, { id, kind, giver, requires, scope, source, r
   const quest = { id, kind, status: 'live', phase: 'personal', title: copy(scene.title), summary: copy(scene.title),
     giver: { npcId: talkTargets(tables, giver)[0] }, requires, repeat: { mode: kind === 'daily' ? 'daily' : 'once' },
     steps, rewards: {}, v2: { source, ...scope, effects, ...(pay ? { pay } : {}) } };
-  return { quests: [{ ...quest, version: contentVersion(quest) }], dialogues };
+  const definition = source === 'G13b' ? chapterDefinition(quest) : quest;
+  return { quests: [{ ...definition, version: contentVersion(definition) }], dialogues };
 }
 function finish(parts) {
   const result = { quests: parts.flatMap(part => part.quests), dialogues: parts.flatMap(part => part.dialogues) };

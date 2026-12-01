@@ -119,9 +119,28 @@ function createGeneration(game,deps,key,lifetime){
         }
       };
       npcOptions.fetch=fetchForGeneration;
+      const loadNpcContent=async()=>{
+        try{
+          await producerReady;check();
+          const {npc,tables}=await content.preflight();
+          const events=await content.json('content/v2/events.json');
+          return {npc,tables:{events,world_v2:tables.world_v2}};
+        }
+        catch(error){
+          if(npcOptions.loadNpcContent!==loadNpcContent)return npcOptions.loadNpcContent();
+          throw error;
+        }
+      };
+      npcOptions.loadNpcContent=loadNpcContent;
       // Cache the producer's live content promise before dot3q can load it.
       // Its public fetchJson seam waits for complete validation and one store.
-      if(game.quest3Content)loadV2Story({content:game.quest3Content,fetchJson:async path=>(await npcOptions.fetch(path)).json()}).catch(noop);
+      if(game.quest3Content)loadV2Story({content:game.quest3Content,fetchJson:async path=>{
+        try{await producerReady;check();return await content.json(path);}
+        catch(error){
+          if(npcOptions.fetch!==fetchForGeneration)return (await npcOptions.fetch(path)).json();
+          throw error;
+        }
+      }}).catch(noop);
       const prepared=await content.preflight();check();
       const jobTables=await prepareI1JobTables(prepared.tables,content,prepared.soContent);check();
       try{

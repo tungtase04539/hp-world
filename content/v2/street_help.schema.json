@@ -8,12 +8,13 @@
     "schema": {"const": "street-help-policy/1"},
     "rows": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 3,
+      "maxItems": 3,
       "uniqueItems": true,
       "prefixItems": [
         {"const": {"eventType": "xe_chet_may", "zone": "K2", "leadNpcId": "npc.n18_chu_tam", "action": "repair_vehicle"}},
-        {"const": {"eventType": "xe_chet_may", "zone": "K5", "leadNpcId": "npc.n45_anh_dat", "action": "repair_vehicle"}}
+        {"const": {"eventType": "xe_chet_may", "zone": "K5", "leadNpcId": "npc.n45_anh_dat", "action": "repair_vehicle"}},
+        {"const": {"eventType": "dem_nhac", "zone": "K1", "leadNpcId": "npc.n04_chi_mai", "action": "play_music"}}
       ],
       "items": false
     }

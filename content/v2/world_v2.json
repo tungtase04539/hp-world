@@ -1,6 +1,9 @@
 {
   "version": 1,
   "owner": "G15",
+  "regionFlags": {
+    "doson": false
+  },
   "busesPerRoute": {
     "01": 5,
     "02": 6,

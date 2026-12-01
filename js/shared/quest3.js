@@ -20,10 +20,13 @@ const factRanks = Object.freeze(['hoc_viec', 'tho', 'tho_ca', 'chu']);
 const factLevels = Object.freeze(['la', 'biet_mat', 'quen', 'than', 'tri_ky']);
 const factGroups = Object.freeze(['port', 'food', 'transport', 'service']);
 const idList = value => Array.isArray(value) && value.length > 0 && value.every(validId) && new Set(value).size === value.length;
+export const chapterReceiptScene = Object.freeze(id => /^v2story\.ch0_[a-z_]+\.s03$/.test(id) ||
+  ['v2story.ch1.s02', 'v2story.ch2.s02', 'v2story.ch5.s03', 'v2story.ch6.s05'].includes(id));
 export const validFact = Object.freeze((kind, fact) => {
   if (!obj(fact)) return false;
   if (kind === 'job' || kind === 'job_rank') {
-    if (!allowed(fact, kind === 'job' ? ['jobIds', 'anyJob', 'rank', 'players'] : ['jobIds', 'anyJob', 'rank', 'groups'])) return false;
+    if (!allowed(fact, kind === 'job' ? ['jobIds', 'anyJob', 'rank', 'players', 'chapterShift'] : ['jobIds', 'anyJob', 'rank', 'groups'])) return false;
+    if (own(fact, 'chapterShift') && !['paid_shift', 'different_group', 'owned_vehicle'].includes(fact.chapterShift)) return false;
     if (['jobIds', 'anyJob', 'groups'].filter(key => own(fact, key)).length !== 1) return false;
     if (own(fact, 'jobIds') && !idList(fact.jobIds) || own(fact, 'anyJob') && fact.anyJob !== true) return false;
     if (own(fact, 'groups') && (!idList(fact.groups) || !fact.groups.every(id => factGroups.includes(id)))) return false;
@@ -31,10 +34,11 @@ export const validFact = Object.freeze((kind, fact) => {
       (!own(fact, 'players') || integer(fact.players, 1, 1000));
   }
   if (kind === 'own' || kind === 'buy') return allowed(fact, ['what']) && validId(fact.what) &&
-    (kind === 'buy' || ['room', 'cart', 'stall', 'front', 'vehicle'].includes(fact.what));
+    (kind === 'buy' || ['room', 'cart', 'stall', 'front', 'vehicle', 'rented_room', 'shop_helper'].includes(fact.what));
   if (kind === 'npc_level') return allowed(fact, ['npcId', 'level', 'count']) && factLevels.includes(fact.level) &&
     (own(fact, 'npcId') ? !own(fact, 'count') && validId(fact.npcId) : integer(fact.count, 1, 1000));
   if (kind === 'quality_streak') return allowed(fact, ['min', 'count']) && Number.isFinite(fact.min) && fact.min >= 0 && integer(fact.count, 1, 1000);
+  if (kind === 'v2_bus' && fact.bus === 'v2.street_help.succeeded') return allowed(fact, ['bus', 'event']) && fact.event === 'dem_nhac';
   if (kind === 'v2_bus') return fact.bus === 'none'
     ? allowed(fact, ['bus', 'from']) && ['fish', 'ride', 'gift', 'event'].includes(fact.from)
     : allowed(fact, ['bus', 'category']) && fact.bus === 'v2.so.confirmed' && validId(fact.category);
@@ -50,8 +54,10 @@ export const factMatchesEvent = Object.freeze((stepFact, event) => {
   if (event.kind === 'job') return ['v2.legacy.jobs3.shift_paid', 'v2.shift.done'].includes(observed.bus) &&
     !(observed.bus === 'v2.shift.done' && observed.valid === false) && validId(observed.jobId) && (stepFact.anyJob === true || stepFact.jobIds.includes(observed.jobId)) &&
     (!stepFact.rank || factRanks.indexOf(observed.rank) >= factRanks.indexOf(stepFact.rank)) &&
+    (!stepFact.chapterShift || observed.chapterShift === stepFact.chapterShift) &&
     (!stepFact.players || integer(observed.players, stepFact.players, 1000));
   if (event.kind === 'buy') return observed.bus === 'v2.legacy.economy.purchase' && observed.what === stepFact.what;
+  if (event.kind === 'v2_bus' && stepFact.bus === 'v2.street_help.succeeded') return equalFact(stepFact, observed);
   return event.kind === 'v2_bus' && observed.bus === stepFact.bus && observed.category === stepFact.category && validId(observed.entryId);
 });
 function validV2(v) {

@@ -13,6 +13,7 @@ import {loadSoContent} from '../so_http.js';
 import {loadV2Story} from '../story_content.js';
 
 export const I1_SHOP_WORLD_VERSION = 'shop-world/1';
+export const I1_CONTENT_PACK=null;
 
 const root=new URL('../../../',import.meta.url);
 const tableNames=Object.freeze(['economy','shops','fleet','jobs','ranks','houses','furniture','places','needs',
@@ -25,8 +26,8 @@ const stopped=signal=>{if(signal?.aborted)throw signal.reason??new DOMException(
 // Complete authored catalogs load while the world compiles. A content request
 // needs a wider bounded deadline than an interactive authenticated command;
 // the five-second command deadline below remains independent.
-export function createI1Content({fetch:http=globalThis.fetch,signal,timeoutMs=30000}={}){
-  const files=new Map();let preflight;
+export function createI1Content({fetch:http=globalThis.fetch,signal,timeoutMs=30000,pack=I1_CONTENT_PACK}={}){
+  const files=new Map();let preflight,packRead;
   function pathFor(input){
     const url=new URL(input,root);
     if(url.origin!==root.origin||!url.pathname.startsWith(root.pathname))throw Error('i1_content_path_unavailable');
@@ -34,31 +35,45 @@ export function createI1Content({fetch:http=globalThis.fetch,signal,timeoutMs=30
     if(!/^(?:content\/[a-zA-Z0-9_./-]+|assets\/v2\/d2-icons)\.json$/.test(path)||path.includes('..'))throw Error(`i1_content_path_unavailable:${path}`);
     return {url,path};
   }
+  async function fetchJson(url){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new Error('timeout')),timeoutMs);
+    const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal;
+    try{
+      stopped(combined);
+      const response=await http(url,{signal:combined,cache:'no-store'});
+      stopped(combined);
+      if(!response.ok)throw Error(`HTTP ${response.status}`);
+      const text=await response.text();stopped(combined);
+      return JSON.parse(text);
+    }finally{clearTimeout(timer);}
+  }
+  async function loadPack(){
+    try{
+      const [json,{readI1Pack}]=await Promise.all([fetchJson(pathFor(pack).url),import('../i1_pack.js')]);
+      return readI1Pack(json);
+    }
+    catch(error){console.warn('[v2] content pack unavailable',error.message);return null;}
+  }
   function read(input){
     const {url,path}=pathFor(input);
     if(!files.has(path))files.set(path,(async()=>{
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new Error('timeout')),timeoutMs);
-      const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal;
       try{
-        stopped(combined);
-        const response=await http(url,{signal:combined,cache:'no-store'});
-        stopped(combined);
-        if(!response.ok)throw Error(`HTTP ${response.status}`);
-        const raw=await response.text();stopped(combined);
-        const value=JSON.parse(raw);
+        const entries=pack?await(packRead??=loadPack()):null;
+        stopped(signal);
+        const value=entries?.has(path)?entries.get(path):await fetchJson(url);
+        entries?.delete(path);
         if(!value||typeof value!=='object')throw Error('invalid_json_document');
         const name=/^content\/v2\/([a-z_]+)\.json$/.exec(path)?.[1];
         if(Object.hasOwn(RULE_TABLE_SCHEMAS,name??'')&&validateRuleTable(name,value)!==true)throw Error('invalid_rule_table');
-        return {raw,value:freezeData(value)};
+        return freezeData(value);
       }catch(error){throw new Error(`i1_content_unavailable:${path}:${error.message}`,{cause:error});}
-      finally{clearTimeout(timer);}
     })());
     return files.get(path);
   }
-  const json=async path=>(await read(path)).value;
+  const json=async path=>read(path);
   const response=async(input,{signal:callerSignal}={})=>{
-    stopped(callerSignal);const file=await read(input);stopped(callerSignal);
-    return new Response(file.raw,{headers:{'content-type':'application/json'}});
+    stopped(callerSignal);const value=await read(input);stopped(callerSignal);
+    return new Response(JSON.stringify(value),{headers:{'content-type':'application/json'}});
   };
   return Object.freeze({json,response,paths:()=>Object.freeze([...files.keys()].sort()),
     preflight(){return preflight??=(async()=>{

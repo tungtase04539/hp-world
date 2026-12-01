@@ -1,5 +1,6 @@
 import {v2Online} from '../net_binding.js';
 import {createSoloJobs4} from '../solo/jobs4.js';
+import {createLocalSoloStore} from '../solo/store.js';
 import {createSoloTransportPolicies} from '../solo/transport.js';
 import {createSoloTourPhoto} from '../solo/service_tour.js';
 import {createSoloPortMixed} from '../solo/port.js';
@@ -12,6 +13,7 @@ import {createTransportPlugins} from '../../shared/v2/jobs/transport/index.js';
 import {servicePlugins} from '../../shared/v2/jobs/service/index.js';
 import {TOUR_ENTRIES} from '../../shared/v2/jobs/service/design.js';
 import {rollCatches} from '../../shared/v2/jobs/service/fish_catch.js';
+import {openServiceDraft} from '../../shared/v2/jobs/service/entry_gear.js';
 import {jobWeather} from '../../shared/v2/jobs/weather_ctx.js';
 import {streetEventsAt} from '../../shared/v2/world/street.js';
 import {zoneOf} from '../../shared/v2/world/objects.js';
@@ -23,7 +25,6 @@ import {mountFoodJob} from '../../jobs4/food/index.js';
 import {createFoodPresentation} from '../../jobs4/food/presentation.js';
 import {createTraDaPresentation} from '../../jobs4/food/tra_da.js';
 import {mountTransportJob} from '../../jobs4/transport/index.js';
-import {mountServiceJob} from '../../jobs4/service/index.js';
 import {createV2Kit} from '../../ui/v2kit.js';
 import {venuesFor} from '../../shared/v2/jobs/venues.js';
 
@@ -46,7 +47,7 @@ export async function prepareI1JobTables(tables,content,soContent){
   // G16 owns canonical contentRef -> authored row resolution and caches books
   // through I1c's loader. Prepare its async prose before synchronous G2 offers.
   const authored=new Map(await Promise.all((soContent?.catalog?.rows??[])
-    .filter(row=>cardIds.has(row.id)||row.page==='am_thuc')
+    .filter(row=>cardIds.has(row.id)||row.page==='am_thuc'||row.page==='ca')
     .map(async row=>[row.id,await soContent.authored(row)])));
   const prose=Object.freeze({get:id=>authored.get(id)??null});
   return Object.freeze({tables:all,tuning,catalog,prose});
@@ -248,21 +249,46 @@ async function install(game,options){
   function state(){const value=soloAdapter?soloAdapter.state():latest??{};
     return {...value,active:(value.tasks??value.jobs??[]).find(row=>row.status==='accepted'&&
       (row.expiresAt===undefined||row.expiresAt>now()))??null};}
+  let draftStore=solo?.store;
   function runner(jobId){
     check();if(!host.plugin(jobId))fail('unknown_job');
     if(activeRunner&&!activeRunner.snapshot().result)fail('runner_busy');
     activeRunner?.dispose();let ui,viewRoot,transportMount,serviceMount,dead=false,origin=null,capture=null;
+    let mountServiceJob;
     const removeStation=()=>{if(viewRoot&&viewRoot===stationRoot){stationRoot.remove();stationRoot=null;}};
-    const readClock=()=>capture??clock();
+    const usesShiftGear=jobId==='chup_anh'||jobId==='ngu_dan_song';
+    let draft=null,clockOrigin=null,offset=0;
+    const readClock=()=>{
+      if(capture!==null)return capture;
+      const value=clock();
+      if(!usesShiftGear)return value;
+      // G6 envelopes use integer elapsed ms. Starting at zero preserves them
+      // even when performance.now() has a fractional part.
+      clockOrigin??=value;
+      return value-clockOrigin+offset;
+    };
     let core;
-    const record=event=>{capture=origin+event.atMs;try{return core.record(event);}finally{capture=null;}};
+    const recordAt=event=>{capture=origin+event.atMs;try{return core.record(event);}finally{capture=null;}};
+    const record=(event,photoId)=>{
+      if(!recordAt(event))return false;
+      draft?.record(event,photoId);return true;
+    };
     const finish=()=>core.finish().catch(error=>{options.onError?.(error);throw error;});
     const close=()=>facade.dispose();
     core=createRunner({host,transport,clock:readClock,limits:logLimits(tables.jobs),
-      onResult:result=>{if(result.finished)removeStation();for(const fn of listeners)try{fn(result);}catch{}options.onResult?.(result);},
-      plugin:{mount({root,task,clock:elapsed}){
+      onResult:result=>{if(result.finished){draft?.clear();removeStation();}for(const fn of listeners)try{fn(result);}catch{}options.onResult?.(result);},
+      plugin:{mount({root,task,offer,clock:elapsed}){
         viewRoot=root;
-        origin=readClock()-elapsed.nowMs();const doc=root?.ownerDocument,lang=doc?.documentElement?.lang==='en'?'en':'vi';
+        origin=core.snapshot().startedAt;
+        if(!offer.groupId&&usesShiftGear){
+          // Online keeps only unfinished UI input on this device, scoped to the
+          // authenticated player. G2 alone decides expiry, score and payment.
+          draftStore??=createLocalSoloStore({storage:options.storage,key:'hp3d.v2.service.draft.'+account});
+          draft=openServiceDraft(draftStore,offer,now(),host.plugin(jobId));
+          offset=draft.offset;
+          for(const event of draft.data.events)if(!recordAt(event))fail('service_draft_invalid');
+        }
+        const doc=root?.ownerDocument,lang=doc?.documentElement?.lang==='en'?'en':'vi';
         const kit=createV2Kit({doc,tables,lang,tier:game.tier});
         const common={enabled:true,root,task,kit,tables,lang,tier:game.tier,profile:profile(game.tier),
           signal,clock:{now:elapsed.nowMs,nowMs:elapsed.nowMs}};
@@ -287,7 +313,7 @@ async function install(game,options){
         }
         if(group==='service')ui=mountServiceJob({...serviceMount,...common,
           clock:{...common.clock,...(typeof serviceMount?.clock?.captureToElapsedMs==='function'?{captureToElapsedMs:serviceMount.clock.captureToElapsedMs.bind(serviceMount.clock)}:{})},
-          jobId,hobbyActive,prose,
+          jobId,hobbyActive,prose,draft,
           runner:{record,finish:()=>{void finish().catch(()=>{});},cancel:close}});
         if(ui?.ok===false)fail(ui.code);
         mounted.add(facade);return {dispose(){ui?.dispose();mounted.delete(facade);}};
@@ -302,17 +328,30 @@ async function install(game,options){
             if(!transportMount?.scene?.acquire)fail('transport_scene_port_required');
           }
           if(host.plugin(jobId).group==='service'){
+            if(jobId==='ngu_dan_song'&&offer.task?.mode==='rod_net'&&
+              !['rod_existing','bait_tin'].every(id=>offer.task.props?.some(prop=>prop.id===id)))fail('service_fishing_gear_required');
             serviceMount=options.serviceMount?.({game,task:offer.task,root:args?.root});
             // G6_SERVICE_CONTRACTS.md:26,42-44 and photo.js:8 require a
             // canonical capture clock/camera. A refusal must precede G2 accept.
             if(jobId==='chup_anh'&&(typeof serviceMount?.clock?.captureToElapsedMs!=='function'||
               typeof serviceMount?.camera?.read!=='function'||typeof serviceMount?.camera?.setPose!=='function'||
               typeof serviceMount?.openCamera!=='function'&&typeof serviceMount?.camera?.capture!=='function'))fail('service_capture_port_required');
+            ({mountServiceJob}=await import('../../jobs4/service/index.js'));
+            check();
           }
-          return await core.start(offer,args);
+          if(core.snapshot().result){clockOrigin=null;offset=0;draft=null;}
+          const accepted=await core.start(offer,args);
+          // A close during submission can leave the terminal input saved.
+          if(['deliver','complete'].includes(draft?.data.events.at(-1)?.kind))await finish();
+          return accepted;
         }catch(error){facade.dispose();throw error;}
       },
-      record:core.record,finish:core.finish,snapshot:core.snapshot,
+      record:core.record,finish:core.finish,
+      snapshot(){
+        const snapshot=core.snapshot();
+        return usesShiftGear&&snapshot.startedAt!==null
+          ? Object.freeze({...snapshot,startedAt:clockOrigin+snapshot.startedAt-offset}) : snapshot;
+      },
       update(){if(!dead){const elapsed=core.snapshot().elapsedMs;
         if(host.plugin(jobId).group==='food')ui?.update?.(elapsed);else ui?.update?.();}},
       get mount(){return ui;},

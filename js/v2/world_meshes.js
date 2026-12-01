@@ -184,7 +184,7 @@ export function shareStreetSurfacePrograms(materials) {
   return materials;
 }
 
-function materials(atlas, low) {
+function materials(atlas, low, batchSurfaces) {
   const out={};
   try { for(const key of ['concrete','metal','soft','glass','sign','emit']) {
     const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,side:THREE.DoubleSide,...(key==='glass'&&!low?{transparent:true,opacity:.35,depthWrite:false}:{}),...(['sign','emit'].includes(key)?{map:atlas.texture,alphaTest:.2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}:{}),...(key==='emit'?{emissive:0xffffff,emissiveIntensity:0,emissiveMap:atlas.texture}:{})});
@@ -194,8 +194,12 @@ function materials(atlas, low) {
       shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aSurface;varying vec2 vSurface;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSurface=aSurface;');
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vSurface;').replace('float roughnessFactor = roughness;','float roughnessFactor = vSurface.x;').replace('float metalnessFactor = metalness;','float metalnessFactor = vSurface.y;');
       if(key==='emit')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');
+      if(key==='emit'&&batchSurfaces){
+        shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float aStreetEmit; varying float vStreetEmit;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStreetEmit=aStreetEmit;');
+        shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vStreetEmit;').replace('totalEmissiveRadiance*=vColor.rgb;', 'totalEmissiveRadiance*=vColor.rgb*vStreetEmit;');
+      }
     };
-    m.customProgramCacheKey=()=>`g15-surface-${key}`;out[key]=m;
+    m.customProgramCacheKey=()=>batchSurfaces&&key==='emit'?'g15-surface-atlas-batch':`g15-surface-${key}`;out[key]=m;
   }
     if(!low)shareStreetSurfacePrograms(['concrete','metal','soft'].map(key=>out[key]));
   } catch(error) { Object.values(out).forEach(m=>m.dispose()); throw error; }
@@ -227,10 +231,14 @@ function checkedBinding(value, key) {
   },release(){if(released)return;released=true;synchronousResult(value.release(),'release');}};
 }
 
-export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.document, materialPort } = {}) {
+export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.document, materialPort, batchLowTier=false } = {}) {
   if(isThenable(materialPort)){Promise.resolve(materialPort).catch(()=>{});throw new TypeError('invalid_world_material_port');}
   if(materialPort!=null&&(materialPort.version!==1||typeof materialPort.bind!=='function'||typeof materialPort.dispose!=='function'))throw new TypeError('invalid_world_material_port');
   const plan=streetPlacementPlan(ctx.tables), profile=streetProfile(ctx.tier), low=profile==='T1';
+  // Local T1 surfaces share fixed state (including opaque glass). Keep the
+  // atlas in its own draw for alpha test and polygon offset. Material ports
+  // retain their individual bindings and source descriptors.
+  const batchSurfaces=batchLowTier&&ctx.tier===1&&!materialPort;
   const root=new THREE.Group();root.name='g15-street';root.userData={gfxSys:'street',noCull:true};
   const primitivePool=new Map(), cells=new Map();let atlas,mats={};
   const recipes=new Map();let disposed=false,lastKey='';
@@ -246,7 +254,7 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
     } else throw new Error(`street_part_type:${p.t}`);
     if(g.index){const indexed=g;g=g.toNonIndexed();indexed.dispose();}g.clearGroups();primitivePool.set(key,g);return g;
   };
-  try { atlas=makeAtlas(ctx.tables,ctx.tier,doc);mats=materials(atlas,low);stats.textureBytes=atlas.bytes;ctx.scene.add(root);
+  try { atlas=makeAtlas(ctx.tables,ctx.tier,doc);mats=materials(atlas,low,batchSurfaces);stats.textureBytes=atlas.bytes;ctx.scene.add(root);
     for(const row of plan){
     const parts=streetModelParts(ctx.tables,row,ctx.tier);recipes.set(row.id,parts);
     const budget=ctx.tables.transit_geo.kit.models[row.modelId]?.budget;
@@ -275,7 +283,8 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
       else ground=gameCtx.surfaceY(row.pose.x,row.pose.z,gameCtx.pState?.pos.y);
       const world=new THREE.Matrix4().compose(new THREE.Vector3(row.pose.x,ground,row.pose.z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),row.pose.yaw),new THREE.Vector3(1,1,1));
       for(const p of recipes.get(row.id)){
-        const key=bucket(p.m);if(!groups.has(key))groups.set(key,[]);const g=primitive(p);
+        const source=bucket(p.m),key=batchSurfaces?(['sign','emit'].includes(source)?'emit':'metal'):source;
+        if(!groups.has(key))groups.set(key,[]);const g=primitive(p);
         const local=new THREE.Matrix4().compose(new THREE.Vector3(...p.p),new THREE.Quaternion().setFromEuler(new THREE.Euler((p.rx||0)*Math.PI/180,(p.ry||0)*Math.PI/180,(p.rz||0)*Math.PI/180)),new THREE.Vector3(1,1,1));
         const transform=world.clone().multiply(local), normal=new THREE.Matrix3().getNormalMatrix(transform);
         const hex=STREET_KIT.colours[p.c]||(p.c?.startsWith('#')?p.c:p.c==='paper'?'#ECE8E0':p.c==='net'?'#5C6166':STREET_KIT.colours['s.glass_cart']);
@@ -286,7 +295,9 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
     for(const [key,entries]of groups){
       const count=entries.reduce((n,e)=>n+e.g.attributes.position.count,0),position=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2),colors=new Float32Array(count*3),surfaces=new Float32Array(count*2),paint=materialPort?new Array(count):null,rects=[];let at=0;
       const v=new THREE.Vector3(),n=new THREE.Vector3();
+      const emission=batchSurfaces&&key==='emit'?new Uint8Array(count):null;
       for(const e of entries){const a=e.g.attributes;
+        if(emission&&e.sourceClass==='emit')emission.fill(1,at,at+a.position.count);
         if(materialPort)rects.push(Object.freeze({start:at,count:a.position.count,key:e.atlasKey,rect:Object.freeze([...e.rect]),sourceId:e.row.id,partId:e.partId,sourceClass:e.sourceClass}));
         for(let i=0;i<a.position.count;i++,at++){
         v.fromBufferAttribute(a.position,i).applyMatrix4(e.transform);
@@ -296,6 +307,7 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
         if(paint)paint[at]=e.paintHex;
       }}
       const g=new THREE.BufferGeometry();for(const [name,array,size]of [['position',position,3],['normal',normals,3],['uv',uv,2],['color',colors,3],['aSurface',surfaces,2]])g.setAttribute(name,new THREE.BufferAttribute(array,size));g.computeBoundingBox();g.computeBoundingSphere();
+      if(emission)g.setAttribute('aStreetEmit',new THREE.BufferAttribute(emission,1));
       const mesh=new THREE.Mesh(g,mats[key]);mesh.name=`g15-cell:${selected[0].cell}:${key}`;mesh.userData={gfxSys:'street',noCull:true,cell:selected[0].cell,materialClass:key};mesh.castShadow=false;mesh.receiveShadow=true;
       const item={mesh,binding:null};staged.push(item);
       if(materialPort){

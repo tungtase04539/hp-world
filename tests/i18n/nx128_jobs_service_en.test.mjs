@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { scanContentPairs } from '../../tools/check_i18n_content.mjs';
 import { renderJobOffers } from '../../js/jobs4/board.js';
 import { SERVICE_DESIGN, RIVER_FISH, TOUR_ENTRIES } from '../../js/shared/v2/jobs/service/design.js';
+import { createHash } from 'node:crypto';
 
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
 const service = read('../../content/v2/jobs_service.json');
@@ -70,9 +71,19 @@ test('NX128 service differs from dispatch only at mapped EN and source hashes', 
 });
 
 test('NX128 fish and imported service exports retain all non-source data', () => {
-  assert.deepEqual(maskSourceHashes(structuredClone(fish)), maskSourceHashes(structuredClone(dispatchFish)));
+  const expected = structuredClone(dispatchFish);
+  assert.deepEqual(expected.rows, dispatchRuntime.RIVER_FISH);
+  const slots = read('../../content/v2/fish.json').rows;
+  const hash = file => createHash('sha256').update(fs.readFileSync(new URL('../../content/v2/' + file, import.meta.url))).digest('hex');
+  const identityHash = hash('fish.json'), rulesHash = hash('so/ca.json');
+  for (const row of expected.rows) {
+    row.scientificName = slots.find(slot => slot.id === row.id).scientificName;
+    row.identitySource.sha256 = identityHash;
+    row.rulesSource.sha256 = rulesHash;
+  }
+  assert.deepEqual(maskSourceHashes(structuredClone(fish)), maskSourceHashes(expected));
   assert.deepEqual(maskSourceHashes(structuredClone(SERVICE_DESIGN)), maskSourceHashes(approvedPropProjection(structuredClone(dispatchRuntime.SERVICE_DESIGN))));
-  assert.deepEqual(RIVER_FISH, dispatchRuntime.RIVER_FISH);
+  assert.deepEqual(RIVER_FISH, expected.rows);
   assert.deepEqual(TOUR_ENTRIES, dispatchRuntime.TOUR_ENTRIES);
 });
 

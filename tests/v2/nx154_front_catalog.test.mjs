@@ -217,7 +217,7 @@ test('NX154 preflight shares one overlay promise, freezes composed tables and pr
   assert.throws(()=>{overlay.frontLots[0].id='changed';},TypeError);
   assert.equal(fingerprint({raw,overlay}),before);
   assert.equal(await content.json('content/v2/shops.json'),raw);assert.equal(await content.json(OVERLAY),overlay);
-  assert.equal(await (await content.response(OVERLAY)).text(),read(OVERLAY));
+  assert.equal(await (await content.response(OVERLAY)).text(),JSON.stringify(JSON.parse(read(OVERLAY))));
   assert.equal(calls.get(OVERLAY),1);assert.equal(content.paths().filter(file=>file===OVERLAY).length,1);
   assert.ok([...calls.values()].every(count=>count===1));
   assert.equal(validateRuleTable('shops',a.tables.shops),true);assert.equal(Object.hasOwn(RULE_TABLE_SCHEMAS,'shop_world'),false);

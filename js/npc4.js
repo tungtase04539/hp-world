@@ -1276,6 +1276,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
       return true;
     },
+    get pendingTemplates() { return npc4PendingTemplates.size; },
     stats: () => ({ ...stats, enabled, castSources:[...templates.keys()].filter(k=>catalog.cityCast?.[k.split(':')[0]]) }), actors, catalog, budget,
     prefetchWarmup,
     async warmupVariants({ signal, active = () => !signal?.aborted, sync = fn => fn(), frame = () => new Promise(resolve => requestAnimationFrame(resolve)) } = {}) {

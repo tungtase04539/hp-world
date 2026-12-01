@@ -128,6 +128,9 @@ test('I1f guide reads canonical G16 prose once and unlocks confirmed cards only'
     assert.equal(jobs.store,backend.store);
     const authored=await soContent.authored(soContent.catalog.byId[confirmed.id]);
     assert.ok(authored);assert.deepEqual(jobs.context().prose.get(confirmed.id),authored);
+    const fish=soContent.catalog.rows.filter(row=>row.page==='ca');
+    assert.equal(fish.length,16);
+    for(const row of fish)assert.deepEqual(jobs.context().prose.get(row.id),await soContent.authored(row));
     const offer=jobs.solo.offers().find(row=>row.jobId==='huong_dan');assert.equal(offer.available,true,offer.reason);
     const ids=offer.task.stops.flatMap(stop=>stop.story?.cards??[]).map(row=>row.id);
     assert.ok(ids.includes(confirmed.id));assert.equal(ids.includes(seen.id),false);
