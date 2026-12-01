@@ -72,14 +72,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/0",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/0",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Mugil cephalus"
     },
     {
       "id": "fish_ca_ro_phi",
@@ -139,14 +140,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/1",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/1",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Oreochromis niloticus"
     },
     {
       "id": "fish_ca_chep",
@@ -206,14 +208,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/2",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/2",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Cyprinus carpio"
     },
     {
       "id": "fish_ca_bong",
@@ -273,14 +276,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/3",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/3",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Glossogobius giuris"
     },
     {
       "id": "river_05",
@@ -344,14 +348,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/4",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/4",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Anabas testudineus"
     },
     {
       "id": "river_06",
@@ -413,14 +418,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/5",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/5",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Ctenopharyngodon idella"
     },
     {
       "id": "river_07",
@@ -483,14 +489,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/6",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/6",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Hypophthalmichthys molitrix"
     },
     {
       "id": "river_08",
@@ -554,14 +561,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/7",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/7",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Hypophthalmichthys nobilis"
     },
     {
       "id": "river_09",
@@ -624,14 +632,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/8",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/8",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Disymphia molitorella"
     },
     {
       "id": "river_10",
@@ -694,14 +703,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/9",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/9",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Clarias gariepinus"
     },
     {
       "id": "river_11",
@@ -763,14 +773,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/10",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/10",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Channa striata"
     },
     {
       "id": "river_12",
@@ -832,14 +843,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/11",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/11",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Carassius auratus"
     },
     {
       "id": "river_13",
@@ -901,14 +913,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/12",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/12",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Acanthopagrus latus"
     },
     {
       "id": "river_14",
@@ -971,14 +984,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/13",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/13",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Hemiculter leucisculus"
     },
     {
       "id": "river_15",
@@ -1041,14 +1055,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/14",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/14",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Misgurnus anguillicaudatus"
     },
     {
       "id": "river_16",
@@ -1111,14 +1126,15 @@
       "rulesSource": {
         "file": "repo:content/v2/so/ca.json",
         "pointer": "/entries/15",
-        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+        "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
       },
       "identitySource": {
         "file": "repo:content/v2/fish.json",
         "pointer": "/rows/15",
-        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+        "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
       },
-      "weightStatus": "design range; not survey data or owner economy"
+      "weightStatus": "design range; not survey data or owner economy",
+      "scientificName": "Trichopodus pectoralis"
     }
   ],
   "key": "id",
@@ -1243,10 +1259,10 @@
       "sha256": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72"
     },
     "repo:content/v2/fish.json": {
-      "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      "sha256": "efb0da661e7616cdc4088b6948dd536446b128fb5b8829578a4422f8b5d4ed7a"
     },
     "repo:content/v2/so/ca.json": {
-      "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      "sha256": "96eed98bf77dc68aaa8bd6f8d919e407ddc8aca6f2b832d26992dfcfce0f5400"
     },
     "repo:content/v2/so/cong_trinh.json": {
       "sha256": "d3a94bee5271f0b269fd9f3341028e22c691f3a733063422541c337de631db40"
@@ -1255,7 +1271,7 @@
       "sha256": "ae1bc2ce0143a3b64d6eaa15f9b50b2131824361e1540c52012f8473a14eed82"
     },
     "repo:content/v2/so_index.json": {
-      "sha256": "3111f7c7c31af4a96644483a3bd1e6f2f3a4597dffa93a815bc3037332d94018"
+      "sha256": "2a436544b963256e78a8d550cef5aadf5ac2b3b188f9ec5c5ff6a461ed9070bf"
     },
     "repo:js/mapdata.js": {
       "sha256": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0"

@@ -268,7 +268,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
    assert.equal(hash(approved[0]),'d83e3e3e14770d06c8162c685a040d785d4ad1fa3b6d90b4800a9b38e2127b76','ENTRY1OR exact auth keys');
    current=current.replace(auth,dispatch[0]);
   }
-  // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
-  assert.equal(hash(current),path==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':path==='tools/i18n_js_baseline.json'?'fe3319f3067d84cdb541b0890b6c28a7f9a5adf36c82051216a8d863098d6ef9':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+  // Pin the reviewed ENTRY1 transform and V2FIX3b release builder (noibo 008ea09bc).
+  assert.equal(hash(current),path==='tools/build_pages.mjs'?'52e02d02aaea91b47efc5514238b18f1e0e9b99c3464a800dcc87a722af858a2':path==='tools/i18n_js_baseline.json'?'fe3319f3067d84cdb541b0890b6c28a7f9a5adf36c82051216a8d863098d6ef9':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }
 });

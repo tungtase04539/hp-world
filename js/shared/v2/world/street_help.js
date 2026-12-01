@@ -1,6 +1,7 @@
 import { freezeData, ruleError } from '../econ.js';
 import { gameTime, gameHourFloat, realMsUntilGameHour } from '../clock.js';
 import { mechanicPlugin } from '../jobs/service/mechanic.js';
+import { musicianPlugin } from '../jobs/service/musician.js';
 import { createJobHost } from '../jobs/host.js';
 import { npcStateAt } from '../npc_schedule.js';
 import { createStreetShelter } from '../npc80/shelter.js';
@@ -15,6 +16,7 @@ export const STREET_HELP_VERSION = 'street-help/1';
 const policy = freezeData({ schema: 'street-help-policy/1', rows: [
   { eventType: 'xe_chet_may', zone: 'K2', leadNpcId: 'npc.n18_chu_tam', action: 'repair_vehicle' },
   { eventType: 'xe_chet_may', zone: 'K5', leadNpcId: 'npc.n45_anh_dat', action: 'repair_vehicle' },
+  { eventType: 'dem_nhac', zone: 'K1', leadNpcId: 'npc.n04_chi_mai', action: 'play_music' },
 ] });
 const identityKeys = ['id', 'type', 'zone', 'gameDay', 'startHour', 'endHour'];
 const dataKeys = ['policy', 'tables', 'records', 'anchors', 'paths'];
@@ -100,7 +102,7 @@ function context({ occurrence, nowMs, position, raining, data }) {
   if (!states.some(state => usable(state) && state.talkable && Math.hypot(state.x - position.x, state.z - position.z) <= 4)) {
     return ruleError(states.every(state => usable(state) && state.activity === 'sleep') ? 'npc_asleep' : 'npc_too_far');
   }
-  return { ok: true, leadNpcId, occurrence: matched };
+  return { ok: true, leadNpcId, occurrence: matched, plugin: matched.type === 'dem_nhac' ? musicianPlugin : mechanicPlugin };
 }
 
 /** Authority envelope only; producers own intent filtering, retained task/start
@@ -112,9 +114,9 @@ export function makeStreetHelpTask(input) {
     if (!exact(input, makeKeys)) return ruleError('invalid_request');
     const checked = context(input);
     if (!checked.ok) return checked;
-    const task = mechanicPlugin.makeTask(input.seed, 'hoc_viec', { role: 'tho_sua' });
+    const task = checked.plugin.makeTask(input.seed, 'hoc_viec');
     if (task.ok === false) return ruleError('invalid_task');
-    const minimumMs = mechanicPlugin.minDurationS(task) * 1000;
+    const minimumMs = checked.plugin.minDurationS(task) * 1000;
     // The matched row is active today, so endHour=24 also works at midnight.
     const remainingMs = realMsUntilGameHour(input.nowMs, checked.occurrence.endHour % 24);
     if (!Number.isFinite(minimumMs) || minimumMs <= 0) return ruleError('invalid_task');
@@ -133,17 +135,17 @@ export function scoreStreetHelp(input) {
     if (!plain(task)) return ruleError('invalid_task');
     // Verify the retained task's full rules and bounds against the unchanged
     // generator. Evaluate the retained task itself, never a submitted summary.
-    const expected = mechanicPlugin.makeTask(task.seed, 'hoc_viec', { role: 'tho_sua' });
+    const { plugin } = checked;
+    const expected = plugin.makeTask(task.seed, 'hoc_viec');
     if (expected.ok === false || canonicalJSON(task) !== canonicalJSON(expected)) return ruleError('invalid_task');
-    const minimumMs = mechanicPlugin.minDurationS(task) * 1000;
+    const minimumMs = plugin.minDurationS(task) * 1000;
     if (!Number.isFinite(elapsedMs) || elapsedMs < minimumMs || elapsedMs > task.maxDurationMs) return ruleError('invalid_duration');
     if (!Array.isArray(events) || events.length > task.logLimits.maxEvents) return ruleError('invalid_events');
     canonicalJSON(events);
-    const evaluation = createJobHost({ tables: data.tables, plugins: [mechanicPlugin] }).evaluate({
-      jobId: 'sua_xe', task, events, elapsedS: elapsedMs / 1000,
+    const evaluation = createJobHost({ tables: data.tables, plugins: [plugin] }).evaluate({
+      jobId: plugin.id, task, events, elapsedS: elapsedMs / 1000,
     });
-    const detail = mechanicPlugin.score(events, task);
-    if (evaluation.valid !== true || detail.valid !== true || detail.state?.completed !== true) return ruleError('invalid_score');
+    if (evaluation.valid !== true || plugin === mechanicPlugin && mechanicPlugin.score(events, task).state?.completed !== true) return ruleError('invalid_score');
     return freezeData({ ok: true, leadNpcId: checked.leadNpcId });
   } catch { return ruleError('invalid_input'); }
 }

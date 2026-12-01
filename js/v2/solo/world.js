@@ -6,6 +6,8 @@ import { fromInterim } from '../../shared/v2/npc80/convert.js';
 import { relLevel, discountPct } from '../../shared/v2/npc80/rel.js';
 import { VENDOR_POLICY_VERSION, validateVendorMap, createVendorLookup } from '../../shared/v2/npc80/vendor.js';
 import { REL_LEVELS } from '../../shared/v2/npc.js';
+import { worldRegionAccess } from '../../shared/v2/world/region_access.js';
+import zonesExt from '../../../content/v2/zones_ext.json' with {type: 'json'};
 
 const RECEIPTS = 'v2.world.receipts';
 // Static local JSON should resolve promptly. Race as well as abort so even a
@@ -174,5 +176,5 @@ export function createSoloWorld({ tables, store, wallet, nowMs, player, fuel, em
     }
     return result;
   }
-  return Object.freeze({ state, buy });
+  return Object.freeze({ state, buy, regionAccess: () => worldRegionAccess(zonesExt, tables?.world_v2?.regionFlags) });
 }

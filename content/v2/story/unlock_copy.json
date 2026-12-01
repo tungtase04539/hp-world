@@ -1,5 +1,167 @@
 {
   "format": 1,
+  "generated": {
+    "continue": {
+      "vi": "Tiếp",
+      "en": "Continue"
+    },
+    "narration": {
+      "vi": "Lời kể",
+      "en": "Narration"
+    },
+    "choose": {
+      "vi": "Bạn chọn thế nào?",
+      "en": "What will you choose?"
+    },
+    "talk": {
+      "vi": "Trò chuyện",
+      "en": "Talk"
+    },
+    "goto": {
+      "vi": "Đi tới",
+      "en": "Go to"
+    },
+    "consume": {
+      "vi": "Ăn một bữa",
+      "en": "Have a meal"
+    },
+    "photo": {
+      "vi": "Chụp ảnh theo đề bài",
+      "en": "Take the requested photo"
+    },
+    "job": {
+      "vi": "Hoàn thành ca việc",
+      "en": "Finish a shift"
+    },
+    "group": {
+      "vi": "Hoàn thành ca phối hợp",
+      "en": "Finish a group shift"
+    },
+    "rent": {
+      "vi": "Nhận chỗ ở",
+      "en": "Take a room"
+    },
+    "buy": {
+      "vi": "Mua vật dụng",
+      "en": "Buy the item"
+    },
+    "so": {
+      "vi": "Xác nhận mục Sổ",
+      "en": "Confirm a notebook entry"
+    },
+    "fish": {
+      "vi": "Câu cá",
+      "en": "Catch a fish"
+    },
+    "ride": {
+      "vi": "Đi một chuyến",
+      "en": "Complete a ride"
+    },
+    "gift": {
+      "vi": "Tặng quà",
+      "en": "Give a gift"
+    },
+    "event": {
+      "vi": "Giúp việc phố",
+      "en": "Help at the street event"
+    },
+    "wait": {
+      "vi": "Chờ",
+      "en": "Wait"
+    },
+    "hire": {
+      "vi": "Mời người phụ việc nhận ca",
+      "en": "Invite a shop helper"
+    }
+  },
+  "targets": {
+    "goto": {
+      "vi": "Đi tới: {name}",
+      "en": "Go to: {name}"
+    },
+    "consume": {
+      "vi": "Ăn một bữa: {name}",
+      "en": "Have a meal: {name}"
+    },
+    "photo": {
+      "vi": "Chụp ảnh theo đề bài: {name}",
+      "en": "Take the requested photo: {name}"
+    }
+  },
+  "actions": {
+    "landmarks": {
+      "vi": "Ghé ba địa danh để xác nhận từng nơi trong Sổ Hải Phòng.",
+      "en": "Visit three landmarks to confirm each one in your Hải Phòng notebook."
+    },
+    "meal": {
+      "vi": "Ăn {name} · {price} đ",
+      "en": "Eat {name} · {price}₫"
+    },
+    "room": {
+      "vi": "Đến mục Nhà để thuê phòng trọ. Ba ngày chơi đầu được miễn tiền thuê.",
+      "en": "Open Housing to rent a room. The first three played days are rent-free."
+    },
+    "paid_shift": {
+      "vi": "Chọn nghề bạn muốn thử và hoàn tất một ca ở bảng việc.",
+      "en": "Choose a job at the job board and finish a shift."
+    },
+    "different_group": {
+      "vi": "Chọn việc khác nhóm với ca đầu bạn đã làm, rồi hoàn tất ca mới.",
+      "en": "Finish a shift in a different job group from your first completed shift."
+    },
+    "fleet": {
+      "vi": "Mở Đội xe để mua xe máy chạy xe ôm, giao hàng hoặc mua ô tô chạy taxi. Giấy phép yêu cầu cấp 10 của một nghề vận tải.",
+      "en": "Open Fleet to buy a motorbike for rides or deliveries, or a car for taxi work. The licence requires level 10 in a transport job."
+    },
+    "owned_vehicle": {
+      "vi": "Ở bậc Thợ hoặc Thợ cả, dùng xe máy riêng chạy xe ôm hoặc giao hàng, hay dùng ô tô riêng chạy taxi. Ca xe tải hiện dùng xe được cấp.",
+      "en": "At Worker or Foreperson rank, use your motorbike for rides or deliveries, or your car for taxi work. Truck shifts currently supply the vehicle."
+    },
+    "tricycle": {
+      "vi": "Nếu chỉ có ba gác, mở Đội xe để mua xe máy chạy xe ôm hoặc giao hàng, hoặc mua ô tô chạy taxi.",
+      "en": "If you only have a cargo tricycle, open Fleet to buy a motorbike for rides or deliveries, or a car for taxi work."
+    },
+    "festival": {
+      "vi": "Khi có Đêm nhạc Nhà hát ở K1, đến gặp Chị Mai và chọn Đệm nhạc để giúp chị biểu diễn.",
+      "en": "During Theatre music night in K1, find Chị Mai and choose Play accompaniment to help her perform."
+    },
+    "shop": {
+      "vi": "Quản lý chỗ phụ việc trong cửa hàng của bạn.",
+      "en": "Manage paid helper slots in your shop."
+    },
+    "helper": {
+      "vi": "Mời một người đã đạt Tri kỷ khi họ rảnh. Bạn có thể thử lại hoặc mời người khác.",
+      "en": "Invite a kindred spirit when they are free. You can return later or invite someone else."
+    },
+    "helper_unavailable": {
+      "vi": "Người này đang bận. Bạn có thể quay lại lúc họ rảnh hoặc mời người khác.",
+      "en": "This person is busy. Come back when they are free or invite someone else."
+    },
+    "helper_not_tri_ky": {
+      "vi": "Cửa hàng chưa xác nhận quan hệ Tri kỷ với người này. Bạn có thể mời người khác.",
+      "en": "Your shop has yet to confirm a kindred spirit relationship with this person. You can invite someone else."
+    },
+    "helper_limit": {
+      "vi": "Bạn cần một chỗ phụ việc còn trống tại quán của mình.",
+      "en": "You need an available helper slot at your own shop."
+    },
+    "preferred": {
+      "vi": "Bạn đã chọn {name} trong truyện.",
+      "en": "Your story preference is {name}."
+    },
+    "invite": {
+      "vi": "Mời {name}",
+      "en": "Invite {name}"
+    },
+    "refresh": {
+      "vi": "Kiểm tra tiến độ",
+      "en": "Check progress"
+    },
+    "releasedRegion": {
+      "vi": "Khu đã mở theo truyện: {name}",
+      "en": "Area unlocked through the story: {name}"
+    }
+  },
   "systems": {
     "appearance": {
       "vi": "Xem các lựa chọn diện mạo của bạn.",

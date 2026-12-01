@@ -399,7 +399,7 @@ export async function auditV2IconClosure(options = {}) {
     const phone = await moduleAt('js/v2/phone/kit.js');
     for (const row of phone?.I1_PHONE_KIT_APPS ?? []) record({subsystem: 'phone', key: row.glyph, route: 'kit', producer: anchor('js/v2/phone/kit.js', row.id, '/I1_PHONE_KIT_APPS/' + row.id), consumer: anchor('js/v2/phone/lifecycle.js', 'header.prepend(phone.glyph'), owner: 'I1'});
   }
-  if (d2.sprite) record({subsystem: 'd2-sprite', key: d2.sprite, href: d2.sprite, expectedFile: D2, producer: anchor('assets/v2/d2-icons.json', '"sprite"', '/sprite'), consumer: anchor('js/v2/world.js', "const sprite = new URL('../../assets/v2/d2-icons.svg'"), owner: 'D2'});
+  if (d2.sprite) record({subsystem: 'd2-sprite', key: d2.sprite, href: d2.sprite, expectedFile: D2, producer: anchor('assets/v2/d2-icons.json', '"sprite"', '/sprite'), consumer: anchor('js/v2/world.js', 'const sprite = '), owner: 'D2'});
   const d2Ids = new Set();
   for (const [i, row] of (d2.icons ?? []).entries()) {
     if (d2Ids.has(row.id)) addGap('DUPLICATE_D2_KEY', 'World Map would overwrite a duplicate requested key', {owner: 'D2', requestedKey: row.id, producer: anchor('assets/v2/d2-icons.json', '"' + row.id + '"', `/icons/${i}`)});
@@ -457,7 +457,7 @@ export async function auditV2IconClosure(options = {}) {
       return anchor('content/v2/so16/art.json', '"kite"', '/derived/kite/' + field);
     };
     for (const field of ['tile', 'plate', 'plateFile', 'overlay', 'overlayTile']) if (row.art?.[field]) record({subsystem: 'so', key: row.id + '/' + field, href: row.art[field], producer: producerFor(field), composedFrom, consumer: anchor('js/v2/so_view.js', field.startsWith('overlay') ? 'const over=detail?' : 'const file=detail?'), owner: 'G16/D6', classification: 'NON_ICON_ASSET'});
-    if (row.art?.icon) record({subsystem: 'so', key: row.art.icon, route: 'so', producer: producerFor('icon'), composedFrom, consumer: anchor('js/v2/so_view.js', "+'#d2-'+name"), owner: 'G16/D2', note: row.id + ': so_view constructs the fragment without its own existence check; extra kite names are composed by the real catalog from the recorded ID'});
+    if (row.art?.icon) record({subsystem: 'so', key: row.art.icon, route: 'so', producer: producerFor('icon'), composedFrom, consumer: anchor('js/v2/so_view.js', 'function d2(parent,name'), owner: 'G16/D2', note: row.id + ': so_view constructs the fragment without its own existence check; extra kite names are composed by the real catalog from the recorded ID'});
     if (row.fallbackIcon) addGap('SO_ART_FALLBACK', 'Composed Sổ row retains an artwork fallback', {owner: 'G16/D2', requestedKey: row.id, producer: producerFor('icon')});
     if (row.art?.filter) record({subsystem: 'so', key: row.id + '/filter', producer: producerFor('filter'), composedFrom, consumer: anchor('js/v2/so_view.js', "a.filter==='sepia'"), classification: 'CSS_STYLE', note: row.art.filter});
   }
@@ -742,12 +742,12 @@ async function renderBrowserFixture() {
     const metadata = element.closest('[data-nx163-key]'), url = new URL(href, location.href), view = element.closest('[data-nx163-view]')?.dataset.nx163View ?? 'unknown';
     let symbolDom = null;
     if (tag === 'use' && url.origin === location.origin) {
-      if (!spriteDocs.has(url.pathname)) spriteDocs.set(url.pathname, fetch(url.pathname).then(async response => { if (!response.ok) throw Error('Sprite HTTP ' + response.status); return new DOMParser().parseFromString(await response.text(), 'image/svg+xml'); }));
-      const document = await spriteDocs.get(url.pathname), matches = [...document.querySelectorAll('[id]')].filter(node => node.id === url.hash.slice(1));
+      if (!href.startsWith('#') && !spriteDocs.has(url.pathname)) spriteDocs.set(url.pathname, fetch(url.pathname).then(async response => { if (!response.ok) throw Error('Sprite HTTP ' + response.status); return new DOMParser().parseFromString(await response.text(), 'image/svg+xml'); }));
+      const owner = href.startsWith('#') ? element.ownerDocument : await spriteDocs.get(url.pathname), matches = [...owner.querySelectorAll('[id]')].filter(node => node.id === url.hash.slice(1));
       let bounds;
       try { const box = element.getBBox(); bounds = {x: box.x, y: box.y, width: box.width, height: box.height}; } catch (error) { bounds = {error: error.message}; }
       const visible = element.getClientRects().length > 0 && element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
-      symbolDom = {count: matches.length, element: matches[0]?.localName ?? null, bounds, visible, geometryStatus: visible ? 'MEASURED' : 'UNMEASURED_HIDDEN'};
+      symbolDom = {source: matches[0]?.closest('svg[data-d2-source]')?.getAttribute('data-d2-source') ?? null, count: matches.length, element: matches[0]?.localName ?? null, bounds, visible, geometryStatus: visible ? 'MEASURED' : 'UNMEASURED_HIDDEN'};
     }
     const fragment = url.hash.slice(1);
     const entry = element.closest('[data-entry-id],[data-detail-id]'), soRow = catalog.byId[entry?.dataset.entryId ?? entry?.dataset.detailId];
@@ -841,7 +841,7 @@ async function auditBrowser({source, out, routeContext, identities}) {
         const proven = row.runtimeWorldImage === true && row.view === 'derived' && row.requestedKey === measured.result.derived?.key && row.href === measured.result.derived?.image && result.derived.ok;
         return {...row, href: (proven ? 'runtime-data-image:' : 'rejected-authored-data-image:') + digest(row.href), check: proven ? result.derived.local : checkV2IconReference(row.href, routeContext), status: proven ? result.derived.status : 'GAP', ok: proven};
       }
-      const url = new URL(row.href, origin), reference = url.origin === origin ? url.pathname.slice(1) + url.hash : row.href;
+      const url = new URL(row.href, row.href.startsWith('#') && row.symbolDom?.source || origin), reference = url.origin === origin ? url.pathname.slice(1) + url.hash : row.href;
       const check = checkV2IconReference({key: row.requestedKey, route: row.route, href: reference}, routeContext);
       const exists = row.tag === 'use' ? row.symbolDom?.count === 1 && row.symbolDom.element === 'symbol' : row.tag === 'img' ? row.naturalWidth > 0 && row.naturalHeight > 0 : true;
       const geometry = row.tag !== 'use' || !row.symbolDom?.visible || row.symbolDom.bounds.width > 0 && row.symbolDom.bounds.height > 0;

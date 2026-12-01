@@ -3,7 +3,7 @@ import {assertSoloStore} from '../../shared/v2/index.js';
 import {createOwnershipState,passiveCap} from '../../shared/v2/own.js';
 import {vnDay,gameHourFloat} from '../../shared/v2/clock.js';
 import {freezeData,ruleError,dailyCap} from '../../shared/v2/econ.js';
-import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,shopIncomeStep,shopIntervalEnd,
+import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopPlaceView,stockForSale,shopAccount,shopIncomeStep,shopIntervalEnd,
  SHOP_TYPE_META,counterShift,recordShopSale,counterPositionOk,shopTrafficFactors,customersPerGameHour} from '../../shared/v2/shop_sim.js';
 import {soloJobHistory} from './jobs4.js';
 import {createSoloPassive,PASSIVE_STORE_KEY} from './passive.js';
@@ -11,17 +11,32 @@ import {repDelta} from '../../shared/v2/rep/player_rep.js';
 import {createSoloPlayerRep} from './player_rep.js';
 import {triKyEligible} from '../../shared/v2/npc80/tri_ky.js';
 import {validId} from '../../shared/v2/ids.js';
+import RECIPES from '../../../content/v2/recipes.json' with {type:'json'};
 export const SHOP4_STORE_KEY='shop4.state';
-export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],
+export function createSoloShop4({store,wallet,tables,now=Date.now,npcAccountId='solo',position=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],
  adapter,soState=()=>null,weather=()=> 'clear',demand=()=>1,passive:sharedPassive,capSources=[],registry}={}){
  if(assertSoloStore(store)!==true||!wallet?.balance||!wallet?.credit||!wallet?.debit)throw TypeError('invalid_solo_shop4');
- tables=freezeData(structuredClone(tables));
+ tables=freezeData(structuredClone({...tables,recipes:tables.recipes??RECIPES}));
  const playerRep=createSoloPlayerRep({store});
  const abort=result=>{throw Object.assign(Error(result.code),{result});};
  const check=result=>{if(result?.then)throw TypeError('synchronous_transaction_required');if(result?.ok===false)abort(result);return result;};
  const tx=fn=>{try{return store.tx(fn);}catch(error){if(error.result)return error.result;throw error;}};
- const helperCandidates=()=>freezeData(Object.entries(store.get('npc80:solo')?.state?.npcs??{})
+ const helperCandidates=()=>freezeData(Object.entries(store.get('npc80:'+npcAccountId)?.state?.npcs??{})
   .filter(([id,row])=>validId('npc',id)&&id.trim()===id&&triKyEligible(row?.points)).map(([id])=>id).sort());
+ // The device owns the lot and pays for its slots. Each NPC profile owns its
+ // named assignments for this particular lease. Old solo assignments stay on the lot.
+ const contractKey=lot=>'shop4.helpers.'+lot.id;
+ const contracts=lot=>{
+  const record=store.get(contractKey(lot));
+  return record && record.claimSerial===(lot.claimSerial??0) ? record.profiles : {};
+ };
+ function profileView(state){
+  if(npcAccountId==='solo')return state;
+  return {...state,places:state.places.map(lot=>{
+   const profiles=contracts(lot);
+   return {...lot,helperNpcIds:Object.hasOwn(profiles,npcAccountId)?profiles[npcAccountId]:[]};
+  })};
+ }
  function read(at){
   const value=store.get(SHOP4_STORE_KEY)??createOwnershipState(tables,{solo:true,lots:tables.shops.lots,
    accounts:{solo:{wallet:wallet.balance(),deviceId:'solo',rank:'hoc_viec',shopLevel:1,cartSerial:0,storage:[],createdAt:at}}});
@@ -49,14 +64,14 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
     const credit=passive.credit({accountId:'solo',vnDay:day,bucket:'shop',source:'shop4_passive',amount:step.amount,key:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`});
     if(credit.applied!==step.amount)abort(ruleError('passive_room_mismatch'));
     playerRep.record({receiptKey:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`,lotId:original.id,zone:s.lots[original.id].zone,delta:repDelta(s.lots[original.id],step.state.lots[original.id])});
-    store.set(key,used+step.amount);s=structuredClone(step.state);cursor=end;if(!s.lots[original.id].open||!s.lots[original.id].stock?.some(row=>row.id===s.lots[original.id].shopType&&row.quantity>0))break;
+    store.set(key,used+step.amount);s=structuredClone(step.state);cursor=end;if(!s.lots[original.id].open||!stockForSale(tables,s.lots[original.id]))break;
    }
    s.lots[original.id].accruedAt=time;
   }
   s.accounts.solo.wallet=wallet.balance();return s;
  }
  const state=()=>tx(()=>{
-  const s=advance(read(now()),Math.floor(now()));store.set(SHOP4_STORE_KEY,s);return freezeData({...shopView(tables,s,'solo',now()),helperCandidates:helperCandidates()});
+  const s=advance(read(now()),Math.floor(now()));store.set(SHOP4_STORE_KEY,s);return freezeData({...profileView(shopView(tables,s,'solo',now())),helperCandidates:helperCandidates()});
  });
  function counter(body,s,time){
   if(!adapter)abort(ruleError('counter_unavailable'));
@@ -96,15 +111,29 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
   check(validateShopIntent(body));
   const receiptKey='shop4.receipt.'+body.requestId,prior=store.get(receiptKey);
   if(prior){
-   if(shopFingerprint(prior.intent)!==shopFingerprint(body))abort(ruleError('idempotency_conflict'));
-   return freezeData(prior.result?.state?{...prior.result,state:{...prior.result.state,helperCandidates:helperCandidates()}}:prior.result);
+   if(shopFingerprint(prior.intent)!==shopFingerprint(body)||body.kind==='helper_npcs'&&(prior.npcAccountId??'solo')!==npcAccountId)abort(ruleError('idempotency_conflict'));
+   const view=prior.result?.state;
+   if(!view)return freezeData(prior.result);
+   const visible=body.kind==='helper_npcs'?view:profileView(view);
+   const places=visible.places.map(lot=>lot.ingredients===undefined?shopPlaceView(tables,lot):lot);
+   return freezeData({...prior.result,state:{...visible,places,helperCandidates:helperCandidates()}});
   }
   const time=Math.floor(now()),before=advance(read(time),time);let result;
   if(body.kind.startsWith('counter_')){store.set(SHOP4_STORE_KEY,before);result=counter(body,before,time);}
   else{
    const triKyNpcIds=body.kind==='helper_npcs'?helperCandidates():undefined;
    const change=check(applyShopIntent(tables,before,'solo',body,{now:time,position:position(),frontDoors:frontDoors(),hotspots:hotspots(),...(triKyNpcIds?{triKyNpcIds}:{})}));
-   pay(change.moves);const next=structuredClone(change.state);next.accounts.solo.wallet=wallet.balance();store.set(SHOP4_STORE_KEY,next);
+   pay(change.moves);const next=structuredClone(change.state);next.accounts.solo.wallet=wallet.balance();
+   const lot=next.lots[body.lotId];
+   if(body.kind==='helper_npcs'&&npcAccountId!=='solo'){
+    store.set(contractKey(lot),{claimSerial:lot.claimSerial??0,profiles:{...contracts(lot),[npcAccountId]:lot.helperNpcIds}});
+    lot.helperNpcIds=before.lots[lot.id].helperNpcIds??[];
+   }else if(body.kind==='helpers'){
+    const profiles=Object.entries(contracts(lot));
+    if(profiles.length)store.set(contractKey(lot),{claimSerial:lot.claimSerial??0,
+     profiles:Object.fromEntries(profiles.map(([id,npcs])=>[id,npcs.slice(0,lot.helpers)]))});
+   }
+   store.set(SHOP4_STORE_KEY,next);
    if(body.kind==='close'){
     const shifts=store.get('shop4.shifts')??{};for(const shift of Object.values(shifts))if(shift.lotId===body.lotId)shift.finished=true;store.set('shop4.shifts',shifts);
    }
@@ -113,9 +142,12 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
    }
    result={ok:true,kind:body.kind,lotId:change.lotId,state:{...shopView(tables,next,'solo',time),helperCandidates:triKyNpcIds??helperCandidates()}};
   }
-  store.set(receiptKey,{intent:body,result});return freezeData(result);
+  const visible=result.state?{...result,state:profileView(result.state)}:result;
+  // Keep the signer's assignments on a contract. Shared purchases can be replayed by any profile.
+  store.set(receiptKey,body.kind==='helper_npcs'?{intent:body,result:visible,npcAccountId}:{intent:body,result});
+  return freezeData(visible);
  });}
- const adapterObject=Object.freeze({store,state,command,transact:command,passive});
+ const adapterObject=Object.freeze({store,npcAccountId,state,command,transact:command,passive});
  if(registry)check(registry.registerSolo('shop4',adapterObject));
  return adapterObject;
 }

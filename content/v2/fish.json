@@ -29,8 +29,8 @@
       "id": "fish_ca_doi",
       "slot": 1,
       "name": {
-        "vi": "Cá đối",
-        "en": "Mullet"
+        "vi": "Cá đối mục",
+        "en": "Flathead grey mullet"
       },
       "legacy": "fish_ca_doi",
       "rare": false,
@@ -39,14 +39,15 @@
       "price": 1800,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G0"
+      "owner": "G0",
+      "scientificName": "Mugil cephalus"
     },
     {
       "id": "fish_ca_ro_phi",
       "slot": 2,
       "name": {
-        "vi": "Cá rô phi",
-        "en": "Tilapia"
+        "vi": "Cá rô phi vằn",
+        "en": "Nile tilapia"
       },
       "legacy": "fish_ca_ro_phi",
       "rare": false,
@@ -55,7 +56,8 @@
       "price": 1400,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G0"
+      "owner": "G0",
+      "scientificName": "Oreochromis niloticus"
     },
     {
       "id": "fish_ca_chep",
@@ -71,14 +73,15 @@
       "price": 2200,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G0"
+      "owner": "G0",
+      "scientificName": "Cyprinus carpio"
     },
     {
       "id": "fish_ca_bong",
       "slot": 4,
       "name": {
-        "vi": "Cá bống",
-        "en": "Goby"
+        "vi": "Cá bống cát",
+        "en": "Tank goby"
       },
       "legacy": "fish_ca_bong",
       "rare": false,
@@ -87,7 +90,8 @@
       "price": 1600,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G0"
+      "owner": "G0",
+      "scientificName": "Glossogobius giuris"
     },
     {
       "id": "river_05",
@@ -103,7 +107,8 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Anabas testudineus"
     },
     {
       "id": "river_06",
@@ -119,13 +124,14 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Ctenopharyngodon idella"
     },
     {
       "id": "river_07",
       "slot": 7,
       "name": {
-        "vi": "Cá mè trắng",
+        "vi": "Cá mè trắng Hoa Nam",
         "en": "Silver carp"
       },
       "legacy": null,
@@ -135,7 +141,8 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Hypophthalmichthys molitrix"
     },
     {
       "id": "river_08",
@@ -151,13 +158,14 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Hypophthalmichthys nobilis"
     },
     {
       "id": "river_09",
       "slot": 9,
       "name": {
-        "vi": "Cá trôi",
+        "vi": "Cá trôi ta",
         "en": "Mud carp"
       },
       "legacy": null,
@@ -167,7 +175,8 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Disymphia molitorella"
     },
     {
       "id": "river_10",
@@ -183,14 +192,15 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Clarias gariepinus"
     },
     {
       "id": "river_11",
       "slot": 11,
       "name": {
-        "vi": "Cá quả",
-        "en": "Snakehead"
+        "vi": "Cá lóc",
+        "en": "Striped snakehead"
       },
       "legacy": null,
       "rare": true,
@@ -199,14 +209,15 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Channa striata"
     },
     {
       "id": "river_12",
       "slot": 12,
       "name": {
         "vi": "Cá diếc",
-        "en": "Crucian carp"
+        "en": "Goldfish"
       },
       "legacy": null,
       "rare": false,
@@ -215,14 +226,15 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Carassius auratus"
     },
     {
       "id": "river_13",
       "slot": 13,
       "name": {
-        "vi": "Cá chim trắng nước ngọt",
-        "en": "Freshwater pacu"
+        "vi": "Cá tráp vây vàng",
+        "en": "Yellowfin seabream"
       },
       "legacy": null,
       "rare": false,
@@ -231,13 +243,14 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Acanthopagrus latus"
     },
     {
       "id": "river_14",
       "slot": 14,
       "name": {
-        "vi": "Cá mương",
+        "vi": "Cá mương xanh",
         "en": "Sharpbelly"
       },
       "legacy": null,
@@ -247,7 +260,8 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Hemiculter leucisculus"
     },
     {
       "id": "river_15",
@@ -263,7 +277,8 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Misgurnus anguillicaudatus"
     },
     {
       "id": "river_16",
@@ -279,7 +294,8 @@
       "price": null,
       "weightRangeKg": null,
       "catchRules": null,
-      "owner": "G6"
+      "owner": "G6",
+      "scientificName": "Trichopodus pectoralis"
     }
   ],
   "seaRows": [],

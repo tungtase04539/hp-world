@@ -1,0 +1,56 @@
+--- a/adapter.mjs
++++ b/adapter.mjs
+@@ -29,7 +29,18 @@
+   });
+   const box = await openBox(input, api, {root: input.root, tier: job.tier, extra: job.query, viewport: plan.viewport, report});
+-  report.state = await state(box.pg);
+   report.enterGameplay=[];
+   await box.pg.evaluate(()=>__dietQA.resume());
++  if (job.variant === 'off' || job.tree === 'H' && job.variant === 'default') {
++    // The fresh legacy chapter opens compact (hidden). show() sets storyChapter
++    // after enableQuests(), the story module graph and the first render finish.
++    report.phase = 'wait for native legacy story';
++    const ready = await box.pg.waitForFunction(() => {
++      const panel = document.getElementById('story3-panel'), chapter = window.__v2defGame.storyChapter;
++      return panel && Number.isFinite(chapter) && {chapter, compact: panel.hidden};
++    }, null, {polling: 100, timeout: 60000});
++    try { report.legacyStoryEntry = await ready.jsonValue(); }
++    finally { await ready.dispose(); }
++  }
++  report.state = await state(box.pg);
+   const picker=box.pg.locator('.v2-origin-layer .v2-origin');
+   let chapter;
+--- a/server_mode.mjs
++++ b/server_mode.mjs
+@@ -78,9 +78,10 @@
+   row.gameplayVisible=await page.evaluate(()=>({originPicker:!!document.querySelector('.v2-origin-layer'),dialogs:document.querySelectorAll('dialog[open]').length,storyV2:!!document.querySelector('#v2-story-scene:not([hidden])'),blocking:__i1QAGame.ui.isAnyModalOpen()}));row.gameplayVisible.uncovered=!row.gameplayVisible.originPicker&&!row.gameplayVisible.dialogs&&!row.gameplayVisible.storyV2&&!row.gameplayVisible.blocking;
+   if(!row.gameplayVisible.uncovered)throw Error('GAMEPLAY_COVERED');
+-  const before=await page.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));row.walkSegments=[];let walked=before;
+-  for(const key of ['w','d','s','a']){if(Math.hypot(walked.x-before.x,walked.z-before.z)>=2)break;const segmentStart=Date.now(),segmentBefore=walked;await page.keyboard.down(key);
+-   do{await page.waitForTimeout(1000);walked=await page.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));}while(Date.now()-segmentStart<15000&&Math.hypot(walked.x-before.x,walked.z-before.z)<2);
+-   await page.keyboard.up(key);row.walkSegments.push({key,ms:Date.now()-segmentStart,before:segmentBefore,after:walked});}
+-  const after=walked;row.inputAfterWalk=await page.evaluate(async()=>({input:{...(await import('/js/input.js')).input},cineActive:__hp.cine.active,modal:__i1QAGame.ui.isAnyModalOpen()}));const distance=Math.hypot(after.x-before.x,after.z-before.z);row.actions.push({kind:'walk',before,after,distance,pass:distance>=2});
++  const {walkFromSpawn} = await import(pathToFileURL(path.join(kit,'tools/qa/v2r7_walk.mjs')));
++  const walk = await walkFromSpawn(page);
++  row.walkRoute = walk.route;
++  row.walkSegments = [walk.segment];
++  row.actions.push(walk.action);
++  row.inputAfterWalk = await page.evaluate(()=>({input:{...__hp.input},cineActive:__hp.cine.active,modal:__i1QAGame.ui.isAnyModalOpen()}));
+   const {probeStoryNpcs,recordedSpawns}=await import(pathToFileURL(path.join(kit,'tools/qa/v2r6_npc_probe.mjs')));
+   const native=await probeStoryNpcs(page);
+--- a/pin-inputs.mjs
++++ b/pin-inputs.mjs
+@@ -31,5 +31,5 @@
+   const trees = {};
+   for(const [t,dir] of Object.entries({H,FLIP})){
+-    trees[t]={kind:'git',sha:git(dir,['rev-parse','HEAD']).trim(),files:['index.html','js/brand.js','js/demo.js','js/main.js','js/assets.js','js/v2/flag.js','tests/v2/v2def_flag.test.mjs','js/npc80/schedule.js','js/npc4.js','js/shopsign_readiness.js','js/v2/d2_sprite.js','js/v2/needs_hud.js','js/v2/world.js','js/v2/so_view.js','js/v2/world_meshes.js','js/v2/integration/world.js']};
++    trees[t]={kind:'git',sha:git(dir,['rev-parse','HEAD']).trim(),files:['index.html','js/brand.js','js/demo.js','js/main.js','js/assets.js','js/v2/flag.js','tests/v2/v2def_flag.test.mjs','js/npc80/schedule.js','js/npc4.js','js/shopsign_readiness.js','js/v2/d2_sprite.js','js/v2/needs_hud.js','js/v2/world.js','js/v2/so_view.js','js/v2/world_meshes.js','js/v2/integration/world.js','js/dot3q.js','js/quest3_solo_tutorial.js','js/ui/story3.js','js/ui3/icon.js','js/shared/spawns.js']};
+   }
+   const matches=fs.readFileSync(path.join(H,'js/assets.js'),'utf8').match(/^export const ASSETS_SHA = '([0-9a-f]{40})';/m);
+@@ -43,5 +43,5 @@
+   write(assetList,paths);
+   const helpers=['adapter.mjs','browser.mjs','program_owners.mjs','progress.mjs','server_mode.mjs','server_compare.mjs','i1_internal.mjs'];
+-  const files=[...helpers.map(f=>path.join(here,f)),...['tools/qa/i1_offparity.mjs','tools/qa/i1_offgraph.mjs','tools/qa/v2r6_npc_probe.mjs'].map(f=>path.join(kit,f)),
++  const files=[...helpers.map(f=>path.join(here,f)),...['tools/qa/i1_offparity.mjs','tools/qa/i1_offgraph.mjs','tools/qa/v2r6_npc_probe.mjs','tools/qa/v2r7_walk.mjs'].map(f=>path.join(kit,f)),
+     playwright,path.join(path.dirname(playwright),'package.json'),chromium,...(legacySave ? [legacySave] : [])];
+   const config={purpose:'candidate',trees,files,inventories:[{root:assets,list:assetList}],
